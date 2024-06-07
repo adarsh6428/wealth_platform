@@ -13,19 +13,38 @@ import { SetStateAction, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
+import { useVehicle } from '../hooks'
 
 export const VehicleMake = () => {
     const navigate = useNavigate()
-    const { insuranceType } = useMotorInsuranceContext()
+    const { insuranceType, vehicleData, setVehicleData } =
+        useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
+    const { makeVehicleList } = useVehicle()
+
     const handleSearchInput = (event: {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
     }
+
+    const [showAll, setShowAll] = useState(false)
+
+    const handleViewAllClick = () => {
+        setShowAll(true)
+    }
+
+    const filteredVehicles = makeVehicleList?.filter((vehicle) =>
+        vehicle.make.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
+    const displayedVehicles = showAll
+        ? filteredVehicles
+        : filteredVehicles?.slice(0, 3)
+
     return (
         <>
             <Header
@@ -70,41 +89,62 @@ export const VehicleMake = () => {
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Popular Makes</Typography>
 
-                    <Card>
-                        <Stack flexDirection="row" gap={2} p={2.5}>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '50%',
-                                    width: '50px',
-                                    height: '50px',
-                                    padding: '10px',
-                                    backgroundColor: 'gray',
-                                }}
-                            >
-                                <Typography variant="h5">T</Typography>
-                            </Box>
-                            <Typography variant="h5" pt={1.4}>
-                                Tata
-                            </Typography>
-                        </Stack>
-                    </Card>
+                    {displayedVehicles?.map((ele) => (
+                        <Card
+                            key={ele.make}
+                            onClick={() =>
+                                setVehicleData((prev) => ({
+                                    ...prev,
+                                    make: ele.make,
+                                }))
+                            }
+                            sx={{
+                                border:
+                                    ele.make === vehicleData.make
+                                        ? `1px solid ${theme.palette.info.light}`
+                                        : 'none',
+                            }}
+                        >
+                            <Stack flexDirection="row" gap={2} p={2.5}>
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        borderRadius: '50%',
+                                        width: '50px',
+                                        height: '50px',
+                                        padding: '10px',
+                                        backgroundColor: 'gray',
+                                    }}
+                                >
+                                    <Typography variant="h5">
+                                        {ele?.make.charAt(0).toUpperCase()}
+                                    </Typography>
+                                </Box>
+                                <Typography variant="h5" pt={1.4}>
+                                    {ele?.make}
+                                </Typography>
+                            </Stack>
+                        </Card>
+                    ))}
                 </Stack>
 
-                <Box
-                    sx={{
-                        position: 'fixed',
-                        bottom: 80,
-                        left: 0,
-                        right: 0,
-                        textAlign: 'center',
-                        py: 1,
-                    }}
-                >
-                    <Typography variant="h5">VIEW ALL</Typography>
-                </Box>
+                {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
+                    <Box
+                        sx={{
+                            position: 'fixed',
+                            bottom: 80,
+                            left: 0,
+                            right: 0,
+                            textAlign: 'center',
+                            py: 1,
+                        }}
+                        onClick={handleViewAllClick}
+                    >
+                        <Typography variant="h5">VIEW ALL</Typography>
+                    </Box>
+                )}
 
                 <ButtonContainer
                     sx={{
@@ -117,8 +157,9 @@ export const VehicleMake = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-model`}
+                        href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
                         fullWidth
+                        disabled={!vehicleData.make}
                     >
                         NEXT
                     </Button>

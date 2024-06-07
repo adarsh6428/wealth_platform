@@ -110,6 +110,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     // MOTOR INSURANCE
     getProductMaster: `${MOTOR_INSURANCE_BASE_URL}/GetProductMaster/${apiArgs?.vehicleTypeId}`,
     getMakeMaster: `${MOTOR_INSURANCE_BASE_URL}/GetMakeMaster`,
+    getVehicleMaster: `${MOTOR_INSURANCE_BASE_URL}/GetVehicleMaster`,
+    getRTOMaster: `${MOTOR_INSURANCE_BASE_URL}/GetRTOMaster/${apiArgs?.searchText}`,
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,

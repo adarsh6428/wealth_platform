@@ -13,19 +13,32 @@ import { SetStateAction, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
+import { useVehicle } from '../hooks'
 
 export const VehicleRegistration = () => {
     const navigate = useNavigate()
-    const { insuranceType } = useMotorInsuranceContext()
+    const { insuranceType, vehicleData } = useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
+    const { rtoMasterList } = useVehicle()
+
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
+
     const handleSearchInput = (event: {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
     }
+
+    const filteredRTOData = rtoMasterList?.filter((vehicle) => {
+        const searchValueLower = searchValue.toLowerCase()
+        return (
+            vehicle.rtoname.toLowerCase().includes(searchValueLower) ||
+            vehicle.rtocode.toLowerCase().includes(searchValueLower)
+        )
+    })
+
     return (
         <>
             <Header
@@ -45,7 +58,7 @@ export const VehicleRegistration = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>Suzuki Fronx Petrol XLA</Typography>
+                    <Typography>{vehicleData.make}</Typography>
                 </Box>
 
                 <Box>
@@ -53,7 +66,7 @@ export const VehicleRegistration = () => {
                 </Box>
 
                 <Stack my={1}>
-                    <InputWrapper label="Search">
+                    <InputWrapper label="RTO">
                         <OutlinedInput
                             type="text"
                             sx={{
@@ -69,12 +82,15 @@ export const VehicleRegistration = () => {
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Nearby RTOs</Typography>
-
-                    <Card>
-                        <Stack flexDirection="row" gap={2} p={2.5}>
-                            <Typography variant="h5">Invito</Typography>
-                        </Stack>
-                    </Card>
+                    {filteredRTOData?.map((ele) => (
+                        <Card key={ele.rtoid}>
+                            <Stack flexDirection="row" gap={2} p={2.5}>
+                                <Typography variant="h5">
+                                    {ele.rtocode} {ele.rtoname}
+                                </Typography>
+                            </Stack>
+                        </Card>
+                    ))}
                 </Stack>
 
                 <ButtonContainer

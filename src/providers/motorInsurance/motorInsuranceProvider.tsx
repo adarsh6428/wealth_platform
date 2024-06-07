@@ -1,11 +1,21 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { Nullable } from 'src/utilities'
 import { MotorInsuranceContext } from '.'
 
 export const MotorInsuranceProvider: React.FC = () => {
     const [insuranceType, setInsuranceType] = useState<string>('')
 
     const [addOnsFeature, setAddOnsFeature] = useState<string[]>([])
+    const [vehicleData, setVehicleData] = useState<{
+        make: Nullable<string>
+        model: Nullable<string>
+        fueltype: Nullable<string>
+    }>({
+        make: null,
+        model: null,
+        fueltype: null,
+    })
 
     const handleCheckboxChange = useCallback(
         (title: string) => {
@@ -26,9 +36,18 @@ export const MotorInsuranceProvider: React.FC = () => {
             setInsuranceType,
             addOnsFeature,
             handleCheckboxChange,
+            vehicleData,
+            setVehicleData,
         }),
-        [addOnsFeature, handleCheckboxChange, insuranceType]
+        [
+            addOnsFeature,
+            handleCheckboxChange,
+            insuranceType,
+            vehicleData,
+            setVehicleData,
+        ]
     )
+
     return (
         <MotorInsuranceContext.Provider value={value}>
             <Outlet />

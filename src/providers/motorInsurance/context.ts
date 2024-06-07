@@ -1,10 +1,23 @@
 import { SetStateAction, createContext, useContext } from 'react'
+import { Nullable } from 'src/utilities'
 
 export interface IMotorInsuranceContext {
     insuranceType: string
     setInsuranceType: React.Dispatch<SetStateAction<string>>
     addOnsFeature: string[]
     handleCheckboxChange: (title: string) => void
+    vehicleData: {
+        make: Nullable<string>
+        model: Nullable<string>
+        fueltype: Nullable<string>
+    }
+    setVehicleData: React.Dispatch<
+        SetStateAction<{
+            make: Nullable<string>
+            model: Nullable<string>
+            fueltype: Nullable<string>
+        }>
+    >
 }
 
 const initialMotorContext: IMotorInsuranceContext = {
@@ -12,6 +25,8 @@ const initialMotorContext: IMotorInsuranceContext = {
     setInsuranceType: () => {},
     addOnsFeature: [],
     handleCheckboxChange: () => {},
+    vehicleData: { make: null, model: null, fueltype: null },
+    setVehicleData: () => {},
 }
 
 export const MotorInsuranceContext =

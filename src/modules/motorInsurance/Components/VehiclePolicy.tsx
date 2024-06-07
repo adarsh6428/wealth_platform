@@ -5,12 +5,12 @@ import {
     Container,
     FormControlLabel,
     Radio,
+    RadioGroup,
     Stack,
     Typography,
     useTheme,
 } from '@mui/material'
-import { SetStateAction, useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, DateInput, Header } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
@@ -22,12 +22,7 @@ export const VehiclePolicy = () => {
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
     const theme = useTheme()
-    const [searchValue, setSearchValue] = useState<string>('')
-    const handleSearchInput = (event: {
-        target: { value: SetStateAction<string> }
-    }) => {
-        setSearchValue(event.target.value)
-    }
+
     const form = useForm({
         defaultValues: {
             policyExpireDate: null,
@@ -44,6 +39,12 @@ export const VehiclePolicy = () => {
             })
         ),
     })
+
+    const { handleSubmit, watch } = form
+
+    const onSubmit = () => {
+        navigate(`/${customerId}/motor-insurance/newvehicle-details`)
+    }
 
     return (
         <>
@@ -71,101 +72,113 @@ export const VehiclePolicy = () => {
                     <Typography variant="h4">Previous Policy</Typography>
                 </Box>
                 <FormProvider {...form}>
-                    <Box>
-                        <Typography variant="h6">
-                            Previous Policy Expired?
-                        </Typography>
-                        <Stack flexDirection="row" gap={2} my={1.5}>
-                            <Box
-                                sx={{
-                                    border: '1px solid gray',
-                                    p: 1,
-                                    width: '100%',
-                                }}
-                            >
-                                <FormControlLabel
-                                    value="yes"
-                                    control={<Radio />}
-                                    label="Yes"
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                        <Box>
+                            <Typography variant="h6">
+                                Previous Policy Expired?
+                            </Typography>
+                            <Stack flexDirection="row" gap={2} my={1.5}>
+                                <Controller
+                                    name="previousClaims"
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <RadioGroup {...field} row>
+                                            <Stack
+                                                flexDirection="row"
+                                                gap={2}
+                                                my={1.5}
+                                            >
+                                                <Box
+                                                    sx={{
+                                                        border: '1px solid gray',
+                                                        p: 1,
+                                                        width: '100%',
+                                                    }}
+                                                >
+                                                    <FormControlLabel
+                                                        value="yes"
+                                                        control={<Radio />}
+                                                        label="Yes"
+                                                    />
+                                                </Box>
+                                                <Box
+                                                    sx={{
+                                                        border: '1px solid gray',
+                                                        p: 1,
+                                                        width: '100%',
+                                                    }}
+                                                >
+                                                    <FormControlLabel
+                                                        value="no"
+                                                        control={<Radio />}
+                                                        label="No"
+                                                    />
+                                                </Box>
+                                            </Stack>
+                                        </RadioGroup>
+                                    )}
                                 />
-                            </Box>
-                            <Box
-                                sx={{
-                                    border: '1px solid gray',
-                                    p: 1,
-                                    width: '100%',
-                                }}
-                            >
-                                <FormControlLabel
-                                    value="no"
-                                    control={<Radio />}
-                                    label="No"
-                                />
-                            </Box>
-                        </Stack>
-                    </Box>
+                            </Stack>
+                        </Box>
 
-                    <Box>
-                        <DateInput
-                            label="Policy Expire Date"
-                            name="policyExpireDate"
-                            disableFuture
-                            variant="light"
-                            fullWidth
-                        />
-                    </Box>
+                        <Box>
+                            <DateInput
+                                label="Policy Expire Date"
+                                name="policyExpireDate"
+                                disableFuture
+                                variant="light"
+                                fullWidth
+                            />
+                        </Box>
 
-                    <Box>
-                        <Typography variant="h6">
-                            Claims made in previous policy?
-                        </Typography>
-                        <Stack flexDirection="row" gap={2} my={1.5}>
-                            <Box
-                                sx={{
-                                    border: '1px solid gray',
-                                    p: 1,
-                                    width: '100%',
-                                }}
-                            >
-                                <FormControlLabel
-                                    value="yes"
-                                    control={<Radio />}
-                                    label="Yes"
-                                />
-                            </Box>
-                            <Box
-                                sx={{
-                                    border: '1px solid gray',
-                                    p: 1,
-                                    width: '100%',
-                                }}
-                            >
-                                <FormControlLabel
-                                    value="no"
-                                    control={<Radio />}
-                                    label="No"
-                                />
-                            </Box>
-                        </Stack>
-                    </Box>
+                        <Box>
+                            <Typography variant="h6">
+                                Claims made in previous policy?
+                            </Typography>
+                            <Stack flexDirection="row" gap={2} my={1.5}>
+                                <Box
+                                    sx={{
+                                        border: '1px solid gray',
+                                        p: 1,
+                                        width: '100%',
+                                    }}
+                                >
+                                    <FormControlLabel
+                                        value="yes"
+                                        control={<Radio />}
+                                        label="Yes"
+                                    />
+                                </Box>
+                                <Box
+                                    sx={{
+                                        border: '1px solid gray',
+                                        p: 1,
+                                        width: '100%',
+                                    }}
+                                >
+                                    <FormControlLabel
+                                        value="no"
+                                        control={<Radio />}
+                                        label="No"
+                                    />
+                                </Box>
+                            </Stack>
+                        </Box>
 
-                    <ButtonContainer
-                        sx={{
-                            position: 'fixed',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            backgroundColor: 'primary.dark',
-                        }}
-                    >
-                        <Button
-                            variant="contained"
-                            href={`/${customerId}/motor-insurance/newvehicle-details`}
-                            fullWidth
+                        <ButtonContainer
+                            sx={{
+                                position: 'fixed',
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                backgroundColor: 'primary.dark',
+                            }}
                         >
-                            NEXT
-                        </Button>
-                    </ButtonContainer>
+                            <Button type="submit" variant="contained" fullWidth>
+                                NEXT
+                            </Button>
+                        </ButtonContainer>
+                    </form>
                 </FormProvider>
             </Container>
         </>

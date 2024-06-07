@@ -10,22 +10,41 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
+import { useVehicle } from '../hooks'
 
 export const VehicleModel = () => {
     const navigate = useNavigate()
-    const { insuranceType } = useMotorInsuranceContext()
+    const { insuranceType, vehicleData, setVehicleData } =
+        useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
     const theme = useTheme()
+    const [searchParams] = useSearchParams()
+    const { vehicleMasterList } = useVehicle()
     const [searchValue, setSearchValue] = useState<string>('')
     const handleSearchInput = (event: {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
     }
+
+    const [showAll, setShowAll] = useState(false)
+
+    const handleViewAllClick = () => {
+        setShowAll(true)
+    }
+
+    const filteredVehicles = vehicleMasterList?.filter((vehicle) =>
+        vehicle.modal.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
+    const displayedVehicles = showAll
+        ? filteredVehicles
+        : filteredVehicles?.slice(0, 3)
+
     return (
         <>
             <Header
@@ -45,7 +64,7 @@ export const VehicleModel = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>Suzuki</Typography>
+                    <Typography>{searchParams.get('make')}</Typography>
                 </Box>
 
                 <Box>
@@ -69,40 +88,47 @@ export const VehicleModel = () => {
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Popular Makes</Typography>
-
-                    <Card>
-                        <Stack flexDirection="row" gap={2} p={2.5}>
-                            {/* <Box
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '50%',
-                                    width: '50px',
-                                    height: '50px',
-                                    padding: '10px',
-                                    backgroundColor: 'gray',
-                                }}
-                            >
-                                <Typography variant="h5">T</Typography>
-                            </Box> */}
-                            <Typography variant="h5">Invito</Typography>
-                        </Stack>
-                    </Card>
+                    {displayedVehicles?.map((ele) => (
+                        <Card
+                            key={ele.id}
+                            onClick={() =>
+                                setVehicleData((prev) => ({
+                                    ...prev,
+                                    model: ele.modal,
+                                    fueltype: ele.fueltype,
+                                }))
+                            }
+                            sx={{
+                                border:
+                                    ele.modal === vehicleData.model
+                                        ? `1px solid ${theme.palette.info.light}`
+                                        : 'none',
+                            }}
+                        >
+                            <Stack flexDirection="row" gap={2} p={2.5}>
+                                <Typography variant="h5">
+                                    {ele?.modal}
+                                </Typography>
+                            </Stack>
+                        </Card>
+                    ))}
                 </Stack>
 
-                <Box
-                    sx={{
-                        position: 'fixed',
-                        bottom: 80,
-                        left: 0,
-                        right: 0,
-                        textAlign: 'center',
-                        py: 1,
-                    }}
-                >
-                    <Typography variant="h5">VIEW ALL</Typography>
-                </Box>
+                {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
+                    <Box
+                        sx={{
+                            position: 'fixed',
+                            bottom: 80,
+                            left: 0,
+                            right: 0,
+                            textAlign: 'center',
+                            py: 1,
+                        }}
+                        onClick={handleViewAllClick}
+                    >
+                        <Typography variant="h5">VIEW ALL</Typography>
+                    </Box>
+                )}
 
                 <ButtonContainer
                     sx={{

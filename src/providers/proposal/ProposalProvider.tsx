@@ -5,7 +5,6 @@ import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
-import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -13,14 +12,12 @@ import {
 } from 'src/utilities'
 import { ProposalContext } from '.'
 import { useLoginStore } from '../authUserLogin'
-import { IBIValuesByQuotaionId } from '../lifeInsuranceQuotation/generateBI.type'
 import { FieldsWithRepeater } from './constants'
 import {
     createDefaultInputValue,
     createDefaultPValue,
     createPQueryConditionMasterByControlId,
     createPValueByControlId,
-    updateQueryConditionMasterWithBiValues,
 } from './helpers'
 import { useControlChange } from './hooks'
 import { DummyNewPQueryConditionMaster } from './masters'
@@ -44,8 +41,6 @@ import {
 // PFProductFormValueList ??
 
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
-    const [BIvaluePairs, setBIvaluePairs] = useState<Record<string, string>>({})
-    const { quotationId } = useCustomerStore()
     const [pForm, setPForm] = useState<IPForm[]>()
     const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
@@ -136,36 +131,6 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         }
     )
 
-    const getBIValuesQuery = useQuery(
-        ['getAllBIValuesByQuotationId', quotationId],
-        () =>
-            authAxios.get(
-                getApiUrl('getAllBIValuesByQuotationId', {
-                    quotationId: quotationId ?? '',
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                const response = res.data.response as IBIValuesByQuotaionId
-                const formattedResult = JSON.parse(
-                    response?.quotationdetailList?.[0]?.inputstring
-                ).reduce(
-                    (
-                        acc: Record<string, string>,
-                        { key, value }: { key: string; value: string }
-                    ) => {
-                        acc[key] = value
-                        return acc
-                    },
-                    {} as Record<string, string>
-                )
-                setBIvaluePairs(formattedResult)
-            },
-            onError: (error) => console.error(error),
-            enabled: !!quotationId,
-        }
-    )
-
     // * for saved previous data
     const getAllPFProposalFormData = useQuery(
         ['getAllPFProposalFormData', proposalId],
@@ -234,14 +199,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     savedValues: formattedSavedForm,
                 })
 
-                const formattedQueryConditionMasterWithBI =
-                    updateQueryConditionMasterWithBiValues({
-                        queryConditionMaster: DummyNewPQueryConditionMaster,
-                        BIValues: BIvaluePairs ?? {},
-                    })
                 const queryConditionMasterByControlId =
                     createPQueryConditionMasterByControlId(
-                        formattedQueryConditionMasterWithBI
+                        DummyNewPQueryConditionMaster
                     )
 
                 handleBulkChangeAction({
@@ -252,10 +212,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 })
             },
             onError: (error) => console.log(error),
-            enabled:
-                !!proposalId &&
-                getProposalFormData?.isSuccess &&
-                getBIValuesQuery?.isSuccess,
+            enabled: !!proposalId && getProposalFormData?.isSuccess,
         }
     )
 
@@ -316,15 +273,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         //     initialData?.PQueryConditionMaster
         // ) as IPQueryConditionMaster[]
 
-        const formattedQueryConditionMasterWithBI =
-            updateQueryConditionMasterWithBiValues({
-                queryConditionMaster: PQueryConditionMaster,
-                BIValues: BIvaluePairs ?? {},
-            })
-        return createPQueryConditionMasterByControlId(
-            formattedQueryConditionMasterWithBI
-        )
-    }, [BIvaluePairs, initialData?.PFQueryConditionMasterData])
+        return createPQueryConditionMasterByControlId(PQueryConditionMaster)
+    }, [initialData?.PFQueryConditionMasterData])
 
     const { handleBulkChangeAction, handleControlChange } = useControlChange({
         pForm,

@@ -1,6 +1,10 @@
 /* eslint-disable no-eval */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { UseFormReturn } from 'react-hook-form'
+import { useQuery } from 'react-query'
+import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { IBIValuesByQuotaionId } from 'src/providers/lifeInsuranceQuotation/generateBI.type'
 import { TProposalFormSchema, queryValChangeRegex } from 'src/utilities'
 import { FieldsWithRepeater } from '../constants'
 import { createPFormObjForQuery } from '../helpers'
@@ -35,6 +39,39 @@ export const useControlChange = ({
     pValueOptionsByControlId,
     setPValueOptionsByControlId,
 }: IUseControlChange) => {
+    const { quotationId } = useCustomerStore()
+    const [BIvaluePairs, setBIvaluePairs] = useState<Record<string, string>>({})
+
+    const getBIValuesQuery = useQuery(
+        ['getAllBIValuesByQuotationId', quotationId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId: quotationId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const response = res.data.response as IBIValuesByQuotaionId
+                const formattedResult = JSON.parse(
+                    response?.quotationdetailList?.[0]?.inputstring
+                ).reduce(
+                    (
+                        acc: Record<string, string>,
+                        { key, value }: { key: string; value: string }
+                    ) => {
+                        acc[key] = value
+                        return acc
+                    },
+                    {} as Record<string, string>
+                )
+                setBIvaluePairs(formattedResult)
+            },
+            onError: (error) => console.error(error),
+            enabled: !!quotationId,
+        }
+    )
+
     const { handleControlChange, handleBulkChangeAction } = useMemo(() => {
         // to execute the query
         const handleQueryExecution = (
@@ -61,17 +98,17 @@ export const useControlChange = ({
             const { show, enable, required, val, options } = pFormObj
             const IsProposerSame = true
             // isInit
-            // sessionInfo
             let result = false
             try {
                 if (query.includes('##')) {
                     throw Error('Invalid Query')
                 }
                 if (query.includes('--')) throw Error('Incomplete Query')
-                console.log({ query }, { isAttribute, Id })
-                result = !!eval(query)
+                const formattedQuery = IOReplace(query, BIvaluePairs)
+                console.log({ formattedQuery, isAttribute, Id })
+                result = !!eval(formattedQuery)
             } catch (error) {
-                console.log('error', query, { isAttribute, Id }, error)
+                console.log({ Id, error })
                 result = false
             }
             if (!isAttribute) {
@@ -88,9 +125,6 @@ export const useControlChange = ({
             pFormDefaultValues: Record<string, string | number> | undefined
         ) => {
             let updatedPFormObj = JSON.parse(JSON.stringify(pFormObj))
-            // let updatedPFormObj = addMutationTracker(
-            //     JSON.parse(JSON.stringify(pFormObj))
-            // )
 
             if (!queryMasterList?.length) return updatedPFormObj
 
@@ -321,11 +355,6 @@ export const useControlChange = ({
                             queryMasterList,
                             pFormDefaultValuesParam
                         )
-                        // console.log(
-                        //     'aakhri',
-                        //     pFormObj.show['Drd_Iam'],
-                        //     field.ControlId
-                        // )
                     } catch (error) {
                         console.error('error in bulk change', error)
                     }
@@ -384,6 +413,7 @@ export const useControlChange = ({
             handleBulkChangeAction,
         }
     }, [
+        BIvaluePairs,
         form,
         pForm,
         pFormDefaultValues,
@@ -395,38 +425,6 @@ export const useControlChange = ({
 
     return { handleBulkChangeAction, handleControlChange }
 }
-
-// const handler = {
-//     set(target, property, value) {
-//         if (!(property in target)) {
-//             console.trace(
-//                 `Property '${property}' has been added with value: ${value}`
-//             )
-//         } else {
-//             console.trace(
-//                 `Property '${property}' has been changed to: ${value}`
-//             )
-//         }
-//         target[property] = value
-//         return true
-//     },
-//     deleteProperty(target, property) {
-//         if (property in target) {
-//             console.trace(`Property '${property}' has been removed`)
-//             delete target[property]
-//             return true
-//         }
-//         return false
-//     },
-// }
-
-// export const addMutationTracker = (obj, deep = false) => {
-//     if (deep) return new Proxy(obj, handler)
-//     Object.keys(obj).forEach((key) => {
-//         if (typeof obj[key] === 'object') {
-//             obj[key] = addMutationTracker(obj[key], true)
-//         }
-//     })
-
-//     return new Proxy(obj, handler)
-// }
+// used for updating query condition master with BI values i.e. change @values to actual values also referred as IOReplace
+const IOReplace = (str: string, BIValues: Record<string, string>) =>
+    str.replace(/@\w+/g, (match) => BIValues[match] ?? match)

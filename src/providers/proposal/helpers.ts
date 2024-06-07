@@ -1,4 +1,4 @@
-import { bivaluesRegex, TProposalFormSchema } from 'src/utilities'
+import { TProposalFormSchema } from 'src/utilities'
 import {
     IDefaultValue,
     ILocalPValue,
@@ -101,33 +101,6 @@ export const createPQueryConditionMasterByControlId = (
         },
         {} as Record<string, IPQueryConditionMaster[]>
     )
-}
-
-// used for updating query condition master with BI values i.e. change @values to actual values also referred as IOReplace
-export const updateQueryConditionMasterWithBiValues = ({
-    queryConditionMaster,
-    BIValues,
-}: {
-    queryConditionMaster: IPQueryConditionMaster[]
-    BIValues: Record<string, string>
-}) => {
-    const result = queryConditionMaster.map((item) => {
-        const currQuery = item.Query
-        const currQueryArr = currQuery.split(' ')
-        const updatedQuery = currQueryArr
-            .map((word) => {
-                if (bivaluesRegex.test(word)) {
-                    if (!BIValues[word])
-                        console.log(`No BI value found for ${word}`)
-                    return `"${BIValues[word] ?? word}"`
-                }
-                return word
-            })
-            .join(' ')
-
-        return { ...item, Query: updatedQuery }
-    })
-    return result
 }
 
 export const createPFormObjForQuery = ({

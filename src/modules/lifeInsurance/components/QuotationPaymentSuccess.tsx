@@ -75,7 +75,7 @@ export function QuotationPaymentSuccess({
                         title:
                             productMaster?.ProductName ?? 'Life Insurance Plan',
                         subtitle: `${paymentId} | ${
-                            customerData?.firstName ?? 'Rohan Sharma'
+                            customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },
                     iconAction: {

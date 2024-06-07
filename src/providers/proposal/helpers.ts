@@ -117,6 +117,8 @@ export const updateQueryConditionMasterWithBiValues = ({
         const updatedQuery = currQueryArr
             .map((word) => {
                 if (bivaluesRegex.test(word)) {
+                    if (!BIValues[word])
+                        console.log(`No BI value found for ${word}`)
                     return `"${BIValues[word] ?? word}"`
                 }
                 return word

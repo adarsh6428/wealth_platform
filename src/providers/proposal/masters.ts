@@ -76,7 +76,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: '!sessionInfo?.IsAssistedJourney',
         PrevQuery: '!sessionInfo.IsAssistedJourney',
         ProductId: 0,
     },
@@ -140,7 +140,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'show.Drd_StayAbroadMonthsPH_NRI = false',
         PrevQuery:
             '$("#controldivDrd_StayAbroadMonthsPH_NRI").find(\'span\').remove();',
         ProductId: 0,
@@ -2267,7 +2267,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'val.DrdGender == "M" || (val.DrdGender == "F" && @LI_ENTRY_AGE < 18)',
         PrevQuery:
             '$("#radio111M").is(":checked") || ($("#radio111F").is(":checked") && @LI_ENTRY_AGE < 18)',
         ProductId: 0,
@@ -7232,7 +7232,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '["H","E","K"].includes(val.Drd_ProposalType) ||  (@RD_FLAG_70010 != 1 && Number( @RD_FLAG_70015 ) != 1 && @PR_PROPOSALTYPE != "JL")',
+        Query: '["H","E","K"].includes(val.Drd_ProposalType) ||  ( @RD_FLAG_70010 != 1 && Number( @RD_FLAG_70015 ) != 1 && @PR_PROPOSALTYPE != "JL")',
         PrevQuery:
             '["H","E","K"].contains($("#Drd_ProposalType").val()) ||  (@RD_FLAG_70010 != 1 && @RD_FLAG_70015 != 1 && "@PR_PROPOSALTYPE" != "JL")',
         ProductId: 0,
@@ -7245,7 +7245,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '["H","E","K"].includes(val.Drd_ProposalType) ||  (@RD_FLAG_70010 != 1 && Number( @RD_FLAG_70015 ) != 1 && @PR_PROPOSALTYPE != "JL")',
+        Query: '["H","E","K"].includes(val.Drd_ProposalType) ||  ( @RD_FLAG_70010 != 1 && Number( @RD_FLAG_70015 ) != 1 && @PR_PROPOSALTYPE != "JL")',
         PrevQuery:
             '["H","E","K"].contains($("#Drd_ProposalType").val()) ||  (@RD_FLAG_70010 != 1 && @RD_FLAG_70015 != 1 && "@PR_PROPOSALTYPE" != "JL")',
         ProductId: 0,
@@ -7258,7 +7258,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '["H","E","K"].includes(val.Drd_ProposalType) ||  (@RD_FLAG_70010 != 1 && Number( @RD_FLAG_70015 ) != 1 && @PR_PROPOSALTYPE != "JL")',
+        Query: '["H","E","K"].includes(val.Drd_ProposalType) ||  ( @RD_FLAG_70010 != 1 && Number( @RD_FLAG_70015 ) != 1 && @PR_PROPOSALTYPE != "JL")',
         PrevQuery:
             '["H","E","K"].contains($("#Drd_ProposalType").val()) ||  (@RD_FLAG_70010 != 1 && @RD_FLAG_70015 != 1 && "@PR_PROPOSALTYPE" != "JL")',
         ProductId: 0,
@@ -7463,7 +7463,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'if (val.Drd_EIAFLag === "N" && !!sessionInfo?.IsAssistedJourney)',
         PrevQuery:
             'if($("#Drd_EIAFLag").val() == \'N\' && sessionInfo.IsAssistedJourney)',
         ProductId: 0,
@@ -7605,7 +7605,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'if (sessionInfo?.IsAssistedJourney == true) { val.Txt_BALICEmpProfileNo = sessionInfo?.CreatedBy; enable.Txt_BALICEmpProfileNo = false;} ',
         PrevQuery:
             'if(sessionInfo.IsAssistedJourney == true)    {     $("#Txt_BALICEmpProfileNo").val(sessionInfo.CreatedBy); $("#Txt_BALICEmpProfileNo").prop(\'disabled\', true);    }',
         ProductId: 0,
@@ -7618,7 +7618,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'atrribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'if(sessionInfo?.IsFTJourney == true) { val.Drd_ProposalDeposit = "FT"; change("Drd_ProposalDeposit"); enable.Drd_ProposalDeposit = false; } else { options.Drd_ProposalDeposit["FT"] = false; }',
         PrevQuery:
             'if(sessionInfo.IsFTJourney == true) {  $("#Drd_ProposalDeposit").val("FT").trigger("change"); $("#Drd_ProposalDeposit").prop(\'disabled\', true);  } else {  $("#Drd_ProposalDeposit option[value=\'FT\']").remove(); }',
         ProductId: 0,
@@ -7643,7 +7643,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'if (!isInit){ if (val.Drd_PCountryOfResidence == "IN") { enable.TxtPPincode =true; change("TxtPPincode"); } else{ enable.TxtPPincode =true; change("TxtPPincode"); } }',
         PrevQuery:
             'isInit?"":$("#Drd_PCountryOfResidence").val() != "IN"? $("#TxtPPincode").val("").attr("pattern","^[a-zA-Z0-9]{0,10}$").removeAttr("disabled").removeClass("disabled").trigger("onfocus").trigger("change"):  $("#TxtPPincode").val("").attr("pattern","^[0-9]{6}$").removeAttr("disabled").removeClass("disabled").trigger("onfocus").trigger("change");',
         ProductId: 0,
@@ -7656,7 +7656,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '##',
+        Query: 'if (!isInit){ if (val.Drd_PCountryOfResidencePH == "IN") { enable.TxtPPincodePH =true; change("TxtPPincodePH"); } else{ enable.TxtPPincodePH =true; change("TxtPPincodePH"); } }',
         PrevQuery:
             'isInit?"":$("#Drd_PCountryOfResidencePH").val() != "IN"? $("#TxtPPincodePH").val("").attr("pattern","^[a-zA-Z0-9]{0,10}$").removeAttr("disabled").removeClass("disabled").trigger("onfocus").trigger("change"):  $("#TxtPPincodePH").val("").attr("pattern","^[0-9]{6}$").removeAttr("disabled").removeClass("disabled").trigger("onfocus").trigger("change");',
         ProductId: 0,

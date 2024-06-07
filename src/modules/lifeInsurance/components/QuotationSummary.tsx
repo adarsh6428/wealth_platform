@@ -46,14 +46,16 @@ export const QuotationSummary = () => {
     const handleCloseSummary = () => {
         setShowSummary(false)
     }
+    const { customerData } = useCustomerContext()
 
+    const headerSubTitle = `${customerData?.fullName} - 22${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
         <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
                         title: 'Quotation Summary',
-                        subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                        subtitle: headerSubTitle,
                     },
                     icon: {
                         primary: <ArrowBack />,

@@ -172,7 +172,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         () =>
             authAxios.get(
                 getApiUrl('getAllPFProposalFormData', {
-                    proposalId: proposalId ?? '',
+                    proposalId: String(proposalId),
                 })
             ),
         {
@@ -192,10 +192,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         },
                         {} as Record<string, string | number>
                     )
-                console.log(
-                    { formattedSavedForm }
-                    // formattedSavedForm.Txt_PayerName
-                )
+                console.log({ formattedSavedForm })
                 if (!initialData) return
                 const defaultInputFieldsValue =
                     initialData?.PFProductDefualtValue.reduce(
@@ -314,11 +311,20 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         if (!initialData?.PFQueryConditionMasterData) return
         const PQueryConditionMaster =
             DummyNewPQueryConditionMaster as IPQueryConditionMaster[]
+        // TODO: use when using real data (from api)
         // const PQueryConditionMaster = JSON.parse(
         //     initialData?.PQueryConditionMaster
         // ) as IPQueryConditionMaster[]
-        return createPQueryConditionMasterByControlId(PQueryConditionMaster)
-    }, [initialData?.PFQueryConditionMasterData])
+
+        const formattedQueryConditionMasterWithBI =
+            updateQueryConditionMasterWithBiValues({
+                queryConditionMaster: PQueryConditionMaster,
+                BIValues: BIvaluePairs ?? {},
+            })
+        return createPQueryConditionMasterByControlId(
+            formattedQueryConditionMasterWithBI
+        )
+    }, [BIvaluePairs, initialData?.PFQueryConditionMasterData])
 
     const { handleBulkChangeAction, handleControlChange } = useControlChange({
         pForm,

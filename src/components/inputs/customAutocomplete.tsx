@@ -39,7 +39,13 @@ export function CustomAutoComplete<
                 {...props}
                 popupIcon={<Search />}
                 renderOption={(props, option, { selected }) => (
-                    <Stack direction="column" p={1}>
+                    <Stack
+                        direction="column"
+                        justifyContent="center"
+                        px={2}
+                        mb={1}
+                        gap={1}
+                    >
                         <li style={{ margin: 0, padding: 0 }} {...props}>
                             <Checkbox checked={selected} />
                             {option?.label ?? ''}

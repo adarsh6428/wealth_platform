@@ -28,6 +28,7 @@ import { useAgentContext } from 'src/providers'
 import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { stateMasters } from 'src/utilities/masters'
+import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -538,7 +539,9 @@ export function AgentInfo() {
                             )}
                         </Dialog>
                     </CustomTabPanel>
-                    <CustomTabPanel value={value} index={2} />
+                    <CustomTabPanel value={value} index={2}>
+                        <AgentProfileBankDetails />
+                    </CustomTabPanel>
                 </Box>
             </AgentInfoStyles>
         </Container>

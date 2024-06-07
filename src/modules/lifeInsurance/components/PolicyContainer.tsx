@@ -18,6 +18,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
+import { getDifferenceInYearsFromNow } from 'src/utilities'
 import { sortOptions } from '..'
 import { InsurancePlanCard } from './InsurancePlanCard'
 import { AdditionalFiltersMobile } from './filters/AdditionalFiltersMobile'
@@ -29,12 +30,13 @@ export const LifeOffersHeader = () => {
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
     const { customerData } = useCustomerContext()
+    const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
         <Header
             options={{
                 text: {
                     title: 'Life Insurance',
-                    subtitle: `${customerData?.fullName} - 22${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`,
+                    subtitle: headerSubTitle,
                 },
                 icon: {
                     primary: <ArrowBack />,

@@ -24,6 +24,7 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { getDifferenceInYearsFromNow } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import { useGeneratedBIData } from '../hooks'
 import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
@@ -48,7 +49,7 @@ export const QuotationSummary = () => {
     }
     const { customerData } = useCustomerContext()
 
-    const headerSubTitle = `${customerData?.fullName} - 22${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
+    const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
         <Container sx={{ px: 0 }}>
             <Header

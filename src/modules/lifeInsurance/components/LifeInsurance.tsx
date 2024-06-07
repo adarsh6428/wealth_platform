@@ -3,17 +3,19 @@ import { Stack } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
+import { getDifferenceInYearsFromNow } from 'src/utilities'
 import { LifeOfferOptions } from './LifeOfferOptions'
 
 export const LifeInsuranceHeader = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
+    const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
         <Header
             options={{
                 text: {
                     title: 'Life Insurance',
-                    subtitle: `${customerData?.fullName} - 22${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`,
+                    subtitle: headerSubTitle,
                 },
                 icon: {
                     primary: <ArrowBack />,

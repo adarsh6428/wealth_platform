@@ -1,6 +1,6 @@
 import { IPQueryConditionMaster } from './types'
 
-export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
+const DummyNewPQueryConditionMasterss: (IPQueryConditionMaster & {
     PrevQuery: string
 })[] = [
     {

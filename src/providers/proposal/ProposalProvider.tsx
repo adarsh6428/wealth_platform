@@ -20,7 +20,6 @@ import {
     createPValueByControlId,
 } from './helpers'
 import { useControlChange } from './hooks'
-import { DummyNewPQueryConditionMaster } from './masters'
 import {
     ControlTypeEnum,
     IDefaultValue,
@@ -28,7 +27,6 @@ import {
     ILocalPForm,
     ILocalPValue,
     IPForm,
-    IPQueryConditionMaster,
     IPValue,
     ISaveProposalPayload,
     ISavedProposalFormData,
@@ -201,7 +199,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
                 const queryConditionMasterByControlId =
                     createPQueryConditionMasterByControlId(
-                        DummyNewPQueryConditionMaster
+                        initialData.PFQueryConditionMasterData
                     )
 
                 handleBulkChangeAction({
@@ -263,15 +261,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         })
         return groupsByPageSorted
     }, [pForm])
-
     const pQueryConditionMasterObj = useMemo(() => {
         if (!initialData?.PFQueryConditionMasterData) return
-        const PQueryConditionMaster =
-            DummyNewPQueryConditionMaster as IPQueryConditionMaster[]
-        // TODO: use when using real data (from api)
-        // const PQueryConditionMaster = JSON.parse(
-        //     initialData?.PQueryConditionMaster
-        // ) as IPQueryConditionMaster[]
+        const PQueryConditionMaster = initialData?.PFQueryConditionMasterData
 
         return createPQueryConditionMasterByControlId(PQueryConditionMaster)
     }, [initialData?.PFQueryConditionMasterData])

@@ -9,6 +9,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { subYears } from 'date-fns'
 import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -242,6 +243,7 @@ export const HealthInsuranceOtherDetails = () => {
                                             placeholder="Select Date"
                                             label="Select Discussion Date"
                                             variant="dark"
+                                            minDate={subYears(new Date(), 100)}
                                             maxDate={new Date()}
                                         />
                                         <TextInput

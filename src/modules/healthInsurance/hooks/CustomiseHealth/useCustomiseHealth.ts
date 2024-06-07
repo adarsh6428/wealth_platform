@@ -64,7 +64,8 @@ export const useCustomiseHealth = () => {
         })
     )
 
-    // console.log(filterDependencyFieldsOptions)
+    // Addons
+    const addOnsData = selectedProductData?.addOns
 
     const customInputsForm = useForm({
         // TODO: set the default values from API resp
@@ -81,5 +82,6 @@ export const useCustomiseHealth = () => {
         filteredInputFields: filterDependencyFieldsOptions,
         customInputsForm,
         isInputsApiLoading,
+        addOnsData,
     }
 }

@@ -185,8 +185,13 @@ export const HealthPlanDetails = () => {
                         sx={{ backgroundColor: 'divider' }}
                         flexItem
                     />
-                    <IconButton className="action-buttons">
-                        {/* // TODO: Integrate the brochure */}
+                    <IconButton
+                        className="action-buttons"
+                        // TODO: integrate the brochure
+                        // component="a"
+                        // href={`/assets/HealthBrochure/${brochureMapping[selectedProductData?.productID.toString ?? '10001']}.pdf`}
+                        // download
+                    >
                         <FileDownloadOutlined />
                     </IconButton>
                 </Stack>

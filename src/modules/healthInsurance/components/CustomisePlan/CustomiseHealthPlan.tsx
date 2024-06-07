@@ -22,11 +22,12 @@ export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
     const { selectedProductData } = useHealthContext()
 
-    const { filteredInputFields, customInputsForm, isInputsApiLoading } =
-        useCustomiseHealth()
-
-    // TODO: Integrate the custom inputs suggestions api
-    // TODO: dont miss dependency -> it is used for show hide inputs / options in data
+    const {
+        filteredInputFields,
+        customInputsForm,
+        isInputsApiLoading,
+        addOnsData,
+    } = useCustomiseHealth()
 
     return (
         <HealthCashlessHospitalStyle>
@@ -40,9 +41,16 @@ export const CustomiseHealthPlan = () => {
                     <Box>
                         <Stack className="page-title-block">
                             <Box
-                                className="img-filler"
                                 component="img"
-                                src="https://picsum.photos/100/50"
+                                src={`/assets/HealthLogos/${selectedProductData?.companyName}.png`}
+                                sx={{
+                                    borderRadius: 2,
+                                    width: '100px',
+                                    height: '50px',
+                                    padding: '4px',
+                                    objectFit: 'contain',
+                                    backgroundColor: 'common.white',
+                                }}
                             />
 
                             <Typography variant="h6" flex={1}>
@@ -65,7 +73,9 @@ export const CustomiseHealthPlan = () => {
                             />
                         ) : null}
 
-                        <Addons />
+                        {(addOnsData?.length ?? 0) > 0 ? (
+                            <Addons addOnsList={addOnsData} />
+                        ) : null}
                     </Box>
 
                     <Stack className="footer-container">
@@ -173,28 +183,5 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-    },
-    '.button-grid': {
-        flexDirection: 'row',
-        justifyContent: 'flex-start',
-        marginTop: theme.spacing(2),
-        width: '100%',
-        gap: theme.spacing(1),
-        overflowX: 'auto',
-        scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': {
-            display: 'none',
-        },
-        '&-ms-overflow-style:': {
-            display: 'none',
-        },
-        '& button': {
-            flex: 'none',
-            padding: theme.spacing(1.25, 2.5),
-            fontSize: theme.spacing(1.75),
-            '&:hover': {
-                background: theme.palette.background.default,
-            },
-        },
     },
 }))

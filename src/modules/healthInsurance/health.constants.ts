@@ -154,15 +154,14 @@ export const insuranceTypeValue = {
     INDM: 'Indemnity',
 }
 
-// TODO: integrate the file
-export const BrochureMapping = {
-    10001: '10001 - Manipal Cigna ProHealth Prime',
-    10002: '10002 - Manipal Cigna Prime Senior',
-    10003: '10003 - Manipal Cigna Lifetime Health',
-    10005: '10005 - Manipal Cigna Lifestyle Protection Critical Care',
-    10006: '10006 - Manipal Cigna Super Topup',
-    10008: '10008 - Manipal Cigna ProHealth',
-    10009: '10009 - Manipal Cigna Saral Suraksha Bima',
-    10010: '10010 - Manipal Cigna Arogya Sanjeevani',
-    10012: '10012 - Manipal Cigna Accident Shield',
+export const brochureMapping = {
+    '10001': '10001 - Manipal Cigna ProHealth Prime',
+    '10002': '10002 - Manipal Cigna Prime Senior',
+    '10003': '10003 - Manipal Cigna Lifetime Health',
+    '10005': '10005 - Manipal Cigna Lifestyle Protection Critical Care',
+    '10006': '10006 - Manipal Cigna Super Topup',
+    '10008': '10008 - Manipal Cigna ProHealth',
+    '10009': '10009 - Manipal Cigna Saral Suraksha Bima',
+    '10010': '10010 - Manipal Cigna Arogya Sanjeevani',
+    '10012': '10012 - Manipal Cigna Accident Shield',
 }

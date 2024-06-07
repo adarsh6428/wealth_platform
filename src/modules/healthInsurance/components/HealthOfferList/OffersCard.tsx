@@ -39,12 +39,19 @@ export const OffersCard = ({
     return (
         <OffersCardStyles key={data.productID}>
             <Stack className="card-title-block">
-                {/* // TODO: Fix the img */}
+                {/* // TODO: Fix the rest of images */}
                 <Stack gap={2} alignItems="center" flexDirection="row">
                     <Box
                         component="img"
-                        src="https://picsum.photos/100/50"
-                        sx={{ borderRadius: 2, width: '100px', height: '50px' }}
+                        src={`/assets/HealthLogos/${data.companyName}.png`}
+                        sx={{
+                            borderRadius: 2,
+                            width: '100px',
+                            height: '50px',
+                            padding: '4px',
+                            objectFit: 'contain',
+                            backgroundColor: 'common.white',
+                        }}
                     />
 
                     <Typography

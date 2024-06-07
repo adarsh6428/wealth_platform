@@ -89,6 +89,7 @@ export const HealthInsuranceOtherDetails = () => {
                     : entry
             ) as IHealthApiSetObjectState['PolicyDetails']
             updateHealthObject('PolicyDetails', updatedPolicyDetails)
+            console.log(values)
 
             // setSearchParams()
             navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)

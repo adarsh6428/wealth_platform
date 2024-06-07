@@ -20,6 +20,30 @@ import { HealthHeader } from '../Common'
 import { CashlessHospital } from './CashlessHospitals'
 import { TopFeatures } from './Features'
 
+// const DrawCustom = ({
+//     open,
+//     setOpen,
+// }: {
+//     open: boolean
+//     setOpen: React.Dispatch<SetStateAction<boolean>>
+// }) => (
+//     <Dialog
+//         open={open}
+//         onClose={() => setOpen(false)}
+//         // anchor="right"
+//         fullScreen
+//         PaperProps={{
+//             sx: {
+//                 width: '100%',
+//                 maxWidth: '900px',
+//                 backgroundColor: 'common.black',
+//             },
+//         }}
+//     >
+//         <CustomiseHealthPlan />
+//     </Dialog>
+// )
+
 export const HealthPlanDetails = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
@@ -27,6 +51,10 @@ export const HealthPlanDetails = () => {
     const [searchParams] = useSearchParams()
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] =
         useState<string>('0')
+    const { selectedProductData, healthFeaturesPreferencesList } =
+        useHealthContext()
+
+    // const [open, setOpen] = useState<boolean>(false)
 
     const handlePlanTabChange = (
         event: React.SyntheticEvent,
@@ -34,10 +62,6 @@ export const HealthPlanDetails = () => {
     ) => {
         setIsPlanDetailsTabIndex(newValue)
     }
-
-    const suggestionCode = searchParams.get('suggestionCode')
-    const { selectedProductData, healthFeaturesPreferencesList } =
-        useHealthContext()
 
     const planBasePremium = selectedProductData?.finalPremiumTable
 
@@ -47,15 +71,6 @@ export const HealthPlanDetails = () => {
     const coverageList = selectedProductData?.features
 
     // TODO: Integrate the ProductInput API
-    // const location = useLocation()
-    // const searchParams = new URLSearchParams(location.search)
-    // const productID = searchParams.get('productID')
-
-    // const { healthProductSuggestion, customProductSuggestion } =
-    //     useHealthApiRequest()
-    // const healthOfferPlan = healthProductSuggestion.find(
-    //     (item) => item.ProductID.toString() === productID
-    // )
 
     return (
         <HealthPlanDetailsStyle>
@@ -81,8 +96,15 @@ export const HealthPlanDetails = () => {
                     <Stack className="product-header-img">
                         <Box
                             component="img"
-                            sx={{ borderRadius: 1 }}
-                            src="https://picsum.photos/100/50"
+                            src={`/assets/HealthLogos/${selectedProductData?.companyName}.png`}
+                            sx={{
+                                borderRadius: 2,
+                                width: '100px',
+                                height: '50px',
+                                objectFit: 'contain',
+                                padding: '4px',
+                                backgroundColor: 'common.white',
+                            }}
                         />
 
                         <Typography variant="h6" flex={1}>
@@ -154,7 +176,7 @@ export const HealthPlanDetails = () => {
 
                 <Stack className="action-buttons-container">
                     <IconButton className="action-buttons">
-                        {/* // TODO: Integrate the brochure */}
+                        {/* // TODO: Integrate the video of product */}
                         <Slideshow />
                     </IconButton>
                     <Divider
@@ -164,7 +186,7 @@ export const HealthPlanDetails = () => {
                         flexItem
                     />
                     <IconButton className="action-buttons">
-                        {/* // TODO: Integrate the video of product */}
+                        {/* // TODO: Integrate the brochure */}
                         <FileDownloadOutlined />
                     </IconButton>
                 </Stack>
@@ -241,10 +263,12 @@ export const HealthPlanDetails = () => {
                         sx={{ flex: 1 }}
                         variant="contained"
                         color="info"
-                        onClick={() =>
-                            navigate(
-                                `/${customerId}/health-insurance/customise-health-plan?productId=${selectedProductData?.productID ?? ''}`
-                            )
+                        onClick={
+                            // () => setOpen(true)
+                            () =>
+                                navigate(
+                                    `/${customerId}/health-insurance/customise-health-plan?productId=${selectedProductData?.productID ?? ''}`
+                                )
                         }
                     >
                         {`Purchase at ₹${planBasePremium?.[0]?.BASE_PREM.toLocaleString()} / M`}
@@ -253,6 +277,8 @@ export const HealthPlanDetails = () => {
                         {`₹${((planBasePremium?.[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
                     </Typography>
                 </Stack>
+
+                {/* <DrawCustom open={open} setOpen={setOpen} /> */}
             </Container>
             {/* )} */}
         </HealthPlanDetailsStyle>

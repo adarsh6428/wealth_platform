@@ -59,9 +59,12 @@ export const CustomiseHealthPlan = () => {
                         ) : null}
 
                         {/* // TODO: handle the riders selection */}
-                        <Riders
-                            ridersList={selectedProductData?.riders ?? []}
-                        />
+                        {(selectedProductData?.riders.length ?? 0) > 0 ? (
+                            <Riders
+                                ridersList={selectedProductData?.riders ?? []}
+                            />
+                        ) : null}
+
                         <Addons />
                     </Box>
 

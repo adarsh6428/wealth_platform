@@ -548,18 +548,12 @@ function App() {
                                                                 <HealthInsuranceOffers />
                                                             }
                                                         />
-                                                        {/*
-                                                    // TODO: Update URL to include the plan ID?
-                                                    */}
                                                         <Route
                                                             path="/:customerId/health-insurance/health-plan-details"
                                                             element={
                                                                 <HealthPlanDetails />
                                                             }
                                                         />
-                                                        {/*
-                                                    // TODO: To include the product id
-                                                    */}
                                                         <Route
                                                             path="/:customerId/health-insurance/customise-health-plan"
                                                             element={

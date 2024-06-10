@@ -265,7 +265,8 @@ export function AgentInfo() {
                                 src={
                                     agentDetails?.userDocs.find(
                                         (doc) => doc.shortname === 'APP'
-                                    )?.docpath ?? ''
+                                    )?.docpath ??
+                                    '/assets/icons/addUserIcon.svg'
                                 }
                                 borderRadius="100%"
                                 height={60}

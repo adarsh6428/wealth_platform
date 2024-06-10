@@ -31,6 +31,7 @@ import {
     dataForParams,
     performanceDataTierBenefits,
     performanceMarks,
+    performanceMarksPercentage,
 } from '../hooks/PerformanceData.constant'
 
 export const AgentProfilePerformanceTier = () => {
@@ -161,14 +162,35 @@ export const AgentProfilePerformanceTier = () => {
                             />
                         </Stack>
                     </Stack>
-                    <Box sx={{ px: 2, pt: 2 }}>
-                        <Slider
-                            value={parseFloat(
-                                profilePerformanceRes?.userPerformanceDetails
-                                    .performanceValue ?? ''
-                            )}
-                            marks={performanceMarks}
-                        />
+                    <Box sx={{ px: 2, pt: 2.5 }}>
+                        <Box position="relative">
+                            <Box width="100%" height={20}>
+                                {performanceMarksPercentage.map((mark) => (
+                                    <Typography
+                                        key={mark.value}
+                                        variant="body2"
+                                        sx={{
+                                            position: 'absolute',
+                                            transform: 'translateX(-50%)',
+                                            left: `${mark.label}`,
+                                        }}
+                                    >
+                                        {mark.label}
+                                    </Typography>
+                                ))}
+                            </Box>
+
+                            <Slider
+                                value={parseFloat(
+                                    profilePerformanceRes
+                                        ?.userPerformanceDetails
+                                        .performanceValue ?? ''
+                                )}
+                                marks={performanceMarks}
+                                aria-labelledby="discrete-slider"
+                                valueLabelDisplay="auto"
+                            />
+                        </Box>
                     </Box>
                     <Stack className="content-between">
                         <Typography variant="h5">

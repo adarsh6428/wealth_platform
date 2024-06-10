@@ -1,31 +1,44 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Delete, Edit } from '@mui/icons-material'
+import { Delete, Edit, Tune, WarningAmberOutlined } from '@mui/icons-material'
 import {
+    Box,
     Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    FormControl,
+    FormLabel,
     IconButton,
-    Paper,
     Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
+    Typography,
+    useTheme,
 } from '@mui/material'
 import { format, parse } from 'date-fns'
+import { useState } from 'react'
 import {
+    FieldValues,
     FormProvider,
     useFieldArray,
     useForm,
     useFormContext,
+    UseFormReturn,
 } from 'react-hook-form'
+import { TextInput } from 'src/components'
 import { useProposalContext } from 'src/providers/proposal'
 import { FieldTypeArray } from 'src/providers/proposal/constants'
 import { IPForm } from 'src/providers/proposal/types'
-import { dateFormatRegex, getProposalFormSchema } from 'src/utilities'
+import {
+    dateFormatRegex,
+    getDifferenceInYearsFromNow,
+    getProposalFormSchema,
+    yup,
+} from 'src/utilities'
 import { GenericProposalField } from '.'
 
 export const Repeater = ({ ControlId, Caption }: IPForm) => {
+    const theme = useTheme()
+
     const { fieldsByParentId, handleBulkChangeAction, pFormDefaultValues } =
         useProposalContext()
     const repeaterFields = fieldsByParentId?.[ControlId]
@@ -132,76 +145,331 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
                 <Button onClick={handleAddBtn} variant="contained">
                     Add
                 </Button>
-                {!!repeaterArray.length && (
-                    <TableContainer component={Paper} title={Caption ?? ''}>
-                        <Table aria-label="simple table">
-                            <TableHead>
-                                <TableRow>
-                                    {repeaterFields.map(
-                                        ({ ControlId, Caption }) => (
-                                            <TableCell key={ControlId}>
-                                                {Caption}
-                                            </TableCell>
-                                        )
-                                    )}
-                                    <TableCell key={ControlId}>
-                                        Action
-                                    </TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {repeaterArray?.map(({ id }, index) => (
-                                    <TableRow
-                                        key={id}
-                                        sx={{
-                                            '&:last-child td, &:last-child th':
-                                                {
-                                                    border: 0,
-                                                },
-                                        }}
-                                    >
-                                        {repeaterFields.map((field) => (
-                                            <TableCell key={field.ControlId}>
-                                                {Object.prototype.toString.call(
-                                                    proposalForm.getValues(
-                                                        `${ControlId}.${index}.${field.ControlId}`
-                                                    )
-                                                ) === '[object Date]'
-                                                    ? format(
-                                                          proposalForm.getValues(
-                                                              `${ControlId}.${index}.${field.ControlId}`
-                                                          ),
-                                                          'dd/MM/yyyy'
-                                                      )
-                                                    : proposalForm
-                                                          .getValues(
-                                                              `${ControlId}.${index}.${field.ControlId}`
-                                                          )
-                                                          ?.toString()}
-                                            </TableCell>
-                                        ))}
-                                        <TableCell
-                                            key={ControlId}
-                                            sx={{ display: 'flex' }}
+                {!!repeaterArray.length &&
+                    repeaterArray.map(({ id }, repeaterArrayIndex) => {
+                        const isNomineeRepeater =
+                            ControlId === 'RepeaterNominee'
+                        if (isNomineeRepeater) {
+                            const fieldMap = repeaterFields.reduce(
+                                (acc, field) => ({
+                                    ...acc,
+                                    [field.ControlId]:
+                                        proposalForm.getValues(`${ControlId}`)[
+                                            repeaterArrayIndex
+                                        ][field.ControlId] ?? '',
+                                }),
+                                {} as Record<string, string>
+                            )
+                            return (
+                                <Stack
+                                    key={id}
+                                    direction="column"
+                                    gap={2}
+                                    borderTop={
+                                        repeaterArrayIndex !== 0
+                                            ? '1px solid #CBD5E1'
+                                            : ''
+                                    }
+                                    paddingTop={2}
+                                >
+                                    <Stack gap={2}>
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
                                         >
-                                            <IconButton
-                                                onClick={() => onEdit(index)}
+                                            <Stack>
+                                                <Typography variant="h6">
+                                                    {fieldMap.Txt_NomineeName}
+                                                </Typography>
+                                                <Typography variant="caption">
+                                                    {
+                                                        fieldMap.Drd_NomineeRelation
+                                                    }
+                                                </Typography>
+                                            </Stack>
+                                            <Stack direction="row">
+                                                <IconButton
+                                                    onClick={
+                                                        () =>
+                                                            onEdit(
+                                                                repeaterArrayIndex
+                                                            )
+                                                        // TODO: need to test it
+                                                    }
+                                                >
+                                                    <Edit />
+                                                </IconButton>
+                                                <IconButton
+                                                    onClick={
+                                                        () =>
+                                                            onDelete(
+                                                                repeaterArrayIndex
+                                                            )
+                                                        // TODO: need to test it
+                                                    }
+                                                >
+                                                    <Delete />
+                                                </IconButton>
+                                            </Stack>
+                                        </Stack>
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                        >
+                                            <Button
+                                                color="primary"
+                                                sx={{
+                                                    backgroundColor:
+                                                        theme.palette.primary
+                                                            .dark,
+                                                    padding: 1,
+                                                    paddingX: 2,
+                                                    fontSize: 13,
+                                                    textAlign: 'center',
+                                                }}
                                             >
-                                                <Edit />
-                                            </IconButton>
-                                            <IconButton
-                                                onClick={() => onDelete(index)}
+                                                {`${Number(fieldMap.Txt_SharePercentage)}% SHARE`}
+                                            </Button>
+
+                                            <NomineeShareDialog
+                                                ControlId={ControlId}
+                                                proposalForm={proposalForm}
+                                            />
+                                        </Stack>
+                                        <Typography>
+                                            {`${fieldMap.Drd_NomineeGender}, ${getDifferenceInYearsFromNow(fieldMap.Txt_NomineeDOB)}${fieldMap.Drd_NomineeGender[0]} (${format(new Date(fieldMap.Txt_NomineeDOB), 'dd/MM/yy')})`}
+                                        </Typography>
+                                    </Stack>
+                                </Stack>
+                            )
+                        }
+
+                        return (
+                            <Stack
+                                key={id}
+                                direction="column"
+                                gap={2}
+                                borderTop={
+                                    repeaterArrayIndex !== 0
+                                        ? '1px solid #CBD5E1'
+                                        : ''
+                                }
+                                paddingTop={2}
+                            >
+                                <Stack gap={2}>
+                                    {repeaterFields.map((field, fieldIndex) => {
+                                        const fieldData =
+                                            proposalForm.getValues(
+                                                `${ControlId}`
+                                            )[repeaterArrayIndex][
+                                                field.ControlId
+                                            ] ?? ''
+                                        return (
+                                            <Stack
+                                                direction="row"
+                                                key={field.ControlId}
+                                                justifyContent="space-between"
                                             >
-                                                <Delete />
-                                            </IconButton>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                )}
+                                                <Stack key={ControlId}>
+                                                    <Typography variant="h6">
+                                                        {field.Caption}
+                                                    </Typography>
+                                                    <Typography
+                                                        key={field.ControlId}
+                                                    >
+                                                        {Object.prototype.toString.call(
+                                                            fieldData
+                                                        ) === '[object Date]'
+                                                            ? format(
+                                                                  fieldData,
+                                                                  'dd/MM/yyyy'
+                                                              )
+                                                            : fieldData?.toString()}
+                                                    </Typography>
+                                                </Stack>
+                                                {fieldIndex === 0 && (
+                                                    <Stack direction="row">
+                                                        <IconButton
+                                                            onClick={() =>
+                                                                onEdit(
+                                                                    fieldIndex
+                                                                )
+                                                            }
+                                                        >
+                                                            <Edit />
+                                                        </IconButton>
+                                                        <IconButton
+                                                            onClick={() =>
+                                                                onDelete(
+                                                                    fieldIndex
+                                                                )
+                                                            }
+                                                        >
+                                                            <Delete />
+                                                        </IconButton>
+                                                    </Stack>
+                                                )}
+                                            </Stack>
+                                        )
+                                    })}
+                                </Stack>
+                            </Stack>
+                        )
+                    })}
             </FormProvider>
         </Stack>
     )
+}
+
+const NomineeShareDialog = ({
+    ControlId,
+    proposalForm,
+}: {
+    ControlId: string
+    proposalForm: UseFormReturn<FieldValues, undefined, undefined>
+}) => {
+    const nominees: INominee[] = proposalForm.getValues('RepeaterNominee') ?? []
+    const [openNomineeShare, setOpenNomineeShare] = useState<boolean>(false)
+    const validations = nominees.reduce(
+        (acc, nominee) => ({
+            ...acc,
+            [nominee.Txt_NomineeName]: yup.number().required().min(0).max(100),
+        }),
+        {} as Record<string, any>
+    )
+
+    const schema = yup
+        .object()
+        .shape(validations)
+        .test('sum', 'The sum of all fields must not exceed 100', (values) => {
+            const sum = Object.values(values).reduce(
+                (acc: number, value) => acc + Number(value),
+                0
+            )
+            return sum <= 100
+        })
+
+    const defaultValues = nominees.reduce(
+        (acc, nominee) => ({
+            ...acc,
+            [nominee.Txt_NomineeName]: nominee.Txt_SharePercentage,
+        }),
+        {} as Record<string, number>
+    )
+
+    const nomineeShareForm = useForm({
+        defaultValues,
+        resolver: yupResolver(schema),
+    })
+    const handleToggleNomineeShare = () => {
+        setOpenNomineeShare((prev) => !prev)
+        nomineeShareForm.reset()
+    }
+    console.log(
+        'nomineeform',
+        nomineeShareForm.watch(),
+        Object.values(nomineeShareForm.getValues())
+    )
+
+    const onSave = () => {
+        proposalForm.setValue(
+            'RepeaterNominee',
+            nominees.map((nominee) => ({
+                ...nominee,
+                Txt_SharePercentage: nomineeShareForm.getValues(
+                    nominee.Txt_NomineeName
+                ),
+            }))
+        )
+    }
+
+    if (!openNomineeShare)
+        return (
+            <IconButton onClick={handleToggleNomineeShare}>
+                <Tune />
+            </IconButton>
+        )
+
+    const totalSharePercentage = Object.values(
+        nomineeShareForm.getValues()
+    ).reduce((acc: number, share) => acc + Number(share), 0)
+
+    return (
+        <FormProvider {...nomineeShareForm}>
+            <Dialog
+                open={openNomineeShare}
+                fullWidth
+                maxWidth="xs"
+                onClose={handleToggleNomineeShare}
+            >
+                <DialogTitle>Edit Nominee Share</DialogTitle>
+                <DialogContent>
+                    <Box>
+                        {nominees.map((nominee) => {
+                            console.log({ nominee })
+                            return (
+                                <FormControl
+                                    key={nominee.Txt_NomineeName}
+                                    sx={{ marginY: 1, width: '100%' }}
+                                >
+                                    <FormLabel
+                                        sx={{ color: 'white', paddingY: 1 }}
+                                    >
+                                        {nominee.Txt_NomineeName}
+                                    </FormLabel>
+                                    <TextInput
+                                        name={nominee.Txt_NomineeName}
+                                        type="number"
+                                        variant="dark"
+                                        placeholder="Enter Share"
+                                        fullWidth
+                                        maxLength={3}
+                                    />
+                                </FormControl>
+                            )
+                        })}
+                    </Box>
+                    <Box
+                        display="flex"
+                        alignContent="center"
+                        alignItems="center"
+                    >
+                        <Box flexGrow={1}>Total</Box>
+                        <Box flexShrink={1} sx={{ textAlign: 'right' }}>
+                            <Box
+                                fontWeight="fontWeightBold"
+                                fontSize={20}
+                                alignItems="center"
+                                alignContent="center"
+                            >
+                                {`${totalSharePercentage}%`}
+                                <WarningAmberOutlined
+                                    sx={{ color: 'red', paddingTop: 1 }}
+                                />
+                            </Box>
+                            <Box fontSize={13}>Ensure total to be 100%</Box>
+                        </Box>
+                    </Box>
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        onClick={handleToggleNomineeShare}
+                        fullWidth
+                        variant="text"
+                    >
+                        Cancel
+                    </Button>
+                    <Button onClick={onSave} fullWidth>
+                        Save
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </FormProvider>
+    )
+}
+
+interface INominee {
+    Txt_NomineeName: string
+    Txt_SharePercentage: number
 }

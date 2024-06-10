@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -39,6 +39,7 @@ import {
 // PFProductFormValueList ??
 
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
+    const navigate = useNavigate()
     const [pForm, setPForm] = useState<IPForm[]>()
     const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
@@ -68,8 +69,6 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         resolver: yupResolver(getProposalFormSchema(pForm, hiddenGroups)),
         mode: 'all',
     })
-
-    // console.log('form values', form.getValues())
 
     const handleResetFormWithDefaultValues = ({
         initialData,
@@ -361,9 +360,36 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 }
             )
             console.log({ savedData: JSON.parse(proposaldata) })
+
+            if (activeStep === pages?.[pages.length - 1]?.StepGroupID) {
+                console.log('submit')
+                navigate('./review-proposal')
+            }
         },
-        [form, loggedInData?.userid, proposalId, saveForm, stepGroups?.length]
+        [
+            form,
+            loggedInData?.userid,
+            navigate,
+            pages,
+            proposalId,
+            saveForm,
+            stepGroups?.length,
+        ]
     )
+
+    const controlsInfoByControlId = useMemo(
+        () =>
+            initialData?.PFProductMappingFormData.reduce(
+                (acc, curr) => {
+                    acc[curr.ControlId] = curr
+                    return acc
+                },
+                {} as Record<string, IPForm>
+            ),
+        [initialData?.PFProductMappingFormData]
+    )
+
+    console.log({ activeStep, pages, groupAndRepeaterByPage, fieldsByParentId })
 
     const value = useMemo(
         () => ({
@@ -378,6 +404,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             handleBulkChangeAction,
             onPartialSaveForm,
             stepGroups,
+            controlsInfoByControlId,
         }),
         [
             isSaveFormLoading,
@@ -390,6 +417,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             handleBulkChangeAction,
             onPartialSaveForm,
             stepGroups,
+            controlsInfoByControlId,
         ]
     )
     return (

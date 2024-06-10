@@ -5,7 +5,11 @@ import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { IBIValuesByQuotaionId } from 'src/providers/lifeInsuranceQuotation/generateBI.type'
-import { TProposalFormSchema, queryValChangeRegex } from 'src/utilities'
+import {
+    TProposalFormSchema,
+    addMutationTracker,
+    queryValChangeRegex,
+} from 'src/utilities'
 import { FieldsWithRepeater } from '../constants'
 import { createPFormObjForQuery } from '../helpers'
 import {
@@ -95,9 +99,17 @@ export const useControlChange = ({
                 form.setError(ControlId, {})
             }
 
-            const { show, enable, required, val, options } = pFormObj
+            // const { show, enable, required, val, options } = pFormObj
+            const {
+                show: origShow,
+                enable,
+                required,
+                val: origVal,
+                options,
+            } = pFormObj
+            const show = addMutationTracker(origShow)
+            const val = addMutationTracker(origVal)
             const IsProposerSame = true
-            // isInit
             let result = false
             try {
                 if (query.includes('##')) {
@@ -222,6 +234,7 @@ export const useControlChange = ({
 
         // for single field change
         const handleControlChange = (ControlId: string) => {
+            console.log('control change', ControlId)
             const queryMasterList = pQueryConditionMasterObj?.[ControlId]
             if (!queryMasterList?.length) return
             const values = form.getValues()
@@ -399,12 +412,7 @@ export const useControlChange = ({
                 )
                 setPValueOptionsByControlId(updatedPValueByControlId)
             }
-            console.log(
-                { updatedFormData },
-                'setting form through bulk change',
-                pFormObj,
-                pFormParam
-            )
+            console.log({ updatedFormData }, 'setting form through bulk change')
             setPForm(updatedFormData)
         }
 

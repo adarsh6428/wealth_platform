@@ -84,7 +84,6 @@ import {
     LifeInsuranceV2Stepper,
     PaymentFailed,
     PaymentSuccess,
-    ReviewProposal,
 } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
@@ -104,6 +103,7 @@ import {
 } from './modules/mutualFunds'
 import { Proposal } from './modules/proposalForm'
 
+import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
 import {
     AddClientProvider,
@@ -128,6 +128,7 @@ import {
     UserLoginAuthProvider,
 } from './providers'
 import { AddAgentProvider } from './providers/addAgent'
+import { ProposalProvider } from './providers/proposal'
 
 Chart.register(Filler, annotationPlugin)
 
@@ -494,12 +495,30 @@ function App() {
                                                                 }
                                                             />
                                                             <Route
-                                                                path="/:customerId/proposal-form/:proposalId"
                                                                 element={
-                                                                    <Proposal />
+                                                                    <ProposalProvider />
                                                                 }
-                                                            />
+                                                            >
+                                                                <Route
+                                                                    path="/:customerId/proposal-form/:proposalId"
+                                                                    element={
+                                                                        <Proposal />
+                                                                    }
+                                                                />
+                                                                <Route
+                                                                    path="/:customerId/proposal-form/:proposalId/review-proposal"
+                                                                    element={
+                                                                        <ReviewProposal />
+                                                                    }
+                                                                />
+                                                            </Route>
                                                         </Route>
+                                                        <Route
+                                                            path="/:customerId/proposal-form/:proposalId/review-proposal"
+                                                            element={
+                                                                <ReviewProposal />
+                                                            }
+                                                        />
                                                     </Route>
                                                     <Route
                                                         element={

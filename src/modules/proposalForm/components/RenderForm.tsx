@@ -85,7 +85,6 @@ export const RenderForm = () => {
     const handleToggleExpand = (controlId: string, toggle?: boolean) => {
         setIsExpanded((p) => ({ ...p, [controlId]: toggle ?? !p[controlId] }))
     }
-    // console.log('currentStepGroupPages', currentStepGroupPages)
     return (
         <>
             <Stack p={2} flex={1}>
@@ -118,10 +117,6 @@ export const RenderForm = () => {
                             )}
                             {groupAndRepeaterByPage?.[page.ControlId]?.map(
                                 (group) => {
-                                    // console.log(
-                                    //     'groupAndRepeaterByPage',
-                                    //     groupAndRepeaterByPage?.[page.ControlId]
-                                    // )
                                     if (group.ControlType === 'Repeater') {
                                         return (
                                             <RepeaterCard

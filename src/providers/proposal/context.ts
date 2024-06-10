@@ -16,6 +16,7 @@ export interface IProposalContext {
     fieldsByParentId?: Record<string, ILocalPForm[]>
     pValueByControlId?: Record<string, ILocalPValue[]>
     pFormDefaultValues?: Record<string, string | number>
+    controlsInfoByControlId?: Record<string, IPForm>
     handleBulkChangeAction: ({
         fieldIds,
     }: BulkChangeActionProps) => Promise<void>

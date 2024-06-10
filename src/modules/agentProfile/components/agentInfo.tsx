@@ -25,7 +25,7 @@ import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { Header, PhoneInput, TextInput } from 'src/components'
 import { useAgentContext } from 'src/providers'
-import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
+import { documentName, emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
@@ -117,29 +117,6 @@ export function AgentInfo() {
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue)
-    }
-
-    interface DocumentNames {
-        PAN: string
-        ACS: string
-        Voter: string
-        APP: string
-        IGRP: string
-        IC: string
-        MT: string
-        other: string
-        [key: string]: string
-    }
-
-    const documentName: DocumentNames = {
-        PAN: 'PAN Card',
-        ACS: 'Aadhaar Card',
-        Voter: 'Voter ID Card',
-        APP: 'Profile Photo',
-        IGRP: 'IRDAI Agent Pre-Licensing Certificate',
-        IC: 'IC-38 Certification',
-        MT: 'Motor Insurance Agent Exam (MIAE)',
-        other: 'Other Certificate',
     }
 
     const AgentInfoForm = useForm({

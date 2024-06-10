@@ -20,7 +20,6 @@ import {
     tooltipClasses,
     useTheme,
 } from '@mui/material'
-import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
@@ -145,12 +144,12 @@ export const AgentProfilePerformanceTier = () => {
                                             {beltNameMap[apiBeltData]?.name}
                                         </Typography>
                                     </Stack>
-                                    <Typography
+                                    {/* <Typography
                                         variant="caption"
                                         sx={{ opacity: 0.5 }}
                                     >
                                         {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
-                                    </Typography>
+                                    </Typography> */}
                                 </Stack>
                                 <BeltStars
                                     color={beltNameMap[apiBeltData]?.color}

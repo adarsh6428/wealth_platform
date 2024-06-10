@@ -10,6 +10,7 @@ import {
 import { ChangeEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
+import { useMotorInsuranceContext } from 'src/providers'
 
 type FieldKeys =
     | 'make'
@@ -32,16 +33,16 @@ interface Fields {
 
 export const NewVehicleDetails = () => {
     const navigate = useNavigate()
+    const { vehicleData } = useMotorInsuranceContext()
     const [fields, setFields] = useState<Fields>({
-        make: 'Suzuki',
-        model: 'Tesla Model S',
-        fuelType: 'Petrol',
+        make: vehicleData.make ?? '',
+        model: vehicleData.model ?? '',
+        fuelType: vehicleData.fueltype ?? '',
         variant: 'XLA',
-        registration: 'MH-01 Mumbai',
+        registration: `${vehicleData.rtocode} ${vehicleData.rtoname}` ?? '',
         previousPolicyStatus: 'Not Expired',
         claimsInPreviousPolicy: 'No',
     })
-
     // State to manage which field is being edited
     const [editingField, setEditingField] = useState<FieldKeys | null>(null)
 

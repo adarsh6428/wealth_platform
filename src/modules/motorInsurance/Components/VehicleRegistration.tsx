@@ -17,7 +17,8 @@ import { useVehicle } from '../hooks'
 
 export const VehicleRegistration = () => {
     const navigate = useNavigate()
-    const { insuranceType, vehicleData } = useMotorInsuranceContext()
+    const { insuranceType, vehicleData, setVehicleData } =
+        useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
     const { rtoMasterList } = useVehicle()
@@ -83,7 +84,22 @@ export const VehicleRegistration = () => {
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Nearby RTOs</Typography>
                     {filteredRTOData?.map((ele) => (
-                        <Card key={ele.rtoid}>
+                        <Card
+                            key={ele.rtoid}
+                            onClick={() =>
+                                setVehicleData((prev) => ({
+                                    ...prev,
+                                    rtoname: ele.rtoname,
+                                    rtocode: ele.rtocode,
+                                }))
+                            }
+                            sx={{
+                                border:
+                                    ele.rtoname === vehicleData.rtoname
+                                        ? `1px solid ${theme.palette.info.light}`
+                                        : 'none',
+                            }}
+                        >
                             <Stack flexDirection="row" gap={2} p={2.5}>
                                 <Typography variant="h5">
                                     {ele.rtocode} {ele.rtoname}

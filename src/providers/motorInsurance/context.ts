@@ -10,12 +10,16 @@ export interface IMotorInsuranceContext {
         make: Nullable<string>
         model: Nullable<string>
         fueltype: Nullable<string>
+        rtoname: Nullable<string>
+        rtocode: Nullable<string>
     }
     setVehicleData: React.Dispatch<
         SetStateAction<{
             make: Nullable<string>
             model: Nullable<string>
             fueltype: Nullable<string>
+            rtoname: Nullable<string>
+            rtocode: Nullable<string>
         }>
     >
 }
@@ -25,7 +29,13 @@ const initialMotorContext: IMotorInsuranceContext = {
     setInsuranceType: () => {},
     addOnsFeature: [],
     handleCheckboxChange: () => {},
-    vehicleData: { make: null, model: null, fueltype: null },
+    vehicleData: {
+        make: null,
+        model: null,
+        fueltype: null,
+        rtoname: null,
+        rtocode: null,
+    },
     setVehicleData: () => {},
 }
 

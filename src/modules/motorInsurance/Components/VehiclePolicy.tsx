@@ -48,8 +48,8 @@ export const VehiclePolicy = () => {
     const onSubmit = (data: Data) => {
         setVehicleData((prev) => ({
             ...prev,
-            previousClaims: data.previousClaims ?? '',
-            previousPolicyExpired:
+            previousPolicyStatus: data.previousClaims ?? '',
+            claimsInPreviousPolicy:
                 data.previousPolicyExpired === 'no' ? 'Not Expired' : 'Expired',
         }))
         console.log(data)

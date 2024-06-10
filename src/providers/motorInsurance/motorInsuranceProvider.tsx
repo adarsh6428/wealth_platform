@@ -13,12 +13,16 @@ export const MotorInsuranceProvider: React.FC = () => {
         fueltype: Nullable<string>
         rtoname: Nullable<string>
         rtocode: Nullable<string>
+        previousPolicyStatus: Nullable<string>
+        claimsInPreviousPolicy: Nullable<string>
     }>({
         make: null,
         model: null,
         fueltype: null,
         rtoname: null,
         rtocode: null,
+        previousPolicyStatus: null,
+        claimsInPreviousPolicy: null,
     })
 
     const handleCheckboxChange = useCallback(

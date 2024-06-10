@@ -16,7 +16,7 @@ type FieldKeys =
     | 'make'
     | 'model'
     | 'fuelType'
-    | 'variant'
+    // | 'variant'
     | 'registration'
     | 'previousPolicyStatus'
     | 'claimsInPreviousPolicy'
@@ -25,7 +25,7 @@ interface Fields {
     make: string
     model: string
     fuelType: string
-    variant: string
+    // variant: string
     registration: string
     previousPolicyStatus: string
     claimsInPreviousPolicy: string
@@ -38,10 +38,13 @@ export const NewVehicleDetails = () => {
         make: vehicleData.make ?? '',
         model: vehicleData.model ?? '',
         fuelType: vehicleData.fueltype ?? '',
-        variant: 'XLA',
-        registration: `${vehicleData.rtocode} ${vehicleData.rtoname}` ?? '',
-        previousPolicyStatus: 'Not Expired',
-        claimsInPreviousPolicy: 'No',
+        // variant: 'XLA',
+        registration:
+            vehicleData.rtocode && vehicleData.rtoname
+                ? `${vehicleData.rtocode} ${vehicleData.rtoname}`
+                : '',
+        previousPolicyStatus: vehicleData.previousPolicyStatus ?? '',
+        claimsInPreviousPolicy: vehicleData.claimsInPreviousPolicy ?? '',
     })
     // State to manage which field is being edited
     const [editingField, setEditingField] = useState<FieldKeys | null>(null)

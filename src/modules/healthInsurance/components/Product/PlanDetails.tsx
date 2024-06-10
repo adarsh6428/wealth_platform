@@ -16,6 +16,7 @@ import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useCustomerContext, useHealthContext } from 'src/providers'
 import { CoverageList } from '.'
+import { brochureMapping } from '../../health.constants'
 import { HealthHeader } from '../Common'
 import { CashlessHospital } from './CashlessHospitals'
 import { TopFeatures } from './Features'
@@ -187,10 +188,9 @@ export const HealthPlanDetails = () => {
                     />
                     <IconButton
                         className="action-buttons"
-                        // TODO: integrate the brochure
-                        // component="a"
-                        // href={`/assets/HealthBrochure/${brochureMapping[selectedProductData?.productID.toString ?? '10001']}.pdf`}
-                        // download
+                        component="a"
+                        href={`/assets/HealthBrochure/${brochureMapping[(selectedProductData?.productID?.toString() as keyof typeof brochureMapping) ?? '10001']}.pdf`}
+                        download
                     >
                         <FileDownloadOutlined />
                     </IconButton>

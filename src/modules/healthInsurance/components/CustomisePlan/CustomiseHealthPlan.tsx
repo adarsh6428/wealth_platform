@@ -29,6 +29,8 @@ export const CustomiseHealthPlan = () => {
         addOnsData,
     } = useCustomiseHealth()
 
+    // TODO integrate the fields
+
     return (
         <HealthCashlessHospitalStyle>
             <HealthHeader customTitle="Customise Plan" />
@@ -139,6 +141,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
     '.price-text': {
         fontSize: '11px',
         fontWeight: '700',
+        lineHeight: '16px',
         padding: theme.spacing(0.5),
         background: theme.palette.common.greenWarm,
         borderRadius: theme.spacing(0.5),

@@ -14,7 +14,12 @@ import {
 export const Addons = ({
     addOnsList,
 }: {
-    addOnsList: string[] | undefined
+    addOnsList:
+        | {
+              key: string
+              value: string
+          }[]
+        | undefined
 }) => {
     const theme = useTheme()
     return (
@@ -32,8 +37,8 @@ export const Addons = ({
                     <Stack className="button-grid">
                         {addOnsList?.map((item, index) => (
                             <Chip
-                                label={item}
-                                key={item}
+                                label={item.key}
+                                key={item.key}
                                 sx={{
                                     backgroundColor:
                                         index % 2 === 0
@@ -46,93 +51,54 @@ export const Addons = ({
 
                     <Divider />
 
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': {
-                                        color: 'common.white',
-                                    },
-                                }}
-                                label=""
-                            />
-                            <Typography className="price-text">
-                                +995 / Y
-                            </Typography>
-                        </Stack>
+                    <Stack gap={2}>
+                        {addOnsList?.map((addOns, index) => (
+                            <Box key={addOns.key}>
+                                <Stack
+                                    className="card-checkbox-grid"
+                                    alignItems="flex-start"
+                                >
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                color="secondary"
+                                                id={`addons-${addOns.key.replace(/\s+/g, '')}`}
+                                            />
+                                        }
+                                        label={undefined}
+                                    />
+                                    <Typography
+                                        variant="body2"
+                                        className="price-text"
+                                    >
+                                        {/* // TODO: Fix the calculated text */}
+                                        TO BE CALCULATED
+                                    </Typography>
+                                </Stack>
+                                <label
+                                    htmlFor={`addons-${addOns.key.replace(/\s+/g, '')}`}
+                                >
+                                    <Typography
+                                        variant="body1"
+                                        fontWeight={700}
+                                    >
+                                        {addOns.key}
+                                    </Typography>
+                                    <Typography
+                                        variant="body2"
+                                        fontWeight={400}
+                                        mt={0.5}
+                                    >
+                                        {addOns.value}
+                                    </Typography>
+                                </label>
 
-                        {/* // TODO: Use proper img for health Product */}
-                        <Box
-                            component="img"
-                            src="https://picsum.photos/100/50"
-                            sx={{
-                                marginTop: '8px',
-                                borderRadius: 1,
-                            }}
-                        />
-
-                        <Typography fontWeight={700} sx={{ marginTop: '20px' }}>
-                            Supra Super Topup (I)
-                        </Typography>
-                        <Typography variant="body2" sx={{ marginTop: '5px' }}>
-                            Get an additional 100% of base sum-insured on same
-                            claim, in single hospitalisation after exhaustion of
-                            base sum insured
-                        </Typography>
-                    </Box>
-
-                    <Divider />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': {
-                                        color: 'common.white',
-                                    },
-                                }}
-                                label=""
-                            />
-                            <Typography className="price-text">
-                                +995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography variant="h6">Health Recharge</Typography>
-                        <Typography variant="body2" sx={{ marginTop: '5px' }}>
-                            Get an additional 100% of base sum-insured on same
-                            claim, in single hospitalisation after exhaustion of
-                            base sum insured
-                        </Typography>
-                    </Box>
-
-                    <Divider />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': {
-                                        color: 'common.white',
-                                    },
-                                }}
-                                label=""
-                            />
-                            <Typography className="price-text">
-                                +995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography variant="body1" fontWeight={700}>
-                            Super Mediclaim - Cancer Indemnity
-                        </Typography>
-                        <Typography variant="body2" sx={{ marginTop: '5px' }}>
-                            Get health checkup and vaccination cover
-                        </Typography>
-                    </Box>
+                                {index !== addOnsList.length - 1 ? (
+                                    <Divider sx={{ mt: 2 }} />
+                                ) : null}
+                            </Box>
+                        ))}
+                    </Stack>
                 </Stack>
             </Card>
         </AddonsStyle>

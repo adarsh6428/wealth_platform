@@ -1,7 +1,7 @@
 import { Card, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react/jsx-runtime'
-import { DateInput, DropDown, TextInput } from 'src/components'
 import { IPolicyKeyword } from 'src/utilities'
+import { DrawInput } from './DrawInput'
 
 export const CustomInputs = ({
     filteredInputFields,
@@ -9,7 +9,6 @@ export const CustomInputs = ({
     filteredInputFields: IPolicyKeyword[] | undefined
 }) => {
     const fields = filteredInputFields
-    // const { register } = useFormContext()
 
     return (
         <Card className="customise-plan-card">
@@ -20,53 +19,21 @@ export const CustomInputs = ({
             <Stack gap={2}>
                 {fields?.map((field) => (
                     <Fragment key={field.Keyword}>
-                        {field.ControlType === 'Dropdown' && (
-                            <DropDown
-                                variant="dark"
-                                options={field.KeywordValues.map((option) => ({
-                                    label: option.TextField,
-                                    value: option.ValueField,
-                                }))}
-                                placeholder={field.FieldCaption}
-                                // field.IsMandatory is not used
-                                //   {...register(field.Keyword, {
-                                //       required: {
-                                //           value: field.IsMandatory,
-                                //           message: `${field.FieldCaption} is required`,
-                                //       },
-                                //   })}
-                                name={field.Keyword}
-                                label={field.FieldCaption}
-                            />
-                        )}
-
-                        {field.ControlType === 'Number' && (
-                            <TextInput
-                                name={field.Keyword}
-                                type="number"
-                                variant="dark"
-                                label={field.FieldCaption}
-                                placeholder={field.FieldCaption}
-                            />
-                        )}
-
-                        {field.ControlType === 'DOB' && (
-                            <DateInput
-                                name={field.Keyword}
-                                variant="dark"
-                                label={field.FieldCaption}
-                                placeholder={field.FieldCaption}
-                            />
-                        )}
-
-                        {field.ControlType === 'Text' && (
-                            <TextInput
-                                name={field.Keyword}
-                                variant="dark"
-                                label={field.FieldCaption}
-                                placeholder={field.FieldCaption}
-                            />
-                        )}
+                        <DrawInput
+                            type={
+                                field.ControlType as
+                                    | 'Dropdown'
+                                    | 'Number'
+                                    | 'DOB'
+                                    | 'Text'
+                            }
+                            label={field.FieldCaption}
+                            options={field.KeywordValues.map((option) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            }))}
+                            fieldName={field.Keyword}
+                        />
                     </Fragment>
                 ))}
             </Stack>

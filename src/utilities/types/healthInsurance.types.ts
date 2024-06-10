@@ -3,8 +3,14 @@ export interface IProductSuggestionsData {
     productID: number
     productName: string
     companyName: string
-    addOns: string[]
-    riders: string[]
+    addOns: {
+        key: string
+        value: string
+    }[]
+    riders: {
+        key: string
+        value: string
+    }[]
     optionalPackage: string[]
     productFeatures: string | null
     features: string[]
@@ -197,7 +203,7 @@ export interface IPolicyKeyword {
     ConditionJS: string
     FieldCaption: string
     CategoryId: string
-    ControlType: string | null
+    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | null
     ColWidth: number | null
     ParentControl: string | null
     Dependencies: string

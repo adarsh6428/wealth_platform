@@ -67,6 +67,8 @@ export const useVehicle = () => {
         useState<Nullable<IRTOMaster[]>>(null)
     const [searchParams] = useSearchParams()
 
+    const [productMasterList, setProductMasterList] = useState(null)
+
     const getMakeMasterData = useQuery(
         ['getMakeMaster'],
         () =>
@@ -112,9 +114,24 @@ export const useVehicle = () => {
         }
     )
 
+    const getProductMaster = useQuery(
+        ['getProductMaster'],
+        () =>
+            authAxios.get(
+                getApiUrl('getProductMaster', {
+                    vehicleTypeId: '1',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setProductMasterList(res.data.response)
+            },
+        }
+    )
     return {
         makeVehicleList,
         vehicleMasterList,
         rtoMasterList,
+        productMasterList,
     }
 }

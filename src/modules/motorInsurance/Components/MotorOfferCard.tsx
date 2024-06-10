@@ -2,6 +2,7 @@ import { ExpandMoreOutlined } from '@mui/icons-material'
 import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { useVehicle } from '../hooks'
 
 interface IOfferMotor {
     id: number
@@ -20,6 +21,8 @@ interface IOfferMotor {
 export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
+    const { productMasterList } = useVehicle()
+    console.log(productMasterList, '---------------->')
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>

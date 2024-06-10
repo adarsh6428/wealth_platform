@@ -1,5 +1,6 @@
 import { Close } from '@mui/icons-material'
 import {
+    Button,
     Checkbox,
     Chip,
     Dialog,
@@ -11,7 +12,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction } from 'react'
-import { DarkPaper } from 'src/components'
+import { ButtonContainer, DarkPaper } from 'src/components'
 import { useMotorInsuranceContext } from 'src/providers'
 import { addOnsList } from '../motorInsurance.constant'
 
@@ -24,6 +25,7 @@ export const AddOnsDialog = ({
 }) => {
     const theme = useTheme()
     const { addOnsFeature, handleCheckboxChange } = useMotorInsuranceContext()
+    // console.log(addOnsFeature, '=============>')
     return (
         <Dialog
             open={open}
@@ -113,6 +115,25 @@ export const AddOnsDialog = ({
                                 }
                             />
                         </Stack>
+
+                        <ButtonContainer
+                            sx={{
+                                position: 'fixed',
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                // backgroundColor: 'primary.dark',
+                            }}
+                        >
+                            <Button
+                                variant="contained"
+                                // href={`/${customerId}/motor-insurance/vehicle-variant`}
+                                // href={`/${customerId}/motor-insurance/vehicle-registration`}
+                                fullWidth
+                            >
+                                APPLY ADD-ONS
+                            </Button>
+                        </ButtonContainer>
                     </>
                 ))}
             </Stack>

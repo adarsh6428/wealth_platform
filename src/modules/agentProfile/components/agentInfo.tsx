@@ -27,7 +27,6 @@ import { Header, PhoneInput, TextInput } from 'src/components'
 import { useAgentContext } from 'src/providers'
 import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { stateMasters } from 'src/utilities/masters'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
 interface TabPanelProps {
@@ -217,11 +216,7 @@ export function AgentInfo() {
     if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
             .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
-            .map(([key, value]) =>
-                key === 'statename'
-                    ? stateMasters.find((item) => item.value === value)?.label
-                    : value
-            )
+            .map(([key, value]) => value)
             .join(', ')
     } else {
         fullAddress = 'Not Available'

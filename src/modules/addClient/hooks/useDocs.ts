@@ -88,7 +88,7 @@ export const useDocs = () => {
                             ),
                             type: value.type,
                             subtype: value.subtypevalue,
-                            label: '',
+                            label: file.name,
                             isOcrchecked: true,
                             contentyype: base64File.substring(
                                 base64File.indexOf('data:') + 5,

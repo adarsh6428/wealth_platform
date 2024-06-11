@@ -31,7 +31,6 @@ import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { calculateAge, convertTimestamp } from 'src/utilities'
-import { stateMasters } from 'src/utilities/masters'
 import {
     ProfileBankDetails,
     ProfileCertificates,
@@ -72,11 +71,7 @@ export const AgentProfile = () => {
     if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
             .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
-            .map(([key, value]) =>
-                key === 'statename'
-                    ? stateMasters.find((item) => item.value === value)?.label
-                    : value
-            )
+            .map(([key, value]) => value)
             .join(', ')
     } else {
         fullAddress = 'Not Available'

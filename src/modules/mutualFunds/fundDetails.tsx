@@ -311,7 +311,9 @@ export function FundDetails() {
                                     Rating
                                 </Typography>
                                 <Typography variant="h6">
-                                    {fundDetailsToDisplay?.rating} Star
+                                    {fundDetailsToDisplay.rating !== '-'
+                                        ? `${fundDetailsToDisplay?.rating} Star`
+                                        : 'Not rated'}
                                 </Typography>
                             </Stack>
                         </Stack>

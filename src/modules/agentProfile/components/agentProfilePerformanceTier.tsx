@@ -20,7 +20,6 @@ import {
     tooltipClasses,
     useTheme,
 } from '@mui/material'
-import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
@@ -31,6 +30,7 @@ import {
     dataForParams,
     performanceDataTierBenefits,
     performanceMarks,
+    performanceMarksPercentage,
 } from '../hooks/PerformanceData.constant'
 
 export const AgentProfilePerformanceTier = () => {
@@ -144,12 +144,12 @@ export const AgentProfilePerformanceTier = () => {
                                             {beltNameMap[apiBeltData]?.name}
                                         </Typography>
                                     </Stack>
-                                    <Typography
+                                    {/* <Typography
                                         variant="caption"
                                         sx={{ opacity: 0.5 }}
                                     >
                                         {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
-                                    </Typography>
+                                    </Typography> */}
                                 </Stack>
                                 <BeltStars
                                     color={beltNameMap[apiBeltData]?.color}
@@ -161,14 +161,35 @@ export const AgentProfilePerformanceTier = () => {
                             />
                         </Stack>
                     </Stack>
-                    <Box sx={{ px: 2, pt: 2 }}>
-                        <Slider
-                            value={parseFloat(
-                                profilePerformanceRes?.userPerformanceDetails
-                                    .performanceValue ?? ''
-                            )}
-                            marks={performanceMarks}
-                        />
+                    <Box sx={{ px: 2, pt: 2.5 }}>
+                        <Box position="relative">
+                            <Box width="100%" height={20}>
+                                {performanceMarksPercentage.map((mark) => (
+                                    <Typography
+                                        key={mark.value}
+                                        variant="body2"
+                                        sx={{
+                                            position: 'absolute',
+                                            transform: 'translateX(-50%)',
+                                            left: `${mark.label}`,
+                                        }}
+                                    >
+                                        {mark.label}
+                                    </Typography>
+                                ))}
+                            </Box>
+
+                            <Slider
+                                value={parseFloat(
+                                    profilePerformanceRes
+                                        ?.userPerformanceDetails
+                                        .performanceValue ?? ''
+                                )}
+                                marks={performanceMarks}
+                                aria-labelledby="discrete-slider"
+                                valueLabelDisplay="auto"
+                            />
+                        </Box>
                     </Box>
                     <Stack className="content-between">
                         <Typography variant="h5">

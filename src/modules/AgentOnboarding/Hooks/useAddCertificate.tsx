@@ -246,7 +246,7 @@ export const useAddCertificates = () => {
             )
 
             const updatedFilesData = filteredPrevFilesData.map((fileData) => {
-                const matchingUserDoc = AgentData?.userDocs.find(
+                const matchingUserDoc = AgentData?.userDocs?.find(
                     (userDoc) => userDoc.shortname === fileData.subtype
                 )
 

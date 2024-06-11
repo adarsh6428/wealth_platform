@@ -31,6 +31,7 @@ import { PerformanceProgress } from 'src/components'
 import {
     IAgentDrawerProps,
     IAgentStatusColors,
+    documentName,
     maskPhoneNumber,
 } from 'src/utilities'
 import { AgentQuestionAnswers, chipStatusColors } from '.'
@@ -141,7 +142,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             }}
                                         />
                                         <Typography variant="body2">
-                                            {docs.docName}
+                                            {documentName[docs.shortname]}
                                         </Typography>
                                         <IconButton
                                             sx={{
@@ -181,7 +182,11 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                         variant="body2"
                                                         key={doc.userDocId}
                                                     >
-                                                        {doc.docName}
+                                                        {
+                                                            documentName[
+                                                                doc.shortname
+                                                            ]
+                                                        }
                                                     </Typography>
                                                 )
                                         )}

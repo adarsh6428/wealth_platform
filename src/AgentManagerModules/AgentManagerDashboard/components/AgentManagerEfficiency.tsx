@@ -44,7 +44,7 @@ export const AgentManagerEfficiency = () => {
                         options={[
                             DefaultAgentOption,
                             {
-                                label: `${agentData?.firstName} ${agentData?.lastName} (You)`,
+                                label: `${agentData?.firstName} ${agentData?.lastName} (Self)`,
                                 value: agentData?.userId,
                             },
                             ...allUserOption,

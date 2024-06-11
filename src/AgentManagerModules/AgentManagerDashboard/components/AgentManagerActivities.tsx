@@ -75,11 +75,15 @@ export const AgentManagerActivities = () => {
                     >
                         <Stack>
                             {todoActivities?.length === 0 ? (
+                                //  && pendingActivities?.length === 0
                                 <Typography variant="h5" alignSelf="center">
                                     No Activities Found
                                 </Typography>
                             ) : (
                                 <Stack>
+                                    <Typography variant="h4" mb={1}>
+                                        Todo Activities
+                                    </Typography>
                                     {todoActivities?.map((activity, index) => (
                                         <Fragment
                                             key={
@@ -139,6 +143,72 @@ export const AgentManagerActivities = () => {
                                             </Stack>
                                         </Fragment>
                                     ))}
+                                    {/* <Typography variant="h4" mb={1}>
+                                        Pending Activities
+                                    </Typography>
+                                    {pendingActivities?.map(
+                                        (activity, index) => (
+                                            <Fragment
+                                                key={
+                                                    activity.activityName +
+                                                    activity.id
+                                                }
+                                            >
+                                                {index !== 0 && (
+                                                    <Divider
+                                                        sx={{
+                                                            margin: '16px 0',
+                                                        }}
+                                                    />
+                                                )}
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                >
+                                                    <Divider
+                                                        sx={{
+                                                            border: '2px solid',
+                                                            borderRadius: 2,
+                                                            mr: 2,
+                                                            borderColor:
+                                                                getActivityPriorityColor(
+                                                                    EActivityPriority[
+                                                                        activity.activityName as keyof typeof EActivityPriority
+                                                                    ]
+                                                                ),
+                                                        }}
+                                                    />
+                                                    <Stack
+                                                        width="100%"
+                                                        direction="row"
+                                                        justifyContent="space-between"
+                                                        alignItems="center"
+                                                    >
+                                                        <Stack>
+                                                            <Typography variant="overline">
+                                                                {
+                                                                    activity.taskHeading
+                                                                }
+                                                            </Typography>
+                                                            <Typography variant="body2">
+                                                                {
+                                                                    activity.taskSubHeading
+                                                                }
+                                                            </Typography>
+                                                        </Stack>
+                                                        <IconButton
+                                                            sx={{
+                                                                backgroundColor:
+                                                                    'common.darkBlue',
+                                                            }}
+                                                        >
+                                                            <CurrencyRupeeOutlined />
+                                                        </IconButton>
+                                                    </Stack>
+                                                </Stack>
+                                            </Fragment>
+                                        )
+                                    )} */}
                                 </Stack>
                             )}
                         </Stack>

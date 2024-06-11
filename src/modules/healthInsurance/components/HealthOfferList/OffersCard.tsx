@@ -10,12 +10,14 @@ import {
     styled,
 } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useHealthContext } from 'src/providers'
 import {
     IFeatureList,
     IFinalPremium,
     IProductSuggestionsData,
     Nullable,
 } from 'src/utilities'
+import { useHealthApiValues } from '../../hooks'
 
 export const OffersCard = ({
     data,
@@ -30,11 +32,48 @@ export const OffersCard = ({
 }) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
+    const { apiHealthData } = useHealthContext()
+    const updateHealthObject = useHealthApiValues()
     const maxItems = 4
     const limitedFeatures = data.features.slice(0, maxItems)
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     // console.log(premiumData)
+
+    const handleProductSelection = () => {
+        // setSelectedProductData(data)
+
+        const keysToHold = [
+            '@COVERAGETYPE',
+            '@PINCODE',
+            '@IS_INDIAN_NATIONAL',
+            '@PR_SA',
+            '@INSURANCETYPE',
+            // '@PED',
+            '@ZONE', // TODO: Zone is required
+        ]
+        const filteredPolicyDetails = apiHealthData?.PolicyDetails.filter(
+            (item) => keysToHold.includes(item.key)
+        )
+
+        const updatedPolicyDetails = [
+            ...(filteredPolicyDetails ?? []),
+            { key: '@PR_ID', value: data.productID.toString() },
+            { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
+            { key: '@IS_ALLTERM', value: 'Y' },
+            { key: '@PR_VARIANT', value: 'ACTIVE' },
+            { key: '@INPUT_MODE', value: '5' },
+        ]
+
+        updateHealthObject('PolicyDetails', updatedPolicyDetails)
+
+        console.log(updatedPolicyDetails)
+        console.log(apiHealthData)
+
+        // navigate(
+        //     `/${customerId}/health-insurance/health-plan-details?suggestionCode=${data.suggestionCode}`
+        // )
+    }
 
     return (
         <OffersCardStyles key={data.productID}>
@@ -84,22 +123,20 @@ export const OffersCard = ({
             <Stack
                 className="card-buttons-container"
                 onClick={() => {
-                    setSelectedProductData(data)
-                    navigate(
-                        `/${customerId}/health-insurance/health-plan-details?suggestionCode=${data.suggestionCode}`
-                    )
+                    handleProductSelection()
                 }}
             >
                 <Button className="sum-assured-btn">
                     {`Sum Assured - ₹${parseInt(data.sumAssured, 10).toLocaleString('en-IN')}`}
                 </Button>
                 <Button variant="outlined" className="premium-info-btn">
-                    <Stack className="text-cont">
+                    {/* <Stack className="text-cont">
+                        console.log(premiumData)
                         <Typography variant="body2" fontWeight={700}>
-                            {/*
+                            
                              //  TODO: Confirm BASE_PREM correctness
-                             */}
-                            {`₹${premiumData[0].BASE_PREM.toLocaleString()} / M`}
+                             
+                            {`₹${premiumData[0]?.BASE_PREM.toLocaleString()} / M`}
                         </Typography>
                         <Typography
                             variant="body2"
@@ -107,9 +144,9 @@ export const OffersCard = ({
                                 fontSize: 11,
                             }}
                         >
-                            {`₹${(premiumData[0].BASE_PREM * 12).toLocaleString()} / Y`}
+                            {`₹${((premiumData[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
                         </Typography>
-                    </Stack>
+                    </Stack> */}
                 </Button>
             </Stack>
         </OffersCardStyles>

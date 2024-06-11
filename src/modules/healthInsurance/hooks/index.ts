@@ -1,5 +1,6 @@
 export * from './CustomiseHealth'
 export * from './useCashlessHospital'
+export * from './useCoverageOtherDetails'
 export * from './useFilterOfferList'
 export * from './useHealthData'
 export * from './useInsureGroup'

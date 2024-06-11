@@ -72,6 +72,10 @@ export const useHealthInitialApiObject = () => {
                     key: '@FREEZEDATE',
                     value: '25-07-2023',
                 },
+                // {
+                //     key: '@PINCODE',
+                //     value: '400001',
+                // },
                 {
                     key: '@INSURANCETYPE',
                     value: 'ACC',

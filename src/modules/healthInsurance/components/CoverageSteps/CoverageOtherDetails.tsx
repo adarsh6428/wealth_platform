@@ -10,108 +10,24 @@ import {
     styled,
 } from '@mui/material'
 import { subYears } from 'date-fns'
-import { useMemo } from 'react'
-import { useFormContext } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
 import {
     AutoCompleteInput,
     DateInput,
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { useClientFamily } from 'src/modules/clientProfile'
-import {
-    IHealthApiSetObjectState,
-    useCustomerContext,
-    useHealthContext,
-} from 'src/providers'
 import { diseases } from '../../health.constants'
-import { useHealthApiValues } from '../../hooks'
+import { useCoverageOtherDetails } from '../../hooks'
 
 export const HealthInsuranceOtherDetails = () => {
-    const navigate = useNavigate()
-    const { customerId, insuranceType } = useParams()
-
-    const form = useFormContext()
-    const formDiseaesStatus = form.watch('insuredMembersDiseases')
-
-    const { familyDetails } = useClientFamily()
-    const { apiHealthData } = useHealthContext()
-    const { customerData } = useCustomerContext()
-    const updateHealthObject = useHealthApiValues()
-
-    const handleDiseasesSelect = (value: string) => {
-        const currentObj = formDiseaesStatus?.find(
-            (item: { diseaseName: string }) => item.diseaseName === value
-        )
-        if (currentObj) {
-            form.setValue(
-                'insuredMembersDiseases',
-                formDiseaesStatus?.filter(
-                    (item: { diseaseName: string }) =>
-                        item.diseaseName !== value
-                )
-            )
-        } else {
-            form.setValue('insuredMembersDiseases', [
-                ...(formDiseaesStatus ?? []),
-                {
-                    diseaseName: value,
-                    diseaseStartMonth: null,
-                    dieasesPrescriptionDetails: '',
-                },
-            ])
-        }
-    }
-
-    // const [searchParams, setSearchParams] = useSearchParams()
-
-    const handleHealthFormSubmit = () => {
-        form.handleSubmit((values) => {
-            // TODO: maybe have to handle data in future, so save in provider or URL
-            // Update the Coverage Type on health obj
-            const updatedValueCoverage = values.coverType
-            let updatedPolicyDetails = apiHealthData?.PolicyDetails.map(
-                (entry) =>
-                    entry.key === '@COVERAGETYPE'
-                        ? { ...entry, value: updatedValueCoverage }
-                        : entry
-            )
-
-            const isHavingDiseases = values.insuredMembersDiseases.find(
-                (item: { diseaseName: string }) =>
-                    item.diseaseName === 'None of Above'
-            )
-                ? 'N'
-                : 'Y'
-            updatedPolicyDetails = apiHealthData?.PolicyDetails.map((entry) =>
-                entry.key === '@PED'
-                    ? { ...entry, value: isHavingDiseases }
-                    : entry
-            ) as IHealthApiSetObjectState['PolicyDetails']
-            updateHealthObject('PolicyDetails', updatedPolicyDetails)
-            console.log(values)
-
-            // setSearchParams()
-            navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)
-        })()
-    }
-
-    const proposerInsuredOptions = useMemo(
-        () => [
-            {
-                label: `${customerData?.firstName} (Self)`,
-                value: customerData?.customerId ?? '',
-            },
-            ...familyDetails.flatMap((memberType) =>
-                memberType.value.map((memberInfo) => ({
-                    label: memberInfo.name,
-                    value: memberInfo.customerId,
-                }))
-            ),
-        ],
-        [customerData?.customerId, customerData?.firstName, familyDetails]
-    )
+    const {
+        form,
+        apiHealthData,
+        formDiseaesStatus,
+        handleDiseasesSelect,
+        proposerInsuredOptions,
+        handleHealthFormSubmit,
+    } = useCoverageOtherDetails()
 
     return (
         <HealthOtherDetailsStyle>

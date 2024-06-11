@@ -1,5 +1,15 @@
-import { ArrowBack, MoreVert } from '@mui/icons-material'
-import { Container, List, Stack, Typography, useTheme } from '@mui/material'
+import { ArrowBack, Edit, ExpandMore, MoreVert } from '@mui/icons-material'
+import {
+    Button,
+    Card,
+    Collapse,
+    Container,
+    IconButton,
+    List,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
 import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
@@ -7,7 +17,10 @@ import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
 import { useCountryContext, useCustomerContext } from 'src/providers'
+import { ControlTypeEnum } from 'src/providers/proposal/types'
 import { useReviewProposalForm } from '../hooks'
+import { GenericProposalField } from './GenericProposalField'
+import { RepeaterCard } from './RepeaterCard'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -48,13 +61,14 @@ function a11yProps(index: number) {
 
 export function ReviewProposal() {
     const {
-        currentStepGroupPages,
         handleAccordionChange,
         tabValue,
         handleTabChange,
         groupAndRepeaterByPage,
         fieldsByParentId,
-        proposalForm,
+        expandedControlIds,
+        pages,
+        redirectToGroup,
     } = useReviewProposalForm()
 
     const { symbol } = useCountryContext()
@@ -129,7 +143,7 @@ export function ReviewProposal() {
                     <CustomTabPanel value={tabValue} index={0}>
                         <List>
                             <Stack p={2} flex={1}>
-                                {currentStepGroupPages?.map((page, index) => {
+                                {pages?.map((page) => {
                                     const title = page.StepGroupName
                                     if (page.VisibleCondition === 0) return null
                                     return (
@@ -138,74 +152,140 @@ export function ReviewProposal() {
                                             mb={2}
                                             key={page.ControlId}
                                         >
-                                            {index === 0 && (
-                                                <>
-                                                    <Typography
-                                                        mt={1}
-                                                        fontSize={18}
-                                                        variant="h6"
-                                                    >
-                                                        {title}
-                                                    </Typography>
-                                                    <Typography
-                                                        sx={{
-                                                            display:
-                                                                '-webkit-box',
-                                                            '-webkit-box-orient':
-                                                                'vertical',
-                                                            '-webkit-line-clamp':
-                                                                '2',
-                                                            overflow: 'hidden',
-                                                        }}
-                                                        variant="caption"
-                                                    >
-                                                        {page.MainDescription}
-                                                    </Typography>
-                                                </>
-                                            )}
+                                            <Typography
+                                                mt={1}
+                                                fontSize={18}
+                                                variant="h6"
+                                            >
+                                                {title}
+                                            </Typography>
                                             {groupAndRepeaterByPage?.[
                                                 page.ControlId
                                             ]?.map((group) => {
+                                                if (
+                                                    group.VisibleCondition === 0
+                                                ) {
+                                                    return null
+                                                }
+
+                                                const isExpanded =
+                                                    expandedControlIds.includes(
+                                                        group.ControlId
+                                                    )
                                                 if (
                                                     group.ControlType ===
                                                     'Repeater'
                                                 ) {
                                                     return (
-                                                        <></>
-                                                        // <RepeaterCardView />
-                                                        // TODO : shift the code to a new component for repeater
+                                                        <RepeaterCard
+                                                            key={
+                                                                group.ControlId
+                                                            }
+                                                            repeater={group}
+                                                            isExpanded={
+                                                                isExpanded
+                                                            }
+                                                            onToggleExpand={(
+                                                                toggle
+                                                            ) =>
+                                                                handleAccordionChange?.(
+                                                                    group.ControlId
+                                                                )
+                                                            }
+                                                        />
                                                     )
                                                 }
+
+                                                const currentFields =
+                                                    fieldsByParentId?.[
+                                                        group.ControlId
+                                                    ] ?? []
                                                 return (
-                                                    <Stack
+                                                    <Card
+                                                        sx={{
+                                                            p: 2,
+                                                            pb: 3,
+                                                            borderRadius: 4,
+                                                        }}
                                                         key={group.ControlId}
-                                                        gap={2}
                                                     >
-                                                        <Typography variant="h6">
-                                                            {group.Caption}
-                                                        </Typography>
-                                                        {fieldsByParentId?.[
-                                                            group.ControlId
-                                                        ]?.map((field) => (
-                                                            <Stack
-                                                                key={
-                                                                    field.ControlId
-                                                                }
-                                                                gap={1}
+                                                        <Stack
+                                                            onClick={() =>
+                                                                handleAccordionChange(
+                                                                    group.ControlId
+                                                                )
+                                                            }
+                                                            sx={{
+                                                                cursor: 'pointer',
+                                                            }}
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="flex-start"
+                                                        >
+                                                            <Typography
+                                                                my={1}
+                                                                fontSize={18}
+                                                                variant="h6"
                                                             >
-                                                                <Typography variant="subtitle1">
+                                                                {group.Caption}
+                                                            </Typography>
+                                                            <IconButton>
+                                                                <ExpandMore
+                                                                    sx={{
+                                                                        color: 'info.light',
+                                                                        transform:
+                                                                            isExpanded
+                                                                                ? 'rotateX(180deg)'
+                                                                                : '',
+                                                                        transition:
+                                                                            '0.2s ease',
+                                                                    }}
+                                                                />
+                                                            </IconButton>
+                                                        </Stack>
+                                                        <Collapse
+                                                            in={isExpanded}
+                                                        >
+                                                            <Stack gap={2}>
+                                                                <Typography variant="body2">
                                                                     {
-                                                                        field.Caption
+                                                                        group.MainDescription
                                                                     }
                                                                 </Typography>
-                                                                <Typography variant="body1">
-                                                                    {proposalForm.getValues(
-                                                                        field.ControlId
-                                                                    )}
-                                                                </Typography>
+                                                                {currentFields.map(
+                                                                    (field) =>
+                                                                        field.ControlType ===
+                                                                        ControlTypeEnum.RepeaterInGroup ? null : (
+                                                                            <GenericProposalField
+                                                                                key={
+                                                                                    field.ControlId
+                                                                                }
+                                                                                {...field}
+                                                                                EnableCondition={
+                                                                                    0
+                                                                                }
+                                                                            />
+                                                                        )
+                                                                )}
+                                                                <Button
+                                                                    sx={{
+                                                                        alignSelf:
+                                                                            'flex-end',
+                                                                    }}
+                                                                    startIcon={
+                                                                        <Edit />
+                                                                    }
+                                                                    onClick={() =>
+                                                                        redirectToGroup(
+                                                                            group.ControlId
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Edit
+                                                                </Button>
                                                             </Stack>
-                                                        ))}
-                                                    </Stack>
+                                                        </Collapse>
+                                                    </Card>
                                                 )
                                             })}
                                         </Stack>
@@ -220,146 +300,9 @@ export function ReviewProposal() {
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
                     onClick={() => navigate('/life-insurance/payment-success')}
+                    hideBtn
                 />
             </Stack>
         </Container>
     )
 }
-
-//  ;<List>
-//      {currentStepGroupPages}
-//      <Box
-//          sx={{
-//              p: 2,
-//              backgroundColor: theme.palette.background.paper,
-//              borderRadius: 5,
-//              marginY: 1,
-//          }}
-//      >
-//          <ListItemButton
-//              onClick={() => handleAccordionChange('info')}
-//              sx={{ padding: 0, margin: 0 }}
-//          >
-//              <Box
-//                  display="flex"
-//                  alignContent="center"
-//                  alignItems="center"
-//                  width="100%"
-//              >
-//                  <Box flexGrow={1} fontWeight="fontWeightBold">
-//                      Personal Information
-//                  </Box>
-//                  <Box flexShrink={1}>
-//                      <KeyboardArrowDown />
-//                  </Box>
-//              </Box>
-//          </ListItemButton>
-//          <Collapse in={}>
-//              <Box mt={2}>Full Name</Box>
-//              <Box fontWeight="fontWeightBold">{customerData?.fullName}</Box>
-//              <Box mt={2}>Date of Birth</Box>
-//              <Box fontWeight="fontWeightBold">
-//                  {format(new Date(customerData?.dob ?? ''), 'dd/MM/yy')}
-//              </Box>
-//              <Box mt={2}>Gender</Box>
-//              <Box fontWeight="fontWeightBold">{customerData?.gender}</Box>
-//              <Box mt={2}>Address</Box>
-//              <Box fontWeight="fontWeightBold">customerAddress</Box>
-//          </Collapse>
-//      </Box>
-
-//      <Box
-//          sx={{
-//              p: 2,
-//              backgroundColor: theme.palette.background.paper,
-//              borderRadius: 5,
-//              marginY: 2,
-//          }}
-//      >
-//          <ListItemButton
-//              onClick={() => setInfoPanel('addInfo')}
-//              sx={{ padding: 0, margin: 0 }}
-//          >
-//              <Box
-//                  display="flex"
-//                  alignContent="center"
-//                  alignItems="center"
-//                  width="100%"
-//              >
-//                  <Box flexGrow={1} fontWeight="fontWeightBold">
-//                      Additional Information
-//                  </Box>
-//                  {infoPanel !== 'addInfo' && (
-//                      <Box flexShrink={1}>
-//                          <KeyboardArrowDown />
-//                      </Box>
-//                  )}
-//              </Box>
-//          </ListItemButton>
-//          {/* <Collapse in={infoPanel === 'addInfo'}>
-//                                     <Box mt={2}>Full Name</Box>
-//                                     <Box fontWeight="fontWeightBold">
-//                                         {customerData?.fullName}
-//                                     </Box>
-//                                     <Box mt={2}>Date of Birth</Box>
-//                                     <Box fontWeight="fontWeightBold">
-//                                         {format(
-//                                             new Date(customerData?.dob ?? ''),
-//                                             'dd/MM/yy'
-//                                         )}
-//                                     </Box>
-//                                     <Box mt={2}>Gender</Box>
-//                                     <Box fontWeight="fontWeightBold">
-//                                         {customerData?.gender}
-//                                     </Box>
-//                                     <Box mt={2}>Address</Box>
-//                                     <Box fontWeight="fontWeightBold">
-//                                         {customerAddress}
-//                                     </Box>
-//                                 </Collapse> */}
-//      </Box>
-
-//      <Box
-//          sx={{
-//              p: 2,
-//              backgroundColor: theme.palette.background.paper,
-//              borderRadius: 5,
-//              marginY: 1,
-//          }}
-//      >
-//          <ListItemButton
-//              onClick={() => setInfoPanel('healthInfo')}
-//              sx={{ padding: 0, margin: 0 }}
-//          >
-//              <Box
-//                  display="flex"
-//                  alignContent="center"
-//                  alignItems="center"
-//                  width="100%"
-//              >
-//                  <Box flexGrow={1} fontWeight="fontWeightBold">
-//                      Health Questions
-//                  </Box>
-//                  {infoPanel !== 'healthInfo' && (
-//                      <Box flexShrink={1}>
-//                          <KeyboardArrowDown />
-//                      </Box>
-//                  )}
-//              </Box>
-//          </ListItemButton>
-//          <Collapse in={infoPanel === 'healthInfo'}>
-//              <Box mt={2}>Full Name</Box>
-//              <Box fontWeight="fontWeightBold">{customerData?.fullName}</Box>
-//              <Box mt={2}>Date of Birth</Box>
-//              <Box fontWeight="fontWeightBold">
-//                  {format(new Date(customerData?.dob ?? ''), 'dd/MM/yy')}
-//              </Box>
-//              <Box mt={2}>Gender</Box>
-//              <Box fontWeight="fontWeightBold">{customerData?.gender}</Box>
-//              <Box mt={2}>Address</Box>
-//              {/* <Box fontWeight="fontWeightBold">
-//                                         {customerAddress}
-//                                     </Box> */}
-//          </Collapse>
-//      </Box>
-//  </List>

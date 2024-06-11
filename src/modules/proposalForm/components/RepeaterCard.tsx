@@ -29,6 +29,7 @@ export const RepeaterCard = ({
                 onClick={() => onToggleExpand?.()}
                 direction="row"
                 justifyContent="space-between"
+                sx={{ cursor: 'pointer' }}
             >
                 <Typography my={1} fontSize={18} variant="h6">
                     {repeater.Caption}

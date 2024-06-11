@@ -31,8 +31,6 @@ export const FormCard = ({
     // extracting the fields of particular group
     const currentFields = fieldsByParentId?.[group.ControlId] ?? []
 
-    // console.log({ currentFields })
-
     return (
         <Card
             sx={{
@@ -46,9 +44,9 @@ export const FormCard = ({
                 onClick={() => onToggleExpand()}
                 direction="row"
                 justifyContent="space-between"
+                sx={{ cursor: 'pointer' }}
             >
                 <Typography my={1} fontSize={18} variant="h6">
-                    {/* {`${group.Caption} (${group.ControlId})`} */}
                     {group.Caption}
                 </Typography>
                 <IconButton>

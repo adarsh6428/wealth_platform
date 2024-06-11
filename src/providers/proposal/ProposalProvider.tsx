@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -40,6 +40,7 @@ import {
 
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
     const [pForm, setPForm] = useState<IPForm[]>()
     const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
@@ -362,8 +363,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             console.log({ savedData: JSON.parse(proposaldata) })
 
             if (activeStep === pages?.[pages.length - 1]?.StepGroupID) {
-                console.log('submit')
-                navigate('./review-proposal')
+                setIsExpanded({})
+                const newParams = new URLSearchParams(searchParams)
+                newParams.set('review', 'true')
+                navigate({ search: newParams.toString() })
             }
         },
         [
@@ -373,6 +376,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             pages,
             proposalId,
             saveForm,
+            searchParams,
             stepGroups?.length,
         ]
     )
@@ -388,8 +392,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ),
         [initialData?.PFProductMappingFormData]
     )
-
-    console.log({ activeStep, pages, groupAndRepeaterByPage, fieldsByParentId })
+    const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
+    const handleToggleExpand = useCallback(
+        (controlId: string, toggle?: boolean) => {
+            setIsExpanded((p) => ({
+                ...p,
+                [controlId]: toggle ?? !p[controlId],
+            }))
+        },
+        []
+    )
 
     const value = useMemo(
         () => ({
@@ -405,6 +417,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             onPartialSaveForm,
             stepGroups,
             controlsInfoByControlId,
+            isExpanded,
+            setIsExpanded,
+            handleToggleExpand,
         }),
         [
             isSaveFormLoading,
@@ -418,6 +433,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             onPartialSaveForm,
             stepGroups,
             controlsInfoByControlId,
+            isExpanded,
+            setIsExpanded,
+            handleToggleExpand,
         ]
     )
     return (

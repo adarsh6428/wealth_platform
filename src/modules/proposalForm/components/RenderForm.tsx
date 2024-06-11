@@ -1,5 +1,5 @@
 import { Stack, Typography } from '@mui/material'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useProposalContext } from 'src/providers/proposal'
 import { FormCard } from './FormCard'
@@ -14,9 +14,11 @@ export const RenderForm = () => {
         groupAndRepeaterByPage,
         fieldsByParentId,
         onPartialSaveForm,
+        handleToggleExpand,
+        isExpanded,
+        setIsExpanded,
     } = useProposalContext()
 
-    const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
     const currentStepGroupPages = useMemo(
         () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
         [pages, activeStep]
@@ -49,7 +51,7 @@ export const RenderForm = () => {
                             if (
                                 form.formState?.errors?.[field?.ControlId ?? '']
                             ) {
-                                setIsExpanded((p) => ({
+                                setIsExpanded?.((p) => ({
                                     ...p,
                                     [group?.ControlId ?? '']: true,
                                 }))
@@ -65,6 +67,7 @@ export const RenderForm = () => {
             fieldsByParentId,
             form.formState?.errors,
             groupAndRepeaterByPage,
+            setIsExpanded,
         ]
     )
 
@@ -82,9 +85,6 @@ export const RenderForm = () => {
         onPartialSaveForm({ activeStep })
     }
 
-    const handleToggleExpand = (controlId: string, toggle?: boolean) => {
-        setIsExpanded((p) => ({ ...p, [controlId]: toggle ?? !p[controlId] }))
-    }
     return (
         <>
             <Stack p={2} flex={1}>
@@ -123,10 +123,12 @@ export const RenderForm = () => {
                                                 key={group.ControlId}
                                                 repeater={group}
                                                 isExpanded={
-                                                    isExpanded[group.ControlId]
+                                                    !!isExpanded?.[
+                                                        group.ControlId
+                                                    ]
                                                 }
                                                 onToggleExpand={(toggle) =>
-                                                    handleToggleExpand(
+                                                    handleToggleExpand?.(
                                                         group.ControlId,
                                                         toggle
                                                     )
@@ -137,12 +139,12 @@ export const RenderForm = () => {
                                     return (
                                         <FormCard
                                             isExpanded={
-                                                isExpanded[group.ControlId]
+                                                !!isExpanded?.[group.ControlId]
                                             }
                                             onToggleExpand={(
                                                 toggle?: boolean
                                             ) =>
-                                                handleToggleExpand(
+                                                handleToggleExpand?.(
                                                     group.ControlId,
                                                     toggle
                                                 )

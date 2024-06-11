@@ -22,6 +22,11 @@ export interface IProposalContext {
     }: BulkChangeActionProps) => Promise<void>
     onPartialSaveForm: ({ activeStep }: { activeStep: number }) => void
     isSaveFormLoading: boolean
+    handleToggleExpand?: (controlId: string, toggle?: boolean) => void
+    isExpanded: Record<string, boolean>
+    setIsExpanded?: React.Dispatch<
+        React.SetStateAction<Record<string, boolean>>
+    >
 }
 
 const initialProposal: IProposalContext = {
@@ -30,6 +35,7 @@ const initialProposal: IProposalContext = {
     handleBulkChangeAction: async () => {},
     onPartialSaveForm: () => {},
     isSaveFormLoading: false,
+    isExpanded: {},
 }
 
 export const ProposalContext = createContext<IProposalContext>(initialProposal)

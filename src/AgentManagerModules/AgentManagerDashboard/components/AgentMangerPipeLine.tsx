@@ -35,7 +35,7 @@ const filledDataSet = (label: string[] | string[][]) => {
 
 export const AgentManagerPipeLine = () => {
     const theme = useTheme()
-    const { pipeLineChartData, allUserOption, agentDropDownForm } =
+    const { agentData, pipeLineChartData, allUserOption, agentDropDownForm } =
         useAgentManagerPipeLine()
 
     return (
@@ -52,7 +52,14 @@ export const AgentManagerPipeLine = () => {
                 <FormProvider {...agentDropDownForm}>
                     <DropDown
                         name="agent"
-                        options={[DefaultAgentOption, ...allUserOption]}
+                        options={[
+                            DefaultAgentOption,
+                            {
+                                label: `${agentData?.firstName} ${agentData?.lastName} (You)`,
+                                value: agentData?.userId,
+                            },
+                            ...allUserOption,
+                        ]}
                     />
                 </FormProvider>
             </Stack>

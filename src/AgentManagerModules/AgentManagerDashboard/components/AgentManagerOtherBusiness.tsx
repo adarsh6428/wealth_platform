@@ -10,6 +10,7 @@ import { BusinessCard } from './BusinessCard'
 export const AgentManagerOtherBusiness = () => {
     const theme = useTheme()
     const {
+        agentData,
         agentDropDownForm,
         allUserOption,
         mutualFundData,
@@ -62,7 +63,14 @@ export const AgentManagerOtherBusiness = () => {
                 <FormProvider {...agentDropDownForm}>
                     <DropDown
                         name="agent"
-                        options={[DefaultAgentOption, ...allUserOption]}
+                        options={[
+                            DefaultAgentOption,
+                            {
+                                label: `${agentData?.firstName} ${agentData?.lastName} (You)`,
+                                value: agentData?.userId,
+                            },
+                            ...allUserOption,
+                        ]}
                     />
                 </FormProvider>
             </Stack>

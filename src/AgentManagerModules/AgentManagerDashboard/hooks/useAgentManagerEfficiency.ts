@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
-import { useAllAgentApi, useDashboardApi } from '.'
+import { useAgentDetails, useAllAgentApi, useDashboardApi } from '.'
 import { EfficiencyChartDataMaster, EfficiencyDataMaster } from '../constant'
 import { getEfficiency } from '../helper.agentManager'
 
@@ -74,7 +74,9 @@ export const useAgentManagerEfficiency = () => {
                         total,
                         description: EfficiencyDataMaster[
                             caption
-                        ]?.description?.(getEfficiency({ score, total })),
+                        ]?.description?.(
+                            total === 0 ? 0 : getEfficiency({ score, total })
+                        ),
                     },
                     tooltipText: EfficiencyDataMaster[caption]?.tooltipText,
                 })
@@ -124,7 +126,10 @@ export const useAgentManagerEfficiency = () => {
         [allUserRowData?.userData]
     )
 
+    const { agentData } = useAgentDetails()
+
     return {
+        agentData,
         efficiencyData,
         efficiencyChartData,
         allUserOption,

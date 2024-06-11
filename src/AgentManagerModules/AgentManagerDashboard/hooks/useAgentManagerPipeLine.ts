@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
-import { useAllAgentApi, useDashboardApi } from '.'
+import { useAgentDetails, useAllAgentApi, useDashboardApi } from '.'
 
 interface IPipeLineData {
     data: number[]
@@ -63,5 +63,7 @@ export const useAgentManagerPipeLine = () => {
         [allUserRowData?.userData]
     )
 
-    return { pipeLineChartData, allUserOption, agentDropDownForm }
+    const { agentData } = useAgentDetails()
+
+    return { agentData, pipeLineChartData, allUserOption, agentDropDownForm }
 }

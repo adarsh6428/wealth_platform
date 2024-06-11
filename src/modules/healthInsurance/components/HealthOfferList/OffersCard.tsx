@@ -45,24 +45,37 @@ export const OffersCard = ({
 
         const keysToHold = [
             '@COVERAGETYPE',
-            '@PINCODE',
+            // '@PINCODE',
             '@IS_INDIAN_NATIONAL',
             '@PR_SA',
-            '@INSURANCETYPE',
-            // '@PED',
             '@ZONE', // TODO: Zone is required
+            // '@FREEZEDATE',
+            // '@INSURANCETYPE',
+            // '@PR_PT',
+            // '@PED',
+            // '@GLOBALCOVER',
+            // '@OPD',
+            // '@MATERNITY',
+            // TODO: Keys to hold not working, need confirmation
         ]
-        const filteredPolicyDetails = apiHealthData?.PolicyDetails.filter(
-            (item) => keysToHold.includes(item.key)
-        )
+        const filteredPolicyDetails =
+            apiHealthData?.PolicyDetails.slice().filter((item) =>
+                keysToHold.includes(item.key)
+            )
 
         const updatedPolicyDetails = [
-            ...(filteredPolicyDetails ?? []),
             { key: '@PR_ID', value: data.productID.toString() },
             { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
             { key: '@IS_ALLTERM', value: 'Y' },
             { key: '@PR_VARIANT', value: 'ACTIVE' },
             { key: '@INPUT_MODE', value: '5' },
+            ...(!apiHealthData?.PolicyDetails?.find(
+                (item) => item.key === '@PR_SA'
+            )
+                ? [{ key: '@PR_SA', value: data.sumAssured }]
+                : []),
+            // ...(apiHealthData?.PolicyDetails?.find(item => item.key === '@PR_SA')  && { key: '@PR_SA', value: data.sumAssured })
+            ...(filteredPolicyDetails ?? []),
         ]
 
         updateHealthObject('PolicyDetails', updatedPolicyDetails)
@@ -70,9 +83,9 @@ export const OffersCard = ({
         console.log(updatedPolicyDetails)
         console.log(apiHealthData)
 
-        // navigate(
-        //     `/${customerId}/health-insurance/health-plan-details?suggestionCode=${data.suggestionCode}`
-        // )
+        navigate(
+            `/${customerId}/health-insurance/health-plan-details?suggestionCode=${data.suggestionCode}`
+        )
     }
 
     return (

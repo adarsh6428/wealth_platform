@@ -51,6 +51,7 @@ export const useCoverageOtherDetails = () => {
         form.handleSubmit((values) => {
             // TODO: maybe have to handle data in future, so save in provider or URL
             // Update the Coverage Type on health obj
+            console.log(values.coverType)
             const updatedValueCoverage = values.coverType
             let updatedPolicyDetails = apiHealthData?.PolicyDetails.map(
                 (entry) =>
@@ -65,14 +66,14 @@ export const useCoverageOtherDetails = () => {
             )
                 ? 'N'
                 : 'Y'
-            updatedPolicyDetails = apiHealthData?.PolicyDetails.map((entry) =>
+            updatedPolicyDetails = updatedPolicyDetails?.map((entry) =>
                 entry.key === '@PED'
                     ? { ...entry, value: isHavingDiseases }
                     : entry
             ) as IHealthApiSetObjectState['PolicyDetails']
 
             updateHealthObject('PolicyDetails', updatedPolicyDetails)
-            // console.log(values)
+            console.log(updatedPolicyDetails)
 
             // setSearchParams()
             navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)

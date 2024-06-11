@@ -1,6 +1,6 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
 import { IProductInputApiMaster, Nullable } from 'src/utilities'
@@ -33,6 +33,13 @@ export const useHealthApiRequest = () => {
             },
             enabled: (apiHealthData?.InsuredDetails.length ?? 0) > 0,
         }
+    )
+
+    // TODO: move to provider api call
+    const manualCustomProductDetails = useMutation(
+        ['healthGetProductSuggestion'],
+        (data): Promise<AxiosResponse> =>
+            authAxios.post(getApiUrl('healthGetProductSuggestion'), data)
     )
 
     return {

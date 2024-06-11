@@ -25,9 +25,8 @@ import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { Header, PhoneInput, TextInput } from 'src/components'
 import { useAgentContext } from 'src/providers'
-import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
+import { documentName, emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { stateMasters } from 'src/utilities/masters'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
 interface TabPanelProps {
@@ -120,29 +119,6 @@ export function AgentInfo() {
         setValue(newValue)
     }
 
-    interface DocumentNames {
-        PAN: string
-        ACS: string
-        Voter: string
-        APP: string
-        IGRP: string
-        IC: string
-        MT: string
-        other: string
-        [key: string]: string
-    }
-
-    const documentName: DocumentNames = {
-        PAN: 'PAN Card',
-        ACS: 'Aadhaar Card',
-        Voter: 'Voter ID Card',
-        APP: 'Profile Photo',
-        IGRP: 'IRDAI Agent Pre-Licensing Certificate',
-        IC: 'IC-38 Certification',
-        MT: 'Motor Insurance Agent Exam (MIAE)',
-        other: 'Other Certificate',
-    }
-
     const AgentInfoForm = useForm({
         defaultValues: {
             phone: agentDetails?.mobileNumber ?? '',
@@ -217,11 +193,7 @@ export function AgentInfo() {
     if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
             .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
-            .map(([key, value]) =>
-                key === 'statename'
-                    ? stateMasters.find((item) => item.value === value)?.label
-                    : value
-            )
+            .map(([key, value]) => value)
             .join(', ')
     } else {
         fullAddress = 'Not Available'
@@ -265,7 +237,8 @@ export function AgentInfo() {
                                 src={
                                     agentDetails?.userDocs.find(
                                         (doc) => doc.shortname === 'APP'
-                                    )?.docpath ?? ''
+                                    )?.docpath ??
+                                    '/assets/icons/addUserIcon.svg'
                                 }
                                 borderRadius="100%"
                                 height={60}

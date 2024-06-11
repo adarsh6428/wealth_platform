@@ -48,7 +48,7 @@ export const ProfileBankDetails = () => {
                                 disableRipple
                                 onClick={() => handleShowCertificate(index)}
                             >
-                                View / Edit
+                                View
                                 <NavigateNextOutlined />
                             </Button>
                         </Stack>

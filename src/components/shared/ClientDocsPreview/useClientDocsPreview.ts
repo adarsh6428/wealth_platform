@@ -103,7 +103,7 @@ export const useClientDocsPreview = () => {
                         base64File?.slice(base64File.indexOf(',') + 1) ?? '',
                     type: 'ID_PROOF',
                     subtype: ProfileShortName,
-                    label: '',
+                    label: file.name,
                     isOcrchecked: true,
                     contentyype:
                         base64File?.substring(

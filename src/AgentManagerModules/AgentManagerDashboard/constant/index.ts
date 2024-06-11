@@ -23,7 +23,7 @@ export const EfficiencyDataMaster: IEfficiencyDataMaster = {
     CONVERSION_TIME: {
         label: 'Conversion Time',
         description: (day: number) =>
-            `You are taking 8-9 days to convert a lead into a sale.`,
+            `You are taking ${day} days to convert a lead into a sale.`,
         tooltipText:
             'Tracks the average time it takes for a lead to become a paying customer, highlighting areas for potential optimisation in the sales process.',
     },

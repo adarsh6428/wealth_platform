@@ -2,19 +2,17 @@ import { Close } from '@mui/icons-material'
 import {
     Button,
     Checkbox,
-    Chip,
     Dialog,
     Divider,
     FormControlLabel,
     IconButton,
     Stack,
     Typography,
-    useTheme,
 } from '@mui/material'
 import { SetStateAction } from 'react'
 import { ButtonContainer, DarkPaper } from 'src/components'
 import { useMotorInsuranceContext } from 'src/providers'
-import { addOnsList } from '../motorInsurance.constant'
+import { useVehicle } from '../hooks'
 
 export const AddOnsDialog = ({
     open,
@@ -23,9 +21,8 @@ export const AddOnsDialog = ({
     open: boolean
     setOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
-    const theme = useTheme()
     const { addOnsFeature, handleCheckboxChange } = useMotorInsuranceContext()
-    // console.log(addOnsFeature, '=============>')
+    const { addOnMasterList } = useVehicle()
     return (
         <Dialog
             open={open}
@@ -56,7 +53,7 @@ export const AddOnsDialog = ({
             </Stack>
 
             <Stack sx={{ p: 2, gap: 2 }}>
-                {addOnsList.map((item, index) => (
+                {addOnMasterList?.map((item, index) => (
                     <>
                         {index !== 0 && (
                             <Divider sx={{ backgroundColor: 'common.white' }} />
@@ -69,11 +66,11 @@ export const AddOnsDialog = ({
                             key={item.id}
                         >
                             <label
-                                htmlFor={`checkbox-${item.label}`}
+                                htmlFor={`checkbox-${item.addoncode}`}
                                 style={{ flex: '1' }}
                             >
                                 <Stack sx={{ display: 'flex', gap: 1 }}>
-                                    {item.isMandatory && (
+                                    {/* {item.isMandatory && (
                                         <Chip
                                             label="Mandatory"
                                             sx={{
@@ -82,23 +79,23 @@ export const AddOnsDialog = ({
                                                 width: 'min-content',
                                             }}
                                         />
-                                    )}
+                                    )} */}
                                     <Typography
                                         variant="body1"
                                         fontWeight={700}
                                     >
-                                        {item.label}
+                                        {item.addonname}
                                     </Typography>
                                 </Stack>
                             </label>
                             <FormControlLabel
                                 control={
                                     <Checkbox
-                                        id={`checkbox-${item.label}`}
+                                        id={`checkbox-${item.addoncode}`}
                                         color="secondary"
                                         sx={{ p: 0 }}
                                         checked={addOnsFeature.includes(
-                                            item.label
+                                            item.addoncode
                                         )}
                                     />
                                 }
@@ -111,7 +108,7 @@ export const AddOnsDialog = ({
                                 label=""
                                 labelPlacement="start"
                                 onChange={() =>
-                                    handleCheckboxChange(item.label)
+                                    handleCheckboxChange(item.addoncode)
                                 }
                             />
                         </Stack>

@@ -56,6 +56,52 @@ interface IRTOMaster {
     isdeleted: boolean
 }
 
+interface IAddOnMasterList {
+    id: number
+    addoncode: string
+    addonname: string
+    addondescription: string
+    depvariable: string
+    addontype: string
+    vehicletypeid: number
+    createdby?: string | null
+    createdon?: Date | null
+    updatedby?: string | null
+    updatedon?: Date | null
+    isdeleted: boolean
+}
+
+interface AdditionalField {
+    keyName: string
+    keyInput: string | null
+    keyOutput: string
+    keyCaption: string
+    keyTooltip: string
+    keyCategory: string
+    isApplicable: string
+    isMandatory: string
+    isSelected: string
+}
+
+interface IMotorPremiumMasterList {
+    productID: string
+    idvAmout: string | null
+    minIDVAmout: string | null
+    maxIDVAmount: string | null
+    netPremium: string
+    gst: string
+    grossPremium: string
+    uniqueTransationID: string | null
+    additionalField: AdditionalField[]
+}
+
+interface IProductMasterList {
+    productid: string
+    productname: string
+    companyid: number
+    comapnyname: string
+}
+
 export const useVehicle = () => {
     const [makeVehicleList, setMakeVehicleList] =
         useState<Nullable<IMakeVehicleList[]>>(null)
@@ -67,7 +113,14 @@ export const useVehicle = () => {
         useState<Nullable<IRTOMaster[]>>(null)
     const [searchParams] = useSearchParams()
 
-    const [productMasterList, setProductMasterList] = useState(null)
+    const [productMasterList, setProductMasterList] =
+        useState<Nullable<IProductMasterList[]>>(null)
+
+    const [addOnMasterList, setAddOnMasterList] =
+        useState<Nullable<IAddOnMasterList[]>>(null)
+
+    const [motorPremiumMasterList, setMotorPremiumMasterList] =
+        useState<Nullable<IMotorPremiumMasterList>>(null)
 
     const getMakeMasterData = useQuery(
         ['getMakeMaster'],
@@ -128,10 +181,70 @@ export const useVehicle = () => {
             },
         }
     )
+
+    const getAddOnMaster = useQuery(
+        ['getAddOnMaster'],
+        () =>
+            authAxios.get(
+                getApiUrl('getAddOnMaster', {
+                    vehicleTypeId: '1',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setAddOnMasterList(res.data.response)
+            },
+        }
+    )
+
+    const getMotorPremiumMaster = useQuery(
+        ['getMotorPremium'],
+        () =>
+            authAxios.post(getApiUrl('getMotorPremium'), {
+                productID: '100071',
+                vehicleID: '10195',
+                policyType: '1',
+                registrationNo: 'string',
+                registrationDate: '04-06-2024',
+                registrationYear: '2024',
+                rtoCode: 'string',
+                idvAmount: 'string',
+                previousPolicyHasExpired: 'string',
+                previousPolicyHasClaimed: 'string',
+                previousPolicyExpireTime: 'string',
+                previousPolicyInsurerID: 'string',
+                previosPolicyExpiryDate: 'string',
+                previousPolicyNcbPercentage: 'string',
+                previousPolicyType: 'string',
+                tpStartDate: 'string',
+                tpEndDate: 'string',
+                addonInput: [
+                    {
+                        keyName: 'string',
+                        keyInput: 'string',
+                        keyOutput: 'string',
+                        keyCaption: 'string',
+                        keyTooltip: 'string',
+                        keyCategory: 'string',
+                        isApplicable: 'string',
+                        isMandatory: 'string',
+                        isSelected: 'string',
+                    },
+                ],
+            }),
+        {
+            onSuccess: (res) => {
+                setMotorPremiumMasterList(res.data.response)
+            },
+        }
+    )
+
     return {
         makeVehicleList,
         vehicleMasterList,
         rtoMasterList,
         productMasterList,
+        addOnMasterList,
+        motorPremiumMasterList,
     }
 }

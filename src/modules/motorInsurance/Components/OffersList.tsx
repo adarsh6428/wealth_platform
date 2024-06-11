@@ -28,13 +28,12 @@ import {
     MotorOfferCard,
     SortMotorDialog,
 } from '.'
-import { OffersList } from '../motorInsurance.constant'
+import { useVehicle } from '../hooks'
 
 export const MotorOffersList = () => {
     const navigate = useNavigate()
     const [addOnDialogOpen, setAddOnDialogOpen] = useState<boolean>(false)
     const { addOnsFeature } = useMotorInsuranceContext()
-
     const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
     const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
@@ -67,14 +66,13 @@ export const MotorOffersList = () => {
         setIsFilterDialogOpen((p) => !p)
     }
 
-    const sortedOffersList = [...OffersList].sort((a, b) => {
-        if (sortValue === 'IDV - High to Low') {
-            return b.insurancePrice - a.insurancePrice
-        }
-        return a.monthlyPremium - b.monthlyPremium
-    })
-
-    // const sortedOfferList =
+    // const sortedOffersList = [...OffersList].sort((a, b) => {
+    //     if (sortValue === 'IDV - High to Low') {
+    //         return b.insurancePrice - a.insurancePrice
+    //     }
+    //     return a.monthlyPremium - b.monthlyPremium
+    // })
+    const { productMasterList } = useVehicle()
 
     return (
         <>
@@ -230,8 +228,8 @@ export const MotorOffersList = () => {
                         </InputWrapper>
                     )}
 
-                    {sortedOffersList.map((offer) => (
-                        <MotorOfferCard key={offer.id} offer={offer} />
+                    {productMasterList?.map((offer) => (
+                        <MotorOfferCard key={offer.productid} offer={offer} />
                     ))}
                 </Stack>
 

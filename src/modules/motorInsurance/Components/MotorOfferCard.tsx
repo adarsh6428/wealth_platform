@@ -5,24 +5,17 @@ import { useParams } from 'react-router-dom'
 import { useVehicle } from '../hooks'
 
 interface IOfferMotor {
-    id: number
-    insurancePrice: number
-    monthlyPremium: number
-    addOns: {
-        Base: number
-        'PA Cover': number
-        'Zero Depreciation': number
-        Consumables: number
-        'Road Side Assistance': number
-        'Key Replacement': number
-    }
+    productid: string
+    productname: string
+    companyid: number
+    comapnyname: string
 }
 
 export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
-    const { productMasterList } = useVehicle()
-    console.log(productMasterList, '---------------->')
+    const { productMasterList, motorPremiumMasterList } = useVehicle()
+    console.log(productMasterList, motorPremiumMasterList, '---------------->')
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>
@@ -42,7 +35,8 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                             IDV
                         </Typography>
                         <Typography variant="body1" fontWeight="700">
-                            ₹{offer.insurancePrice.toLocaleString('en-IN')}
+                            {/* ₹{offer.insurancePrice.toLocaleString('en-IN')} */}
+                            Dummmay
                         </Typography>
                     </Stack>
                 </Stack>
@@ -55,11 +49,11 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                     onClick={() => setIsMoreAddOnsOpen((p) => !p)}
                 >
                     <Typography variant="body2">
-                        {
+                        {/* {
                             Object.values(offer.addOns).filter(
                                 (cost) => cost > 0 && cost !== offer.addOns.Base
                             ).length
-                        }
+                        } */}
                         {'/5 Add-ons Added '}
                     </Typography>
                     <ExpandMoreOutlined
@@ -75,32 +69,35 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
 
             <Collapse in={isMoreAddOnsOpen}>
                 <Stack gap={1}>
-                    {Object.entries(offer.addOns).map(([key, value]) => (
-                        <Stack
-                            gap={2}
-                            alignItems="center"
-                            justifyContent="space-between"
-                            flexDirection="row"
-                            key={key}
-                        >
-                            {value === 0 ? (
+                    {motorPremiumMasterList?.additionalField?.map(
+                        (ele, index) => (
+                            <Stack
+                                gap={2}
+                                alignItems="center"
+                                justifyContent="space-between"
+                                flexDirection="row"
+                                // eslint-disable-next-line react/no-array-index-key
+                                key={index}
+                            >
                                 <Typography
                                     variant="body2"
-                                    sx={{ textDecoration: 'line-through' }}
+                                    sx={{
+                                        textDecoration:
+                                            ele.isApplicable === '0'
+                                                ? 'line-through'
+                                                : 'none',
+                                    }}
                                 >
-                                    {key}
+                                    {ele.keyCaption}
                                 </Typography>
-                            ) : (
-                                <Typography variant="body2">{key}</Typography>
-                            )}
-
-                            <Typography variant="body2">
-                                {value === 0
-                                    ? '-'
-                                    : `₹${value.toLocaleString('en-IN')}`}
-                            </Typography>
-                        </Stack>
-                    ))}
+                                <Typography variant="body2">
+                                    {ele.isApplicable === '0'
+                                        ? '-'
+                                        : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
+                                </Typography>
+                            </Stack>
+                        )
+                    )}
                 </Stack>
             </Collapse>
 
@@ -117,7 +114,8 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                     justifyContent="space-between"
                 >
                     <Typography variant="body1" fontWeight="700">
-                        {`₹${offer.monthlyPremium.toLocaleString('en-IN')}`}
+                        {/* {`₹${offer.monthlyPremium.toLocaleString('en-IN')}`} */}
+                        letest
                     </Typography>
                     <Typography
                         variant="body2"

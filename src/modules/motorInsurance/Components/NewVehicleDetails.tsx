@@ -8,7 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import { ChangeEvent, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useMotorInsuranceContext } from 'src/providers'
 
@@ -34,6 +34,7 @@ interface Fields {
 export const NewVehicleDetails = () => {
     const navigate = useNavigate()
     const { vehicleData } = useMotorInsuranceContext()
+    const { customerId } = useParams()
     const [fields, setFields] = useState<Fields>({
         make: vehicleData.make ?? '',
         model: vehicleData.model ?? '',
@@ -153,7 +154,7 @@ export const NewVehicleDetails = () => {
                 >
                     <Button
                         variant="contained"
-                        // href={`/${customerId}/motor-insurance/offers-list`}
+                        href={`/${customerId}/motor-insurance/offers-list`}
                         fullWidth
                     >
                         See Offers

@@ -44,15 +44,21 @@ export const VehiclePolicy = () => {
     })
 
     const { handleSubmit, watch } = form
-
+    // setVehicleData((prev) => ({
+    //     ...prev,
+    //     previousPolicyStatus:
+    //         watch('previousPolicyExpired') === 'no'
+    //             ? 'Not Expired'
+    //             : 'Expired',
+    //     claimsInPreviousPolicy: watch('previousClaims') ?? '',
+    // }))
     const onSubmit = (data: Data) => {
         setVehicleData((prev) => ({
             ...prev,
-            previousPolicyStatus: data.previousClaims ?? '',
-            claimsInPreviousPolicy:
+            previousPolicyStatus:
                 data.previousPolicyExpired === 'no' ? 'Not Expired' : 'Expired',
+            claimsInPreviousPolicy: data.previousClaims ?? '',
         }))
-        console.log(data)
         navigate(`/${customerId}/motor-insurance/newvehicle-details`)
     }
 

@@ -37,7 +37,6 @@ export const AgentManagerPipeLine = () => {
     const theme = useTheme()
     const { agentData, pipeLineChartData, allUserOption, agentDropDownForm } =
         useAgentManagerPipeLine()
-
     return (
         <>
             <Stack direction="row" gap={2} alignItems="center">
@@ -123,9 +122,11 @@ export const AgentManagerPipeLine = () => {
                                 }}
                                 data={{
                                     labels: item.xLabel,
+                                    // labels: [],
                                     datasets: [
                                         {
-                                            label: 'NAV',
+                                            // label: 'NAV',
+                                            label: '',
                                             data: item.data.map(
                                                 (
                                                     value: string,

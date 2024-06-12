@@ -8,6 +8,7 @@ interface IEfficiencyData {
     label: string
     days: null
     tooltipText: string
+    performanceStatus: string
     details: {
         score: number
         total: number
@@ -58,10 +59,12 @@ export const useAgentManagerEfficiency = () => {
                     caption,
                     totalCount: total,
                     totalSubCount: score,
+                    performanceStatus,
                 }: {
                     caption: string
                     totalCount: number
                     totalSubCount: number
+                    performanceStatus: string
                 }) => ({
                     label: EfficiencyDataMaster[caption]?.label,
                     days:
@@ -79,6 +82,7 @@ export const useAgentManagerEfficiency = () => {
                         ),
                     },
                     tooltipText: EfficiencyDataMaster[caption]?.tooltipText,
+                    performanceStatus,
                 })
             ),
         [efficiencyRawData]

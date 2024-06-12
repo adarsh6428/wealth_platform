@@ -24,6 +24,7 @@ interface IOfferMotor {
     gst: string
     grossPremium: string
     uniqueTransationID: string | null
+    finalPremium: string | null
     additionalField: AdditionalField[]
 }
 
@@ -127,7 +128,7 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                 >
                     <Typography variant="body1" fontWeight="700">
                         {/* {`₹${offer.monthlyPremium.toLocaleString('en-IN')}`} */}
-                        {`₹${0}`}
+                        {`₹${offer.finalPremium}`}
                     </Typography>
                     <Typography
                         variant="body2"

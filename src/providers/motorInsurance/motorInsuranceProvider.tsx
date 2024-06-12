@@ -15,6 +15,7 @@ export const MotorInsuranceProvider: React.FC = () => {
         rtocode: Nullable<string>
         previousPolicyStatus: Nullable<string>
         claimsInPreviousPolicy: Nullable<string>
+        policyExpireDate: Nullable<string>
     }>({
         make: null,
         model: null,
@@ -23,6 +24,7 @@ export const MotorInsuranceProvider: React.FC = () => {
         rtocode: null,
         previousPolicyStatus: null,
         claimsInPreviousPolicy: null,
+        policyExpireDate: null,
     })
 
     const handleCheckboxChange = useCallback(

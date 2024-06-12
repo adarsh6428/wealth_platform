@@ -87,6 +87,7 @@ interface AdditionalField {
 interface IMotorPremiumMasterList {
     productID: string
     idvAmout: string | null
+    finalPremium: string | null
     minIDVAmout: string | null
     maxIDVAmount: string | null
     netPremium: string
@@ -149,6 +150,7 @@ export const useVehicle = () => {
             onSuccess: (res) => {
                 setVehicleMasterList(res.data.response)
             },
+            enabled: !vehicleMasterList,
         }
     )
 
@@ -164,6 +166,7 @@ export const useVehicle = () => {
             onSuccess: (res) => {
                 setRtoMasterList(res.data.response)
             },
+            enabled: !rtoMasterList,
         }
     )
 
@@ -179,6 +182,7 @@ export const useVehicle = () => {
             onSuccess: (res) => {
                 setAddOnMasterList(res.data.response)
             },
+            enabled: !addOnMasterList,
         }
     )
 

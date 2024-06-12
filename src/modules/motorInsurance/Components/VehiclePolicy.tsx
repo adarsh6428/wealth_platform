@@ -18,6 +18,7 @@ import { yup } from 'src/utilities'
 interface Data {
     previousClaims?: string
     previousPolicyExpired?: string
+    policyExpireDate?: string | null
 }
 
 export const VehiclePolicy = () => {
@@ -44,20 +45,14 @@ export const VehiclePolicy = () => {
     })
 
     const { handleSubmit, watch } = form
-    // setVehicleData((prev) => ({
-    //     ...prev,
-    //     previousPolicyStatus:
-    //         watch('previousPolicyExpired') === 'no'
-    //             ? 'Not Expired'
-    //             : 'Expired',
-    //     claimsInPreviousPolicy: watch('previousClaims') ?? '',
-    // }))
+
     const onSubmit = (data: Data) => {
         setVehicleData((prev) => ({
             ...prev,
             previousPolicyStatus:
                 data.previousPolicyExpired === 'no' ? 'Not Expired' : 'Expired',
             claimsInPreviousPolicy: data.previousClaims ?? '',
+            policyExpireDate: data.policyExpireDate ?? '',
         }))
         navigate(`/${customerId}/motor-insurance/newvehicle-details`)
     }
@@ -90,7 +85,7 @@ export const VehiclePolicy = () => {
                 <FormProvider {...form}>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <Box>
-                            <Typography variant="h6">
+                            <Typography variant="h6" my={1.5}>
                                 Previous Policy Expired?
                             </Typography>
                             <Stack flexDirection="row" gap={2} my={1.5}>
@@ -137,15 +132,17 @@ export const VehiclePolicy = () => {
                             </Stack>
                         </Box>
 
-                        <Box>
-                            <DateInput
-                                label="Policy Expire Date"
-                                name="policyExpireDate"
-                                disableFuture
-                                variant="light"
-                                fullWidth
-                            />
-                        </Box>
+                        {watch('previousPolicyExpired') === 'yes' && (
+                            <Box my={1.5}>
+                                <DateInput
+                                    label="Policy Expire Date"
+                                    name="policyExpireDate"
+                                    disableFuture
+                                    variant="light"
+                                    fullWidth
+                                />
+                            </Box>
+                        )}
 
                         <Box>
                             <Typography variant="h6">

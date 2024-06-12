@@ -66,14 +66,22 @@ export const MotorOffersList = () => {
         setIsFilterDialogOpen((p) => !p)
     }
 
-    // const sortedOffersList = [...OffersList].sort((a, b) => {
-    //     if (sortValue === 'IDV - High to Low') {
-    //         return b.insurancePrice - a.insurancePrice
-    //     }
-    //     return a.monthlyPremium - b.monthlyPremium
-    // })
-
     const { motorPremiumMasterList } = useVehicle()
+
+    const sortedOffersList = [...(motorPremiumMasterList ?? [])].sort(
+        (a, b) => {
+            if (sortValue === 'IDV - High to Low') {
+                return (
+                    parseFloat(b?.idvAmout ?? '0') -
+                    parseFloat(a?.idvAmout ?? '0')
+                )
+            }
+            return (
+                parseFloat(a?.finalPremium ?? '0') -
+                parseFloat(b?.finalPremium ?? '0')
+            )
+        }
+    )
 
     return (
         <>
@@ -231,7 +239,7 @@ export const MotorOffersList = () => {
                         </InputWrapper>
                     )}
 
-                    {motorPremiumMasterList?.map((offer) => (
+                    {sortedOffersList?.map((offer) => (
                         <MotorOfferCard key={offer.productID} offer={offer} />
                     ))}
                 </Stack>

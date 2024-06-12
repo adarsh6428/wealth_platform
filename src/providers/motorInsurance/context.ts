@@ -14,6 +14,7 @@ export interface IMotorInsuranceContext {
         rtocode: Nullable<string>
         previousPolicyStatus: Nullable<string>
         claimsInPreviousPolicy: Nullable<string>
+        policyExpireDate: Nullable<string>
     }
     setVehicleData: React.Dispatch<
         SetStateAction<{
@@ -24,6 +25,7 @@ export interface IMotorInsuranceContext {
             rtocode: Nullable<string>
             previousPolicyStatus: Nullable<string>
             claimsInPreviousPolicy: Nullable<string>
+            policyExpireDate: Nullable<string>
         }>
     >
 }
@@ -41,6 +43,7 @@ const initialMotorContext: IMotorInsuranceContext = {
         rtocode: null,
         previousPolicyStatus: null,
         claimsInPreviousPolicy: null,
+        policyExpireDate: null,
     },
     setVehicleData: () => {},
 }

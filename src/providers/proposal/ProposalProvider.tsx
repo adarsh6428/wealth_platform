@@ -51,6 +51,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
     const { loggedInData } = useLoginStore()
     const { proposalId } = useParams()
+    const productId = searchParams.get('productId') ?? ''
 
     const hiddenGroups: string[] = useMemo(
         () =>
@@ -112,8 +113,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         () =>
             authAxios.post(
                 getApiUrl('getProposalFormData', {
-                    productId: '60020',
-                    // TODO: productId will be dynamic in future
+                    productId,
                     partnerId: '1',
                     sameProposer: '1',
                 })
@@ -126,6 +126,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 setInitialData(response)
             },
             onError: (error) => console.error(error),
+            enabled: !!proposalId,
         }
     )
 

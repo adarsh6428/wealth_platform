@@ -8,19 +8,16 @@ export const useReviewProposalForm = () => {
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const {
-        activeStep,
+        activeStepGroup,
         pages,
         groupAndRepeaterByPage,
         fieldsByParentId,
-        setActiveStep,
+        setActiveStepGroup,
         handleToggleExpand,
         controlsInfoByControlId,
+        currentStepGroupPagesSorted,
     } = useProposalContext()
 
-    const currentStepGroupPages = useMemo(
-        () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
-        [pages, activeStep]
-    )
     const proposalForm = useFormContext()
 
     const [expandedControlIds, setExpandedControlIds] = useState<string[]>([])
@@ -38,6 +35,18 @@ export const useReviewProposalForm = () => {
     const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
         setTabValue(newValue)
     }
+
+    const pagesGroupedByStepId = useMemo(
+        () =>
+            pages?.reduce(
+                (acc, page) => ({
+                    ...acc,
+                    [page.StepID]: [...acc[page.StepID], page],
+                }),
+                {} as Record<number, IPForm[]>
+            ),
+        [pages]
+    )
 
     const allStepFormFields: string[] = useMemo(
         () =>
@@ -62,12 +71,12 @@ export const useReviewProposalForm = () => {
         navigate({
             search: newParams.toString(),
         })
-        setActiveStep(group.StepGroupID)
+        setActiveStepGroup(group.StepGroupID)
         handleToggleExpand?.(group.ControlId, true)
     }
 
     return {
-        currentStepGroupPages,
+        currentStepGroupPagesSorted,
         handleAccordionChange,
         tabValue,
         handleTabChange,

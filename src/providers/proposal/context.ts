@@ -8,8 +8,8 @@ import {
 } from './types'
 
 export interface IProposalContext {
-    setActiveStep: React.Dispatch<React.SetStateAction<number>>
-    activeStep: number
+    setActiveStepGroup: React.Dispatch<React.SetStateAction<number>>
+    activeStepGroup: number
     stepGroups?: LabelWithValue<number>[]
     groupAndRepeaterByPage?: Record<string, IPForm[]>
     pages?: IPForm[]
@@ -20,22 +20,31 @@ export interface IProposalContext {
     handleBulkChangeAction: ({
         fieldIds,
     }: BulkChangeActionProps) => Promise<void>
-    onPartialSaveForm: ({ activeStep }: { activeStep: number }) => void
+    onPartialSaveForm: ({
+        activeStepGroup,
+    }: {
+        activeStepGroup: number
+    }) => void
     isSaveFormLoading: boolean
     handleToggleExpand?: (controlId: string, toggle?: boolean) => void
     isExpanded: Record<string, boolean>
     setIsExpanded?: React.Dispatch<
         React.SetStateAction<Record<string, boolean>>
     >
+    currentStepGroupPagesSorted: IPForm[]
+    activeStepIndex: number
+    setActiveStepIndex?: React.Dispatch<React.SetStateAction<number>>
 }
 
 const initialProposal: IProposalContext = {
-    setActiveStep: () => {},
-    activeStep: 1,
+    setActiveStepGroup: () => {},
+    activeStepGroup: 1,
     handleBulkChangeAction: async () => {},
     onPartialSaveForm: () => {},
     isSaveFormLoading: false,
     isExpanded: {},
+    currentStepGroupPagesSorted: [],
+    activeStepIndex: 0,
 }
 
 export const ProposalContext = createContext<IProposalContext>(initialProposal)

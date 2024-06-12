@@ -23,6 +23,7 @@ import {
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { TBeltName, getPerformanceProgressBgColor } from 'src/utilities'
 import { BeltStars, EditorChoiceIcon } from '.'
 import { useAgentProfileBeltPerformance } from '../hooks'
@@ -36,6 +37,7 @@ import {
 export const AgentProfilePerformanceTier = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { isDesktop } = useViewPort()
 
     const {
         contentShow,
@@ -227,7 +229,7 @@ export const AgentProfilePerformanceTier = () => {
                                         </Typography>
                                     </Stack>
                                     <Tooltip
-                                        title={`${Math.trunc(item.totalCompleted)} / ${Math.trunc(item.totalTarget)}`}
+                                        title={`${item.score} / ${item.total}`}
                                         placement="left"
                                         arrow
                                         disableFocusListener
@@ -252,20 +254,19 @@ export const AgentProfilePerformanceTier = () => {
                                         <LinearProgress
                                             variant="determinate"
                                             value={
-                                                item.totalCompleted === 0 ||
-                                                item.totalTarget === 0
+                                                item.score === 0 ||
+                                                item.total === 0
                                                     ? 0
-                                                    : (item.totalCompleted /
-                                                          item.totalTarget ??
-                                                          0) * 100
+                                                    : (item.score /
+                                                          item.total ?? 0) * 100
                                             }
                                             sx={{
                                                 width: '100px',
                                                 '& .MuiLinearProgress-bar': {
                                                     backgroundColor:
                                                         getPerformanceProgressBgColor(
-                                                            item.totalCompleted,
-                                                            item.totalTarget
+                                                            item.score,
+                                                            item.total
                                                         ),
                                                 },
                                             }}
@@ -362,7 +363,10 @@ export const AgentProfilePerformanceTier = () => {
                 onClose={() => handleContentShow('')}
                 anchor="right"
                 PaperProps={{
-                    sx: { width: '100%' },
+                    sx: {
+                        width: '100%',
+                        maxWidth: isDesktop ? '480px' : '100%',
+                    },
                 }}
             >
                 <Stack

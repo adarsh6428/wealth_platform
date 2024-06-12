@@ -24,6 +24,7 @@ export const AgentManagerEfficiency = () => {
     const [openTooltip, setOpenTooltip] = useState<Nullable<string>>(null)
     const theme = useTheme()
     const {
+        agentData,
         efficiencyData,
         efficiencyChartData,
         allUserOption,
@@ -40,7 +41,14 @@ export const AgentManagerEfficiency = () => {
                 <FormProvider {...agentDropDownForm}>
                     <DropDown
                         name="agent"
-                        options={[DefaultAgentOption, ...allUserOption]}
+                        options={[
+                            DefaultAgentOption,
+                            {
+                                label: `${agentData?.firstName} ${agentData?.lastName} (Self)`,
+                                value: agentData?.userId,
+                            },
+                            ...allUserOption,
+                        ]}
                     />
                 </FormProvider>
             </Stack>
@@ -166,14 +174,16 @@ export const AgentManagerEfficiency = () => {
                                                         0.5
                                                     )}
                                                 >
-                                                    (
-                                                    {getEfficiency({
+                                                    {data.details.total === 0
+                                                        ? '(0.00 %)'
+                                                        : `(
+                                                    ${getEfficiency({
                                                         score: data.details
                                                             .score,
                                                         total: data.details
                                                             .total,
                                                     }).toFixed(2)}
-                                                    %)
+                                                    %)`}
                                                 </Typography>
                                             </Stack>
                                         </Stack>

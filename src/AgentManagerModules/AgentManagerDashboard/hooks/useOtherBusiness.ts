@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { useAgentManagerStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
+import { useAgentDetails } from './useAgentDetails'
 import { useAllAgentApi } from './useAllAgentApi'
 import { useDashboardApi } from './useDashboardApi'
 
@@ -50,7 +51,10 @@ export const useOtherBusiness = () => {
     const totalMutualFundData = mutualFundData?.find(
         (item) => item.labelName === null
     )
+    const { agentData } = useAgentDetails()
+
     return {
+        agentData,
         mutualFundData,
         totalMutualFundData,
         allUserOption,

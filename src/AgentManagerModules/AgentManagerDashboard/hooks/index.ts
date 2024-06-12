@@ -1,5 +1,6 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
 export * from './useAgentActivitiesApi'
+export * from './useAgentDetails'
 export * from './useAgentManagerAction'
 export * from './useAgentManagerEfficiency'
 export * from './useAgentManagerPipeLine'

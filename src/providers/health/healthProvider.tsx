@@ -1,19 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { Outlet } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
-import {
-    IFeatureList,
-    IProductSuggestionsData,
-    Nullable,
-    healthFormSetup,
-} from 'src/utilities'
+import { IFeatureList, Nullable, healthFormSetup } from 'src/utilities'
 import {
     EHealthInsuranceMemberSteps,
     HealthContext,
+    ICurrentSelectedProduct,
     IHealthApiSetObjectState,
 } from './context'
 import { useHealthInitialApiObject } from './healthApiObject'
@@ -28,10 +25,8 @@ export const HealthProvider = () => {
         Nullable<IHealthApiSetObjectState>
     >(healthInitialApiObject)
 
-    const [healthProductSuggestionList, setHealthProductSuggestionList] =
-        useState<Nullable<IProductSuggestionsData[]>>(null)
     const [selectedProductData, setSelectedProductData] =
-        useState<Nullable<IProductSuggestionsData>>(null)
+        useState<Nullable<ICurrentSelectedProduct>>(null)
 
     // Get the Features List
     const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
@@ -52,6 +47,12 @@ export const HealthProvider = () => {
         }
     )
 
+    const manualCustomProductDetails = useMutation(
+        ['healthGetProductSuggestion'],
+        (data: IHealthApiSetObjectState): Promise<AxiosResponse> =>
+            authAxios.post(getApiUrl('healthGetProductSuggestion'), data)
+    )
+
     // TODO: Integrate the productInput API, can find the productID from selectedProductData.productID
     // TODO: selectedProductData.productID can be used for enabled
 
@@ -70,14 +71,33 @@ export const HealthProvider = () => {
         [selectedFeatures]
     )
 
+    // const [searchParams] = useSearchParams()
+    function parseData(queryString: string) {
+        const urlParams = new URLSearchParams(queryString)
+        const data = urlParams.get('serializeData')
+        return data ? JSON.parse(decodeURIComponent(data)) : null
+    }
+    const urlParams = new URLSearchParams(window.location.search)
+    const data = parseData(urlParams.toString())
+    console.log(data)
+
+    // TODO: Test the insured details not working
     const form = useForm({
-        defaultValues: {
-            // TODO: To set default values for form
-            coverType: apiHealthData?.PolicyDetails.find(
-                (item) => item.key === '@COVERAGETYPE'
-            )?.value,
+        defaultValues: data ?? {
             insurerMemberGroup: insureGroup,
         },
+        // {
+        //     // TODO: To set default values for form
+        //     coverType:
+        //         (searchParams.get('coverType') ||
+        //             apiHealthData?.PolicyDetails.find(
+        //                 (item) => item.key === '@COVERAGETYPE'
+        //             )?.value) ??
+        //         undefined,
+        //     proposerInsured:
+        //         searchParams.get('coverType')?.split(',') ?? undefined,
+        //     insurerMemberGroup: insureGroup,
+        // },
         resolver: yupResolver(healthFormSetup),
     })
 
@@ -87,12 +107,11 @@ export const HealthProvider = () => {
             setActiveStep,
             selectedFeatures,
             handleFeaturePreferenceChange,
+            manualCustomProductDetails,
             apiHealthData,
             setApiHealthData,
             selectedProductData,
             setSelectedProductData,
-            healthProductSuggestionList,
-            setHealthProductSuggestionList,
             healthFeaturesPreferencesList,
             setHealthFeaturesPreferencesList,
         }),
@@ -100,9 +119,9 @@ export const HealthProvider = () => {
             activeStep,
             selectedFeatures,
             handleFeaturePreferenceChange,
+            manualCustomProductDetails,
             apiHealthData,
             selectedProductData,
-            healthProductSuggestionList,
             healthFeaturesPreferencesList,
         ]
     )

@@ -10,14 +10,13 @@ import {
     styled,
 } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useHealthContext } from 'src/providers'
+import { ICurrentSelectedProduct } from 'src/providers'
 import {
     IFeatureList,
     IFinalPremium,
     IProductSuggestionsData,
     Nullable,
 } from 'src/utilities'
-import { useHealthApiValues } from '../../hooks'
 
 export const OffersCard = ({
     data,
@@ -26,65 +25,56 @@ export const OffersCard = ({
 }: {
     data: IProductSuggestionsData
     setSelectedProductData: React.Dispatch<
-        React.SetStateAction<Nullable<IProductSuggestionsData>>
+        React.SetStateAction<Nullable<ICurrentSelectedProduct>>
     >
     healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const { apiHealthData } = useHealthContext()
-    const updateHealthObject = useHealthApiValues()
+    // const { apiHealthData } = useHealthContext()
+    // const updateHealthObject = useHealthApiValues()
     const maxItems = 4
     const limitedFeatures = data.features.slice(0, maxItems)
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
-    // console.log(premiumData)
+    console.log(premiumData)
 
     const handleProductSelection = () => {
-        // setSelectedProductData(data)
+        setSelectedProductData({
+            productID: data.productID,
+            suggestionCode: data.suggestionCode,
+        })
 
-        const keysToHold = [
-            '@COVERAGETYPE',
-            // '@PINCODE',
-            '@IS_INDIAN_NATIONAL',
-            '@PR_SA',
-            '@ZONE', // TODO: Zone is required
-            // '@FREEZEDATE',
-            // '@INSURANCETYPE',
-            // '@PR_PT',
-            // '@PED',
-            // '@GLOBALCOVER',
-            // '@OPD',
-            // '@MATERNITY',
-            // TODO: Keys to hold not working, need confirmation
-        ]
-        const filteredPolicyDetails =
-            apiHealthData?.PolicyDetails.slice().filter((item) =>
-                keysToHold.includes(item.key)
-            )
+        // const keysToHold = [
+        //     '@PR_ID',
+        //     '@IS_SINGLE_PRODUCT',
+        //     '@IS_ALLTERM',
+        //     '@PR_VARIANT',
+        //     '@INPUT_MODE',
+        // ]
+        // const filteredPolicyDetails =
+        //     apiHealthData?.PolicyDetails.slice().filter(
+        //         (item) => !keysToHold.includes(item.key)
+        //     )
 
-        const updatedPolicyDetails = [
-            { key: '@PR_ID', value: data.productID.toString() },
-            { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
-            { key: '@IS_ALLTERM', value: 'Y' },
-            { key: '@PR_VARIANT', value: 'ACTIVE' },
-            { key: '@INPUT_MODE', value: '5' },
-            ...(!apiHealthData?.PolicyDetails?.find(
-                (item) => item.key === '@PR_SA'
-            )
-                ? [{ key: '@PR_SA', value: data.sumAssured }]
-                : []),
-            // ...(apiHealthData?.PolicyDetails?.find(item => item.key === '@PR_SA')  && { key: '@PR_SA', value: data.sumAssured })
-            ...(filteredPolicyDetails ?? []),
-        ]
+        // const updatedPolicyDetails = [
+        //     { key: '@PR_ID', value: data.productID.toString() },
+        //     { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
+        //     { key: '@IS_ALLTERM', value: 'Y' },
+        //     { key: '@PR_VARIANT', value: 'ACTIVE' },
+        //     { key: '@INPUT_MODE', value: '5' },
+        //     ...(!apiHealthData?.PolicyDetails?.find(
+        //         (item) => item.key === '@PR_SA'
+        //     )
+        //         ? [{ key: '@PR_SA', value: data.sumAssured }]
+        //         : []),
+        //     ...(filteredPolicyDetails ?? ''),
+        // ]
 
-        updateHealthObject('PolicyDetails', updatedPolicyDetails)
-
-        console.log(updatedPolicyDetails)
-        console.log(apiHealthData)
+        // updateHealthObject('PolicyDetails', updatedPolicyDetails)
 
         navigate(
-            `/${customerId}/health-insurance/health-plan-details?suggestionCode=${data.suggestionCode}`
+            `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}&suggestionCode=${data.suggestionCode}`
         )
     }
 
@@ -143,13 +133,9 @@ export const OffersCard = ({
                     {`Sum Assured - ₹${parseInt(data.sumAssured, 10).toLocaleString('en-IN')}`}
                 </Button>
                 <Button variant="outlined" className="premium-info-btn">
-                    {/* <Stack className="text-cont">
-                        console.log(premiumData)
+                    <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            
-                             //  TODO: Confirm BASE_PREM correctness
-                             
-                            {`₹${premiumData[0]?.BASE_PREM.toLocaleString()} / M`}
+                            {`₹${premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value.toLocaleString()} / M`}
                         </Typography>
                         <Typography
                             variant="body2"
@@ -157,9 +143,9 @@ export const OffersCard = ({
                                 fontSize: 11,
                             }}
                         >
-                            {`₹${((premiumData[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
+                            {`₹${((premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value ?? 0) * 12).toLocaleString()} / Y`}
                         </Typography>
-                    </Stack> */}
+                    </Stack>
                 </Button>
             </Stack>
         </OffersCardStyles>

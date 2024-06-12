@@ -4,6 +4,7 @@ import { IPolicyKeyword, IPolicyKeywordValue } from 'src/utilities'
 import { useCustomHealthProductRequest } from '../useHealthData'
 
 export const useCustomiseHealth = () => {
+    // TODO: Fix the fields logic
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest()
     const { selectedProductData } = useHealthContext()

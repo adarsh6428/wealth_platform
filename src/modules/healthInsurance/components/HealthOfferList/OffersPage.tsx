@@ -29,7 +29,7 @@ import {
     OffersCard,
     SortHealthOfferList,
 } from '.'
-import { useHealthApiRequest, useOffersList } from '../../hooks'
+import { useOffersList } from '../../hooks'
 import { HealthHeader } from '../Common'
 
 export const HealthInsuranceOffers = () => {
@@ -41,6 +41,7 @@ export const HealthInsuranceOffers = () => {
 
     const {
         insurerList,
+        isApiLoading,
         sortCriteria,
         apiHealthData,
         handleSortDialog,
@@ -54,15 +55,12 @@ export const HealthInsuranceOffers = () => {
         handleSearchIconClick,
         filteredAndSortedData,
         setSelectedProductData,
-        showFeaturePrefencesTab,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
         // handleShowFeaturePreferencesTab,
     } = useOffersList()
-
-    const { customProductSuggestion } = useHealthApiRequest()
 
     return (
         <HealthInsuranceOffersStyle>
@@ -75,46 +73,26 @@ export const HealthInsuranceOffers = () => {
                 }
             />
             <Container sx={{ marginBottom: isDesktop ? 0 : 9 }}>
-                {showFeaturePrefencesTab ? (
-                    <Card className="feature-health-card">
-                        <Stack className="card-content">
-                            <CategoryOutlined fontSize="medium" />
-                            <Stack className="card-typography">
-                                <Typography variant="body1" fontWeight="bold">
-                                    Feature Preferences
-                                </Typography>
-                                <Typography variant="body2" fontSize={11}>
-                                    {selectedFeatures.length} Selected
-                                </Typography>
-                            </Stack>
-                            <IconButton
-                                onClick={() =>
-                                    handleDialogFeaturePreferences(true)
-                                }
-                            >
-                                <OpenInFull />
-                            </IconButton>
+                <Card className="feature-health-card">
+                    <Stack className="card-content">
+                        <CategoryOutlined fontSize="medium" />
+                        <Stack className="card-typography">
+                            <Typography variant="body1" fontWeight="bold">
+                                Feature Preferences
+                            </Typography>
+                            <Typography variant="body2" fontSize={11}>
+                                {selectedFeatures.length} Selected
+                            </Typography>
                         </Stack>
-                    </Card>
-                ) : (
-                    <Box className="button-grid">
-                        <Button color="info" variant="contained">
-                            You, Spouse, Children
-                        </Button>
-                        <Button
-                            variant="contained"
-                            sx={{
-                                background: theme.palette.common.lightThemeBlue,
-                                color: theme.palette.common.black,
-                            }}
+                        <IconButton
+                            onClick={() => handleDialogFeaturePreferences(true)}
                         >
-                            Father, Mother
-                        </Button>
-                    </Box>
-                )}
+                            <OpenInFull />
+                        </IconButton>
+                    </Stack>
+                </Card>
 
-                {customProductSuggestion.isLoading ||
-                customProductSuggestion.isFetching ? (
+                {isApiLoading ? (
                     <Box className="loader">
                         <CircularProgress
                             sx={{
@@ -166,7 +144,7 @@ export const HealthInsuranceOffers = () => {
                         {(filteredAndSortedData?.length ?? 0) > 0 ? (
                             filteredAndSortedData?.map((cardData) => (
                                 <OffersCard
-                                    key={`${cardData.productName}${cardData.suggestionCode}`}
+                                    key={`${cardData.productName}${cardData.suggestionCode}${cardData.productID}`}
                                     data={cardData}
                                     setSelectedProductData={
                                         setSelectedProductData

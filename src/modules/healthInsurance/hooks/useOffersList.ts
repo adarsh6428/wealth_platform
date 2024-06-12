@@ -1,5 +1,6 @@
 import { SetStateAction, useState } from 'react'
 import { useHealthContext } from 'src/providers'
+import { useHealthApiRequest } from './useHealthData'
 
 export const useOffersList = () => {
     const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
@@ -8,7 +9,6 @@ export const useOffersList = () => {
     const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
         useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
-    const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
     const [sortCriteria, setSortCriteria] = useState<
         'Sum Assured - High to Low' | 'Premium - Low to High'
     >('Premium - Low to High')
@@ -16,10 +16,12 @@ export const useOffersList = () => {
         apiHealthData,
         selectedFeatures,
         setSelectedProductData,
-        healthProductSuggestionList,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
     } = useHealthContext()
+
+    const { healthProductSuggestionList, customProductSuggestion } =
+        useHealthApiRequest()
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
@@ -62,10 +64,11 @@ export const useOffersList = () => {
                 return parseInt(b.sumAssured, 10) - parseInt(a.sumAssured, 10)
             }
             if (sortCriteria === 'Premium - Low to High') {
-                return (
-                    a.finalPremiumTable[0].BASE_PREM -
-                    b.finalPremiumTable[0].BASE_PREM
-                )
+                // TODO: Update the condition for sorting
+                // return (
+                //     a.finalPremiumTable[0].BASE_PREM -
+                //     b.finalPremiumTable[0].BASE_PREM
+                // )
             }
             return 0
         })
@@ -83,11 +86,10 @@ export const useOffersList = () => {
         )
     }
 
-    const handleShowFeaturePreferencesTab = () => {
-        setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
-    }
-
     return {
+        isApiLoading:
+            customProductSuggestion.isLoading ||
+            customProductSuggestion.isFetching,
         insurerList,
         sortCriteria,
         apiHealthData,
@@ -102,11 +104,9 @@ export const useOffersList = () => {
         handleSearchIconClick,
         filteredAndSortedData,
         setSelectedProductData,
-        showFeaturePrefencesTab,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
-        handleShowFeaturePreferencesTab,
     }
 }

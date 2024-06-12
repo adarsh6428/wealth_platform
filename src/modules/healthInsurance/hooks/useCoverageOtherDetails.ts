@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useClientFamily } from 'src/modules/clientProfile'
 import {
     IHealthApiSetObjectState,
@@ -45,13 +45,13 @@ export const useCoverageOtherDetails = () => {
         }
     }
 
-    // const [searchParams, setSearchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const handleHealthFormSubmit = () => {
         form.handleSubmit((values) => {
             // TODO: maybe have to handle data in future, so save in provider or URL
             // Update the Coverage Type on health obj
-            console.log(values.coverType)
+            // console.log(values.coverType)
             const updatedValueCoverage = values.coverType
             let updatedPolicyDetails = apiHealthData?.PolicyDetails.map(
                 (entry) =>
@@ -73,10 +73,17 @@ export const useCoverageOtherDetails = () => {
             ) as IHealthApiSetObjectState['PolicyDetails']
 
             updateHealthObject('PolicyDetails', updatedPolicyDetails)
-            console.log(updatedPolicyDetails)
 
+            // console.log(updatedPolicyDetails)
+            // searchParams.set('coverType', values.coverType)
+            // setSearchParams(searchParams)
             // setSearchParams()
-            navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)
+            // console.log(values)
+            // const url = `coverType=${values.coverType}&insurer=${values.proposerInsured.join(',')}`
+            const urlData = encodeURIComponent(JSON.stringify(values))
+            navigate(
+                `/${customerId}/health-insurance/${insuranceType}/plans?serializeData=${urlData}`
+            )
         })()
     }
 

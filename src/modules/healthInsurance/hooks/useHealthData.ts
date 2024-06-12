@@ -1,19 +1,50 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
-import { useMutation, useQuery } from 'react-query'
+import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
-import { IProductInputApiMaster, Nullable } from 'src/utilities'
+import {
+    IProductInputApiMaster,
+    IProductSuggestionsData,
+    Nullable,
+} from 'src/utilities'
 
 export const useHealthApiRequest = () => {
-    const { apiHealthData, setHealthProductSuggestionList } = useHealthContext()
+    // TODO: Reset apiHealthData on the API call
+    const { apiHealthData, setSelectedProductData } = useHealthContext()
+    // const updateHealthObject = useHealthApiValues()
+    // const { healthInitialApiObject } = useHealthInitialApiObject()
+    const [healthProductSuggestionList, setHealthProductSuggestionList] =
+        useState<Nullable<IProductSuggestionsData[]>>(null)
+
+    const keysToHold = [
+        '@RECOTYPE',
+        '@COVERAGETYPE',
+        '@PED',
+        '@IS_INDIAN_NATIONAL',
+        '@FREEZEDATE',
+        '@PINCODE',
+        '@INSURANCETYPE',
+        '@AGENT_ID',
+        '@CUSTOMER_ID',
+        '@PR_SA',
+    ]
+    const updatedPolicyDetails =
+        apiHealthData?.PolicyDetails.filter((item) =>
+            keysToHold.includes(item.key)
+        ) ?? []
+
+    const defaultApiHealthData = {
+        ...apiHealthData,
+        PolicyDetails: updatedPolicyDetails,
+    }
 
     const customProductSuggestion = useQuery(
-        ['healthGetProductSuggestion', apiHealthData],
+        ['healthGetProductSuggestion', defaultApiHealthData],
         (): Promise<AxiosResponse> =>
             authAxios.post(
                 getApiUrl('healthGetProductSuggestion'),
-                apiHealthData
+                defaultApiHealthData // To call the default data
             ),
         {
             onSuccess: (res) => {
@@ -27,6 +58,8 @@ export const useHealthApiRequest = () => {
                 )
 
                 setHealthProductSuggestionList(parsedCardsData)
+                setSelectedProductData(null)
+                // TODO: reset the data
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -35,14 +68,8 @@ export const useHealthApiRequest = () => {
         }
     )
 
-    // TODO: move to provider api call
-    const manualCustomProductDetails = useMutation(
-        ['healthGetProductSuggestion'],
-        (data): Promise<AxiosResponse> =>
-            authAxios.post(getApiUrl('healthGetProductSuggestion'), data)
-    )
-
     return {
+        healthProductSuggestionList,
         customProductSuggestion,
     }
 }

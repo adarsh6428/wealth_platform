@@ -105,6 +105,7 @@ import { Proposal } from './modules/proposalForm'
 
 import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
+import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
     AddClientProvider,
     AgentManagerAuthProvider,
@@ -422,6 +423,12 @@ function App() {
                                                     <Route
                                                         path="/login"
                                                         element={<Login />}
+                                                    />
+                                                    <Route
+                                                        path="/upload-documents"
+                                                        element={
+                                                            <UploadDocumentsPage />
+                                                        }
                                                     />
                                                     <Route
                                                         element={

@@ -72,7 +72,8 @@ export const MotorOffersList = () => {
     //     }
     //     return a.monthlyPremium - b.monthlyPremium
     // })
-    const { productMasterList } = useVehicle()
+
+    const { motorPremiumMasterList } = useVehicle()
 
     return (
         <>
@@ -199,7 +200,9 @@ export const MotorOffersList = () => {
                         justifyContent="space-between"
                         gap={2}
                     >
-                        <Typography variant="h4">6 Offers Found!</Typography>
+                        <Typography variant="h4">
+                            {motorPremiumMasterList?.length} Offers Found!
+                        </Typography>
                         <Box>
                             <IconButton onClick={handleSearchIconClick}>
                                 <Search />
@@ -228,8 +231,8 @@ export const MotorOffersList = () => {
                         </InputWrapper>
                     )}
 
-                    {productMasterList?.map((offer) => (
-                        <MotorOfferCard key={offer.productid} offer={offer} />
+                    {motorPremiumMasterList?.map((offer) => (
+                        <MotorOfferCard key={offer.productID} offer={offer} />
                     ))}
                 </Stack>
 

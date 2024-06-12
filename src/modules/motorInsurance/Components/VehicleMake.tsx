@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Container,
     OutlinedInput,
     Stack,
@@ -23,7 +24,7 @@ export const VehicleMake = () => {
     const { customerId } = useParams()
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
-    const { makeVehicleList } = useVehicle()
+    const { makeVehicleList, getMakeMasterData } = useVehicle()
 
     const handleSearchInput = (event: {
         target: { value: SetStateAction<string> }
@@ -88,46 +89,49 @@ export const VehicleMake = () => {
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Popular Makes</Typography>
-
-                    {displayedVehicles?.map((ele) => (
-                        <Card
-                            key={ele.make}
-                            onClick={() =>
-                                setVehicleData((prev) => ({
-                                    ...prev,
-                                    make: ele.make,
-                                }))
-                            }
-                            sx={{
-                                border:
-                                    ele.make === vehicleData.make
-                                        ? `1px solid ${theme.palette.info.light}`
-                                        : 'none',
-                            }}
-                        >
-                            <Stack flexDirection="row" gap={2} p={2.5}>
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        borderRadius: '50%',
-                                        width: '50px',
-                                        height: '50px',
-                                        padding: '10px',
-                                        backgroundColor: 'gray',
-                                    }}
-                                >
-                                    <Typography variant="h5">
-                                        {ele?.make.charAt(0).toUpperCase()}
+                    {getMakeMasterData.isLoading ? (
+                        <CircularProgress sx={{ alignSelf: 'center' }} />
+                    ) : (
+                        displayedVehicles?.map((ele) => (
+                            <Card
+                                key={ele.make}
+                                onClick={() =>
+                                    setVehicleData((prev) => ({
+                                        ...prev,
+                                        make: ele.make,
+                                    }))
+                                }
+                                sx={{
+                                    border:
+                                        ele.make === vehicleData.make
+                                            ? `1px solid ${theme.palette.info.light}`
+                                            : 'none',
+                                }}
+                            >
+                                <Stack flexDirection="row" gap={2} p={2.5}>
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '50%',
+                                            width: '50px',
+                                            height: '50px',
+                                            padding: '10px',
+                                            backgroundColor: 'gray',
+                                        }}
+                                    >
+                                        <Typography variant="h5">
+                                            {ele?.make.charAt(0).toUpperCase()}
+                                        </Typography>
+                                    </Box>
+                                    <Typography variant="h5" pt={1.4}>
+                                        {ele?.make}
                                     </Typography>
-                                </Box>
-                                <Typography variant="h5" pt={1.4}>
-                                    {ele?.make}
-                                </Typography>
-                            </Stack>
-                        </Card>
-                    ))}
+                                </Stack>
+                            </Card>
+                        ))
+                    )}
                 </Stack>
 
                 {!showAll && (filteredVehicles?.length ?? 0) > 3 && (

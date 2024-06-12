@@ -2,20 +2,35 @@ import { ExpandMoreOutlined } from '@mui/icons-material'
 import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { useVehicle } from '../hooks'
+
+interface AdditionalField {
+    keyName: string
+    keyInput: string | null
+    keyOutput: string
+    keyCaption: string
+    keyTooltip: string
+    keyCategory: string
+    isApplicable: string
+    isMandatory: string
+    isSelected: string
+}
 
 interface IOfferMotor {
-    productid: string
-    productname: string
-    companyid: number
-    comapnyname: string
+    productID: string
+    idvAmout: string | null
+    minIDVAmout: string | null
+    maxIDVAmount: string | null
+    netPremium: string
+    gst: string
+    grossPremium: string
+    uniqueTransationID: string | null
+    additionalField: AdditionalField[]
 }
 
 export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
-    const { productMasterList, motorPremiumMasterList } = useVehicle()
-    console.log(productMasterList, motorPremiumMasterList, '---------------->')
+
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>
@@ -27,16 +42,15 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                 >
                     <Box
                         component="img"
-                        src="https://picsum.photos/100/50"
-                        sx={{ borderRadius: 2 }}
+                        src={`/assets/images/MotorInsurance/${offer?.productID}.jpg`}
+                        sx={{ borderRadius: 2, width: '100px', height: '50px' }}
                     />
                     <Stack gap={0.5} alignItems="flex-end">
                         <Typography variant="body2" fontSize="11px">
                             IDV
                         </Typography>
                         <Typography variant="body1" fontWeight="700">
-                            {/* ₹{offer.insurancePrice.toLocaleString('en-IN')} */}
-                            Dummmay
+                            ₹{offer?.idvAmout}
                         </Typography>
                     </Stack>
                 </Stack>
@@ -49,12 +63,12 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                     onClick={() => setIsMoreAddOnsOpen((p) => !p)}
                 >
                     <Typography variant="body2">
-                        {/* {
-                            Object.values(offer.addOns).filter(
-                                (cost) => cost > 0 && cost !== offer.addOns.Base
+                        {
+                            offer?.additionalField?.filter(
+                                (cost) => cost.isApplicable !== '0'
                             ).length
-                        } */}
-                        {'/5 Add-ons Added '}
+                        }
+                        {`/${offer?.additionalField.length} Add-ons Added `}
                     </Typography>
                     <ExpandMoreOutlined
                         sx={{
@@ -69,35 +83,33 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
 
             <Collapse in={isMoreAddOnsOpen}>
                 <Stack gap={1}>
-                    {motorPremiumMasterList?.additionalField?.map(
-                        (ele, index) => (
-                            <Stack
-                                gap={2}
-                                alignItems="center"
-                                justifyContent="space-between"
-                                flexDirection="row"
-                                // eslint-disable-next-line react/no-array-index-key
-                                key={index}
+                    {offer?.additionalField?.map((ele, index) => (
+                        <Stack
+                            gap={2}
+                            alignItems="center"
+                            justifyContent="space-between"
+                            flexDirection="row"
+                            // eslint-disable-next-line react/no-array-index-key
+                            key={index}
+                        >
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    textDecoration:
+                                        ele.isApplicable === '0'
+                                            ? 'line-through'
+                                            : 'none',
+                                }}
                             >
-                                <Typography
-                                    variant="body2"
-                                    sx={{
-                                        textDecoration:
-                                            ele.isApplicable === '0'
-                                                ? 'line-through'
-                                                : 'none',
-                                    }}
-                                >
-                                    {ele.keyCaption}
-                                </Typography>
-                                <Typography variant="body2">
-                                    {ele.isApplicable === '0'
-                                        ? '-'
-                                        : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
-                                </Typography>
-                            </Stack>
-                        )
-                    )}
+                                {ele.keyCaption}
+                            </Typography>
+                            <Typography variant="body2">
+                                {ele.isApplicable === '0'
+                                    ? '-'
+                                    : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
+                            </Typography>
+                        </Stack>
+                    ))}
                 </Stack>
             </Collapse>
 
@@ -115,7 +127,7 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                 >
                     <Typography variant="body1" fontWeight="700">
                         {/* {`₹${offer.monthlyPremium.toLocaleString('en-IN')}`} */}
-                        letest
+                        {`₹${0}`}
                     </Typography>
                     <Typography
                         variant="body2"

@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Container,
     OutlinedInput,
     Stack,
@@ -21,7 +22,7 @@ export const VehicleRegistration = () => {
         useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
-    const { rtoMasterList } = useVehicle()
+    const { rtoMasterList, getRTOMasterFilters } = useVehicle()
 
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
@@ -83,30 +84,34 @@ export const VehicleRegistration = () => {
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Nearby RTOs</Typography>
-                    {filteredRTOData?.map((ele) => (
-                        <Card
-                            key={ele.rtoid}
-                            onClick={() =>
-                                setVehicleData((prev) => ({
-                                    ...prev,
-                                    rtoname: ele.rtoname,
-                                    rtocode: ele.rtocode,
-                                }))
-                            }
-                            sx={{
-                                border:
-                                    ele.rtoname === vehicleData.rtoname
-                                        ? `1px solid ${theme.palette.info.light}`
-                                        : 'none',
-                            }}
-                        >
-                            <Stack flexDirection="row" gap={2} p={2.5}>
-                                <Typography variant="h5">
-                                    {ele.rtocode} {ele.rtoname}
-                                </Typography>
-                            </Stack>
-                        </Card>
-                    ))}
+                    {getRTOMasterFilters.isLoading ? (
+                        <CircularProgress sx={{ alignSelf: 'center' }} />
+                    ) : (
+                        filteredRTOData?.map((ele) => (
+                            <Card
+                                key={ele.rtoid}
+                                onClick={() =>
+                                    setVehicleData((prev) => ({
+                                        ...prev,
+                                        rtoname: ele.rtoname,
+                                        rtocode: ele.rtocode,
+                                    }))
+                                }
+                                sx={{
+                                    border:
+                                        ele.rtoname === vehicleData.rtoname
+                                            ? `1px solid ${theme.palette.info.light}`
+                                            : 'none',
+                                }}
+                            >
+                                <Stack flexDirection="row" gap={2} p={2.5}>
+                                    <Typography variant="h5">
+                                        {ele.rtocode} {ele.rtoname}
+                                    </Typography>
+                                </Stack>
+                            </Card>
+                        ))
+                    )}
                 </Stack>
 
                 <ButtonContainer

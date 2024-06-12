@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useMotorInsuranceContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 
 interface IMakeVehicleList {
@@ -113,14 +114,13 @@ export const useVehicle = () => {
         useState<Nullable<IRTOMaster[]>>(null)
     const [searchParams] = useSearchParams()
 
-    const [productMasterList, setProductMasterList] =
-        useState<Nullable<IProductMasterList[]>>(null)
-
     const [addOnMasterList, setAddOnMasterList] =
         useState<Nullable<IAddOnMasterList[]>>(null)
 
     const [motorPremiumMasterList, setMotorPremiumMasterList] =
-        useState<Nullable<IMotorPremiumMasterList>>(null)
+        useState<Nullable<IMotorPremiumMasterList[]>>(null)
+
+    const { vehicleData } = useMotorInsuranceContext()
 
     const getMakeMasterData = useQuery(
         ['getMakeMaster'],
@@ -167,21 +167,6 @@ export const useVehicle = () => {
         }
     )
 
-    const getProductMaster = useQuery(
-        ['getProductMaster'],
-        () =>
-            authAxios.get(
-                getApiUrl('getProductMaster', {
-                    vehicleTypeId: '1',
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                setProductMasterList(res.data.response)
-            },
-        }
-    )
-
     const getAddOnMaster = useQuery(
         ['getAddOnMaster'],
         () =>
@@ -197,20 +182,48 @@ export const useVehicle = () => {
         }
     )
 
-    const getMotorPremiumMaster = useQuery(
-        ['getMotorPremium'],
+    const getProductMaster = useQuery(
+        ['getProductMaster'],
         () =>
+            authAxios.get(
+                getApiUrl('getProductMaster', {
+                    vehicleTypeId: '1',
+                })
+            ),
+        {
+            onSuccess: async (res) => {
+                const productMaster: IProductMasterList[] = res.data.response
+                const motorPremiumResponses = await Promise.all(
+                    productMaster.map(async (item) => {
+                        const response =
+                            await getMotorPremiumMaster.mutateAsync({
+                                productid: item.productid,
+                            })
+                        return response.data.response
+                    })
+                )
+                setMotorPremiumMasterList((prev) => [
+                    ...(prev ?? []),
+                    ...motorPremiumResponses,
+                ])
+            },
+        }
+    )
+
+    const getMotorPremiumMaster = useMutation(
+        ['getMotorPremium'],
+        (data: { productid: string }) =>
             authAxios.post(getApiUrl('getMotorPremium'), {
-                productID: '100071',
+                productID: data.productid,
                 vehicleID: '10195',
                 policyType: '1',
                 registrationNo: 'string',
                 registrationDate: '04-06-2024',
                 registrationYear: '2024',
-                rtoCode: 'string',
+                rtoCode: vehicleData.rtocode,
                 idvAmount: 'string',
-                previousPolicyHasExpired: 'string',
-                previousPolicyHasClaimed: 'string',
+                previousPolicyHasExpired: vehicleData.previousPolicyStatus,
+                previousPolicyHasClaimed: vehicleData.claimsInPreviousPolicy,
                 previousPolicyExpireTime: 'string',
                 previousPolicyInsurerID: 'string',
                 previosPolicyExpiryDate: 'string',
@@ -231,20 +244,16 @@ export const useVehicle = () => {
                         isSelected: 'string',
                     },
                 ],
-            }),
-        {
-            onSuccess: (res) => {
-                setMotorPremiumMasterList(res.data.response)
-            },
-        }
+            })
     )
 
     return {
         makeVehicleList,
         vehicleMasterList,
         rtoMasterList,
-        productMasterList,
         addOnMasterList,
         motorPremiumMasterList,
+        getMakeMasterData,
+        getRTOMasterFilters,
     }
 }

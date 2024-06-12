@@ -74,8 +74,8 @@ export const AgentManagerActivities = () => {
                         }}
                     >
                         <Stack>
-                            {todoActivities?.length === 0 ? (
-                                //  && pendingActivities?.length === 0
+                            {todoActivities?.length === 0 &&
+                            pendingActivities?.length === 0 ? (
                                 <Typography variant="h5" alignSelf="center">
                                     No Activities Found
                                 </Typography>
@@ -143,7 +143,7 @@ export const AgentManagerActivities = () => {
                                             </Stack>
                                         </Fragment>
                                     ))}
-                                    {/* <Typography variant="h4" mb={1}>
+                                    <Typography variant="h4" mb={1}>
                                         Pending Activities
                                     </Typography>
                                     {pendingActivities?.map(
@@ -208,7 +208,7 @@ export const AgentManagerActivities = () => {
                                                 </Stack>
                                             </Fragment>
                                         )
-                                    )} */}
+                                    )}
                                 </Stack>
                             )}
                         </Stack>

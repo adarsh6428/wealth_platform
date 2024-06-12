@@ -29,6 +29,7 @@ export const AgentManagerEfficiency = () => {
         allUserOption,
         agentDropDownForm,
     } = useAgentManagerEfficiency()
+
     return (
         <>
             <Stack direction="row" gap={2} alignItems="center">
@@ -155,7 +156,9 @@ export const AgentManagerEfficiency = () => {
                                                 </Typography>
                                                 <Typography
                                                     // variant="h6"
-                                                    sx={{ paddingTop: 2.5 }}
+                                                    sx={{
+                                                        paddingTop: 2.5,
+                                                    }}
                                                     variant="body1"
                                                     color={alpha(
                                                         theme.palette.common
@@ -176,9 +179,13 @@ export const AgentManagerEfficiency = () => {
                                         </Stack>
                                     )}
                                     <Chip
-                                        label="Above Average"
+                                        label={data?.performanceStatus}
                                         sx={{
-                                            backgroundColor: 'success.light',
+                                            backgroundColor:
+                                                data?.performanceStatus ===
+                                                'Below Average'
+                                                    ? `${theme.palette.warning.light}`
+                                                    : 'success.light',
                                             fontWeight: 700,
                                             textTransform: 'uppercase',
                                         }}

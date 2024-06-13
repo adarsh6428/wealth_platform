@@ -1,4 +1,9 @@
-import { CurrencyRupeeOutlined } from '@mui/icons-material'
+/* eslint-disable no-nested-ternary */
+import {
+    CurrencyRupeeOutlined,
+    SchoolOutlined,
+    SpaOutlined,
+} from '@mui/icons-material'
 import {
     Box,
     CircularProgress,
@@ -202,7 +207,15 @@ export const AgentManagerActivities = () => {
                                                                     'common.darkBlue',
                                                             }}
                                                         >
-                                                            <CurrencyRupeeOutlined />
+                                                            {activity.activityName ===
+                                                            'NEW_LEARNING_MATERIAL' ? (
+                                                                <SchoolOutlined />
+                                                            ) : activity.activityName ===
+                                                              'BIRTHDAY_GREETINGS' ? (
+                                                                <SpaOutlined />
+                                                            ) : (
+                                                                <CurrencyRupeeOutlined />
+                                                            )}
                                                         </IconButton>
                                                     </Stack>
                                                 </Stack>

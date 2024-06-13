@@ -120,7 +120,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             authAxios.post(
                 getApiUrl('getProposalFormData', {
                     quotationId: String(quotationId),
-                    userId: loggedInData?.userid ?? '',
+                    userId: String(loggedInData?.userid),
                 })
             ),
         {
@@ -329,7 +329,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             authAxios.post(getApiUrl('saveProposalForm'), data),
         {
             onSuccess: () => {
-                console.log('saved')
+                console.log('form saved successfully')
             },
             onError: (error) => console.log(error),
         }
@@ -341,15 +341,48 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 .sort((a, b) => a.StepID - b.StepID) ?? [],
         [pages, activeStepGroup]
     )
-    const goToNextStep = useCallback(() => {
-        if (
-            activeStepIndex ===
-            (currentStepGroupPagesSorted?.length ?? 0) - 1
-        ) {
-            setActiveStepGroup((p) => p + 1)
-            setActiveStepIndex(0)
-        } else setActiveStepIndex((p) => p + 1)
-    }, [activeStepIndex, currentStepGroupPagesSorted?.length])
+
+    const changeStep = useCallback(
+        (direction: 'next' | 'prev') => {
+            const redirectToReviewForm = () => {
+                setIsExpanded({})
+                const newParams = new URLSearchParams(searchParams)
+                newParams.set('review', 'true')
+                navigate({ search: newParams.toString() })
+            }
+            if (direction === 'next') {
+                const isOnLastStepOfStepGroup =
+                    activeStepIndex ===
+                    (currentStepGroupPagesSorted?.length ?? 0) - 1
+
+                if (isOnLastStepOfStepGroup) {
+                    const isOnLastStepGroup =
+                        activeStepGroup ===
+                        pages?.[pages.length - 1]?.StepGroupID
+
+                    if (isOnLastStepGroup) {
+                        return redirectToReviewForm()
+                    }
+                    setActiveStepGroup((p) => p + 1)
+                    setActiveStepIndex(0)
+                } else setActiveStepIndex((p) => p + 1)
+            } else {
+                // eslint-disable-next-line no-lonely-if
+                if (activeStepIndex === 0) {
+                    setActiveStepGroup((p) => p - 1)
+                    setActiveStepIndex(currentStepGroupPagesSorted.length - 1)
+                } else setActiveStepIndex((p) => p - 1)
+            }
+        },
+        [
+            activeStepGroup,
+            activeStepIndex,
+            currentStepGroupPagesSorted.length,
+            navigate,
+            pages,
+            searchParams,
+        ]
+    )
 
     const onPartialSaveForm = useCallback(
         ({ activeStepGroup }: { activeStepGroup: number }) => {
@@ -375,36 +408,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 },
                 {
                     onSuccess: () => {
-                        if (activeStepGroup !== stepGroups?.length) {
-                            goToNextStep()
-                        }
+                        changeStep('next')
                     },
-                    onError: (error) => {
-                        if (activeStepGroup !== stepGroups?.length)
-                            goToNextStep()
+                    onError: () => {
+                        changeStep('next')
                     },
                 }
             )
             // console.log({ savedData: JSON.parse(proposaldata) })
-
-            if (activeStepGroup === pages?.[pages.length - 1]?.StepGroupID) {
-                setIsExpanded({})
-                const newParams = new URLSearchParams(searchParams)
-                newParams.set('review', 'true')
-                navigate({ search: newParams.toString() })
-            }
         },
-        [
-            form,
-            goToNextStep,
-            loggedInData?.userid,
-            navigate,
-            pages,
-            proposalId,
-            saveForm,
-            searchParams,
-            stepGroups?.length,
-        ]
+        [changeStep, form, loggedInData?.userid, proposalId, saveForm]
     )
 
     const controlsInfoByControlId = useMemo(
@@ -449,6 +462,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             currentStepGroupPagesSorted,
             activeStepIndex,
             setActiveStepIndex,
+            changeStep,
         }),
         [
             isSaveFormLoading,
@@ -467,6 +481,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             currentStepGroupPagesSorted,
             activeStepIndex,
             setActiveStepIndex,
+            changeStep,
         ]
     )
     return (

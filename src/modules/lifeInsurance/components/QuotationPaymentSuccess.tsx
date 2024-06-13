@@ -15,6 +15,7 @@ import { Fragment } from 'react'
 import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     useCountryContext,
     useCustomerContext,
@@ -43,6 +44,7 @@ export function QuotationPaymentSuccess({
     const { symbol, formatCurrency } = useCountryContext()
     const { planData, ridersData } = useGeneratedBIData()
     const { postSaveApplication } = useGenerateProposalForm()
+    const { quotationId } = useCustomerStore()
     const navigate = useNavigate()
 
     const onProposalFill = () => {
@@ -57,6 +59,7 @@ export function QuotationPaymentSuccess({
                     pathname: `/${customerId}/proposal-form/${proposalId}`,
                     search: createSearchParams({
                         productId: (productMaster?.ProductId ?? '').toString(),
+                        quotationId: (quotationId ?? '').toString(),
                     })?.toString(),
                 })
             },

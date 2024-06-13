@@ -68,11 +68,21 @@ export const useReviewProposalForm = () => {
     )
     const redirectToGroup = (groupControlId: IPForm['ControlId']) => {
         const group = controlsInfoByControlId?.[groupControlId]
-        if (!group) return
+        if (!group) {
+            console.error('Group not found', groupControlId)
+            return
+        }
+
         const stepIndex =
             currentStepGroupPagesSorted?.findIndex(
                 (page) => page.StepID === group.StepID
             ) ?? 0
+        console.info(
+            'Redirecting to group for edit',
+            group.StepGroupID,
+            stepIndex
+        )
+
         setActiveStepGroup(group.StepGroupID)
         setActiveStepIndex(stepIndex)
         handleToggleExpand?.(group.ControlId, true)

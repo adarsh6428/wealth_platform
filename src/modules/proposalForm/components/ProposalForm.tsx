@@ -11,6 +11,7 @@ export const ProposalForm = () => {
         setActiveStepGroup,
         stepGroups,
         setActiveStepIndex,
+        changeStep,
     } = useProposalContext()
     const { customerData } = useCustomerContext()
     if (!stepGroups) return
@@ -37,9 +38,8 @@ export const ProposalForm = () => {
                 />
                 <FormStepper
                     variant="secondary"
-                    onChange={(step) => {
-                        setActiveStepIndex?.(0)
-                        setActiveStepGroup(step)
+                    onChange={(step, direction) => {
+                        changeStep(direction)
                     }}
                     steps={stepGroups}
                     activeStep={activeStepGroup}

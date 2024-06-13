@@ -34,6 +34,7 @@ export interface IProposalContext {
     currentStepGroupPagesSorted: IPForm[]
     activeStepIndex: number
     setActiveStepIndex: React.Dispatch<React.SetStateAction<number>>
+    changeStep: (direction: 'prev' | 'next') => void
 }
 
 const initialProposal: IProposalContext = {
@@ -46,6 +47,7 @@ const initialProposal: IProposalContext = {
     isExpanded: {},
     currentStepGroupPagesSorted: [],
     activeStepIndex: 0,
+    changeStep: (direction) => {},
 }
 
 export const ProposalContext = createContext<IProposalContext>(initialProposal)

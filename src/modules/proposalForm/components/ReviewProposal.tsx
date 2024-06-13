@@ -67,8 +67,8 @@ export function ReviewProposal() {
         groupAndRepeaterByPage,
         fieldsByParentId,
         expandedControlIds,
-        pages,
         redirectToGroup,
+        pagesGroupedByStepId,
     } = useReviewProposalForm()
 
     const { symbol } = useCountryContext()
@@ -143,154 +143,188 @@ export function ReviewProposal() {
                     <CustomTabPanel value={tabValue} index={0}>
                         <List>
                             <Stack p={2} flex={1}>
-                                {pages?.map((page) => {
-                                    const title = page.StepGroupName
-                                    if (page.VisibleCondition === 0) return null
-                                    return (
-                                        <Stack
-                                            gap={2}
-                                            mb={2}
-                                            key={page.ControlId}
-                                        >
+                                {Object.entries(pagesGroupedByStepId ?? {}).map(
+                                    ([Caption, pages]) => (
+                                        <Stack key={Caption}>
                                             <Typography
-                                                mt={1}
-                                                fontSize={18}
-                                                variant="h6"
+                                                fontSize={22}
+                                                variant="h5"
+                                                textAlign="center"
                                             >
-                                                {title}
+                                                {`---${Caption}---`}
                                             </Typography>
-                                            {groupAndRepeaterByPage?.[
-                                                page.ControlId
-                                            ]?.map((group) => {
-                                                if (
-                                                    group.VisibleCondition === 0
-                                                ) {
+                                            {pages?.map((page) => {
+                                                const title = page.StepGroupName
+                                                if (page.VisibleCondition === 0)
                                                     return null
-                                                }
-
-                                                const isExpanded =
-                                                    expandedControlIds.includes(
-                                                        group.ControlId
-                                                    )
-                                                if (
-                                                    group.ControlType ===
-                                                    'Repeater'
-                                                ) {
-                                                    return (
-                                                        <RepeaterCard
-                                                            key={
-                                                                group.ControlId
-                                                            }
-                                                            repeater={group}
-                                                            isExpanded={
-                                                                isExpanded
-                                                            }
-                                                            onToggleExpand={(
-                                                                toggle
-                                                            ) =>
-                                                                handleAccordionChange?.(
-                                                                    group.ControlId
-                                                                )
-                                                            }
-                                                        />
-                                                    )
-                                                }
-
-                                                const currentFields =
-                                                    fieldsByParentId?.[
-                                                        group.ControlId
-                                                    ] ?? []
                                                 return (
-                                                    <Card
-                                                        sx={{
-                                                            p: 2,
-                                                            pb: 3,
-                                                            borderRadius: 4,
-                                                        }}
-                                                        key={group.ControlId}
+                                                    <Stack
+                                                        gap={2}
+                                                        mb={2}
+                                                        key={page.ControlId}
                                                     >
-                                                        <Stack
-                                                            onClick={() =>
-                                                                handleAccordionChange(
+                                                        <Typography
+                                                            mt={1}
+                                                            fontSize={18}
+                                                            variant="h6"
+                                                        >
+                                                            {title}
+                                                        </Typography>
+                                                        {groupAndRepeaterByPage?.[
+                                                            page.ControlId
+                                                        ]?.map((group) => {
+                                                            if (
+                                                                group.VisibleCondition ===
+                                                                0
+                                                            ) {
+                                                                return null
+                                                            }
+
+                                                            const isExpanded =
+                                                                expandedControlIds.includes(
                                                                     group.ControlId
                                                                 )
-                                                            }
-                                                            sx={{
-                                                                cursor: 'pointer',
-                                                            }}
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="flex-start"
-                                                        >
-                                                            <Typography
-                                                                my={1}
-                                                                fontSize={18}
-                                                                variant="h6"
-                                                            >
-                                                                {group.Caption}
-                                                            </Typography>
-                                                            <IconButton>
-                                                                <ExpandMore
-                                                                    sx={{
-                                                                        color: 'info.light',
-                                                                        transform:
-                                                                            isExpanded
-                                                                                ? 'rotateX(180deg)'
-                                                                                : '',
-                                                                        transition:
-                                                                            '0.2s ease',
-                                                                    }}
-                                                                />
-                                                            </IconButton>
-                                                        </Stack>
-                                                        <Collapse
-                                                            in={isExpanded}
-                                                        >
-                                                            <Stack gap={2}>
-                                                                <Typography variant="body2">
-                                                                    {
-                                                                        group.MainDescription
-                                                                    }
-                                                                </Typography>
-                                                                {currentFields.map(
-                                                                    (field) =>
-                                                                        field.ControlType ===
-                                                                        ControlTypeEnum.RepeaterInGroup ? null : (
-                                                                            <GenericProposalField
-                                                                                key={
-                                                                                    field.ControlId
-                                                                                }
-                                                                                {...field}
-                                                                                EnableCondition={
-                                                                                    0
-                                                                                }
-                                                                            />
-                                                                        )
-                                                                )}
-                                                                <Button
-                                                                    sx={{
-                                                                        alignSelf:
-                                                                            'flex-end',
-                                                                    }}
-                                                                    startIcon={
-                                                                        <Edit />
-                                                                    }
-                                                                    onClick={() =>
-                                                                        redirectToGroup(
+                                                            if (
+                                                                group.ControlType ===
+                                                                'Repeater'
+                                                            ) {
+                                                                return (
+                                                                    <RepeaterCard
+                                                                        key={
                                                                             group.ControlId
-                                                                        )
+                                                                        }
+                                                                        repeater={
+                                                                            group
+                                                                        }
+                                                                        isExpanded={
+                                                                            isExpanded
+                                                                        }
+                                                                        onToggleExpand={(
+                                                                            toggle
+                                                                        ) =>
+                                                                            handleAccordionChange?.(
+                                                                                group.ControlId
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                )
+                                                            }
+
+                                                            const currentFields =
+                                                                fieldsByParentId?.[
+                                                                    group
+                                                                        .ControlId
+                                                                ] ?? []
+                                                            return (
+                                                                <Card
+                                                                    sx={{
+                                                                        p: 2,
+                                                                        pb: 3,
+                                                                        borderRadius: 4,
+                                                                    }}
+                                                                    key={
+                                                                        group.ControlId
                                                                     }
                                                                 >
-                                                                    Edit
-                                                                </Button>
-                                                            </Stack>
-                                                        </Collapse>
-                                                    </Card>
+                                                                    <Stack
+                                                                        onClick={() =>
+                                                                            handleAccordionChange(
+                                                                                group.ControlId
+                                                                            )
+                                                                        }
+                                                                        sx={{
+                                                                            cursor: 'pointer',
+                                                                        }}
+                                                                        direction="row"
+                                                                        justifyContent="space-between"
+                                                                        alignItems="flex-start"
+                                                                    >
+                                                                        <Typography
+                                                                            my={
+                                                                                1
+                                                                            }
+                                                                            fontSize={
+                                                                                18
+                                                                            }
+                                                                            variant="h6"
+                                                                        >
+                                                                            {
+                                                                                group.Caption
+                                                                            }
+                                                                        </Typography>
+                                                                        <IconButton>
+                                                                            <ExpandMore
+                                                                                sx={{
+                                                                                    color: 'info.light',
+                                                                                    transform:
+                                                                                        isExpanded
+                                                                                            ? 'rotateX(180deg)'
+                                                                                            : '',
+                                                                                    transition:
+                                                                                        '0.2s ease',
+                                                                                }}
+                                                                            />
+                                                                        </IconButton>
+                                                                    </Stack>
+                                                                    <Collapse
+                                                                        in={
+                                                                            isExpanded
+                                                                        }
+                                                                    >
+                                                                        <Stack
+                                                                            gap={
+                                                                                2
+                                                                            }
+                                                                        >
+                                                                            <Typography variant="body2">
+                                                                                {
+                                                                                    group.MainDescription
+                                                                                }
+                                                                            </Typography>
+                                                                            {currentFields.map(
+                                                                                (
+                                                                                    field
+                                                                                ) =>
+                                                                                    field.ControlType ===
+                                                                                    ControlTypeEnum.RepeaterInGroup ? null : (
+                                                                                        <GenericProposalField
+                                                                                            key={
+                                                                                                field.ControlId
+                                                                                            }
+                                                                                            {...field}
+                                                                                            EnableCondition={
+                                                                                                0
+                                                                                            }
+                                                                                        />
+                                                                                    )
+                                                                            )}
+                                                                            <Button
+                                                                                sx={{
+                                                                                    alignSelf:
+                                                                                        'flex-end',
+                                                                                }}
+                                                                                startIcon={
+                                                                                    <Edit />
+                                                                                }
+                                                                                onClick={() =>
+                                                                                    redirectToGroup(
+                                                                                        group.ControlId
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                Edit
+                                                                            </Button>
+                                                                        </Stack>
+                                                                    </Collapse>
+                                                                </Card>
+                                                            )
+                                                        })}
+                                                    </Stack>
                                                 )
                                             })}
                                         </Stack>
                                     )
-                                })}
+                                )}
                             </Stack>
                         </List>
                     </CustomTabPanel>

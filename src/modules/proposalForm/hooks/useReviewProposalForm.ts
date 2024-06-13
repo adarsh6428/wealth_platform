@@ -8,19 +8,16 @@ export const useReviewProposalForm = () => {
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const {
-        activeStep,
         pages,
         groupAndRepeaterByPage,
         fieldsByParentId,
-        setActiveStep,
+        setActiveStepGroup,
         handleToggleExpand,
         controlsInfoByControlId,
+        currentStepGroupPagesSorted,
+        setActiveStepIndex,
     } = useProposalContext()
 
-    const currentStepGroupPages = useMemo(
-        () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
-        [pages, activeStep]
-    )
     const proposalForm = useFormContext()
 
     const [expandedControlIds, setExpandedControlIds] = useState<string[]>([])
@@ -39,6 +36,21 @@ export const useReviewProposalForm = () => {
         setTabValue(newValue)
     }
 
+    const pagesGroupedByStepId = useMemo(
+        () =>
+            pages?.reduce(
+                (acc, page) => {
+                    if (!page.Caption) return acc
+                    return {
+                        ...acc,
+                        [page.Caption]: [...(acc[page.Caption] ?? []), page],
+                    }
+                },
+                {} as Record<string, IPForm[]>
+            ),
+        [pages]
+    )
+
     const allStepFormFields: string[] = useMemo(
         () =>
             (pages ?? [])
@@ -56,18 +68,33 @@ export const useReviewProposalForm = () => {
     )
     const redirectToGroup = (groupControlId: IPForm['ControlId']) => {
         const group = controlsInfoByControlId?.[groupControlId]
-        if (!group) return
+        if (!group) {
+            console.error('Group not found', groupControlId)
+            return
+        }
+
+        const stepIndex =
+            currentStepGroupPagesSorted?.findIndex(
+                (page) => page.StepID === group.StepID
+            ) ?? 0
+        console.info(
+            'Redirecting to group for edit',
+            group.StepGroupID,
+            stepIndex
+        )
+
+        setActiveStepGroup(group.StepGroupID)
+        setActiveStepIndex(stepIndex)
+        handleToggleExpand?.(group.ControlId, true)
         const newParams = new URLSearchParams(searchParams)
         newParams.delete('review')
         navigate({
             search: newParams.toString(),
         })
-        setActiveStep(group.StepGroupID)
-        handleToggleExpand?.(group.ControlId, true)
     }
 
     return {
-        currentStepGroupPages,
+        currentStepGroupPagesSorted,
         handleAccordionChange,
         tabValue,
         handleTabChange,
@@ -76,7 +103,7 @@ export const useReviewProposalForm = () => {
         groupAndRepeaterByPage,
         fieldsByParentId,
         proposalForm,
-        pages,
+        pagesGroupedByStepId,
         redirectToGroup,
     }
 }

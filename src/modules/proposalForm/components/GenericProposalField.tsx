@@ -14,7 +14,7 @@ import { ArrayElement } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
 
 export const GenericProposalField = (props: ILocalPForm) => {
-    const { pValueByControlId } = useProposalContext()
+    const { pValueOptionsByControlId } = useProposalContext()
     const {
         ControlType,
         VisibleCondition,
@@ -33,7 +33,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
 
     const form = useFormContext()
     const options =
-        pValueByControlId?.[name]
+        pValueOptionsByControlId?.[name]
             ?.filter((item) => item.show !== false)
             .map((item) => ({
                 label: item.Display,
@@ -113,6 +113,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     name={name}
                     options={options?.length ? options : []}
                     onChange={handleChange}
+                    disabled={!!disabled}
                 />
             )}
             {fieldType === 'dob' && (

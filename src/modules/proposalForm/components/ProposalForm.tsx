@@ -6,7 +6,13 @@ import { useProposalContext } from 'src/providers/proposal'
 import { RenderForm } from './RenderForm'
 
 export const ProposalForm = () => {
-    const { activeStep, setActiveStep, stepGroups } = useProposalContext()
+    const {
+        activeStepGroup,
+        setActiveStepGroup,
+        stepGroups,
+        setActiveStepIndex,
+        changeStep,
+    } = useProposalContext()
     const { customerData } = useCustomerContext()
     if (!stepGroups) return
     return (
@@ -32,9 +38,11 @@ export const ProposalForm = () => {
                 />
                 <FormStepper
                     variant="secondary"
-                    onChange={(step) => setActiveStep(step)}
+                    onChange={(step, direction) => {
+                        changeStep(direction)
+                    }}
                     steps={stepGroups}
-                    activeStep={activeStep}
+                    activeStep={activeStepGroup}
                     showControls
                 />
                 <RenderForm />

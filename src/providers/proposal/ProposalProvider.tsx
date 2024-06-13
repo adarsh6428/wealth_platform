@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -33,7 +34,7 @@ import {
 } from './types'
 
 // SavedInfo -> PFProposalFormData
-// PForm -> PFProductMappingFormData
+// allControls -> PFProductMappingFormData
 // PQueryConditionMaster -> PFQueryConditionMasterData
 // PFProductDefualtValue ??
 // PFProductFormValueList ??
@@ -41,9 +42,12 @@ import {
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
-    const [pForm, setPForm] = useState<IPForm[]>()
-    const [initialData, setInitialData] = useState<IInitialProposalData>()
-    const [activeStep, setActiveStep] = useState<number>(1)
+    const { quotationId } = useCustomerStore()
+    const [allPFControls, setAllPFControls] = useState<IPForm[]>()
+    const [proposalFormDataResponse, setProposalFormDataResponse] =
+        useState<IInitialProposalData>()
+    const [activeStepGroup, setActiveStepGroup] = useState<number>(1)
+    const [activeStepIndex, setActiveStepIndex] = useState<number>(0)
     const [pFormDefaultValues, setPFormDefaultValues] =
         useState<Record<string, string | number>>()
     const [pValueOptionsByControlId, setPValueOptionsByControlId] =
@@ -55,7 +59,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
     const hiddenGroups: string[] = useMemo(
         () =>
-            (pForm ?? [])
+            (allPFControls ?? [])
                 ?.filter(
                     ({ ControlType, VisibleCondition }) =>
                         (ControlType === ControlTypeEnum.Group &&
@@ -64,11 +68,13 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         ControlType === ControlTypeEnum.RepeaterInGroup
                 )
                 ?.map(({ ControlId }) => ControlId),
-        [pForm]
+        [allPFControls]
     )
 
     const form = useForm<TProposalFormSchema>({
-        resolver: yupResolver(getProposalFormSchema(pForm, hiddenGroups)),
+        resolver: yupResolver(
+            getProposalFormSchema(allPFControls, hiddenGroups)
+        ),
         mode: 'all',
     })
 
@@ -77,8 +83,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         savedValues,
         pForm,
     }: {
-        savedValues: Record<string, string | number>
         initialData: IInitialProposalData
+        savedValues: Record<string, string | number>
         pForm: IPForm[]
     }) => {
         if (!initialData?.PFProductFormValueList) return
@@ -113,9 +119,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         () =>
             authAxios.post(
                 getApiUrl('getProposalFormData', {
-                    productId,
-                    partnerId: '1',
-                    sameProposer: '1',
+                    quotationId: String(quotationId),
+                    userId: String(loggedInData?.userid),
                 })
             ),
         {
@@ -123,10 +128,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const data = JSON.parse(res.data.response)
                 const response = data?.Responce as IInitialProposalData
                 console.log('proposalFormData', response)
-                setInitialData(response)
+                setProposalFormDataResponse(response)
             },
             onError: (error) => console.error(error),
-            enabled: !!proposalId,
+            enabled: !!proposalId && !!quotationId,
         }
     )
 
@@ -157,35 +162,38 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         {} as Record<string, string | number>
                     )
                 console.log({ formattedSavedForm })
-                if (!initialData) return
+                if (!proposalFormDataResponse) return
                 const defaultInputFieldsValue =
-                    initialData?.PFProductDefualtValue.reduce(
+                    proposalFormDataResponse?.PFProductDefualtValue.reduce(
                         (acc, curr) => ({ ...acc, [curr.ControlId]: curr }),
                         {} as Record<string, IDefaultValue>
                     )
 
                 const pForm: IPForm[] =
-                    initialData?.PFProductMappingFormData?.map((item) => {
-                        if (defaultInputFieldsValue[item.ControlId]) {
-                            return {
-                                ...item,
-                                EnableCondition: defaultInputFieldsValue[
-                                    item.ControlId
-                                ].IsEditable
-                                    ? 1
-                                    : 0,
-                                VisibleCondition: defaultInputFieldsValue[
-                                    item.ControlId
-                                ].Isvisible
-                                    ? 1
-                                    : 0,
+                    proposalFormDataResponse?.PFProductMappingFormData?.map(
+                        (item) => {
+                            if (defaultInputFieldsValue[item.ControlId]) {
+                                return {
+                                    ...item,
+                                    EnableCondition: defaultInputFieldsValue[
+                                        item.ControlId
+                                    ].IsEditable
+                                        ? 1
+                                        : 0,
+                                    VisibleCondition: defaultInputFieldsValue[
+                                        item.ControlId
+                                    ].Isvisible
+                                        ? 1
+                                        : 0,
+                                }
                             }
+                            return item
                         }
-                        return item
-                    })
+                    )
 
                 // *it contains values of dropdowns
-                const pValue: IPValue[] = initialData.PFProductFormValueList
+                const pValue: IPValue[] =
+                    proposalFormDataResponse.PFProductFormValueList
 
                 const pValueOptionsByControlId = createPValueByControlId(pValue)
                 setPValueOptionsByControlId(pValueOptionsByControlId)
@@ -193,14 +201,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     pValueOptionsByControlId
                 )
                 handleResetFormWithDefaultValues({
-                    initialData,
+                    initialData: proposalFormDataResponse,
                     pForm,
                     savedValues: formattedSavedForm,
                 })
 
                 const queryConditionMasterByControlId =
                     createPQueryConditionMasterByControlId(
-                        initialData.PFQueryConditionMasterData
+                        proposalFormDataResponse.PFQueryConditionMasterData
                     )
 
                 handleBulkChangeAction({
@@ -215,9 +223,20 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         }
     )
 
+    // * pages where document upload pages are removed
+    const pages = useMemo(
+        () =>
+            allPFControls?.filter(
+                (item) =>
+                    item.ControlType === 'Page' &&
+                    item.StepGroupName !== 'DOCUMENT COLLECTION'
+            ),
+        [allPFControls]
+    )
+
     const stepGroups = useMemo(
         () =>
-            pForm
+            pages
                 ?.filter(
                     (curr, index, self) =>
                         index ===
@@ -230,17 +249,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     label: StepGroupName,
                     value: StepGroupID,
                 })) as LabelWithValue<number>[] | undefined,
-        [pForm]
-    )
-
-    const pages = useMemo(
-        () => pForm?.filter((item) => item.ControlType === 'Page'),
-        [pForm]
+        [pages]
     )
 
     const groupAndRepeaterByPage = useMemo(() => {
-        if (!pForm) return
-        const groupsByPageSorted = pForm?.reduce(
+        if (!allPFControls) return
+        const groupsByPageSorted = allPFControls?.reduce(
             (acc, current) => {
                 if (
                     current.ControlType === 'Group' ||
@@ -261,27 +275,28 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             )
         })
         return groupsByPageSorted
-    }, [pForm])
+    }, [allPFControls])
     const pQueryConditionMasterObj = useMemo(() => {
-        if (!initialData?.PFQueryConditionMasterData) return
-        const PQueryConditionMaster = initialData?.PFQueryConditionMasterData
+        if (!proposalFormDataResponse?.PFQueryConditionMasterData) return
+        const PQueryConditionMaster =
+            proposalFormDataResponse?.PFQueryConditionMasterData
 
         return createPQueryConditionMasterByControlId(PQueryConditionMaster)
-    }, [initialData?.PFQueryConditionMasterData])
+    }, [proposalFormDataResponse?.PFQueryConditionMasterData])
 
     const { handleBulkChangeAction, handleControlChange } = useControlChange({
-        pForm,
+        pForm: allPFControls,
         pQueryConditionMasterObj,
         pFormDefaultValues,
         form,
-        setPForm,
+        setPForm: setAllPFControls,
         pValueOptionsByControlId,
         setPValueOptionsByControlId,
     })
 
     const fieldsByParentId = useMemo(() => {
-        if (!pForm) return
-        const fieldsByGroupSorted = pForm?.reduce(
+        if (!allPFControls) return
+        const fieldsByGroupSorted = allPFControls?.reduce(
             (acc, current) => {
                 if (
                     current.ControlType &&
@@ -306,7 +321,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             )
         })
         return fieldsByGroupSorted
-    }, [handleControlChange, pForm])
+    }, [handleControlChange, allPFControls])
 
     const { mutate: saveForm, isLoading: isSaveFormLoading } = useMutation(
         ['saveForm'],
@@ -314,23 +329,64 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             authAxios.post(getApiUrl('saveProposalForm'), data),
         {
             onSuccess: () => {
-                console.log('saved')
+                console.log('form saved successfully')
             },
             onError: (error) => console.log(error),
         }
     )
+    const currentStepGroupPagesSorted = useMemo(
+        () =>
+            pages
+                ?.filter(({ StepGroupID }) => StepGroupID === activeStepGroup)
+                .sort((a, b) => a.StepID - b.StepID) ?? [],
+        [pages, activeStepGroup]
+    )
+
+    const changeStep = useCallback(
+        (direction: 'next' | 'prev') => {
+            const redirectToReviewForm = () => {
+                setIsExpanded({})
+                const newParams = new URLSearchParams(searchParams)
+                newParams.set('review', 'true')
+                navigate({ search: newParams.toString() })
+            }
+            if (direction === 'next') {
+                const isOnLastStepOfStepGroup =
+                    activeStepIndex ===
+                    (currentStepGroupPagesSorted?.length ?? 0) - 1
+
+                if (isOnLastStepOfStepGroup) {
+                    const isOnLastStepGroup =
+                        activeStepGroup ===
+                        pages?.[pages.length - 1]?.StepGroupID
+
+                    if (isOnLastStepGroup) {
+                        return redirectToReviewForm()
+                    }
+                    setActiveStepGroup((p) => p + 1)
+                    setActiveStepIndex(0)
+                } else setActiveStepIndex((p) => p + 1)
+            } else {
+                // eslint-disable-next-line no-lonely-if
+                if (activeStepIndex === 0) {
+                    setActiveStepGroup((p) => p - 1)
+                    setActiveStepIndex(currentStepGroupPagesSorted.length - 1)
+                } else setActiveStepIndex((p) => p - 1)
+            }
+        },
+        [
+            activeStepGroup,
+            activeStepIndex,
+            currentStepGroupPagesSorted.length,
+            navigate,
+            pages,
+            searchParams,
+        ]
+    )
 
     const onPartialSaveForm = useCallback(
-        ({ activeStep }: { activeStep: number }) => {
+        ({ activeStepGroup }: { activeStepGroup: number }) => {
             const values = form.getValues()
-            // if (!values) return
-            // const pFormByControlId = pForm.reduce(
-            //     (acc, curr) => ({
-            //         ...acc,
-            //         [curr.ControlId]: curr,
-            //     }),
-            //     {} as Record<string, IPForm>
-            // )
             const proposaldata = JSON.stringify(
                 Object.entries(values).map(([key, value]) => ({
                     ControlId: key,
@@ -342,7 +398,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 {
                     id: 0,
                     proposaldata,
-                    stepid: activeStep,
+                    stepid: activeStepGroup,
                     proposaluniqueid: proposalId ?? '',
                     createddate: new Date(),
                     updateddate: new Date(),
@@ -352,46 +408,28 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 },
                 {
                     onSuccess: () => {
-                        if (activeStep !== stepGroups?.length)
-                            setActiveStep((p) => p + 1)
+                        changeStep('next')
                     },
-                    onError: (error) => {
-                        if (activeStep !== stepGroups?.length)
-                            setActiveStep((p) => p + 1)
+                    onError: () => {
+                        changeStep('next')
                     },
                 }
             )
-            console.log({ savedData: JSON.parse(proposaldata) })
-
-            if (activeStep === pages?.[pages.length - 1]?.StepGroupID) {
-                setIsExpanded({})
-                const newParams = new URLSearchParams(searchParams)
-                newParams.set('review', 'true')
-                navigate({ search: newParams.toString() })
-            }
+            // console.log({ savedData: JSON.parse(proposaldata) })
         },
-        [
-            form,
-            loggedInData?.userid,
-            navigate,
-            pages,
-            proposalId,
-            saveForm,
-            searchParams,
-            stepGroups?.length,
-        ]
+        [changeStep, form, loggedInData?.userid, proposalId, saveForm]
     )
 
     const controlsInfoByControlId = useMemo(
         () =>
-            initialData?.PFProductMappingFormData.reduce(
+            proposalFormDataResponse?.PFProductMappingFormData.reduce(
                 (acc, curr) => {
                     acc[curr.ControlId] = curr
                     return acc
                 },
                 {} as Record<string, IPForm>
             ),
-        [initialData?.PFProductMappingFormData]
+        [proposalFormDataResponse?.PFProductMappingFormData]
     )
     const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
     const handleToggleExpand = useCallback(
@@ -410,24 +448,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             groupAndRepeaterByPage,
             pages,
             fieldsByParentId,
-            activeStep,
-            setActiveStep,
-            pValueByControlId: pValueOptionsByControlId,
-            pFormDefaultValues,
-            handleBulkChangeAction,
-            onPartialSaveForm,
-            stepGroups,
-            controlsInfoByControlId,
-            isExpanded,
-            setIsExpanded,
-            handleToggleExpand,
-        }),
-        [
-            isSaveFormLoading,
-            groupAndRepeaterByPage,
-            pages,
-            fieldsByParentId,
-            activeStep,
+            activeStepGroup,
+            setActiveStepGroup,
             pValueOptionsByControlId,
             pFormDefaultValues,
             handleBulkChangeAction,
@@ -437,6 +459,29 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             isExpanded,
             setIsExpanded,
             handleToggleExpand,
+            currentStepGroupPagesSorted,
+            activeStepIndex,
+            setActiveStepIndex,
+            changeStep,
+        }),
+        [
+            isSaveFormLoading,
+            groupAndRepeaterByPage,
+            pages,
+            fieldsByParentId,
+            activeStepGroup,
+            pValueOptionsByControlId,
+            pFormDefaultValues,
+            handleBulkChangeAction,
+            onPartialSaveForm,
+            stepGroups,
+            controlsInfoByControlId,
+            isExpanded,
+            handleToggleExpand,
+            currentStepGroupPagesSorted,
+            activeStepIndex,
+            setActiveStepIndex,
+            changeStep,
         ]
     )
     return (

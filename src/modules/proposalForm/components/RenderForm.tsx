@@ -1,4 +1,5 @@
-import { Stack, Typography } from '@mui/material'
+import NavigateNextIcon from '@mui/icons-material/NavigateNext'
+import { Breadcrumbs, Stack, Typography } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useProposalContext } from 'src/providers/proposal'
@@ -9,7 +10,7 @@ import { RepeaterCard } from './RepeaterCard'
 export const RenderForm = () => {
     const {
         isSaveFormLoading,
-        activeStep,
+        activeStepGroup,
         pages,
         groupAndRepeaterByPage,
         fieldsByParentId,
@@ -17,34 +18,34 @@ export const RenderForm = () => {
         handleToggleExpand,
         isExpanded,
         setIsExpanded,
+        currentStepGroupPagesSorted,
+        activeStepIndex,
     } = useProposalContext()
-
-    const currentStepGroupPages = useMemo(
-        () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
-        [pages, activeStep]
-    )
     const form = useFormContext()
 
-    const currentStepFormFields: string[] = useMemo(
-        () =>
-            (currentStepGroupPages ?? [])
-                ?.filter(({ VisibleCondition }) => VisibleCondition)
-                ?.flatMap((page) =>
-                    (groupAndRepeaterByPage?.[page?.ControlId] ?? [])
-                        ?.filter(({ VisibleCondition }) => VisibleCondition)
-                        ?.flatMap((group) =>
-                            (fieldsByParentId?.[group?.ControlId] ?? [])?.map(
-                                (field) => field?.ControlId ?? ''
-                            )
-                        )
-                ),
-        [currentStepGroupPages, fieldsByParentId, groupAndRepeaterByPage]
-    )
+    const currentStepFormFieldsForValidation: string[] = useMemo(() => {
+        if (!currentStepGroupPagesSorted?.[activeStepIndex]?.ControlId)
+            return []
+        const visibleGroups = groupAndRepeaterByPage?.[
+            currentStepGroupPagesSorted?.[activeStepIndex]?.ControlId
+        ].filter(({ VisibleCondition }) => VisibleCondition)
+        const visibleFieldIds = visibleGroups?.flatMap((group) =>
+            (fieldsByParentId?.[group?.ControlId] ?? []).map(
+                (field) => field?.ControlId ?? ''
+            )
+        )
+        return visibleFieldIds ?? []
+    }, [
+        activeStepIndex,
+        currentStepGroupPagesSorted,
+        fieldsByParentId,
+        groupAndRepeaterByPage,
+    ])
 
     // *expanding every field that has error at once
     const triggerExpand = useCallback(
         () =>
-            currentStepGroupPages?.forEach((page) =>
+            currentStepGroupPagesSorted?.forEach((page) =>
                 groupAndRepeaterByPage?.[page?.ControlId]?.forEach((group) =>
                     (fieldsByParentId?.[group?.ControlId] ?? [])?.some(
                         (field) => {
@@ -63,7 +64,7 @@ export const RenderForm = () => {
                 )
             ),
         [
-            currentStepGroupPages,
+            currentStepGroupPagesSorted,
             fieldsByParentId,
             form.formState?.errors,
             groupAndRepeaterByPage,
@@ -72,24 +73,45 @@ export const RenderForm = () => {
     )
 
     const handleNext = async () => {
-        const isCurrentStepValid = await form?.trigger(currentStepFormFields)
-        // form.handleSubmit(
-        //     (data) => console.log({ formSubmitData: data }),
-        //     (err) => console.log({ formSubmitError: err })
-        // )()
+        const isCurrentStepValid = await form?.trigger(
+            currentStepFormFieldsForValidation
+        )
+
         if (!isCurrentStepValid) {
             triggerExpand()
             return
         }
 
-        onPartialSaveForm({ activeStep })
+        onPartialSaveForm({ activeStepGroup })
     }
 
     return (
         <>
-            <Stack p={2} flex={1}>
-                {currentStepGroupPages?.map((page, index) => {
+            <Stack p={2} flex={1} gap={1}>
+                <Breadcrumbs separator={<NavigateNextIcon fontSize="small" />}>
+                    {currentStepGroupPagesSorted?.map((page, index) => (
+                        <Typography
+                            variant="overline"
+                            key={page.ControlId}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight:
+                                    activeStepIndex === index
+                                        ? 'bold'
+                                        : 'normal',
+                                textDecoration:
+                                    activeStepIndex === index
+                                        ? 'underline'
+                                        : 'none',
+                            }}
+                        >
+                            {page.Caption}
+                        </Typography>
+                    ))}
+                </Breadcrumbs>
+                {currentStepGroupPagesSorted?.map((page, index) => {
                     const title = page.StepGroupName
+                    if (activeStepIndex !== index) return null
                     if (page.VisibleCondition === 0) return null
                     return (
                         <Stack gap={2} mb={2} key={page.ControlId}>

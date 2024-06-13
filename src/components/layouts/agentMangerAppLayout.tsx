@@ -385,7 +385,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/dashboard')
             },
-            disabled: false,
+            disabled: true,
         },
         {
             value: 'Approvals',

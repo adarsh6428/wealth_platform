@@ -1,12 +1,4 @@
-import {
-    FormControlLabel,
-    MenuItem,
-    Radio,
-    RadioGroup,
-    Select,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { MenuItem, Select, Stack, Typography } from '@mui/material'
 import { RadioButtonsWithDivider } from 'src/components'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
 import { coverageYearsValues, lifeCoverValues, paymentOptions } from '../..'
@@ -36,7 +28,6 @@ export function AdditionalFilters() {
                 >
                     {lifeCoverValues.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
-                            {' '}
                             {option.label}
                         </MenuItem>
                     ))}
@@ -77,7 +68,7 @@ export function AdditionalFilters() {
                     paramsTitle="paymentTerm"
                 />
             </Stack>
-            <Stack>
+            {/* <Stack>
                 <Typography variant="overline">Return of premium</Typography>
                 <RadioGroup
                     value={filters.returnPremium}
@@ -99,7 +90,7 @@ export function AdditionalFilters() {
                         label="Off"
                     />
                 </RadioGroup>
-            </Stack>{' '}
+            </Stack> */}
         </Stack>
     )
 }

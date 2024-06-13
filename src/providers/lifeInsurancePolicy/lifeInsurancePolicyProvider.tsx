@@ -9,6 +9,7 @@ import {
     lifeCoverValues,
 } from 'src/modules/lifeInsurance/dummyData'
 import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
+import { Nullable } from 'src/utilities'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
 export const LifeInsurancePolicyProvider: FC = () => {
@@ -34,6 +35,11 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const maximumPremium = searchParams.get('maximum-premium')
     const minimumCoverage = searchParams.get('minimum-coverage')
     const maximumCoverage = searchParams.get('maximum-coverage')
+    const paymentTerm = searchParams.get('paymentTerm')
+    const lifeCover = searchParams.get('life-cover')
+    const coverageYears = Number(
+        searchParams.get('coverage-years')?.replace('yr', '')
+    )
 
     const [filters, setFilters] = useState({
         premiumRange: [
@@ -53,22 +59,61 @@ export const LifeInsurancePolicyProvider: FC = () => {
     })
 
     const postLifeInsuranceOffers = useQuery(
-        ['postLifeInsuranceRecommendations'],
-        (): Promise<AxiosResponse> =>
-            authAxios.post(getApiUrl('postLifeInsuranceRecommendations'), {
-                // regId: 225,
-                apikey: 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA',
-                pt: 10, // from coverage filter
-                ppt: 10, // from coverage filter
-                amount: 10000000, // from life cover filter
-                AnnualIncome,
-                Education,
-                IncomeStability,
-                // mode: from duration filter annual - 1, semi-annual - 2, quarterly - 3, monthly - 4, single - 5
-            }),
+        [
+            'postLifeInsuranceRecommendations',
+            paymentTerm,
+            lifeCover,
+            coverageYears,
+        ],
+        ({ signal }): Promise<AxiosResponse> => {
+            const friendlyModeValue = (mode: Nullable<string>) => {
+                switch (mode) {
+                    case 'annual':
+                        return 1
+                    case 'semi-annual':
+                        return 2
+                    case 'quarterly':
+                        return 3
+                    case 'monthly':
+                        return 4
+                    case 'single':
+                        return 5
+                    default:
+                        return 1
+                }
+            }
+            const friendlyLifeCoverValue = (cover: string) => {
+                switch (true) {
+                    case cover?.includes('cr'):
+                        return Number(cover.replace('cr', '')) * 10000000
+                    case cover?.includes('L'):
+                        return Number(cover.replace('L', '')) * 100000
+                    default:
+                        Number(cover)
+                }
+            }
+            return authAxios.post(
+                getApiUrl('postLifeInsuranceRecommendations'),
+                {
+                    // regId: 225,
+                    apikey: 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA',
+                    AnnualIncome,
+                    Education,
+                    IncomeStability,
+                    mode: friendlyModeValue(paymentTerm),
+                    ...(coverageYears
+                        ? { pt: coverageYears, ppt: coverageYears }
+                        : {}),
+                    ...(lifeCover
+                        ? { amount: friendlyLifeCoverValue(lifeCover) }
+                        : {}),
+                },
+                { signal }
+            )
+        },
         {
             onSuccess: (res) => setLifeInsuranceOffers(res?.data.response),
-            onError: (error) => console.log(error),
+            onError: (error) => console.error(error),
             enabled:
                 !!IncomeStability && !Number.isNaN(AnnualIncome) && !!Education,
         }

@@ -12,7 +12,7 @@ import { FormProvider } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers'
-import { Addons, CustomInputs, PlanDetailsHeader, Riders } from '.'
+import { CustomInputs, PlanDetailsHeader } from '.'
 import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
 
@@ -26,7 +26,7 @@ export const CustomiseHealthPlan = () => {
         filteredInputFields,
         customInputsForm,
         isInputsApiLoading,
-        addOnsData,
+        // addOnsData,
     } = useCustomiseHealth()
 
     // TODO integrate the fields
@@ -42,7 +42,7 @@ export const CustomiseHealthPlan = () => {
                 <FormProvider {...customInputsForm}>
                     <Box>
                         <Stack className="page-title-block">
-                            <Box
+                            {/* <Box
                                 component="img"
                                 src={`/assets/HealthLogos/${selectedProductData?.companyName}.png`}
                                 sx={{
@@ -53,10 +53,10 @@ export const CustomiseHealthPlan = () => {
                                     objectFit: 'contain',
                                     backgroundColor: 'common.white',
                                 }}
-                            />
+                            /> */}
 
                             <Typography variant="h6" flex={1}>
-                                {`${selectedProductData?.productName} - ${selectedProductData?.suggestionName}`}
+                                {/* {`${selectedProductData?.productName} - ${selectedProductData?.suggestionName}`} */}
                             </Typography>
                         </Stack>
 
@@ -69,15 +69,15 @@ export const CustomiseHealthPlan = () => {
                         ) : null}
 
                         {/* // TODO: handle the riders selection */}
-                        {(selectedProductData?.riders.length ?? 0) > 0 ? (
+                        {/* {(selectedProductData?.riders.length ?? 0) > 0 ? (
                             <Riders
                                 ridersList={selectedProductData?.riders ?? []}
                             />
-                        ) : null}
+                        ) : null} */}
 
-                        {(addOnsData?.length ?? 0) > 0 ? (
+                        {/* {(addOnsData?.length ?? 0) > 0 ? (
                             <Addons addOnsList={addOnsData} />
-                        ) : null}
+                        ) : null} */}
                     </Box>
 
                     <Stack className="footer-container">

@@ -8,14 +8,16 @@ import {
     Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { IFeatureList, Nullable } from 'src/utilities'
+import { IFeaturestoDisplay, Nullable } from 'src/utilities'
 
 export const TopFeatures = ({
-    featuresList,
-    healthFeaturesPreferencesList,
+    topFeaturesList,
+    additionalFeaturesList,
+    valueAddedFeaturesList,
 }: {
-    featuresList: string[] | undefined
-    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
+    topFeaturesList: Nullable<IFeaturestoDisplay[]>
+    additionalFeaturesList: Nullable<IFeaturestoDisplay[]>
+    valueAddedFeaturesList: Nullable<IFeaturestoDisplay[]>
 }) => {
     const [openMenu, setOpenMenu] = useState<
         'Top Features' | 'Additional Features' | 'Value Added Services' | ''
@@ -54,8 +56,11 @@ export const TopFeatures = ({
 
                 <Collapse in={openMenu === 'Top Features'}>
                     <Stack mt={2} gap={2.5}>
-                        {featuresList?.map((feature) => (
-                            <Stack className="plan-details" key={feature}>
+                        {topFeaturesList?.map((topfeat) => (
+                            <Stack
+                                className="plan-details"
+                                key={topfeat.FeaturesName}
+                            >
                                 <IconButton className="list-check-item">
                                     <Check />
                                 </IconButton>
@@ -64,25 +69,13 @@ export const TopFeatures = ({
                                         variant="body1"
                                         className="product-feature-subtitle"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.featureName
-                                        }
+                                        {topfeat.FeaturesName}
                                     </Typography>
                                     <Typography
                                         variant="body1"
                                         className="product-feature-description"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.description
-                                        }
+                                        {topfeat.Description}
                                     </Typography>
                                 </Box>
                             </Stack>
@@ -91,7 +84,6 @@ export const TopFeatures = ({
                 </Collapse>
             </Box>
             <Divider />
-            {/* // TODO: Integrate the Additional Features */}
             <Box>
                 <Stack
                     className="collapsible-feature-title"
@@ -113,8 +105,11 @@ export const TopFeatures = ({
 
                 <Collapse in={openMenu === 'Additional Features'}>
                     <Stack mt={2} gap={2.5}>
-                        {featuresList?.map((feature) => (
-                            <Stack className="plan-details" key={feature}>
+                        {additionalFeaturesList?.map((addFeat) => (
+                            <Stack
+                                className="plan-details"
+                                key={addFeat.FeaturesName}
+                            >
                                 <IconButton className="list-check-item">
                                     <Check />
                                 </IconButton>
@@ -123,25 +118,13 @@ export const TopFeatures = ({
                                         variant="body1"
                                         className="product-feature-subtitle"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.featureName
-                                        }
+                                        {addFeat?.FeaturesName}
                                     </Typography>
                                     <Typography
                                         variant="body1"
                                         className="product-feature-description"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.description
-                                        }
+                                        {addFeat?.Description}
                                     </Typography>
                                 </Box>
                             </Stack>
@@ -150,7 +133,6 @@ export const TopFeatures = ({
                 </Collapse>
             </Box>
             <Divider />
-            {/* // TODO: Integrate the Value Added services */}
             <Box>
                 <Stack
                     className="collapsible-feature-title"
@@ -172,8 +154,11 @@ export const TopFeatures = ({
 
                 <Collapse in={openMenu === 'Value Added Services'}>
                     <Stack mt={2} gap={2.5}>
-                        {featuresList?.map((feature) => (
-                            <Stack className="plan-details" key={feature}>
+                        {valueAddedFeaturesList?.map((valueFeat) => (
+                            <Stack
+                                className="plan-details"
+                                key={valueFeat.FeaturesName}
+                            >
                                 <IconButton className="list-check-item">
                                     <Check />
                                 </IconButton>
@@ -182,25 +167,13 @@ export const TopFeatures = ({
                                         variant="body1"
                                         className="product-feature-subtitle"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.featureName
-                                        }
+                                        {valueFeat.FeaturesName}
                                     </Typography>
                                     <Typography
                                         variant="body1"
                                         className="product-feature-description"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.description
-                                        }
+                                        {valueFeat.Description}
                                     </Typography>
                                 </Box>
                             </Stack>

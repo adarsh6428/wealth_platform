@@ -1,5 +1,6 @@
 import { SetStateAction, useState } from 'react'
-import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
+import { useHealthContext } from 'src/providers'
+import { IHealthApiSetObjectState } from 'src/utilities'
 import { useHealthApiRequest } from './useHealthData'
 
 export const useOffersList = () => {
@@ -26,8 +27,8 @@ export const useOffersList = () => {
         '@COVERAGETYPE',
         '@PED',
         '@IS_INDIAN_NATIONAL',
-        '@FREEZEDATE',
-        '@PINCODE',
+        // '@FREEZEDATE',
+        // '@PINCODE',
         '@INSURANCETYPE',
         '@AGENT_ID',
         '@CUSTOMER_ID',
@@ -38,9 +39,16 @@ export const useOffersList = () => {
             keysToHold.includes(item.key)
         ) ?? []
 
+    const updatedInsuredDetails = apiHealthData?.InsuredDetails.map((obj) => ({
+        InsuredInputs: obj.InsuredInputs.filter(
+            (input) => input.key !== '@INSUREDRELATIONSHIP'
+        ),
+    }))
+
     const defaultApiHealthData = {
         ...apiHealthData,
         PolicyDetails: updatedPolicyDetails,
+        InsuredDetails: updatedInsuredDetails,
     } as IHealthApiSetObjectState
 
     const { healthProductDataList, customProductSuggestion } =
@@ -95,8 +103,8 @@ export const useOffersList = () => {
             }
             return 0
         })
-    // TODO: Filter offers based on selected filter
 
+    // TODO: test filter offers based on selected filter
     const insurerList = Array.from(
         new Set(filteredAndSortedData?.map((item) => item.companyName))
     )

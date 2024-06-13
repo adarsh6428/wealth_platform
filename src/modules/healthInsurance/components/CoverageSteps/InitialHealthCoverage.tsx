@@ -33,7 +33,7 @@ export function HealthCoverage() {
                 label: `${customerData?.firstName} (Self)`,
                 value: customerData?.customerId ?? '',
             },
-            ...familyDetails.flatMap((memberType) =>
+            ...(familyDetails ?? []).flatMap((memberType) =>
                 memberType.value.map((memberInfo) => ({
                     label: memberInfo.name,
                     value: memberInfo.customerId,

@@ -2,8 +2,9 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
+import { useHealthContext } from 'src/providers'
 import {
+    IHealthApiSetObjectState,
     IProductInputApiMaster,
     IProductSuggestionsData,
     Nullable,
@@ -38,8 +39,9 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
     //     ...apiHealthData,
     //     PolicyDetails: updatedPolicyDetails,
     // }
-    console.log(apiObj)
-    console.log(!!apiObj && !!apiObj?.InsuredDetails && !!apiObj?.PolicyDetails)
+
+    // console.log(apiObj)
+    // console.log(!!apiObj && !!apiObj?.InsuredDetails && !!apiObj?.PolicyDetails)
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion'],

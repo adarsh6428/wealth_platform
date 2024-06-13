@@ -11,6 +11,7 @@ export interface IProductSuggestionsData {
         key: string
         value: string
     }[]
+    featuresToDisplay: string
     optionalPackage: string[]
     productFeatures: string | null
     features: string[]
@@ -36,6 +37,26 @@ export interface IInsuredInput {
 
 export interface ISelectedCheckbox {
     InsuredInputs: IInsuredInput[]
+}
+
+export interface IFeaturestoDisplay {
+    Description: string
+    FeaturesName: string
+    ToDisplay: boolean
+    UIHead: string
+}
+
+export interface ICurrentSelectedProduct {
+    productID: number
+    suggestionCode: string
+}
+
+export interface IHealthApiSetObjectState {
+    APIKey: string
+    PolicyDetails: { key: string; value: string }[]
+    InsuredDetails: {
+        InsuredInputs: { key: string; value: string }[]
+    }[]
 }
 
 // export interface IFinalPremium {

@@ -1,8 +1,6 @@
 import { useCallback } from 'react'
-import {
-    IHealthApiSetObjectState,
-    useHealthContext,
-} from 'src/providers/health'
+import { useHealthContext } from 'src/providers/health'
+import { IHealthApiSetObjectState } from 'src/utilities'
 
 export type UpdateObjectFn = (key: string, value: string | object | []) => void
 

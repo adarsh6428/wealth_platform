@@ -13,7 +13,7 @@ export const useInsureGroup = () => {
                 insurerMember: [
                     {
                         label: 'You',
-                        memberType: 'you',
+                        memberType: 'self',
                         dob: customerData?.dob,
                         isActive: true,
                     },

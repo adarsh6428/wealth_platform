@@ -1,18 +1,14 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
-import { IProductSuggestionsData, Nullable } from 'src/utilities'
+import { useHealthContext } from 'src/providers'
+import { IFeaturestoDisplay, IHealthApiSetObjectState } from 'src/utilities'
 import { useHealthApiRequest } from './useHealthData'
 
 export const usePlanDetails = () => {
     const [searchParams] = useSearchParams()
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] =
         useState<string>('0')
-    const {
-        apiHealthData,
-        healthFeaturesPreferencesList,
-        manualCustomProductDetails,
-    } = useHealthContext()
+    const { apiHealthData } = useHealthContext()
 
     // const [open, setOpen] = useState<boolean>(false)
 
@@ -26,9 +22,6 @@ export const usePlanDetails = () => {
     const suggestionCode = searchParams.get('suggestionCode')
     const prVariant = searchParams.get('prVariant')
     const sumAssured = searchParams.get('sumAssured')
-
-    const [cardInfo, setCardInfo] =
-        useState<Nullable<IProductSuggestionsData>>(null)
 
     const requiredPolicyDetails = [
         '@PR_SA',
@@ -49,33 +42,75 @@ export const usePlanDetails = () => {
         { key: '@SUGGESTION_CODE', value: suggestionCode ?? '' },
         { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
         { key: '@IS_ALLTERM', value: 'Y' },
-        { key: 'PR_VARIANT', value: prVariant ?? '' },
+        { key: '@PR_VARIANT', value: prVariant?.toUpperCase() ?? '' },
         { key: '@PR_SA', value: sumAssured ?? '' },
     ]
+
+    const updatedInsuredDetails = apiHealthData?.InsuredDetails.map((obj) => ({
+        InsuredInputs: obj.InsuredInputs.filter(
+            (input) => input.key !== '@INSURED_RD_CI_SA'
+        ),
+    }))
 
     const apiObj = {
         ...apiHealthData,
         PolicyDetails: updatedPolicyDetails,
+        InsuredDetails: updatedInsuredDetails,
     } as IHealthApiSetObjectState
 
     const { healthProductDataList, customProductSuggestion } =
         useHealthApiRequest(apiObj)
+    const mainProduct = healthProductDataList?.[0]
 
-    console.log(healthProductDataList)
+    const featuresToDisplayData: IFeaturestoDisplay[] = JSON.parse(
+        mainProduct?.featuresToDisplay ?? '[]'
+    )
 
-    // const planBasePremium = selectedProductData?.finalPremiumTable
+    const topSummaryData = featuresToDisplayData?.filter(
+        (feature) => feature.UIHead === 'TopSummary'
+    )
+    const topFeaturesList = featuresToDisplayData?.filter(
+        (feature) => feature.UIHead === 'TopFeatures'
+    )
+    const additionalFeaturesList = featuresToDisplayData?.filter(
+        (feature) => feature.UIHead === 'AddFeatures'
+    )
+    const valueAddedFeaturesList = featuresToDisplayData?.filter(
+        (feature) => feature.UIHead === 'ValueAdded'
+    )
+    const coveredFeatureList = featuresToDisplayData?.filter(
+        (feature) => feature.UIHead === 'Covered'
+    )
+    const notCoveredFeatureList = featuresToDisplayData?.filter(
+        (feature) => feature.UIHead === 'NotCovered'
+    )
+    const topFeatures = [
+        'Room Rent Limit',
+        'No Claim Bonus',
+        'Waiting Period',
+        'Co-Pay',
+        'Sum Assured',
+    ]
 
-    // const featuresList = selectedProductData?.features
-
-    // TODO: Check the coverage list
-    // const coverageList = selectedProductData?.features
-
-    // TODO: Integrate the ProductInput API
+    const basePremium = mainProduct?.finalPremiumTable.find(
+        (item) => item.Keyword === 'BASE_PREM'
+    )
 
     return {
-        featuresList,
-        isPlanDetailsTabIndex,
+        basePremium,
+        isApiLoading:
+            customProductSuggestion.isLoading ||
+            customProductSuggestion.isFetching,
+        mainProduct,
+        topFeatures,
+        topSummaryData,
+        topFeaturesList,
+        coveredFeatureList,
         handlePlanTabChange,
-        healthFeaturesPreferencesList,
+        notCoveredFeatureList,
+        isPlanDetailsTabIndex,
+        valueAddedFeaturesList,
+        additionalFeaturesList,
+        healthProductDataList,
     }
 }

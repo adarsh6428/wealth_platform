@@ -2,11 +2,8 @@ import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useClientFamily } from 'src/modules/clientProfile'
-import {
-    IHealthApiSetObjectState,
-    useCustomerContext,
-    useHealthContext,
-} from 'src/providers'
+import { useCustomerContext, useHealthContext } from 'src/providers'
+import { IHealthApiSetObjectState } from 'src/utilities'
 import { useHealthApiValues } from './useUpdateHealthObj'
 
 export const useCoverageOtherDetails = () => {

@@ -8,14 +8,18 @@ import {
     Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { IFeatureList, Nullable } from 'src/utilities'
+import { IFeaturestoDisplay, Nullable } from 'src/utilities'
 
 export const CoverageList = ({
-    coverageList,
-    healthFeaturesPreferencesList,
+    coveredFeatureList,
+    notCoveredFeatureList,
+    // coverageList,
+    // healthFeaturesPreferencesList,
 }: {
-    coverageList: string[] | undefined
-    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
+    coveredFeatureList: Nullable<IFeaturestoDisplay[]>
+    notCoveredFeatureList: Nullable<IFeaturestoDisplay[]>
+    // coverageList: string[] | undefined
+    // healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
     const [openMenu, setOpenMenu] = useState<'Covered' | 'Not Covered' | ''>(
         'Covered'
@@ -51,8 +55,11 @@ export const CoverageList = ({
                 </Stack>
                 <Collapse in={openMenu === 'Covered'}>
                     <Stack mt={2} gap={2.5}>
-                        {coverageList?.map((feature) => (
-                            <Stack className="plan-details" key={feature}>
+                        {coveredFeatureList?.map((coverFeat) => (
+                            <Stack
+                                className="plan-details"
+                                key={coverFeat.FeaturesName}
+                            >
                                 <IconButton className="list-check-item">
                                     <Check />
                                 </IconButton>
@@ -61,25 +68,13 @@ export const CoverageList = ({
                                         variant="body1"
                                         className="product-feature-subtitle"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.featureName
-                                        }
+                                        {coverFeat.FeaturesName}
                                     </Typography>
                                     <Typography
                                         variant="body1"
                                         className="product-feature-description"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    feature
-                                            )?.description
-                                        }
+                                        {coverFeat.Description}
                                     </Typography>
                                 </Box>
                             </Stack>
@@ -108,8 +103,11 @@ export const CoverageList = ({
                 </Stack>
                 <Collapse in={openMenu === 'Not Covered'}>
                     <Stack mt={2} gap={2.5}>
-                        {coverageList?.map((coverage) => (
-                            <Stack className="plan-details" key={coverage}>
+                        {notCoveredFeatureList?.map((notCoverFeat) => (
+                            <Stack
+                                className="plan-details"
+                                key={notCoverFeat.FeaturesName}
+                            >
                                 <IconButton className="list-check-item">
                                     <Check />
                                 </IconButton>
@@ -118,25 +116,13 @@ export const CoverageList = ({
                                         variant="body1"
                                         className="product-feature-subtitle"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    coverage
-                                            )?.featureName
-                                        }
+                                        {notCoverFeat.FeaturesName}
                                     </Typography>
                                     <Typography
                                         variant="body1"
                                         className="product-feature-description"
                                     >
-                                        {
-                                            healthFeaturesPreferencesList?.find(
-                                                (featureItem) =>
-                                                    featureItem.featureCode ===
-                                                    coverage
-                                            )?.description
-                                        }
+                                        {notCoverFeat.Description}
                                     </Typography>
                                 </Box>
                             </Stack>

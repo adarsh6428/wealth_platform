@@ -1,25 +1,14 @@
-import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
-import { UseMutationResult } from 'react-query'
-import { IFeatureList, Nullable } from 'src/utilities'
+import {
+    ICurrentSelectedProduct,
+    IFeatureList,
+    IHealthApiSetObjectState,
+    Nullable,
+} from 'src/utilities'
 
 export enum EHealthInsuranceMemberSteps {
     insureMember = 'Member to Insure',
     otherDetails = 'Other Details',
-}
-
-export interface ICurrentSelectedProduct {
-    productID: number
-    suggestionCode: string
-}
-
-// TODO: move interface to types
-export interface IHealthApiSetObjectState {
-    APIKey: string
-    PolicyDetails: { key: string; value: string }[]
-    InsuredDetails: {
-        InsuredInputs: { key: string; value: string }[]
-    }[]
 }
 
 export interface IHealthContext {
@@ -39,12 +28,6 @@ export interface IHealthContext {
     setSelectedProductData: React.Dispatch<
         React.SetStateAction<Nullable<ICurrentSelectedProduct>>
     >
-    manualCustomProductDetails: UseMutationResult<
-        AxiosResponse,
-        unknown,
-        IHealthApiSetObjectState,
-        unknown
-    >
 }
 
 const initialHealthContext: IHealthContext = {
@@ -58,12 +41,6 @@ const initialHealthContext: IHealthContext = {
     setSelectedProductData: () => {},
     healthFeaturesPreferencesList: null,
     setHealthFeaturesPreferencesList: () => {},
-    manualCustomProductDetails: {} as UseMutationResult<
-        AxiosResponse,
-        unknown,
-        IHealthApiSetObjectState,
-        unknown
-    >,
 }
 
 export const HealthContext = createContext<IHealthContext>(initialHealthContext)

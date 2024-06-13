@@ -1,5 +1,4 @@
 import { useForm } from 'react-hook-form'
-import { useHealthContext } from 'src/providers'
 import { IPolicyKeyword, IPolicyKeywordValue } from 'src/utilities'
 import { useCustomHealthProductRequest } from '../useHealthData'
 
@@ -7,7 +6,7 @@ export const useCustomiseHealth = () => {
     // TODO: Fix the fields logic
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest()
-    const { selectedProductData } = useHealthContext()
+    // const { selectedProductData } = useHealthContext()
 
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
         (keyword) =>
@@ -22,13 +21,13 @@ export const useCustomiseHealth = () => {
             (valueObj) => valueObj.Id === parseInt(item, 10)
         )?.ValueField?.toLowerCase()
 
+    // TODO: Fix the condition
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr.some((item) => {
             const dependencyValue = getDependencyValue(item)
-            return (
-                dependencyValue ===
-                selectedProductData?.suggestionName.toLowerCase()
-            )
+            return true
+            // dependencyValue ===
+            // selectedProductData?.suggestionName.toLowerCase()
         })
 
     const filterDependencyFields = filteredInputFields?.filter((field) => {
@@ -65,14 +64,14 @@ export const useCustomiseHealth = () => {
         })
     )
 
-    // Addons
-    const addOnsData = selectedProductData?.addOns
+    // TODO: Addons
+    // const addOnsData = selectedProductData?.addOns
 
     const customInputsForm = useForm({
         // TODO: set the default values from API resp
-        defaultValues: {
-            '@PR_SA': selectedProductData?.sumAssured,
-        },
+        // defaultValues: {
+        //     '@PR_SA': selectedProductData?.sumAssured,
+        // },
     })
 
     const isInputsApiLoading =
@@ -83,6 +82,6 @@ export const useCustomiseHealth = () => {
         filteredInputFields: filterDependencyFieldsOptions,
         customInputsForm,
         isInputsApiLoading,
-        addOnsData,
+        // addOnsData,
     }
 }

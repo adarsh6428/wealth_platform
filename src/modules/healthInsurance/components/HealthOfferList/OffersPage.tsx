@@ -22,7 +22,8 @@ import {
 import { useNavigate, useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { IHealthApiSetObjectState, useCustomerContext } from 'src/providers'
+import { useCustomerContext } from 'src/providers'
+import { IHealthApiSetObjectState } from 'src/utilities'
 import {
     HealthFeaturePreferences,
     OfferListFilters,

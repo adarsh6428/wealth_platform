@@ -93,8 +93,14 @@ export function HealthMemberCover() {
                             { key: '@INSUREDDOB', value: formattedDOB },
                             { key: '@INSUREDGENDER', value: gender },
                             { key: '@INSUREDCATEGORY', value: category },
-
-                            { key: '@INSURED_RD_CI_SA', value: '' }, // Needs clarification
+                            {
+                                key: '@INSURED_RD_CI_SA',
+                                value: '',
+                            },
+                            {
+                                key: '@INSUREDRELATIONSHIP',
+                                value: member.memberType?.toUpperCase(),
+                            },
                         ]
 
                         selectedCheckboxes.push({

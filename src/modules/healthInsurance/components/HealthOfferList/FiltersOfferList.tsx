@@ -20,7 +20,7 @@ import {
     TextInput,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { IHealthApiSetObjectState } from 'src/providers'
+import { IHealthApiSetObjectState } from 'src/utilities'
 import {
     SumAssuredOptions,
     WaitingPeriodOptions,

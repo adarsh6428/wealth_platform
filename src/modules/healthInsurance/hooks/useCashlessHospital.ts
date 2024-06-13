@@ -1,5 +1,6 @@
 import { SetStateAction, useState } from 'react'
-import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
+import { useHealthContext } from 'src/providers'
+import { IHealthApiSetObjectState } from 'src/utilities'
 import { HospitalsInArea } from '../health.constants'
 import { useHealthApiValues } from './useUpdateHealthObj'
 
@@ -9,9 +10,7 @@ export const useCashlessHospital = () => {
     const updateHealthObject = useHealthApiValues()
     const { apiHealthData } = useHealthContext()
 
-    const pinObject = (
-        apiHealthData as IHealthApiSetObjectState
-    )?.PolicyDetails.find(
+    const pinObject = apiHealthData?.PolicyDetails.find(
         (item: { key: string; value: string }) => item.key === '@PINCODE'
     )
 
@@ -37,11 +36,12 @@ export const useCashlessHospital = () => {
     )
 
     const handlePinCodeDialog = () => {
-        const updatedPolicyDetails = (
-            apiHealthData as IHealthApiSetObjectState
-        ).PolicyDetails.map((entry) =>
-            entry.key === '@PINCODE' ? { ...entry, value: userPinCode } : entry
-        )
+        const updatedPolicyDetails = apiHealthData?.PolicyDetails.map(
+            (entry) =>
+                entry.key === '@PINCODE'
+                    ? { ...entry, value: userPinCode ?? '' }
+                    : entry
+        ) as IHealthApiSetObjectState['PolicyDetails']
 
         updateHealthObject('PolicyDetails', updatedPolicyDetails)
         setIsModalDialogOpen(!isModalDialogOpen)

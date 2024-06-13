@@ -1,7 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useForm } from 'react-hook-form'
-import { IHealthApiSetObjectState } from 'src/providers'
-import { yup } from 'src/utilities'
+import { IHealthApiSetObjectState, yup } from 'src/utilities'
 import { useHealthApiValues } from './useUpdateHealthObj'
 
 export const useFilterOfferList = ({

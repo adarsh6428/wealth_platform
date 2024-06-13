@@ -1,24 +1,20 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { AxiosResponse } from 'axios'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useMutation, useQuery } from 'react-query'
+import { useQuery } from 'react-query'
 import { Outlet } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
+    ICurrentSelectedProduct,
     IFeatureList,
+    IHealthApiSetObjectState,
     ISelectedCheckbox,
     Nullable,
     calculateAge,
     healthFormSetup,
 } from 'src/utilities'
-import {
-    EHealthInsuranceMemberSteps,
-    HealthContext,
-    ICurrentSelectedProduct,
-    IHealthApiSetObjectState,
-} from './context'
+import { EHealthInsuranceMemberSteps, HealthContext } from './context'
 import { useHealthInitialApiObject } from './healthApiObject'
 import { parseData } from './healthProvider.helper'
 
@@ -53,16 +49,6 @@ export const HealthProvider = () => {
             enabled: !healthFeaturesPreferencesList,
         }
     )
-
-    // TODO: Deprecated
-    const manualCustomProductDetails = useMutation(
-        ['healthGetProductSuggestion'],
-        (data: IHealthApiSetObjectState): Promise<AxiosResponse> =>
-            authAxios.post(getApiUrl('healthGetProductSuggestion'), data)
-    )
-
-    // TODO: Integrate the productInput API, can find the productID from selectedProductData.productID
-    // TODO: selectedProductData.productID can be used for enabled
 
     // Handle the selected features preference List
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
@@ -109,7 +95,6 @@ export const HealthProvider = () => {
 
     const selectedCheckboxes = useMemo(() => {
         if (!data) return []
-        // console.log('test')
 
         const checkboxes: ISelectedCheckbox[] = []
 
@@ -135,7 +120,14 @@ export const HealthProvider = () => {
                         { key: '@INSUREDDOB', value: formattedDOB },
                         { key: '@INSUREDGENDER', value: gender },
                         { key: '@INSUREDCATEGORY', value: category },
-                        { key: '@INSURED_RD_CI_SA', value: '' }, // Needs clarification
+                        {
+                            key: '@INSURED_RD_CI_SA',
+                            value: '',
+                        },
+                        {
+                            key: '@INSUREDRELATIONSHIP',
+                            value: member.memberType?.toUpperCase(),
+                        },
                     ]
 
                     checkboxes.push({ InsuredInputs: insuredInputs })
@@ -143,33 +135,26 @@ export const HealthProvider = () => {
             })
         })
 
-        // console.log(checkboxes)
-
         return checkboxes
     }, [data])
 
     const updatedApiHealthData = useMemo(() => {
-        // console.log('test')
         if (!apiHealthData || !updatedPolicyDetails) return
-
-        // console.log('test')
         return {
             ...apiHealthData,
             PolicyDetails: updatedPolicyDetails,
             InsuredDetails: selectedCheckboxes,
         }
-    }, [updatedPolicyDetails, selectedCheckboxes, apiHealthData])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [updatedPolicyDetails, apiHealthData])
 
     useEffect(() => {
         if (data && updatedApiHealthData) {
             // Update state only if there's a change
-            // console.log('test')
-            // console.log(apiHealthData, updatedApiHealthData)
             if (
                 JSON.stringify(apiHealthData) !==
                 JSON.stringify(updatedApiHealthData)
             ) {
-                // console.log('test')
                 setApiHealthData(
                     updatedApiHealthData as IHealthApiSetObjectState
                 )
@@ -177,6 +162,7 @@ export const HealthProvider = () => {
         }
     }, [data, updatedApiHealthData, apiHealthData, setApiHealthData])
 
+    // TODO: Move the form to new file
     const form = useForm({
         defaultValues: data ?? {
             insurerMemberGroup: insureGroup,
@@ -190,7 +176,6 @@ export const HealthProvider = () => {
             setActiveStep,
             selectedFeatures,
             handleFeaturePreferenceChange,
-            manualCustomProductDetails,
             apiHealthData,
             setApiHealthData,
             selectedProductData,
@@ -202,7 +187,6 @@ export const HealthProvider = () => {
             activeStep,
             selectedFeatures,
             handleFeaturePreferenceChange,
-            manualCustomProductDetails,
             apiHealthData,
             selectedProductData,
             healthFeaturesPreferencesList,

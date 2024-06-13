@@ -10,8 +10,8 @@ import {
     styled,
 } from '@mui/material'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ICurrentSelectedProduct } from 'src/providers'
 import {
+    ICurrentSelectedProduct,
     IFeatureList,
     IFinalPremium,
     IProductSuggestionsData,
@@ -37,8 +37,9 @@ export const OffersCard = ({
     const limitedFeatures = data.features.slice(0, maxItems)
     const [searchParams] = useSearchParams()
     const currentInfo = encodeURIComponent(
-        JSON.stringify(searchParams.get('serializeData'))
+        searchParams.get('serializeData') ?? ''
     )
+    // console.log(encodeURIComponent(searchParams.get('serializeData') ?? ''))
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     // console.log(premiumData)
@@ -48,34 +49,6 @@ export const OffersCard = ({
             productID: data.productID,
             suggestionCode: data.suggestionCode,
         })
-
-        // const keysToHold = [
-        //     '@PR_ID',
-        //     '@IS_SINGLE_PRODUCT',
-        //     '@IS_ALLTERM',
-        //     '@PR_VARIANT',
-        //     '@INPUT_MODE',
-        // ]
-        // const filteredPolicyDetails =
-        //     apiHealthData?.PolicyDetails.slice().filter(
-        //         (item) => !keysToHold.includes(item.key)
-        //     )
-
-        // const updatedPolicyDetails = [
-        //     { key: '@PR_ID', value: data.productID.toString() },
-        //     { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
-        //     { key: '@IS_ALLTERM', value: 'Y' },
-        //     { key: '@PR_VARIANT', value: 'ACTIVE' },
-        //     { key: '@INPUT_MODE', value: '5' },
-        //     ...(!apiHealthData?.PolicyDetails?.find(
-        //         (item) => item.key === '@PR_SA'
-        //     )
-        //         ? [{ key: '@PR_SA', value: data.sumAssured }]
-        //         : []),
-        //     ...(filteredPolicyDetails ?? ''),
-        // ]
-
-        // updateHealthObject('PolicyDetails', updatedPolicyDetails)
 
         navigate(
             `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&serializeData=${currentInfo}`

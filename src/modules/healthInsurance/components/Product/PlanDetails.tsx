@@ -3,6 +3,7 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
     Button,
+    CircularProgress,
     Container,
     Divider,
     Grid,
@@ -12,52 +13,42 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useCustomerContext } from 'src/providers'
-import { CoverageList } from '.'
 import { brochureMapping } from '../../health.constants'
 import { usePlanDetails } from '../../hooks'
 import { HealthHeader } from '../Common'
 import { CashlessHospital } from './CashlessHospitals'
+import { CoverageList } from './CoverageList'
 import { TopFeatures } from './Features'
-
-// const DrawCustom = ({
-//     open,
-//     setOpen,
-// }: {
-//     open: boolean
-//     setOpen: React.Dispatch<SetStateAction<boolean>>
-// }) => (
-//     <Dialog
-//         open={open}
-//         onClose={() => setOpen(false)}
-//         // anchor="right"
-//         fullScreen
-//         PaperProps={{
-//             sx: {
-//                 width: '100%',
-//                 maxWidth: '900px',
-//                 backgroundColor: 'common.black',
-//             },
-//         }}
-//     >
-//         <CustomiseHealthPlan />
-//     </Dialog>
-// )
 
 export const HealthPlanDetails = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
+    const [searchParams] = useSearchParams()
+    const productId = searchParams.get('productID') ?? ''
+    const suggestionCode = searchParams.get('productID') ?? ''
+    const prVariant = searchParams.get('prVariant') ?? ''
+    const sumAssured = searchParams.get('sumAssured') ?? ''
+    const serializeData = encodeURIComponent(
+        searchParams.get('serializeData') ?? ''
+    )
 
     const {
-        featuresList,
-        isPlanDetailsTabIndex,
+        basePremium,
+        mainProduct,
+        topFeatures,
+        isApiLoading,
+        topSummaryData,
+        topFeaturesList,
+        coveredFeatureList,
         handlePlanTabChange,
-        healthFeaturesPreferencesList,
+        notCoveredFeatureList,
+        isPlanDetailsTabIndex,
+        valueAddedFeaturesList,
+        additionalFeaturesList,
     } = usePlanDetails()
-
-    // const {}
 
     return (
         <HealthPlanDetailsStyle>
@@ -67,218 +58,187 @@ export const HealthPlanDetails = () => {
                 secondary={<Share />}
                 // TODO: What's on Share icon?
             />
-            {/* // TODO: Fix the ternary condition, if we have new product suggestion api
-             */}
-            {/* {customProductSuggestion.isLoading ? (
+            {isApiLoading ? (
                 <Box className="loader">
                     <CircularProgress
                         sx={{
-                            color: theme.palette.common.white,
+                            color: 'common.white',
                         }}
                     />
                 </Box>
-            ) : ( */}
-            <Container sx={{ px: 0 }}>
-                <Box sx={{ padding: 2.5 }}>
-                    <Stack className="product-header-img">
-                        <Box
-                            component="img"
-                            src={`/assets/HealthLogos/${selectedProductData?.companyName}.png`}
-                            sx={{
-                                borderRadius: 2,
-                                width: '100px',
-                                height: '50px',
-                                objectFit: 'contain',
-                                padding: '4px',
-                                backgroundColor: 'common.white',
-                            }}
-                        />
+            ) : (
+                <Container sx={{ px: 0 }}>
+                    <Box sx={{ padding: 2.5 }}>
+                        <Stack className="product-header-img">
+                            <Box
+                                component="img"
+                                src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
+                                sx={{
+                                    borderRadius: 2,
+                                    width: '100px',
+                                    height: '50px',
+                                    objectFit: 'contain',
+                                    padding: '4px',
+                                    backgroundColor: 'common.white',
+                                }}
+                            />
 
-                        <Typography variant="h6" flex={1}>
-                            {`${selectedProductData?.productName} - ${selectedProductData?.suggestionName}`}
-                        </Typography>
+                            <Typography variant="h6" flex={1}>
+                                {`${mainProduct?.productName} - ${mainProduct?.suggestionName}`}
+                            </Typography>
+                        </Stack>
+
+                        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                            {topFeatures.map((feature) => (
+                                <Grid
+                                    item
+                                    xs={feature === 'Room Rent Limit' ? 12 : 6}
+                                    key={feature}
+                                    component="div"
+                                >
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: '0.8' }}
+                                    >
+                                        {feature}
+                                    </Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ fontWeight: 700 }}
+                                    >
+                                        {feature === 'Sum Assured'
+                                            ? `₹${parseInt(mainProduct?.sumAssured ?? '', 10).toLocaleString('en-IN')}`
+                                            : topSummaryData.find(
+                                                  (item) =>
+                                                      item.FeaturesName ===
+                                                      feature
+                                              )?.Description}
+                                    </Typography>
+                                </Grid>
+                            ))}
+                        </Grid>
+                    </Box>
+
+                    <Stack className="action-buttons-container">
+                        <IconButton className="action-buttons">
+                            {/* // TODO: Integrate the video of product */}
+                            <Slideshow />
+                        </IconButton>
+                        <Divider
+                            variant="middle"
+                            orientation="vertical"
+                            sx={{ backgroundColor: 'divider' }}
+                            flexItem
+                        />
+                        <IconButton
+                            className="action-buttons"
+                            component="a"
+                            href={`/assets/HealthBrochure/${brochureMapping[(mainProduct?.productID?.toString() as keyof typeof brochureMapping) ?? '10001']}.pdf`}
+                            download
+                        >
+                            <FileDownloadOutlined />
+                        </IconButton>
                     </Stack>
 
-                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        {/* // TODO: Loop the features */}
-                        <Grid item xs={12} component="div">
-                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
-                                Room Rent Limit
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 700 }}
+                    <Box className="floating-box">
+                        <TabContext value={isPlanDetailsTabIndex}>
+                            <TabList
+                                onChange={handlePlanTabChange}
+                                TabIndicatorProps={{}}
+                                className="tabs"
+                                variant="scrollable"
+                                scrollButtons={false}
+                                textColor="secondary"
+                                indicatorColor="secondary"
                             >
-                                {/* // TODO: Integrate the data */}
-                                {/* {healthOfferPlan.coPay} */}
-                            </Typography>
-                        </Grid>
+                                <Tab
+                                    label="Features"
+                                    sx={{
+                                        fontWeight:
+                                            isPlanDetailsTabIndex !== '0'
+                                                ? '400'
+                                                : '700',
+                                    }}
+                                    value="0"
+                                    className="tab"
+                                />
+                                <Tab
+                                    label="Coverages"
+                                    sx={{
+                                        fontWeight:
+                                            isPlanDetailsTabIndex !== '1'
+                                                ? '400'
+                                                : '700',
+                                    }}
+                                    value="1"
+                                    className="tab"
+                                />
+                                <Tab
+                                    label="Cashless Hospitals"
+                                    sx={{
+                                        fontWeight:
+                                            isPlanDetailsTabIndex !== '2'
+                                                ? '400'
+                                                : '700',
+                                    }}
+                                    value="2"
+                                    className="tab"
+                                />
+                            </TabList>
+                            <TabPanel value="0">
+                                <TopFeatures
+                                    topFeaturesList={topFeaturesList}
+                                    additionalFeaturesList={
+                                        additionalFeaturesList
+                                    }
+                                    valueAddedFeaturesList={
+                                        valueAddedFeaturesList
+                                    }
+                                />
+                            </TabPanel>
+                            <TabPanel value="1">
+                                <CoverageList
+                                    coveredFeatureList={coveredFeatureList}
+                                    notCoveredFeatureList={
+                                        notCoveredFeatureList
+                                    }
+                                />
+                            </TabPanel>
+                            <TabPanel value="2">
+                                <CashlessHospital />
+                            </TabPanel>
+                        </TabContext>
+                    </Box>
 
-                        <Grid item xs={6} component="div">
-                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
-                                No Claim Bonus
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 700 }}
-                            >
-                                {/* {healthOfferPlan.waitingPeriod} */}
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6} component="div">
-                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
-                                Waiting Period
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 700 }}
-                            >
-                                {/* {healthOfferPlan.waitingPeriod} */}
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6} component="div">
-                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
-                                Co-Pay
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 700 }}
-                            >
-                                {/* {healthOfferPlan.waitingPeriod} */}
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6} component="div">
-                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
-                                Sum Assured
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 700 }}
-                            >
-                                {`₹${parseInt(selectedProductData?.sumAssured ?? '', 10).toLocaleString('en-IN')}`}
-                            </Typography>
-                        </Grid>
-                    </Grid>
-                </Box>
-
-                <Stack className="action-buttons-container">
-                    <IconButton className="action-buttons">
-                        {/* // TODO: Integrate the video of product */}
-                        <Slideshow />
-                    </IconButton>
-                    <Divider
-                        variant="middle"
-                        orientation="vertical"
-                        sx={{ backgroundColor: 'divider' }}
-                        flexItem
-                    />
-                    <IconButton
-                        className="action-buttons"
-                        component="a"
-                        href={`/assets/HealthBrochure/${brochureMapping[(selectedProductData?.productID?.toString() as keyof typeof brochureMapping) ?? '10001']}.pdf`}
-                        download
-                    >
-                        <FileDownloadOutlined />
-                    </IconButton>
-                </Stack>
-
-                <Box className="floating-box">
-                    <TabContext value={isPlanDetailsTabIndex}>
-                        <TabList
-                            onChange={handlePlanTabChange}
-                            TabIndicatorProps={{}}
-                            className="tabs"
-                            variant="scrollable"
-                            scrollButtons={false}
-                            textColor="secondary"
-                            indicatorColor="secondary"
-                        >
-                            <Tab
-                                label="Features"
-                                sx={{
-                                    fontWeight:
-                                        isPlanDetailsTabIndex !== '0'
-                                            ? '400'
-                                            : '700',
-                                }}
-                                value="0"
-                                className="tab"
-                            />
-                            <Tab
-                                label="Coverages"
-                                sx={{
-                                    fontWeight:
-                                        isPlanDetailsTabIndex !== '1'
-                                            ? '400'
-                                            : '700',
-                                }}
-                                value="1"
-                                className="tab"
-                            />
-                            <Tab
-                                label="Cashless Hospitals"
-                                sx={{
-                                    fontWeight:
-                                        isPlanDetailsTabIndex !== '2'
-                                            ? '400'
-                                            : '700',
-                                }}
-                                value="2"
-                                className="tab"
-                            />
-                        </TabList>
-                        <TabPanel value="0">
-                            <TopFeatures
-                                featuresList={featuresList}
-                                healthFeaturesPreferencesList={
-                                    healthFeaturesPreferencesList
-                                }
-                            />
-                        </TabPanel>
-                        <TabPanel value="1">
-                            <CoverageList
-                                coverageList={coverageList}
-                                healthFeaturesPreferencesList={
-                                    healthFeaturesPreferencesList
-                                }
-                            />
-                        </TabPanel>
-                        <TabPanel value="2">
-                            <CashlessHospital />
-                        </TabPanel>
-                    </TabContext>
-                </Box>
-
-                <Stack className="footer-container">
-                    <Button
-                        sx={{ flex: 1 }}
-                        variant="contained"
-                        color="info"
-                        onClick={
-                            // () => setOpen(true)
-                            () =>
+                    <Stack className="footer-container">
+                        <Button
+                            sx={{ flex: 1 }}
+                            variant="contained"
+                            color="info"
+                            onClick={() => {
+                                const params = `productID=${productId}&suggestionCode=${suggestionCode}&prVariant=${prVariant}&sumAssured=${sumAssured}&serializeData=${serializeData}`
                                 navigate(
-                                    `/${customerId}/health-insurance/customise-health-plan?productId=${selectedProductData?.productID ?? ''}`
+                                    `/${customerId}/health-insurance/customise-health-plan?${params}`
                                 )
-                        }
-                    >
-                        PURCHASE
-                        {/* {`Purchase at ₹${planBasePremium?.[0]?.BASE_PREM.toLocaleString()} / M`} */}
-                    </Button>
-                    {/* <Typography variant="body2" className="footersubtitle">
-                        {`₹${((planBasePremium?.[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
-                    </Typography> */}
-                </Stack>
-
-                {/* <DrawCustom open={open} setOpen={setOpen} /> */}
-            </Container>
-            {/* )} */}
+                            }}
+                        >
+                            {`Purchase at ₹${basePremium?.Value?.toLocaleString('en-IN').toLocaleString()} / M`}
+                        </Button>
+                        <Typography variant="body2" className="footersubtitle">
+                            {`₹${((basePremium?.Value ?? 0) * 12).toLocaleString('en-IN')} / Y`}
+                        </Typography>
+                    </Stack>
+                </Container>
+            )}
         </HealthPlanDetailsStyle>
     )
 }
 
 const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
-    // background: theme.palette.background.paper,
+    '.loader': {
+        textAlign: 'center',
+        padding: theme.spacing(2, 0),
+    },
     '.product-header-img': {
         alignItems: 'center',
         flexDirection: 'row',

@@ -107,7 +107,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
-    getProposalFormData: `${LIFE_INSURANCE_BASE_URL}/ProposalForm/GetProposalFormData?productId=${apiArgs?.productId}&partnerId=${apiArgs?.partnerId}&sameProposer=${apiArgs?.sameProposer}`,
+    getProposalFormData: `${LIFE_INSURANCE_BASE_URL}/ProposalForm/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,

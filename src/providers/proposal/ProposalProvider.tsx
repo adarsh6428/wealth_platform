@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -41,6 +42,7 @@ import {
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
+    const { quotationId } = useCustomerStore()
     const [allPFControls, setAllPFControls] = useState<IPForm[]>()
     const [proposalFormDataResponse, setProposalFormDataResponse] =
         useState<IInitialProposalData>()
@@ -117,9 +119,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         () =>
             authAxios.post(
                 getApiUrl('getProposalFormData', {
-                    productId,
-                    partnerId: '1',
-                    sameProposer: '0',
+                    quotationId: String(quotationId),
+                    userId: loggedInData?.userid ?? '',
                 })
             ),
         {
@@ -130,7 +131,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 setProposalFormDataResponse(response)
             },
             onError: (error) => console.error(error),
-            enabled: !!proposalId,
+            enabled: !!proposalId && !!quotationId,
         }
     )
 

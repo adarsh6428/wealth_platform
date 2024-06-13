@@ -85,7 +85,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             enabled: !!userId && userId === agentLoggedInData?.userid,
         }
     )
-    console.log(AgentData)
+    // console.log(AgentData)
 
     const updateFormStepState = useCallback(
         (

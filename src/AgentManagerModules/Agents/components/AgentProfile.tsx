@@ -10,7 +10,6 @@ import {
 } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
-    Avatar,
     Box,
     Container,
     Divider,
@@ -31,7 +30,6 @@ import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities'
-import { stateMasters } from 'src/utilities/masters'
 import {
     ProfileBankDetails,
     ProfileCertificates,
@@ -92,11 +90,7 @@ export const AgentProfile = () => {
     if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
             .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
-            .map(([key, value]) =>
-                key === 'statename'
-                    ? stateMasters.find((item) => item.value === value)?.label
-                    : value
-            )
+            .map(([key, value]) => value)
             .join(', ')
     } else {
         fullAddress = 'Not Available'
@@ -179,15 +173,17 @@ export const AgentProfile = () => {
                     <Grid item xs={12} md={4} lg={3}>
                         <Box className="agent-tabs-container">
                             <Stack direction="row" spacing={2}>
-                                <Avatar
+                                <Box
+                                    component="img"
                                     src={
                                         agentDetailAPI?.userDocs?.find(
                                             (doc) => doc.shortname === 'APP'
                                         )?.docpath ??
-                                        '/assets/images/addLead.png'
+                                        '/assets/icons/addUserIcon.svg'
                                     }
-                                    alt={agentDetailAPI?.firstName}
+                                    borderRadius="100%"
                                     sx={{ width: '80px', height: '80px' }}
+                                    border="2px solid white"
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">
@@ -238,7 +234,9 @@ export const AgentProfile = () => {
                                         indicatorColor="secondary"
                                         className="tab-list-container"
                                     >
-                                        {/* <Tab
+                                        {/* 
+                                        // TODO: Overview tab integrate
+                                        <Tab
                                             label="Overview"
                                             value="1"
                                             className="tab-btn"
@@ -265,7 +263,9 @@ export const AgentProfile = () => {
                                         />
                                     </TabList>
                                 </Box>
-                                {/* <TabPanel
+                                {/* 
+                                // TODO: Overview tab integrate
+                                <TabPanel
                                     value="1"
                                     sx={{
                                         px: isMobile ? 0 : 3,

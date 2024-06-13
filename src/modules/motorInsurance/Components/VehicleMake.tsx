@@ -14,7 +14,7 @@ import { SetStateAction, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
-import { useVehicle } from '../hooks'
+import { useVehicleMake } from '../hooks'
 
 export const VehicleMake = () => {
     const navigate = useNavigate()
@@ -24,7 +24,7 @@ export const VehicleMake = () => {
     const { customerId } = useParams()
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
-    const { makeVehicleList, getMakeMasterData } = useVehicle()
+    const { makeVehicleList, getMakeMasterData } = useVehicleMake()
 
     const handleSearchInput = (event: {
         target: { value: SetStateAction<string> }

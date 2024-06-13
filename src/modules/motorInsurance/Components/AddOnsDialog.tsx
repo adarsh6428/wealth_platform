@@ -12,7 +12,7 @@ import {
 import { SetStateAction } from 'react'
 import { ButtonContainer, DarkPaper } from 'src/components'
 import { useMotorInsuranceContext } from 'src/providers'
-import { useVehicle } from '../hooks'
+import { useVehicleAddOn } from '../hooks'
 
 export const AddOnsDialog = ({
     open,
@@ -22,7 +22,7 @@ export const AddOnsDialog = ({
     setOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
     const { addOnsFeature, handleCheckboxChange } = useMotorInsuranceContext()
-    const { addOnMasterList } = useVehicle()
+    const { addOnMasterList } = useVehicleAddOn()
     return (
         <Dialog
             open={open}

@@ -26,6 +26,7 @@ import {
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { yup } from 'src/utilities'
+import { useVehicleFilter } from '../hooks'
 import {
     filterOpIdv,
     filterOpNCB,
@@ -116,7 +117,8 @@ export const FilterMotorDialog = ({
     handleFilterDialog: () => void
 }) => {
     const { isMobile, isDesktop } = useViewPort()
-
+    const { prevInsureList } = useVehicleFilter()
+    console.log('-------->', prevInsureList)
     const filterForm = useForm({
         defaultValues: {
             type: '',

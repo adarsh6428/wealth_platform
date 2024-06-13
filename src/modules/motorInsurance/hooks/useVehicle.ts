@@ -104,24 +104,9 @@ interface IProductMasterList {
     comapnyname: string
 }
 
-export const useVehicle = () => {
+export const useVehicleMake = () => {
     const [makeVehicleList, setMakeVehicleList] =
         useState<Nullable<IMakeVehicleList[]>>(null)
-
-    const [vehicleMasterList, setVehicleMasterList] =
-        useState<Nullable<IVehicleMasterList[]>>(null)
-
-    const [rtoMasterList, setRtoMasterList] =
-        useState<Nullable<IRTOMaster[]>>(null)
-    const [searchParams] = useSearchParams()
-
-    const [addOnMasterList, setAddOnMasterList] =
-        useState<Nullable<IAddOnMasterList[]>>(null)
-
-    const [motorPremiumMasterList, setMotorPremiumMasterList] =
-        useState<Nullable<IMotorPremiumMasterList[]>>(null)
-
-    const { vehicleData } = useMotorInsuranceContext()
 
     const getMakeMasterData = useQuery(
         ['getMakeMaster'],
@@ -137,6 +122,17 @@ export const useVehicle = () => {
             enabled: !makeVehicleList,
         }
     )
+    return {
+        makeVehicleList,
+        getMakeMasterData,
+    }
+}
+
+export const useVehicleModel = () => {
+    const [vehicleMasterList, setVehicleMasterList] =
+        useState<Nullable<IVehicleMasterList[]>>(null)
+
+    const [searchParams] = useSearchParams()
 
     const getVehicleMasterData = useQuery(
         ['getVehicleMaster'],
@@ -153,6 +149,14 @@ export const useVehicle = () => {
             enabled: !vehicleMasterList,
         }
     )
+    return {
+        vehicleMasterList,
+    }
+}
+
+export const useVehicleRegistration = () => {
+    const [rtoMasterList, setRtoMasterList] =
+        useState<Nullable<IRTOMaster[]>>(null)
 
     const getRTOMasterFilters = useQuery(
         ['getRTOMaster'],
@@ -170,6 +174,16 @@ export const useVehicle = () => {
         }
     )
 
+    return {
+        rtoMasterList,
+        getRTOMasterFilters,
+    }
+}
+
+export const useVehicleAddOn = () => {
+    const [addOnMasterList, setAddOnMasterList] =
+        useState<Nullable<IAddOnMasterList[]>>(null)
+
     const getAddOnMaster = useQuery(
         ['getAddOnMaster'],
         () =>
@@ -185,6 +199,33 @@ export const useVehicle = () => {
             enabled: !addOnMasterList,
         }
     )
+    return {
+        addOnMasterList,
+    }
+}
+
+export const useVehicleFilter = () => {
+    const [prevInsureList, setPrevInsureList] = useState()
+    const getAddOnMaster = useQuery(
+        ['getPreviousInsure'],
+        () => authAxios.get(getApiUrl('getPreviousInsure')),
+        {
+            onSuccess: (res) => {
+                setPrevInsureList(res.data.response)
+            },
+            enabled: !prevInsureList,
+        }
+    )
+    return {
+        prevInsureList,
+    }
+}
+
+export const useVehicle = () => {
+    const [motorPremiumMasterList, setMotorPremiumMasterList] =
+        useState<Nullable<IMotorPremiumMasterList[]>>(null)
+
+    const { vehicleData } = useMotorInsuranceContext()
 
     const getProductMaster = useQuery(
         ['getProductMaster'],
@@ -252,12 +293,6 @@ export const useVehicle = () => {
     )
 
     return {
-        makeVehicleList,
-        vehicleMasterList,
-        rtoMasterList,
-        addOnMasterList,
         motorPremiumMasterList,
-        getMakeMasterData,
-        getRTOMasterFilters,
     }
 }

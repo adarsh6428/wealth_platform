@@ -23,8 +23,6 @@ export const RenderForm = () => {
     } = useProposalContext()
     const form = useFormContext()
 
-    console.log({ currentStepGroupPagesSorted })
-
     const currentStepFormFieldsForValidation: string[] = useMemo(() => {
         if (!currentStepGroupPagesSorted?.[activeStepIndex]?.ControlId)
             return []

@@ -14,7 +14,7 @@ export interface IProposalContext {
     groupAndRepeaterByPage?: Record<string, IPForm[]>
     pages?: IPForm[]
     fieldsByParentId?: Record<string, ILocalPForm[]>
-    pValueByControlId?: Record<string, ILocalPValue[]>
+    pValueOptionsByControlId?: Record<string, ILocalPValue[]>
     pFormDefaultValues?: Record<string, string | number>
     controlsInfoByControlId?: Record<string, IPForm>
     handleBulkChangeAction: ({
@@ -33,11 +33,12 @@ export interface IProposalContext {
     >
     currentStepGroupPagesSorted: IPForm[]
     activeStepIndex: number
-    setActiveStepIndex?: React.Dispatch<React.SetStateAction<number>>
+    setActiveStepIndex: React.Dispatch<React.SetStateAction<number>>
 }
 
 const initialProposal: IProposalContext = {
     setActiveStepGroup: () => {},
+    setActiveStepIndex: () => {},
     activeStepGroup: 1,
     handleBulkChangeAction: async () => {},
     onPartialSaveForm: () => {},

@@ -5,11 +5,7 @@ import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { IBIValuesByQuotaionId } from 'src/providers/lifeInsuranceQuotation/generateBI.type'
-import {
-    TProposalFormSchema,
-    addMutationTracker,
-    queryValChangeRegex,
-} from 'src/utilities'
+import { TProposalFormSchema, queryValChangeRegex } from 'src/utilities'
 import { FieldsWithRepeater } from '../constants'
 import { createPFormObjForQuery } from '../helpers'
 import {
@@ -99,25 +95,12 @@ export const useControlChange = ({
                 form.setError(ControlId, {})
             }
 
-            // const { show, enable, required, val, options } = pFormObj
-            const {
-                show: origShow,
-                enable,
-                required,
-                val: origVal,
-                options,
-            } = pFormObj
-            const show = addMutationTracker(origShow)
-            const val = addMutationTracker(origVal)
+            const { show, enable, required, val, options } = pFormObj
+
             const IsProposerSame = true
             let result = false
             try {
-                if (query.includes('##')) {
-                    throw Error('Invalid Query')
-                }
-                if (query.includes('--')) throw Error('Incomplete Query')
                 const formattedQuery = IOReplace(query, BIvaluePairs)
-                console.log({ formattedQuery, isAttribute, Id })
                 result = !!eval(formattedQuery)
             } catch (error) {
                 console.log({ Id, error })
@@ -234,7 +217,6 @@ export const useControlChange = ({
 
         // for single field change
         const handleControlChange = (ControlId: string) => {
-            console.log('control change', ControlId)
             const queryMasterList = pQueryConditionMasterObj?.[ControlId]
             if (!queryMasterList?.length) return
             const values = form.getValues()
@@ -264,10 +246,6 @@ export const useControlChange = ({
                     RequiredFieldCondition,
                 }
             })
-            console.log(
-                'resetting form inside control change with',
-                pFormObj.val
-            )
             form.reset(pFormObj.val, {
                 keepErrors: true,
                 keepTouched: true,
@@ -290,10 +268,6 @@ export const useControlChange = ({
                 )
                 setPValueOptionsByControlId(updatedPValueByControlId)
             }
-            console.log(
-                { updatedFormData },
-                'setting form through control change'
-            )
 
             setPForm(updatedFormData)
 
@@ -386,10 +360,6 @@ export const useControlChange = ({
                     RequiredFieldCondition,
                 }
             })
-            console.log(
-                'resetting form inside bulk change action with',
-                pFormObj.val
-            )
 
             form.reset(pFormObj.val, {
                 keepErrors: true,
@@ -412,7 +382,6 @@ export const useControlChange = ({
                 )
                 setPValueOptionsByControlId(updatedPValueByControlId)
             }
-            console.log({ updatedFormData }, 'setting form through bulk change')
             setPForm(updatedFormData)
         }
 

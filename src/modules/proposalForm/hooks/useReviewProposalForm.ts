@@ -8,7 +8,6 @@ export const useReviewProposalForm = () => {
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const {
-        activeStepGroup,
         pages,
         groupAndRepeaterByPage,
         fieldsByParentId,
@@ -16,6 +15,7 @@ export const useReviewProposalForm = () => {
         handleToggleExpand,
         controlsInfoByControlId,
         currentStepGroupPagesSorted,
+        setActiveStepIndex,
     } = useProposalContext()
 
     const proposalForm = useFormContext()
@@ -39,11 +39,14 @@ export const useReviewProposalForm = () => {
     const pagesGroupedByStepId = useMemo(
         () =>
             pages?.reduce(
-                (acc, page) => ({
-                    ...acc,
-                    [page.StepID]: [...acc[page.StepID], page],
-                }),
-                {} as Record<number, IPForm[]>
+                (acc, page) => {
+                    if (!page.Caption) return acc
+                    return {
+                        ...acc,
+                        [page.Caption]: [...(acc[page.Caption] ?? []), page],
+                    }
+                },
+                {} as Record<string, IPForm[]>
             ),
         [pages]
     )
@@ -66,13 +69,18 @@ export const useReviewProposalForm = () => {
     const redirectToGroup = (groupControlId: IPForm['ControlId']) => {
         const group = controlsInfoByControlId?.[groupControlId]
         if (!group) return
+        const stepIndex =
+            currentStepGroupPagesSorted?.findIndex(
+                (page) => page.StepID === group.StepID
+            ) ?? 0
+        setActiveStepGroup(group.StepGroupID)
+        setActiveStepIndex(stepIndex)
+        handleToggleExpand?.(group.ControlId, true)
         const newParams = new URLSearchParams(searchParams)
         newParams.delete('review')
         navigate({
             search: newParams.toString(),
         })
-        setActiveStepGroup(group.StepGroupID)
-        handleToggleExpand?.(group.ControlId, true)
     }
 
     return {
@@ -85,7 +93,7 @@ export const useReviewProposalForm = () => {
         groupAndRepeaterByPage,
         fieldsByParentId,
         proposalForm,
-        pages,
+        pagesGroupedByStepId,
         redirectToGroup,
     }
 }

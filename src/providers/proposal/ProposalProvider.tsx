@@ -384,7 +384,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     },
                 }
             )
-            console.log({ savedData: JSON.parse(proposaldata) })
+            // console.log({ savedData: JSON.parse(proposaldata) })
 
             if (activeStepGroup === pages?.[pages.length - 1]?.StepGroupID) {
                 setIsExpanded({})
@@ -447,6 +447,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             handleToggleExpand,
             currentStepGroupPagesSorted,
             activeStepIndex,
+            setActiveStepIndex,
         }),
         [
             isSaveFormLoading,
@@ -464,6 +465,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             handleToggleExpand,
             currentStepGroupPagesSorted,
             activeStepIndex,
+            setActiveStepIndex,
         ]
     )
     return (

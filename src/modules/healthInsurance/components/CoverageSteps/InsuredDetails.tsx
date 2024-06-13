@@ -17,21 +17,12 @@ import { FormProvider, useFormContext } from 'react-hook-form'
 import { DateInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { EHealthInsuranceMemberSteps, useHealthContext } from 'src/providers'
-import { calculateAge } from 'src/utilities'
+import { ISelectedCheckbox, calculateAge } from 'src/utilities'
 import {
     insureGroupAllowDuplicate,
     useHealthApiValues,
     useInsureGroup,
 } from '../../hooks'
-
-interface InsuredInput {
-    key: string
-    value: string | undefined
-}
-
-interface SelectedCheckbox {
-    InsuredInputs: InsuredInput[]
-}
 
 export function HealthMemberCover() {
     const form = useFormContext()
@@ -75,7 +66,7 @@ export function HealthMemberCover() {
             await form.trigger('insurerMemberGroup')
 
         if (triggerSuccessInsurerMember) {
-            const selectedCheckboxes: SelectedCheckbox[] = []
+            const selectedCheckboxes: ISelectedCheckbox[] = []
             const insurerMemberGroup = form.watch(
                 'insurerMemberGroup'
             ) as typeof insureGroup
@@ -102,6 +93,7 @@ export function HealthMemberCover() {
                             { key: '@INSUREDDOB', value: formattedDOB },
                             { key: '@INSUREDGENDER', value: gender },
                             { key: '@INSUREDCATEGORY', value: category },
+
                             { key: '@INSURED_RD_CI_SA', value: '' }, // Needs clarification
                         ]
 

@@ -7,6 +7,7 @@ import { IHealthApiSetObjectState } from './context'
 
 export const useHealthInitialApiObject = () => {
     const { insuranceType } = useParams()
+    const { customerId } = useParams()
     const { customerData } = useCustomerContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const customerPinCode =
@@ -23,7 +24,7 @@ export const useHealthInitialApiObject = () => {
         ? 'Y'
         : 'N'
 
-    const healthInitialApiObject: IHealthApiSetObjectState = useMemo(
+    const initialApiObject: IHealthApiSetObjectState = useMemo(
         () => ({
             APIKey: 'E91EF981169447A56C620FA9366A6C73EDECB9CA8555BAC01E41D8599A4E540A0F2EEC134AF82C59BA88A14DCBB87C193E3809F10E42D2C9373115B670A19895',
             PolicyDetails: [
@@ -73,27 +74,27 @@ export const useHealthInitialApiObject = () => {
                 // },
                 {
                     key: '@IS_INDIAN_NATIONAL',
-                    value: isIndianNational,
+                    value: 'Y',
                 },
                 {
                     key: '@FREEZEDATE',
-                    value: getCurrentDate() ?? '',
+                    value: '',
                 },
                 {
                     key: '@PINCODE',
-                    value: customerPinCode ?? '',
+                    value: '',
                 },
                 {
                     key: '@INSURANCETYPE',
-                    value: insuranceType ?? 'ACC',
+                    value: 'ACC',
                 },
                 {
                     key: '@AGENT_ID',
-                    value: userLoggedInData?.userid ?? '',
+                    value: '',
                 },
                 {
                     key: '@CUSTOMER_ID',
-                    value: customerData?.customerId ?? '',
+                    value: '',
                 },
                 // { Custom Sum Assured (filter)
                 //     "key": "@PR_SA",
@@ -102,54 +103,47 @@ export const useHealthInitialApiObject = () => {
             ],
             InsuredDetails: [],
         }),
-        [
-            customerData?.customerId,
-            customerPinCode,
-            insuranceType,
-            isIndianNational,
-            userLoggedInData?.userid,
-        ]
+        []
     )
 
-    // TODO: to get the insured details from URL
+    const updatePolicyDetails = initialApiObject.PolicyDetails.map((detail) => {
+        if (detail.key === '@PINCODE') {
+            return {
+                ...detail,
+                value: customerPinCode,
+            }
+        }
+        if (detail.key === '@INSURANCETYPE') {
+            return {
+                ...detail,
+                value: insuranceType ?? '',
+            }
+        }
+        if (detail.key === '@FREEZEDATE') {
+            return {
+                ...detail,
+                value: getCurrentDate(),
+            }
+        }
+        if (detail.key === '@AGENT_ID') {
+            return {
+                ...detail,
+                value: userLoggedInData?.userid,
+            }
+        }
+        if (detail.key === '@CUSTOMER_ID') {
+            return {
+                ...detail,
+                value: customerId ?? '',
+            }
+        }
+        return detail
+    })
 
-    // const updatePolicyDetails = initialObjStart.PolicyDetails.map((detail) => {
-    //     if (detail.key === '@PINCODE') {
-    //         return {
-    //             ...detail,
-    //             value: customerPinCode,
-    //         }
-    //     }
-    //     if (detail.key === '@INSURANCETYPE') {
-    //         return {
-    //             ...detail,
-    //             value: insuranceType ?? '',
-    //         }
-    //     }
-    //     if (detail.key === '@FREEZEDATE') {
-    //         return {
-    //             ...detail,
-    //             value: getCurrentDate(),
-    //         }
-    //     }
-    //     if (detail.key === '@AGENT_ID') {
-    //         return {
-    //             ...detail,
-    //             value: userLoggedInData?.userid,
-    //         }
-    //     }
-    //     if (detail.key === '@CUSTOMER_ID') {
-    //         return {
-    //             ...detail,
-    //             value: customerData?.customerId,
-    //         }
-    //     }
-    //     return detail
-    // })
+    const healthInitialApiObject = {
+        ...initialApiObject,
+        PolicyDetails: updatePolicyDetails,
+    } as IHealthApiSetObjectState
 
-    // const healthInitialApiObject = {
-    //     ...initialObjStart,
-    //     PolicyDetails: initialObjStart,
-    // }
     return { healthInitialApiObject }
 }

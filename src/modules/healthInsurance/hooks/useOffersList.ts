@@ -1,5 +1,5 @@
 import { SetStateAction, useState } from 'react'
-import { useHealthContext } from 'src/providers'
+import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
 import { useHealthApiRequest } from './useHealthData'
 
 export const useOffersList = () => {
@@ -20,8 +20,31 @@ export const useOffersList = () => {
         healthFeaturesPreferencesList,
     } = useHealthContext()
 
-    const { healthProductSuggestionList, customProductSuggestion } =
-        useHealthApiRequest()
+    // const customapiHealthData = apiHealthData
+    const keysToHold = [
+        '@RECOTYPE',
+        '@COVERAGETYPE',
+        '@PED',
+        '@IS_INDIAN_NATIONAL',
+        '@FREEZEDATE',
+        '@PINCODE',
+        '@INSURANCETYPE',
+        '@AGENT_ID',
+        '@CUSTOMER_ID',
+        '@PR_SA',
+    ]
+    const updatedPolicyDetails =
+        apiHealthData?.PolicyDetails.filter((item) =>
+            keysToHold.includes(item.key)
+        ) ?? []
+
+    const defaultApiHealthData = {
+        ...apiHealthData,
+        PolicyDetails: updatedPolicyDetails,
+    } as IHealthApiSetObjectState
+
+    const { healthProductDataList, customProductSuggestion } =
+        useHealthApiRequest(defaultApiHealthData)
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
@@ -45,7 +68,7 @@ export const useOffersList = () => {
         setIsFilterDialogOpen(setting)
     }
 
-    const filteredAndSortedData = healthProductSuggestionList
+    const filteredAndSortedData = healthProductDataList
         ?.filter((offer) => {
             const matchesSearchValue = offer.productName
                 ?.toLowerCase()

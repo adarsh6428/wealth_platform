@@ -29,6 +29,15 @@ export interface IFinalPremium {
     Value: number
 }
 
+export interface IInsuredInput {
+    key: string
+    value: string | undefined
+}
+
+export interface ISelectedCheckbox {
+    InsuredInputs: IInsuredInput[]
+}
+
 // export interface IFinalPremium {
 //     BASE_PREM: number
 //     BASE_PREM_UW: number

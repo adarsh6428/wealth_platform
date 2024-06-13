@@ -2,49 +2,51 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { useHealthContext } from 'src/providers'
+import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
 import {
     IProductInputApiMaster,
     IProductSuggestionsData,
     Nullable,
 } from 'src/utilities'
 
-export const useHealthApiRequest = () => {
+export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
     // TODO: Reset apiHealthData on the API call
-    const { apiHealthData, setSelectedProductData } = useHealthContext()
+    const { setSelectedProductData } = useHealthContext()
     // const updateHealthObject = useHealthApiValues()
     // const { healthInitialApiObject } = useHealthInitialApiObject()
-    const [healthProductSuggestionList, setHealthProductSuggestionList] =
+    const [healthProductDataList, setHealthProductDataList] =
         useState<Nullable<IProductSuggestionsData[]>>(null)
 
-    const keysToHold = [
-        '@RECOTYPE',
-        '@COVERAGETYPE',
-        '@PED',
-        '@IS_INDIAN_NATIONAL',
-        '@FREEZEDATE',
-        '@PINCODE',
-        '@INSURANCETYPE',
-        '@AGENT_ID',
-        '@CUSTOMER_ID',
-        '@PR_SA',
-    ]
-    const updatedPolicyDetails =
-        apiHealthData?.PolicyDetails.filter((item) =>
-            keysToHold.includes(item.key)
-        ) ?? []
+    // const keysToHold = [
+    //     '@RECOTYPE',
+    //     '@COVERAGETYPE',
+    //     '@PED',
+    //     '@IS_INDIAN_NATIONAL',
+    //     '@FREEZEDATE',
+    //     '@PINCODE',
+    //     '@INSURANCETYPE',
+    //     '@AGENT_ID',
+    //     '@CUSTOMER_ID',
+    //     '@PR_SA',
+    // ]
+    // const updatedPolicyDetails =
+    //     apiHealthData?.PolicyDetails.filter((item) =>
+    //         keysToHold.includes(item.key)
+    //     ) ?? []
 
-    const defaultApiHealthData = {
-        ...apiHealthData,
-        PolicyDetails: updatedPolicyDetails,
-    }
+    // const defaultApiHealthData = {
+    //     ...apiHealthData,
+    //     PolicyDetails: updatedPolicyDetails,
+    // }
+    console.log(apiObj)
+    console.log(!!apiObj && !!apiObj?.InsuredDetails && !!apiObj?.PolicyDetails)
 
     const customProductSuggestion = useQuery(
-        ['healthGetProductSuggestion', defaultApiHealthData],
+        ['healthGetProductSuggestion'],
         (): Promise<AxiosResponse> =>
             authAxios.post(
                 getApiUrl('healthGetProductSuggestion'),
-                defaultApiHealthData // To call the default data
+                apiObj // To call the default data
             ),
         {
             onSuccess: (res) => {
@@ -57,19 +59,22 @@ export const useHealthApiRequest = () => {
                     })
                 )
 
-                setHealthProductSuggestionList(parsedCardsData)
+                setHealthProductDataList(parsedCardsData)
                 setSelectedProductData(null)
                 // TODO: reset the data
             },
             onError: (error: AxiosError) => {
                 console.error(error)
             },
-            enabled: (apiHealthData?.InsuredDetails.length ?? 0) > 0,
+            enabled:
+                !!apiObj &&
+                apiObj?.InsuredDetails.length !== 0 &&
+                apiObj?.PolicyDetails.length !== 0,
         }
     )
 
     return {
-        healthProductSuggestionList,
+        healthProductDataList,
         customProductSuggestion,
     }
 }

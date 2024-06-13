@@ -12,11 +12,11 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { useCustomerContext, useHealthContext } from 'src/providers'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useCustomerContext } from 'src/providers'
 import { CoverageList } from '.'
 import { brochureMapping } from '../../health.constants'
+import { usePlanDetails } from '../../hooks'
 import { HealthHeader } from '../Common'
 import { CashlessHospital } from './CashlessHospitals'
 import { TopFeatures } from './Features'
@@ -49,29 +49,15 @@ export const HealthPlanDetails = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
-    const [searchParams] = useSearchParams()
-    const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] =
-        useState<string>('0')
-    const { selectedProductData, healthFeaturesPreferencesList } =
-        useHealthContext()
 
-    // const [open, setOpen] = useState<boolean>(false)
+    const {
+        featuresList,
+        isPlanDetailsTabIndex,
+        handlePlanTabChange,
+        healthFeaturesPreferencesList,
+    } = usePlanDetails()
 
-    const handlePlanTabChange = (
-        event: React.SyntheticEvent,
-        newValue: string
-    ) => {
-        setIsPlanDetailsTabIndex(newValue)
-    }
-
-    const planBasePremium = selectedProductData?.finalPremiumTable
-
-    const featuresList = selectedProductData?.features
-
-    // TODO: Check the coverage list
-    const coverageList = selectedProductData?.features
-
-    // TODO: Integrate the ProductInput API
+    // const {}
 
     return (
         <HealthPlanDetailsStyle>

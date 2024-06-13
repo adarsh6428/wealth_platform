@@ -15,15 +15,14 @@ import {
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useKYCStatus } from 'src/hooks'
-import { useCustomerContext } from 'src/providers'
 import { useDirectSale } from '..'
 
 export const DirectSale = () => {
     const navigate = useNavigate()
-    const { customerData } = useCustomerContext()
+    const { customerId } = useParams()
     const [loaderIndex, setLoaderIndex] = useState<string>('')
     const [showLoader, setShowLoader] = useState<boolean>(false)
     const { getLifeRedirectUrl } = useDirectSale(setShowLoader)
@@ -52,9 +51,7 @@ export const DirectSale = () => {
                     icon: <Groups2Outlined />,
                     link: '',
                     onClick: () =>
-                        handleVerifyKYCStatus(
-                            `/${customerData?.customerId}/mutual-funds`
-                        ),
+                        handleVerifyKYCStatus(`/${customerId}/mutual-funds`),
                     disabled: false,
                 },
             ],
@@ -72,14 +69,14 @@ export const DirectSale = () => {
                             src="/assets/icons/hr_resting.svg"
                         />
                     ),
-                    link: `/${customerData?.customerId}/health-insurance/INDM/coverage-steps`,
+                    link: `/${customerId}/health-insurance/INDM/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
-                    link: `/${customerData?.customerId}/health-insurance/CI/coverage-steps`,
+                    link: `/${customerId}/health-insurance/CI/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },
@@ -91,7 +88,7 @@ export const DirectSale = () => {
                             src="/assets/icons/personal_injury.svg"
                         />
                     ),
-                    link: `/${customerData?.customerId}/health-insurance/ACC/coverage-steps`,
+                    link: `/${customerId}/health-insurance/ACC/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },

@@ -9,7 +9,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ICurrentSelectedProduct } from 'src/providers'
 import {
     IFeatureList,
@@ -35,9 +35,13 @@ export const OffersCard = ({
     // const updateHealthObject = useHealthApiValues()
     const maxItems = 4
     const limitedFeatures = data.features.slice(0, maxItems)
+    const [searchParams] = useSearchParams()
+    const currentInfo = encodeURIComponent(
+        JSON.stringify(searchParams.get('serializeData'))
+    )
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
-    console.log(premiumData)
+    // console.log(premiumData)
 
     const handleProductSelection = () => {
         setSelectedProductData({
@@ -74,7 +78,7 @@ export const OffersCard = ({
         // updateHealthObject('PolicyDetails', updatedPolicyDetails)
 
         navigate(
-            `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}&suggestionCode=${data.suggestionCode}`
+            `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&serializeData=${currentInfo}`
         )
     }
 

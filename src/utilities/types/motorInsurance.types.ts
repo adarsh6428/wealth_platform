@@ -110,3 +110,14 @@ export interface IPrevInsurer {
     updatedon?: Date | null
     isdeleted: boolean
 }
+
+export interface IFilterCarInsurance {
+    type?: string
+    tenure?: string
+    idv?: string
+    customIDV?: string
+    ncb?: string
+    previousPolicyExpired?: string
+    claiminPreviousPolicy?: string
+    insurer?: string
+}

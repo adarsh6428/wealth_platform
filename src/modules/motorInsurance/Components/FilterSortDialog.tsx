@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Close } from '@mui/icons-material'
 import {
@@ -16,6 +17,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import {
     AutoCompleteInput,
@@ -25,7 +27,11 @@ import {
     TextInput,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { yup } from 'src/utilities'
+import { Nullable, yup } from 'src/utilities'
+import {
+    IFilterCarInsurance,
+    IMotorPremiumMasterList,
+} from 'src/utilities/types/motorInsurance.types'
 import { useVehicleFilter } from '../hooks'
 import {
     filterOpIdv,
@@ -111,17 +117,27 @@ export const SortMotorDialog = ({
 
 export const FilterMotorDialog = ({
     isFilterDialogOpen,
+    setIsFilterDialogOpen,
     handleFilterDialog,
+    setFilterCarInsurance,
+    setMotorPremiumMasterList,
 }: {
     isFilterDialogOpen: boolean
+    setIsFilterDialogOpen: React.Dispatch<SetStateAction<boolean>>
     handleFilterDialog: () => void
+    setFilterCarInsurance: React.Dispatch<
+        SetStateAction<Nullable<IFilterCarInsurance>>
+    >
+    setMotorPremiumMasterList: React.Dispatch<
+        SetStateAction<Nullable<IMotorPremiumMasterList[]>>
+    >
 }) => {
     const { isMobile, isDesktop } = useViewPort()
     const { prevInsureList } = useVehicleFilter()
 
     const newOptions = prevInsureList?.map((company) => ({
         label: company.companyname,
-        value: company.companyname,
+        value: company.companyid,
     }))
 
     const filterForm = useForm({
@@ -150,7 +166,7 @@ export const FilterMotorDialog = ({
     })
 
     const handleFilterSubmit = filterForm.handleSubmit((values) =>
-        console.log(values)
+        setFilterCarInsurance(values)
     )
 
     return (
@@ -328,6 +344,10 @@ export const FilterMotorDialog = ({
                                     sx={{ color: 'common.white', flex: 1 }}
                                     variant="contained"
                                     type="submit"
+                                    onClick={() => {
+                                        setIsFilterDialogOpen(false)
+                                        setMotorPremiumMasterList(null)
+                                    }}
                                 >
                                     See results
                                 </Button>

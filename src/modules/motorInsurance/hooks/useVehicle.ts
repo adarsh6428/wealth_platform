@@ -6,6 +6,7 @@ import { useMotorInsuranceContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import {
     IAddOnMasterList,
+    IFilterCarInsurance,
     IMakeVehicleList,
     IMotorPremiumMasterList,
     IPrevInsurer,
@@ -138,15 +139,15 @@ export const useVehicle = () => {
         useState<Nullable<IMotorPremiumMasterList[]>>(null)
 
     const [addOnDialogOpen, setAddOnDialogOpen] = useState<boolean>(false)
+    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
+
+    const [filterCarInsurance, setFilterCarInsurance] =
+        useState<Nullable<IFilterCarInsurance>>(null)
 
     const { addOnsFeature, vehicleData } = useMotorInsuranceContext()
 
-    // if (!addOnDialogOpen) {
-    //     setMotorPremiumMasterList(null)
-    // }
-
     const getProductMaster = useQuery(
-        ['getProductMaster', addOnsFeature],
+        ['getProductMaster', addOnsFeature, filterCarInsurance],
         () =>
             authAxios.get(
                 getApiUrl('getProductMaster', {
@@ -170,7 +171,7 @@ export const useVehicle = () => {
                     ...motorPremiumResponses,
                 ])
             },
-            enabled: !addOnDialogOpen,
+            enabled: !addOnDialogOpen && !isFilterDialogOpen,
         }
     )
 
@@ -192,18 +193,18 @@ export const useVehicle = () => {
             return authAxios.post(getApiUrl('getMotorPremium'), {
                 productID: data.productid,
                 vehicleID: '10195',
-                policyType: '1',
+                policyType: filterCarInsurance?.type ?? '1',
                 registrationNo: 'string',
                 registrationDate: '04-06-2024',
                 registrationYear: '2024',
                 rtoCode: vehicleData.rtocode,
-                idvAmount: 'string',
+                idvAmount: filterCarInsurance?.idv ?? 'string',
                 previousPolicyHasExpired: vehicleData.previousPolicyStatus,
                 previousPolicyHasClaimed: vehicleData.claimsInPreviousPolicy,
                 previousPolicyExpireTime: 'string',
-                previousPolicyInsurerID: 'string',
+                previousPolicyInsurerID: filterCarInsurance?.insurer ?? '',
                 previosPolicyExpiryDate: 'string',
-                previousPolicyNcbPercentage: 'string',
+                previousPolicyNcbPercentage: filterCarInsurance?.ncb ?? '',
                 previousPolicyType: 'string',
                 tpStartDate: 'string',
                 tpEndDate: 'string',
@@ -217,5 +218,9 @@ export const useVehicle = () => {
         addOnDialogOpen,
         setAddOnDialogOpen,
         setMotorPremiumMasterList,
+        setFilterCarInsurance,
+        isFilterDialogOpen,
+        setIsFilterDialogOpen,
+        filterCarInsurance,
     }
 }

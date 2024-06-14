@@ -35,9 +35,20 @@ export const MotorOffersList = () => {
     const { addOnsFeature } = useMotorInsuranceContext()
     const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
     const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
-    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
     const { isDesktop } = useViewPort()
     const [searchValue, setSearchValue] = useState<string>('')
+
+    const {
+        motorPremiumMasterList,
+        setMotorPremiumMasterList,
+        addOnDialogOpen,
+        setAddOnDialogOpen,
+        setFilterCarInsurance,
+        filterCarInsurance,
+        isFilterDialogOpen,
+        setIsFilterDialogOpen,
+    } = useVehicle()
+
     const [sortValue, setSortValue] = useState<
         'IDV - High to Low' | 'Premium - Low to High'
     >('IDV - High to Low')
@@ -64,13 +75,6 @@ export const MotorOffersList = () => {
     const handleFilterDialog = () => {
         setIsFilterDialogOpen((p) => !p)
     }
-
-    const {
-        motorPremiumMasterList,
-        setMotorPremiumMasterList,
-        addOnDialogOpen,
-        setAddOnDialogOpen,
-    } = useVehicle()
 
     const sortedOffersList = [...(motorPremiumMasterList ?? [])].sort(
         (a, b) => {
@@ -116,36 +120,48 @@ export const MotorOffersList = () => {
             >
                 <Stack gap={0.5} sx={{ mr: 4 }}>
                     <Typography variant="body1">Type</Typography>
-                    <Typography variant="h6">Comprehensive</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.type ?? 'Comprehensive'}
+                    </Typography>
                 </Stack>
                 <Divider orientation="vertical" variant="middle" flexItem />
                 <Stack gap={0.5} sx={{ mr: 4 }}>
                     <Typography variant="body1">Tenure</Typography>
-                    <Typography variant="h6">1Y</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.tenure ?? '1Y'}
+                    </Typography>
                 </Stack>
                 <Divider orientation="vertical" variant="middle" flexItem />
                 <Stack gap={0.5} sx={{ mr: 4 }}>
                     <Typography variant="body1">IDV</Typography>
-                    <Typography variant="h6">Lowest</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.idv ?? 'Lowest'}
+                    </Typography>
                 </Stack>
                 <Divider orientation="vertical" variant="middle" flexItem />
                 <Stack gap={0.5} sx={{ mr: 4 }}>
                     <Typography variant="body1">NCB</Typography>
-                    <Typography variant="h6">20%</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.ncb ?? '20%'}
+                    </Typography>
                 </Stack>
                 <Divider orientation="vertical" variant="middle" flexItem />
                 <Stack gap={0.5} sx={{ mr: 4 }}>
                     <Typography variant="body1">
                         Prev. Policy Expired
                     </Typography>
-                    <Typography variant="h6">No</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.previousPolicyExpired ?? 'No'}
+                    </Typography>
                 </Stack>
                 <Divider orientation="vertical" variant="middle" flexItem />
                 <Stack gap={0.5} sx={{ mr: 4 }}>
                     <Typography variant="body1">
                         Claims in Prev. Policy
                     </Typography>
-                    <Typography variant="h6">No</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.claiminPreviousPolicy ?? 'No'}
+                    </Typography>
                 </Stack>
             </Stack>
 
@@ -289,7 +305,10 @@ export const MotorOffersList = () => {
 
             <FilterMotorDialog
                 isFilterDialogOpen={isFilterDialogOpen}
+                setIsFilterDialogOpen={setIsFilterDialogOpen}
                 handleFilterDialog={handleFilterDialog}
+                setFilterCarInsurance={setFilterCarInsurance}
+                setMotorPremiumMasterList={setMotorPremiumMasterList}
             />
             <AddOnsDialog
                 open={addOnDialogOpen}

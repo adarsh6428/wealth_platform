@@ -127,6 +127,7 @@ export const VehicleRegistration = () => {
                         variant="contained"
                         href={`/${customerId}/motor-insurance/vehicle-policy`}
                         fullWidth
+                        disabled={!vehicleData.rtocode}
                     >
                         NEXT
                     </Button>

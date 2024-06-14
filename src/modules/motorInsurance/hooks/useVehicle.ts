@@ -4,105 +4,15 @@ import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMotorInsuranceContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
-
-interface IMakeVehicleList {
-    displayTop: Nullable<boolean>
-    make: string
-}
-
-interface IVehicleMasterList {
-    id: number
-    vehicleid: number
-    vehicletypeid: number
-    vehiclesubtypeid: number
-    make: string
-    modal: string
-    variant: string | null
-    noofwheels: number | null
-    cubiccapacity: number
-    fueltype: string
-    fuelcapacity: number | null
-    seatingcapacity: number
-    carryingcapacity: number
-    bodytype: string | null
-    vehiclebodytypedesc: string | null
-    sizetype: string | null
-    vehiclemode: string | null
-    segmentdescription: string
-    displaytop: string | null
-    topmodal: string | null
-    makemodelvariant: string
-    agematch: number
-    grossvehicleweight: number | null
-    createdby: string | null
-    createdon: string | null
-    updatedby: string | null
-    updatedon: string | null
-    isdeleted: boolean
-    dateadded: string
-    description: string | null
-    status: number
-}
-
-interface IRTOMaster {
-    rtoid: number
-    rtoname: string
-    rtocode: string
-    rtozone: string
-    statecode: string
-    createdby: string | null
-    createdon: string | null
-    updatedby: string | null
-    updatedon: string | null
-    isdeleted: boolean
-}
-
-interface IAddOnMasterList {
-    id: number
-    addoncode: string
-    addonname: string
-    addondescription: string
-    depvariable: string
-    addontype: string
-    vehicletypeid: number
-    createdby?: string | null
-    createdon?: Date | null
-    updatedby?: string | null
-    updatedon?: Date | null
-    isdeleted: boolean
-}
-
-interface AdditionalField {
-    keyName: string
-    keyInput: string | null
-    keyOutput: string
-    keyCaption: string
-    keyTooltip: string
-    keyCategory: string
-    isApplicable: string
-    isMandatory: string
-    isSelected: string
-}
-
-interface IMotorPremiumMasterList {
-    productID: string
-    idvAmout: string | null
-    finalPremium: string | null
-    minIDVAmout: string | null
-    maxIDVAmount: string | null
-    netPremium: string
-    gst: string
-    grossPremium: string
-    uniqueTransationID: string | null
-    additionalField: AdditionalField[]
-}
-
-interface IProductMasterList {
-    productid: string
-    productname: string
-    companyid: number
-    comapnyname: string
-}
+import {
+    IAddOnMasterList,
+    IMakeVehicleList,
+    IMotorPremiumMasterList,
+    IPrevInsurer,
+    IProductMasterList,
+    IRTOMaster,
+    IVehicleMasterList,
+} from 'src/utilities/types/motorInsurance.types'
 
 export const useVehicleMake = () => {
     const [makeVehicleList, setMakeVehicleList] =
@@ -205,7 +115,9 @@ export const useVehicleAddOn = () => {
 }
 
 export const useVehicleFilter = () => {
-    const [prevInsureList, setPrevInsureList] = useState()
+    const [prevInsureList, setPrevInsureList] =
+        useState<Nullable<IPrevInsurer[]>>(null)
+
     const getAddOnMaster = useQuery(
         ['getPreviousInsure'],
         () => authAxios.get(getApiUrl('getPreviousInsure')),
@@ -225,10 +137,16 @@ export const useVehicle = () => {
     const [motorPremiumMasterList, setMotorPremiumMasterList] =
         useState<Nullable<IMotorPremiumMasterList[]>>(null)
 
-    const { vehicleData } = useMotorInsuranceContext()
+    const [addOnDialogOpen, setAddOnDialogOpen] = useState<boolean>(false)
+
+    const { addOnsFeature, vehicleData } = useMotorInsuranceContext()
+
+    // if (!addOnDialogOpen) {
+    //     setMotorPremiumMasterList(null)
+    // }
 
     const getProductMaster = useQuery(
-        ['getProductMaster'],
+        ['getProductMaster', addOnsFeature],
         () =>
             authAxios.get(
                 getApiUrl('getProductMaster', {
@@ -252,13 +170,26 @@ export const useVehicle = () => {
                     ...motorPremiumResponses,
                 ])
             },
+            enabled: !addOnDialogOpen,
         }
     )
 
     const getMotorPremiumMaster = useMutation(
         ['getMotorPremium'],
-        (data: { productid: string }) =>
-            authAxios.post(getApiUrl('getMotorPremium'), {
+        (data: { productid: string }) => {
+            const addonInput = addOnsFeature.map((keyName) => ({
+                keyName,
+                keyInput: '',
+                keyOutput: '',
+                keyCaption: '',
+                keyTooltip: '',
+                keyCategory: '',
+                isApplicable: '',
+                isMandatory: '',
+                isSelected: '',
+            }))
+
+            return authAxios.post(getApiUrl('getMotorPremium'), {
                 productID: data.productid,
                 vehicleID: '10195',
                 policyType: '1',
@@ -276,23 +207,15 @@ export const useVehicle = () => {
                 previousPolicyType: 'string',
                 tpStartDate: 'string',
                 tpEndDate: 'string',
-                addonInput: [
-                    {
-                        keyName: 'string',
-                        keyInput: 'string',
-                        keyOutput: 'string',
-                        keyCaption: 'string',
-                        keyTooltip: 'string',
-                        keyCategory: 'string',
-                        isApplicable: 'string',
-                        isMandatory: 'string',
-                        isSelected: 'string',
-                    },
-                ],
+                addonInput,
             })
+        }
     )
 
     return {
         motorPremiumMasterList,
+        addOnDialogOpen,
+        setAddOnDialogOpen,
+        setMotorPremiumMasterList,
     }
 }

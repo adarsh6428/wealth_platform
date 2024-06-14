@@ -32,7 +32,6 @@ import { useVehicle } from '../hooks'
 
 export const MotorOffersList = () => {
     const navigate = useNavigate()
-    const [addOnDialogOpen, setAddOnDialogOpen] = useState<boolean>(false)
     const { addOnsFeature } = useMotorInsuranceContext()
     const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
     const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
@@ -66,7 +65,12 @@ export const MotorOffersList = () => {
         setIsFilterDialogOpen((p) => !p)
     }
 
-    const { motorPremiumMasterList } = useVehicle()
+    const {
+        motorPremiumMasterList,
+        setMotorPremiumMasterList,
+        addOnDialogOpen,
+        setAddOnDialogOpen,
+    } = useVehicle()
 
     const sortedOffersList = [...(motorPremiumMasterList ?? [])].sort(
         (a, b) => {
@@ -287,7 +291,11 @@ export const MotorOffersList = () => {
                 isFilterDialogOpen={isFilterDialogOpen}
                 handleFilterDialog={handleFilterDialog}
             />
-            <AddOnsDialog open={addOnDialogOpen} setOpen={setAddOnDialogOpen} />
+            <AddOnsDialog
+                open={addOnDialogOpen}
+                setOpen={setAddOnDialogOpen}
+                setMotorPremiumMasterList={setMotorPremiumMasterList}
+            />
         </>
     )
 }

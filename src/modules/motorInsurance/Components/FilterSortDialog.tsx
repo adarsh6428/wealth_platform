@@ -118,7 +118,12 @@ export const FilterMotorDialog = ({
 }) => {
     const { isMobile, isDesktop } = useViewPort()
     const { prevInsureList } = useVehicleFilter()
-    console.log('-------->', prevInsureList)
+
+    const newOptions = prevInsureList?.map((company) => ({
+        label: company.companyname,
+        value: company.companyname,
+    }))
+
     const filterForm = useForm({
         defaultValues: {
             type: '',
@@ -282,28 +287,7 @@ export const FilterMotorDialog = ({
                                     name="insurer"
                                     label="Insurer"
                                     placeholder="Insurer"
-                                    options={[
-                                        {
-                                            label: 'Any',
-                                            value: 'Any',
-                                        },
-                                        {
-                                            label: 'Bajaj Allianz',
-                                            value: 'Bajaj Allianz',
-                                        },
-                                        {
-                                            label: 'Bharati AXA',
-                                            value: 'Bharati AXA',
-                                        },
-                                        {
-                                            label: 'ICICI Lombard',
-                                            value: 'ICICI Lombard',
-                                        },
-                                        {
-                                            label: 'HDFC ERGO',
-                                            value: 'HDFC ERGO',
-                                        },
-                                    ]}
+                                    options={newOptions}
                                     sx={{
                                         backgroundColor: 'primary.dark',
                                         borderRadius: 4,

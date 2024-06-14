@@ -143,6 +143,7 @@ export const VehicleModel = () => {
                         variant="contained"
                         href={`/${customerId}/motor-insurance/vehicle-fuel`}
                         fullWidth
+                        disabled={!vehicleData.model}
                     >
                         NEXT
                     </Button>

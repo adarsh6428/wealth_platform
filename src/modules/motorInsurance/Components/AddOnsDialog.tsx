@@ -12,17 +12,24 @@ import {
 import { SetStateAction } from 'react'
 import { ButtonContainer, DarkPaper } from 'src/components'
 import { useMotorInsuranceContext } from 'src/providers'
+import { Nullable } from 'src/utilities'
+import { IMotorPremiumMasterList } from 'src/utilities/types/motorInsurance.types'
 import { useVehicleAddOn } from '../hooks'
 
 export const AddOnsDialog = ({
     open,
     setOpen,
+    setMotorPremiumMasterList,
 }: {
     open: boolean
     setOpen: React.Dispatch<SetStateAction<boolean>>
+    setMotorPremiumMasterList: React.Dispatch<
+        SetStateAction<Nullable<IMotorPremiumMasterList[]>>
+    >
 }) => {
     const { addOnsFeature, handleCheckboxChange } = useMotorInsuranceContext()
     const { addOnMasterList } = useVehicleAddOn()
+
     return (
         <Dialog
             open={open}
@@ -124,9 +131,11 @@ export const AddOnsDialog = ({
                         >
                             <Button
                                 variant="contained"
-                                // href={`/${customerId}/motor-insurance/vehicle-variant`}
-                                // href={`/${customerId}/motor-insurance/vehicle-registration`}
                                 fullWidth
+                                onClick={() => {
+                                    setOpen(false)
+                                    setMotorPremiumMasterList(null)
+                                }}
                             >
                                 APPLY ADD-ONS
                             </Button>

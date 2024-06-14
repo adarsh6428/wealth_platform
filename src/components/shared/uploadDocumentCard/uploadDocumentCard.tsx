@@ -107,9 +107,12 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
         if (!AllowedTypes.includes(selectedFileType)) {
             return toast.error('Invalid File Type')
         }
+        let compressedFile: File = file
 
-        const compressedFile = await compressImage(file)
-        if (!compressedFile) return
+        if (selectedFileType !== 'application/pdf') {
+            compressedFile = (await compressImage(file)) as File
+            if (!compressedFile) return
+        }
 
         const blob = new Blob([compressedFile], { type: compressedFile.type })
         const url = URL.createObjectURL(blob)

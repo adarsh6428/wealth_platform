@@ -2,7 +2,7 @@ import { Theme, useMediaQuery } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { FC, useCallback, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     coverageYearsValues,
@@ -16,6 +16,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const [searchParams, setSearchparams] = useSearchParams()
 
     const policyId = searchParams.get('policyId')
+    const { customerId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
@@ -96,6 +97,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 getApiUrl('postLifeInsuranceRecommendations'),
                 {
                     // regId: 225,
+                    customerid: String(customerId),
                     apikey: 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA',
                     AnnualIncome,
                     Education,
@@ -115,7 +117,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
             onSuccess: (res) => setLifeInsuranceOffers(res?.data.response),
             onError: (error) => console.error(error),
             enabled:
-                !!IncomeStability && !Number.isNaN(AnnualIncome) && !!Education,
+                !!IncomeStability &&
+                !Number.isNaN(AnnualIncome) &&
+                !!Education &&
+                !!customerId,
         }
     )
 

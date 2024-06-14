@@ -9,6 +9,8 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { useState } from 'react'
+import { useFormContext } from 'react-hook-form'
 
 const RadioOptionLabel = ({
     term,
@@ -36,21 +38,21 @@ const RadioOptionLabel = ({
     </>
 )
 
-export const PlanDetailsHeader = () => {
+export const PlanDetailsHeader = ({
+    modalValuesPrPt,
+}: {
+    modalValuesPrPt: number[]
+}) => {
     const theme = useTheme()
-    // TODO: to pass custom data for years
-    // TODO: Fix UI overflow
+    const form = useFormContext()
 
-    // const [sumAssured, setSumAssured] = useState<number>(
-    //     parseInt(sumAssuredPlan, 10)
-    // )
+    const [currenPR, setCurrentPr] = useState<string>(form.getValues('@PR_PT'))
 
-    // const handleSumAssuredInput = (event: { target: { value: string } }) => {
-    //     const inputValue = event.target.value
-    //     const numericValue = inputValue.replace(/[^\d]/g, '')
-    //     const parsedValue = numericValue === '' ? 0 : parseInt(numericValue, 10)
-    //     setSumAssured(parsedValue)
-    // }
+    const handlePrPtChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = event.target as HTMLInputElement
+        form.setValue('@PR_PT', value)
+        setCurrentPr(value)
+    }
 
     return (
         <Card className="customise-plan-card">
@@ -58,70 +60,40 @@ export const PlanDetailsHeader = () => {
                 Plan Details
             </Typography>
 
-            {/* // Redudant Sum Assured, to be removed */}
-            {/* <InputWrapper label="Sum Assured">
-                <OutlinedInput
-                    type="text"
-                    sx={{
-                        backgroundColor: 'primary.dark',
-                    }}
-                    onChange={handleSumAssuredInput}
-                    value={`₹ ${sumAssured.toLocaleString('en-IN')}`}
-                />
-            </InputWrapper> */}
-
             <Typography variant="h6">Plan Term</Typography>
             <CustomTermPlanStyles>
-                <RadioGroup className="plan-term-container" name="plan-term">
-                    <FormControlLabel
-                        value="1st"
-                        control={<Radio color="secondary" />}
-                        label={
-                            <RadioOptionLabel term="1 Year" premium="100000" />
-                        }
-                        sx={{ flex: 1, m: 0 }}
-                        labelPlacement="bottom"
-                    />
-                    <Divider
-                        flexItem
-                        sx={{
-                            background: theme.palette.divider,
-                            borderWidth: '1px',
-                        }}
-                    />
-                    <FormControlLabel
-                        value="2nd"
-                        control={<Radio color="secondary" />}
-                        label={
-                            <RadioOptionLabel
-                                term="2 Year"
-                                premium="20000000"
-                                discount="5000000"
+                <RadioGroup
+                    className="plan-term-container"
+                    name="@PR_PT"
+                    value={currenPR}
+                    onChange={handlePrPtChange}
+                >
+                    {modalValuesPrPt?.map((prPt, index) => (
+                        <>
+                            <FormControlLabel
+                                control={<Radio color="secondary" />}
+                                value={(index + 1).toString()}
+                                label={
+                                    <RadioOptionLabel
+                                        term={`${index + 1} Year`}
+                                        premium={prPt.toString()}
+                                        // discount="30"
+                                    />
+                                }
+                                sx={{ flex: 1, m: 0 }}
+                                labelPlacement="bottom"
                             />
-                        }
-                        sx={{ flex: 1, m: 0 }}
-                        labelPlacement="bottom"
-                    />
-                    <Divider
-                        flexItem
-                        sx={{
-                            background: theme.palette.divider,
-                            borderWidth: '1px',
-                        }}
-                    />
-                    <FormControlLabel
-                        value="3rd"
-                        control={<Radio color="secondary" />}
-                        label={
-                            <RadioOptionLabel
-                                term="3 Year"
-                                premium="300000"
-                                discount="100000"
-                            />
-                        }
-                        sx={{ flex: 1, m: 0 }}
-                        labelPlacement="bottom"
-                    />
+                            {index !== (modalValuesPrPt?.length ?? 0) - 1 && (
+                                <Divider
+                                    flexItem
+                                    sx={{
+                                        background: theme.palette.divider,
+                                        borderWidth: '1px',
+                                    }}
+                                />
+                            )}
+                        </>
+                    ))}
                 </RadioGroup>
             </CustomTermPlanStyles>
         </Card>

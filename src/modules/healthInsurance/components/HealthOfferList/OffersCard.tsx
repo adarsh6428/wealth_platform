@@ -39,7 +39,6 @@ export const OffersCard = ({
     const currentInfo = encodeURIComponent(
         searchParams.get('serializeData') ?? ''
     )
-    // console.log(encodeURIComponent(searchParams.get('serializeData') ?? ''))
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     // console.log(premiumData)
@@ -50,6 +49,7 @@ export const OffersCard = ({
             suggestionCode: data.suggestionCode,
         })
 
+        // TODO: handle the URL data to provider
         navigate(
             `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&serializeData=${currentInfo}`
         )
@@ -77,7 +77,9 @@ export const OffersCard = ({
                         variant="body1"
                         className="card-title-block-heading"
                     >
-                        {`${data.productName} - ${data.suggestionName}`}
+                        {data.suggestionName.length > 0
+                            ? `${data.productName} - ${data.suggestionName}`
+                            : data.productName}
                     </Typography>
                 </Stack>
 

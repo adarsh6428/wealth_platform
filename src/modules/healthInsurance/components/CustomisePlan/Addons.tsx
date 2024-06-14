@@ -1,27 +1,21 @@
 import {
     Box,
     Card,
-    Checkbox,
-    Chip,
     Divider,
-    FormControlLabel,
     Stack,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
+import { IPolicyKeyword, Nullable } from 'src/utilities'
 
 export const Addons = ({
-    addOnsList,
+    filterAddOnsFields,
 }: {
-    addOnsList:
-        | {
-              key: string
-              value: string
-          }[]
-        | undefined
+    filterAddOnsFields: Nullable<IPolicyKeyword[]>
 }) => {
     const theme = useTheme()
+    console.log(filterAddOnsFields)
     return (
         <AddonsStyle>
             <Card className="customise-plan-card">
@@ -34,7 +28,7 @@ export const Addons = ({
                         Add-ons
                     </Typography>
 
-                    <Stack className="button-grid">
+                    {/* <Stack className="button-grid">
                         {addOnsList?.map((item, index) => (
                             <Chip
                                 label={item.key}
@@ -47,12 +41,12 @@ export const Addons = ({
                                 }}
                             />
                         ))}
-                    </Stack>
+                    </Stack> */}
 
                     <Divider />
 
                     <Stack gap={2}>
-                        {addOnsList?.map((addOns, index) => (
+                        {/* {addOnsList?.map((addOns, index) => (
                             <Box key={addOns.key}>
                                 <Stack
                                     className="card-checkbox-grid"
@@ -71,7 +65,6 @@ export const Addons = ({
                                         variant="body2"
                                         className="price-text"
                                     >
-                                        {/* // TODO: Fix the calculated text */}
                                         TO BE CALCULATED
                                     </Typography>
                                 </Stack>
@@ -97,7 +90,7 @@ export const Addons = ({
                                     <Divider sx={{ mt: 2 }} />
                                 ) : null}
                             </Box>
-                        ))}
+                        ))} */}
                     </Stack>
                 </Stack>
             </Card>

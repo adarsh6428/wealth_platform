@@ -145,8 +145,7 @@ export const HealthProvider = () => {
             PolicyDetails: updatedPolicyDetails,
             InsuredDetails: selectedCheckboxes,
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [updatedPolicyDetails, apiHealthData])
+    }, [apiHealthData, updatedPolicyDetails, selectedCheckboxes])
 
     useEffect(() => {
         if (data && updatedApiHealthData) {

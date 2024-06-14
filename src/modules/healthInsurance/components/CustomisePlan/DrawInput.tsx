@@ -1,4 +1,4 @@
-import { DateInput, DropDown, TextInput } from 'src/components'
+import { DateInput, DropDown, RadioButtons, TextInput } from 'src/components'
 import { LabelWithValue } from 'src/utilities'
 
 export const DrawInput = ({
@@ -7,7 +7,7 @@ export const DrawInput = ({
     options,
     fieldName,
 }: {
-    type: 'Dropdown' | 'Number' | 'DOB' | 'Text'
+    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'YesNo'
     label: string
     options?: LabelWithValue<string>[]
     fieldName: string
@@ -55,6 +55,30 @@ export const DrawInput = ({
                 variant="dark"
                 label={label}
                 placeholder={label}
+            />
+        )}
+
+        {/* // TODO: Radio Type */}
+        {type === 'YesNo' && (
+            <RadioButtons
+                name={fieldName}
+                label={label}
+                variant="dark"
+                options={[
+                    {
+                        label: 'Yes',
+                        value: 'Y',
+                    },
+                    {
+                        label: 'No',
+                        value: 'N',
+                    },
+                ]}
+                sx={{
+                    flexDirection: 'row',
+                    gap: 2,
+                    // p: 1,
+                }}
             />
         )}
     </>

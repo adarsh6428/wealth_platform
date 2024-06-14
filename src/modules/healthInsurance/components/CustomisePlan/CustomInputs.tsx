@@ -28,7 +28,7 @@ export const CustomInputs = ({
                                     | 'Text'
                             }
                             label={field.FieldCaption}
-                            options={field.KeywordValues.map((option) => ({
+                            options={field.KeywordValues?.map((option) => ({
                                 label: option.TextField,
                                 value: option.ValueField,
                             }))}

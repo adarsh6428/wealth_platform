@@ -259,7 +259,7 @@ interface IInputKeywordDefaultValues {
     Dependencies: string | null
 }
 
-interface IProductRiderMap {
+export interface IProductRiderMap {
     ProductName: string
     ShortForm: string
     ProductId: number
@@ -276,7 +276,7 @@ interface IRiderInputsValue {
     Dependencies: string | null
 }
 
-interface IRiderInputs {
+export interface IRiderInputs {
     IsMapped: boolean
     Id: number
     ProductId: number

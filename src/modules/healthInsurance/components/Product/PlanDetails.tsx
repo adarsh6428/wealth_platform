@@ -28,7 +28,7 @@ export const HealthPlanDetails = () => {
     const { customerData } = useCustomerContext()
     const [searchParams] = useSearchParams()
     const productId = searchParams.get('productID') ?? ''
-    const suggestionCode = searchParams.get('productID') ?? ''
+    const suggestionCode = searchParams.get('suggestionCode') ?? ''
     const prVariant = searchParams.get('prVariant') ?? ''
     const sumAssured = searchParams.get('sumAssured') ?? ''
     const serializeData = encodeURIComponent(
@@ -84,7 +84,9 @@ export const HealthPlanDetails = () => {
                             />
 
                             <Typography variant="h6" flex={1}>
-                                {`${mainProduct?.productName} - ${mainProduct?.suggestionName}`}
+                                {(mainProduct?.suggestionName.length ?? 0) > 0
+                                    ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
+                                    : mainProduct?.productName}
                             </Typography>
                         </Stack>
 

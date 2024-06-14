@@ -81,8 +81,8 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
     }
 }
 
-export const useCustomHealthProductRequest = () => {
-    const { selectedProductData } = useHealthContext()
+export const useCustomHealthProductRequest = (productID: string) => {
+    // const { selectedProductData } = useHealthContext()
     const [healthProductInput, setHealthProductInput] =
         useState<Nullable<IProductInputApiMaster>>(null)
 
@@ -91,7 +91,7 @@ export const useCustomHealthProductRequest = () => {
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('healthProductInput', {
-                    productID: selectedProductData?.productID.toString() ?? '',
+                    productID,
                 })
             ),
 
@@ -99,7 +99,7 @@ export const useCustomHealthProductRequest = () => {
             onSuccess: (res) => {
                 const customInputsData = res.data.response.inputs.find(
                     (item: { key: number | undefined }) =>
-                        item.key === selectedProductData?.productID
+                        item.key === parseInt(productID, 10)
                 )
                 const parseCustomInputsData = JSON.parse(
                     customInputsData.value ?? ''
@@ -111,7 +111,7 @@ export const useCustomHealthProductRequest = () => {
             onError: (err: AxiosError) => {
                 console.log(err)
             },
-            enabled: !!selectedProductData?.suggestionCode,
+            enabled: !!productID,
         }
     )
 

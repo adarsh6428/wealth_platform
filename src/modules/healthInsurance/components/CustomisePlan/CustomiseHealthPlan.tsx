@@ -2,19 +2,23 @@ import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
+    CircularProgress,
     Container,
+    Dialog,
     IconButton,
     Stack,
     Typography,
     styled,
 } from '@mui/material'
+import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers'
-import { CustomInputs, PlanDetailsHeader } from '.'
+import { CustomInputs, PlanDetailsHeader, Riders } from '.'
 import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
+import { PremiumBreakup } from '../PremiumBreakup'
 
 export const CustomiseHealthPlan = () => {
     const navigate = useNavigate()
@@ -27,7 +31,14 @@ export const CustomiseHealthPlan = () => {
         customInputsForm,
         isInputsApiLoading,
         // addOnsData,
+        mainProduct,
+        ridersInputs,
+        uniqueRiderCover,
+        // filterAddOnsFields,
+        modalValuesPrPt,
     } = useCustomiseHealth()
+
+    const [showPremiumBreakup, setShowPremiumBreakup] = useState<boolean>(false)
 
     // TODO integrate the fields
 
@@ -39,88 +50,131 @@ export const CustomiseHealthPlan = () => {
                     marginBottom: isDesktop ? 0 : 10,
                 }}
             >
-                <FormProvider {...customInputsForm}>
-                    <Box>
-                        <Stack className="page-title-block">
-                            {/* <Box
-                                component="img"
-                                src={`/assets/HealthLogos/${selectedProductData?.companyName}.png`}
-                                sx={{
-                                    borderRadius: 2,
-                                    width: '100px',
-                                    height: '50px',
-                                    padding: '4px',
-                                    objectFit: 'contain',
-                                    backgroundColor: 'common.white',
-                                }}
-                            /> */}
-
-                            <Typography variant="h6" flex={1}>
-                                {/* {`${selectedProductData?.productName} - ${selectedProductData?.suggestionName}`} */}
-                            </Typography>
-                        </Stack>
-
-                        <PlanDetailsHeader />
-
-                        {(filteredInputFields?.length ?? 0) > 0 ? (
-                            <CustomInputs
-                                filteredInputFields={filteredInputFields}
-                            />
-                        ) : null}
-
-                        {/* // TODO: handle the riders selection */}
-                        {/* {(selectedProductData?.riders.length ?? 0) > 0 ? (
-                            <Riders
-                                ridersList={selectedProductData?.riders ?? []}
-                            />
-                        ) : null} */}
-
-                        {/* {(addOnsData?.length ?? 0) > 0 ? (
-                            <Addons addOnsList={addOnsData} />
-                        ) : null} */}
+                {isInputsApiLoading ? (
+                    <Box textAlign="center">
+                        <CircularProgress sx={{ color: 'common.white' }} />
                     </Box>
+                ) : (
+                    <FormProvider {...customInputsForm}>
+                        <Box>
+                            <Stack className="page-title-block">
+                                <Box
+                                    component="img"
+                                    src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
+                                    sx={{
+                                        borderRadius: 2,
+                                        width: '100px',
+                                        height: '50px',
+                                        padding: '4px',
+                                        objectFit: 'contain',
+                                        backgroundColor: 'common.white',
+                                    }}
+                                />
 
-                    <Stack className="footer-container">
-                        <IconButton
-                            onClick={() =>
-                                navigate(
-                                    `/${customerId}/health-insurance/premium-breakup`
-                                )
-                            }
-                            sx={{
-                                padding: 0,
-                            }}
-                        >
-                            <InfoOutlined />
-                        </IconButton>
-                        <Box sx={{ flex: 1 }}>
-                            <Stack className="footer-text">
-                                {/* // TODO: Fix the premium values */}
-                                <Typography variant="body2">
-                                    ₹13,403 / M
-                                </Typography>
-                                <Typography variant="body2" fontSize="11px">
-                                    (inc.taxes)
+                                <Typography variant="h6" flex={1}>
+                                    {(mainProduct?.suggestionName.length ?? 0) >
+                                    0
+                                        ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
+                                        : mainProduct?.productName}
                                 </Typography>
                             </Stack>
-                            <Typography variant="body2" fontSize="11px">
-                                Payable Premium
-                            </Typography>
+                            <PlanDetailsHeader
+                                modalValuesPrPt={modalValuesPrPt}
+                            />
+                            {(filteredInputFields?.length ?? 0) > 0 ? (
+                                <CustomInputs
+                                    filteredInputFields={filteredInputFields}
+                                />
+                            ) : null}
+                            {(uniqueRiderCover?.length ?? 0) > 0 ? (
+                                <Riders
+                                    uniqueRiderCover={uniqueRiderCover}
+                                    ridersInputs={ridersInputs}
+                                />
+                            ) : null}
+
+                            {/* // TODO: Addons selection */}
+                            {/* {(filterAddOnsFields?.length ?? 0) > 0 ? (
+                                <Addons
+                                    filterAddOnsFields={filterAddOnsFields}
+                                />
+                            ) : null} */}
+                            {/* // TODO: Optional Package */}
                         </Box>
-                        <Button
-                            variant="contained"
-                            color="info"
-                            onClick={() =>
-                                customInputsForm.handleSubmit((values) =>
-                                    console.log(values)
-                                )()
-                            }
-                        >
-                            Gen. Quote
-                        </Button>
-                    </Stack>
-                </FormProvider>
+
+                        <Stack className="footer-container">
+                            <IconButton
+                                onClick={() => {
+                                    setShowPremiumBreakup(true)
+                                    // navigate(
+                                    //     `/${customerId}/health-insurance/premium-breakup`
+                                    // )
+                                }}
+                                sx={{
+                                    padding: 0,
+                                }}
+                            >
+                                <InfoOutlined />
+                            </IconButton>
+                            <Box sx={{ flex: 1 }}>
+                                <Stack className="footer-text">
+                                    {/* // TODO: Fix the premium values */}
+                                    <Typography variant="body2">
+                                        ₹13,403 / M
+                                    </Typography>
+                                    <Typography variant="body2" fontSize="11px">
+                                        (inc.taxes)
+                                    </Typography>
+                                </Stack>
+                                <Typography variant="body2" fontSize="11px">
+                                    Payable Premium
+                                </Typography>
+                            </Box>
+                            <Button
+                                variant="contained"
+                                color="info"
+                                onClick={() =>
+                                    customInputsForm.handleSubmit((values) => {
+                                        const convertedArray: {
+                                            key: string
+                                            value: string
+                                        }[] = Object.keys(values).map(
+                                            (key: string) => ({
+                                                key,
+                                                value:
+                                                    values[
+                                                        key as keyof typeof values
+                                                    ] ?? '',
+                                            })
+                                        )
+                                        console.log(convertedArray)
+                                    })()
+                                }
+                            >
+                                Gen. Quote
+                            </Button>
+                        </Stack>
+                    </FormProvider>
+                )}
             </Container>
+
+            <Dialog
+                open={showPremiumBreakup}
+                onClose={() => {
+                    setShowPremiumBreakup(false)
+                }}
+                fullScreen
+                // PaperProps={{
+                //     sx: {
+                //         padding: theme.spacing(2),
+                //     },
+                // }}
+            >
+                <PremiumBreakup
+                    setShowPremiumBreakup={setShowPremiumBreakup}
+                    productName={`${mainProduct?.productName ?? ''} - ${mainProduct?.suggestionName ?? ''}`}
+                />
+            </Dialog>
         </HealthCashlessHospitalStyle>
     )
 }

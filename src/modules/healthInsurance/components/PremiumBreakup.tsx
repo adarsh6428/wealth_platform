@@ -1,3 +1,4 @@
+import { Close } from '@mui/icons-material'
 import {
     Box,
     Card,
@@ -7,10 +8,19 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { SetStateAction } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { HealthHeader } from './Common'
+import { Header } from 'src/components'
 
-export const PremiumBreakup = () => {
+// export const PremiumBreakup = ({ data }: { data }) => {
+
+export const PremiumBreakup = ({
+    setShowPremiumBreakup,
+    productName,
+}: {
+    setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
+    productName: string
+}) => {
     const navigate = useNavigate()
 
     // TODO: Integrate APIs
@@ -18,7 +28,21 @@ export const PremiumBreakup = () => {
 
     return (
         <Container sx={{ px: 0 }}>
-            <HealthHeader customTitle="Premium Break-Up" />
+            <Header
+                disableBack
+                options={{
+                    text: {
+                        title: 'Premium Break-up',
+                        subtitle: productName,
+                    },
+                    icon: {
+                        secondary: <Close />,
+                    },
+                    iconAction: {
+                        secondary: () => setShowPremiumBreakup(false),
+                    },
+                }}
+            />
 
             <PremiumBreakupStyle>
                 <Typography variant="body1" className="breakup-title">

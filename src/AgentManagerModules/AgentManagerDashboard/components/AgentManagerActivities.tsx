@@ -1,4 +1,3 @@
-/* eslint-disable no-nested-ternary */
 import {
     CurrencyRupeeOutlined,
     SchoolOutlined,
@@ -38,6 +37,17 @@ export const AgentManagerActivities = () => {
         )
         return { pendingActivities, todoActivities }
     }, [data])
+
+    const getActivityIcon = (activityName: string) => {
+        switch (activityName) {
+            case 'NEW_LEARNING_MATERIAL':
+                return <SchoolOutlined />
+            case 'BIRTHDAY_GREETINGS':
+                return <SpaOutlined />
+            default:
+                return <CurrencyRupeeOutlined />
+        }
+    }
 
     return (
         <Stack gap={2} height="100%">
@@ -207,14 +217,8 @@ export const AgentManagerActivities = () => {
                                                                     'common.darkBlue',
                                                             }}
                                                         >
-                                                            {activity.activityName ===
-                                                            'NEW_LEARNING_MATERIAL' ? (
-                                                                <SchoolOutlined />
-                                                            ) : activity.activityName ===
-                                                              'BIRTHDAY_GREETINGS' ? (
-                                                                <SpaOutlined />
-                                                            ) : (
-                                                                <CurrencyRupeeOutlined />
+                                                            {getActivityIcon(
+                                                                activity.activityName
                                                             )}
                                                         </IconButton>
                                                     </Stack>

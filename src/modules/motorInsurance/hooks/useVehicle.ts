@@ -203,7 +203,7 @@ export const useVehicle = () => {
                 previousPolicyHasClaimed: vehicleData.claimsInPreviousPolicy,
                 previousPolicyExpireTime: 'string',
                 previousPolicyInsurerID: filterCarInsurance?.insurer ?? '',
-                previosPolicyExpiryDate: 'string',
+                previosPolicyExpiryDate: vehicleData.policyExpireDate ?? '',
                 previousPolicyNcbPercentage: filterCarInsurance?.ncb ?? '',
                 previousPolicyType: 'string',
                 tpStartDate: 'string',

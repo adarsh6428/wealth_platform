@@ -23,10 +23,11 @@ interface Data {
 
 export const VehiclePolicy = () => {
     const navigate = useNavigate()
-    const { insuranceType } = useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
     const { customerId } = useParams()
-    const { setVehicleData } = useMotorInsuranceContext()
+    const { insuranceType, vehicleData, setVehicleData } =
+        useMotorInsuranceContext()
+
     const form = useForm({
         defaultValues: {
             policyExpireDate: null,
@@ -54,7 +55,10 @@ export const VehiclePolicy = () => {
             claimsInPreviousPolicy: data.previousClaims ?? '',
             policyExpireDate: data.policyExpireDate ?? '',
         }))
-        navigate(`/${customerId}/motor-insurance/newvehicle-details`)
+
+        navigate(
+            `/${customerId}/motor-insurance/newvehicle-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`
+        )
     }
 
     return (

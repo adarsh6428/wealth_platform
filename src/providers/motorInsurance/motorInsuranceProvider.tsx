@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { Nullable } from 'src/utilities'
 import { MotorInsuranceContext } from '.'
 
 export const MotorInsuranceProvider: React.FC = () => {
     const [insuranceType, setInsuranceType] = useState<string>('')
-
+    const [searchParams] = useSearchParams()
     const [addOnsFeature, setAddOnsFeature] = useState<string[]>([])
     const [vehicleData, setVehicleData] = useState<{
         make: Nullable<string>
@@ -17,13 +17,13 @@ export const MotorInsuranceProvider: React.FC = () => {
         claimsInPreviousPolicy: Nullable<string>
         policyExpireDate: Nullable<string>
     }>({
-        make: null,
-        model: null,
-        fueltype: null,
-        rtoname: null,
-        rtocode: null,
-        previousPolicyStatus: null,
-        claimsInPreviousPolicy: null,
+        make: searchParams.get('make') ?? null,
+        model: searchParams.get('model') ?? null,
+        fueltype: searchParams.get('fuelType') ?? null,
+        rtoname: searchParams.get('rtoName') ?? null,
+        rtocode: searchParams.get('rtoCode') ?? null,
+        previousPolicyStatus: searchParams.get('policyStatus') ?? null,
+        claimsInPreviousPolicy: searchParams.get('policyClaim') ?? null,
         policyExpireDate: null,
     })
 

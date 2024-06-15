@@ -37,8 +37,7 @@ export const DirectSale = () => {
                     name: 'Explore Plans',
                     icon: <Support />,
                     link: '',
-                    onClick: () =>
-                        navigate(`/${customerData?.customerId}/life-insurance`),
+                    onClick: () => navigate(`/${customerId}/life-insurance`),
                     disabled: false,
                 },
             ],
@@ -61,7 +60,6 @@ export const DirectSale = () => {
             id: 3,
             name: 'Health Insurance ',
             productItem: [
-                // TODO: Update the INSURANCETYPE
                 {
                     name: 'Indemnity',
                     icon: (

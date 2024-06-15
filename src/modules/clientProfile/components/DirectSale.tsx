@@ -100,9 +100,10 @@ export const DirectSale = () => {
                 {
                     name: 'Car Insurance',
                     icon: <DirectionsCarOutlined />,
-                    link: '',
-                    onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
-                    disabled: true,
+                    link: `${customerId}/motor-insurance`,
+                    // onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
+                    onClick: () => {},
+                    disabled: false,
                 },
                 {
                     name: 'Bike Insurance',
@@ -112,9 +113,10 @@ export const DirectSale = () => {
                             src="/assets/icons/motorcycle.svg"
                         />
                     ),
-                    link: '',
-                    onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
-                    disabled: true,
+                    link: `${customerId}/motor-insurance`,
+                    // onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
+                    onClick: () => {},
+                    disabled: false,
                 },
             ],
         },

@@ -80,7 +80,10 @@ export const VehiclePolicy = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>Suzuki Fronx Petrol XLA</Typography>
+                    <Typography>
+                        {vehicleData.make} {vehicleData.model}{' '}
+                        {vehicleData.fueltype} {vehicleData.rtocode}
+                    </Typography>
                 </Box>
 
                 <Box>

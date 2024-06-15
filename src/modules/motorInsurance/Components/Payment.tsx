@@ -92,7 +92,8 @@ export const MotorInsurancePayment = () => {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        Kia Seltos 2.1L XSA
+                                        {searchParams.get('make')}{' '}
+                                        {searchParams.get('model')}
                                     </Typography>
                                 </Stack>
                                 <Stack gap={0.5} flex={1}>

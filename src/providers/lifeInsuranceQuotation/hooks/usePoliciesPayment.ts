@@ -1,0 +1,133 @@
+import { useState } from 'react'
+import { useMutation, useQuery } from 'react-query'
+import useRazorpay from 'react-razorpay'
+import { useNavigate } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
+import {
+    IOptions,
+    IQuotationDetailList,
+    IQuotationDetails,
+    ISavePayment,
+} from 'src/utilities'
+
+export const usePoliciesPayment = () => {
+    const { quotationId } = useCustomerStore()
+    const [quotationDetailsList, setQuotationDetailsList] =
+        useState<IQuotationDetailList | null>(null)
+    const [Razorpay] = useRazorpay()
+    const amount = quotationDetailsList?.grosspremium ?? 0
+    const UniqueID = quotationDetailsList?.productid ?? '123456789'
+    const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
+    const navigate = useNavigate()
+
+    const getQuotationDetails = useQuery(
+        ['quotationdetails', quotationId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId: quotationId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const response = res.data.response as IQuotationDetails
+                const formattedResult = response
+                    ?.quotationdetailList?.[0] as IQuotationDetailList
+                setQuotationDetailsList(formattedResult)
+            },
+            onError: (error) => console.error(error),
+            enabled: !!quotationId,
+        }
+    )
+
+    const savePaymentDetails = useMutation(
+        ['savePaymentDetails'],
+        (data: ISavePayment) =>
+            authAxios.post(getApiUrl('savePaymentDetails'), data),
+        {
+            onSuccess: (result) => {
+                if (result.data.response === '1') {
+                    setOpenPaymentDialog(true)
+                } else {
+                    navigate('/life-insurance/payment-fail')
+                }
+            },
+            onError: (error) => {
+                console.error('Error creating order:', error)
+            },
+        }
+    )
+
+    // razor pay code
+
+    async function displayRazorpay() {
+        // creating a new order
+        // const result = await axios.post(
+        //     'https://dev.nvest.in:45687/payment/orders'
+        // )
+
+        // if (!result) {
+        //     alert('Server error. Are you online?')
+        //     return
+        // }
+
+        // Getting the order details back
+        // const { amount, id: orderId, currency } = result.data
+
+        const options: IOptions = {
+            key: 'rzp_test_VQNG64JidAlK8G', // Enter the Key ID generated from the Dashboard
+            // key_secret: 'JuLQkhFfm6MTGpe2Cmee1ByX',
+            amount: amount?.toString(),
+            currency: 'INR',
+            name: 'Wealth Right',
+            description: 'Test Transaction',
+            image: '/assets/images/logo.svg ',
+            // order_id: 'order_9A33XWu170gUtm',
+            async handler(response: {
+                razorpay_payment_id: string
+                razorpay_order_id: string
+                razorpay_signature: string
+            }) {
+                const data = {
+                    // orderCreationId: orderId,
+                    // razorpayPaymentId: response.razorpay_payment_id,
+                    // razorpayOrderId: response.razorpay_orderId,
+                    // razorpaySignature: response.razorpay_signature,
+                    proposaluniqueid: `${UniqueID}`,
+                    requesttranid: response.razorpay_payment_id,
+                    requesttranamt: 0,
+                    responcetranid: response.razorpay_payment_id,
+                    responcetranamt: 0,
+                    responcetranstatus: 'SUCCESS',
+                    paymentref: 'string',
+                    paymentmode: 'RAZORPAY',
+                }
+
+                savePaymentDetails.mutate(data)
+            },
+            prefill: {
+                name: 'test',
+                email: 'test@example.com',
+                contact: '9999999999',
+            },
+            notes: {
+                address: 'orion business park thane office',
+            },
+            theme: {
+                color: '#1A2A30',
+            },
+        }
+
+        const paymentObject = new Razorpay(options)
+        paymentObject.open()
+    }
+
+    return {
+        getQuotationDetails,
+        quotationDetailsList,
+        displayRazorpay,
+        openPaymentDialog,
+        setOpenPaymentDialog,
+    }
+}

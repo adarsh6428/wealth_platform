@@ -1,8 +1,11 @@
 import { Cancel } from '@mui/icons-material'
 import { Box, Button, Container, Typography } from '@mui/material'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 
 export function PaymentFailed() {
+    const navigate = useNavigate()
+    const { customerId, policyId, quotationId } = useParams()
     return (
         <Container sx={{ height: '100%', padding: 0, margin: 0 }}>
             <Header
@@ -35,7 +38,15 @@ export function PaymentFailed() {
                     PLease check your internet connection and try again later.
                 </Typography>
             </Box>
-            <Button fullWidth variant="contained">
+            <Button
+                fullWidth
+                variant="contained"
+                onClick={() =>
+                    navigate(
+                        `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
+                    )
+                }
+            >
                 RETRY
             </Button>
         </Container>

@@ -78,6 +78,7 @@ import {
     CustomizePlanDialog,
     LifeInsuranceWrapper,
     Policies,
+    PoliciesPayment,
 } from './modules/lifeInsurance'
 import {
     AdditionalDocument,
@@ -491,6 +492,13 @@ function App() {
                                                                 path="/:customerId/life-insurance/policies/:policyId/quotation-form"
                                                                 element={
                                                                     <CustomizePlanDialog />
+                                                                }
+                                                            />
+
+                                                            <Route
+                                                                path="/:customerId/life-insurance/policies/:policyId/pay-premium/:quotationId"
+                                                                element={
+                                                                    <PoliciesPayment />
                                                                 }
                                                             />
 

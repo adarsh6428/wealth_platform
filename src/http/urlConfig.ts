@@ -17,6 +17,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getTokenUser: `${BASE_URL}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
     getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
 
+    getPaymentOrder: `${BASE_URL}/Payment/CreateOrder?UniqueID=${apiArgs?.UniqueID}`,
+
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
@@ -165,6 +167,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAllBIValuesByQuotationId: `${TRANSACTION_BASE_URL}/GetQuotationDetailsDataOnQuotationId/${apiArgs?.quotationId}`,
     getAllPFProposalFormData: `${TRANSACTION_BASE_URL}/GetAllPFProposalFormData/${apiArgs?.proposalId}`,
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
+
+    savePaymentDetails: `${TRANSACTION_BASE_URL}/SavePaymentDetails`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

@@ -137,7 +137,10 @@ export const VehiclePolicy = () => {
                         </Box>
 
                         {watch('previousPolicyExpired') === 'yes' && (
-                            <Box my={1.5}>
+                            <Box
+                                my={1.5}
+                                sx={{ borderLeft: '3px solid gray', pl: 2 }}
+                            >
                                 <DateInput
                                     label="Policy Expire Date"
                                     name="policyExpireDate"

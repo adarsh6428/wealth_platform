@@ -20,16 +20,34 @@ export const useAgentManagerAction = () => {
     const agentLabels = data?.rowsCount as IAgentLabels[] | undefined
 
     const quickLinks: IQuickLinks[] = useMemo(
-        () =>
-            agentLabels
-                ?.filter(({ labelCode }) => labelCode in statusMap)
-                ?.map(({ labelCode, labelCount }) => ({
-                    label: statusMap[labelCode],
-                    count: labelCount,
-                    isFetching,
-                    data: null,
-                    redirectTo: `/agent-manager/hiring?category=${labelCode}`,
-                })) ?? [],
+        () => {
+            const allLabelCodes = new Set(Object.keys(statusMap))
+
+            const labelCounts = new Map(
+                agentLabels?.map(({ labelCode, labelCount }) => [
+                    labelCode,
+                    labelCount,
+                ]) ?? []
+            )
+
+            return Array.from(allLabelCodes).map((labelCode) => ({
+                label: statusMap[labelCode],
+                count: labelCounts.get(labelCode) ?? 0,
+                isFetching,
+                data: null,
+                redirectTo: `/agent-manager/hiring?category=${labelCode}`,
+            }))
+        },
+
+        // agentLabels
+        //     ?.filter(({ labelCode }) => labelCode in statusMap)
+        //     ?.map(({ labelCode, labelCount }) => ({
+        //         label: statusMap[labelCode],
+        //         count: labelCount,
+        //         isFetching,
+        //         data: null,
+        //         redirectTo: `/agent-manager/hiring?category=${labelCode}`,
+        //     })) ?? [],
 
         [agentLabels, isFetching]
     )

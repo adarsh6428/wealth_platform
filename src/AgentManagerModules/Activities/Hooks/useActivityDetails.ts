@@ -2,6 +2,7 @@ import { AxiosResponse } from 'axios'
 import { differenceInDays } from 'date-fns'
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentManagerStore } from 'src/providers'
 import { IAddLeadContext } from 'src/providers/addAgent'
@@ -259,12 +260,28 @@ export const useActivityComment = ({
     const handleDocs = useCallback(
         ({ imgList }: { imgList: FileList }) => {
             const uploaded = Array.from(imgList).map(async (file) => {
+                if (
+                    !file.type.startsWith('image/') &&
+                    file.type !== 'application/pdf'
+                ) {
+                    toast.error('Only image and PDF files are allowed')
+                    return null
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    toast.error('File Size greater than 5MB')
+                    return null
+                }
                 const toBeConvertedFile = file
                 const base64File = await makeBase64(toBeConvertedFile)
                 return { image: base64File, name: file.name }
             })
+
             Promise.all(uploaded).then((res) => {
-                setDocs(res)
+                const validFiles = res.filter(
+                    (file): file is { image: string; name: string } =>
+                        file !== null
+                )
+                setDocs(validFiles)
             })
         },
         [setDocs]
@@ -282,6 +299,7 @@ export const useActivityComment = ({
                 setCommentText('')
                 setIsAddCommentOpen(false)
                 setDocs(null)
+                setActiveComment('')
             },
         }
     )

@@ -42,9 +42,10 @@ export const AgentManagerQuickLinks = () => {
                             <Stack
                                 component={Button}
                                 href={
-                                    item.count === 0
-                                        ? undefined
-                                        : item.redirectTo
+                                    // item.count === 0
+                                    //     ? undefined
+                                    //     : item.redirectTo
+                                    item.redirectTo
                                 }
                                 bgcolor="#0A5F75"
                                 sx={{

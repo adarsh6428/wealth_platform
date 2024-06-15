@@ -25,9 +25,9 @@ import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { Header, PhoneInput, TextInput } from 'src/components'
 import { useAgentContext } from 'src/providers'
-import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
+import { documentName, emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { stateMasters } from 'src/utilities/masters'
+import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -41,9 +41,9 @@ export function AgentInfo() {
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
-    const { agentDetails } = useAgentContext()
+    const { agentDetails, getAgentDetails } = useAgentContext()
 
-    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
+    const { saveAdminDocs } = useAdminDocs()
     const { updateAgentDetail } = useUpdateAgent()
     const convertFileToBase64 = (file: File): Promise<string> =>
         new Promise((resolve, reject) => {
@@ -63,39 +63,38 @@ export function AgentInfo() {
     const handleFileDrop = async (files: FileList) => {
         const file = files[0]
 
+        const id = agentDetails?.userDocs.find(
+            (item) => item.shortname === 'APP'
+        )?.userDocId
+
         if (file.size <= 5 * 1024 * 1024) {
             if (
-                file.type === 'application/pdf' ||
                 file.name.toLowerCase().endsWith('.jpg') ||
                 file.name.toLowerCase().endsWith('.jpeg') ||
-                file.name.toLowerCase().endsWith('.png') ||
-                file.name.toLowerCase().endsWith('.pdf')
+                file.name.toLowerCase().endsWith('.png')
             ) {
                 const base64String = await convertFileToBase64(file)
-                deleteAdminDocs.mutate(
+                saveAdminDocs.mutate(
                     {
-                        docId:
-                            agentDetails?.userDocs.find(
-                                (doc) => doc.shortname === 'APP'
-                            )?.userDocId ?? 0,
+                        userid: agentDetails?.userId ?? '',
+                        artifacts: [
+                            {
+                                imagefile: base64String.slice(
+                                    base64String.indexOf(',') + 1
+                                ),
+                                userDocId: id ?? 0,
+                                type: 'USER_ID_PROOF',
+                                subtype: 'APP',
+                                label: file.name,
+                                isOcrchecked: true,
+                                contentyype: file.type,
+                            },
+                        ],
                     },
                     {
                         onSuccess: () => {
-                            saveAdminDocs.mutate({
-                                userid: agentDetails?.userId ?? '',
-                                artifacts: [
-                                    {
-                                        imagefile: base64String.slice(
-                                            base64String.indexOf(',') + 1
-                                        ),
-                                        type: 'USER_ID_PROOF',
-                                        subtype: 'APP',
-                                        label: file.name,
-                                        isOcrchecked: true,
-                                        contentyype: file.type,
-                                    },
-                                ],
-                            })
+                            toast.success('Profile updated successfully')
+                            getAgentDetails.refetch()
                         },
                     }
                 )
@@ -118,29 +117,6 @@ export function AgentInfo() {
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue)
-    }
-
-    interface DocumentNames {
-        PAN: string
-        ACS: string
-        Voter: string
-        APP: string
-        IGRP: string
-        IC: string
-        MT: string
-        other: string
-        [key: string]: string
-    }
-
-    const documentName: DocumentNames = {
-        PAN: 'PAN Card',
-        ACS: 'Aadhaar Card',
-        Voter: 'Voter ID Card',
-        APP: 'Profile Photo',
-        IGRP: 'IRDAI Agent Pre-Licensing Certificate',
-        IC: 'IC-38 Certification',
-        MT: 'Motor Insurance Agent Exam (MIAE)',
-        other: 'Other Certificate',
     }
 
     const AgentInfoForm = useForm({
@@ -217,11 +193,7 @@ export function AgentInfo() {
     if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
             .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
-            .map(([key, value]) =>
-                key === 'statename'
-                    ? stateMasters.find((item) => item.value === value)?.label
-                    : value
-            )
+            .map(([key, value]) => value)
             .join(', ')
     } else {
         fullAddress = 'Not Available'
@@ -265,7 +237,8 @@ export function AgentInfo() {
                                 src={
                                     agentDetails?.userDocs.find(
                                         (doc) => doc.shortname === 'APP'
-                                    )?.docpath ?? ''
+                                    )?.docpath ??
+                                    '/assets/icons/addUserIcon.svg'
                                 }
                                 borderRadius="100%"
                                 height={60}
@@ -539,7 +512,9 @@ export function AgentInfo() {
                             )}
                         </Dialog>
                     </CustomTabPanel>
-                    <CustomTabPanel value={value} index={2} />
+                    <CustomTabPanel value={value} index={2}>
+                        <AgentProfileBankDetails />
+                    </CustomTabPanel>
                 </Box>
             </AgentInfoStyles>
         </Container>

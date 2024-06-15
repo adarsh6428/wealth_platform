@@ -53,30 +53,32 @@ export const useClientDocsPreview = () => {
             )
     }
     const uniqueDocs = useMemo(() => {
-        const documentMap = customerData?.docDetails?.reduce(
-            (
-                acc: ICustomerDocDetail[],
-                current: ICustomerAllDetails['docDetails'][number]
-            ) => {
-                const foundSubtypeObj = acc.find(
-                    (obj) => obj.shortname === current.shortname
-                )
-                if (foundSubtypeObj) {
-                    const result = acc.map((obj) => {
-                        if (obj.shortname === current.shortname) {
-                            return {
-                                ...obj,
-                                type: [...obj.type, current.type],
+        const documentMap = customerData?.docDetails
+            ?.reverse()
+            .reduce(
+                (
+                    acc: ICustomerDocDetail[],
+                    current: ICustomerAllDetails['docDetails'][number]
+                ) => {
+                    const foundSubtypeObj = acc.find(
+                        (obj) => obj.shortname === current.shortname
+                    )
+                    if (foundSubtypeObj) {
+                        const result = acc.map((obj) => {
+                            if (obj.shortname === current.shortname) {
+                                return {
+                                    ...obj,
+                                    type: [...obj.type, current.type],
+                                }
                             }
-                        }
-                        return obj
-                    })
-                    return result
-                }
-                return [...acc, { ...current, type: [current.type] }]
-            },
-            []
-        )
+                            return obj
+                        })
+                        return result
+                    }
+                    return [...acc, { ...current, type: [current.type] }]
+                },
+                []
+            )
 
         return documentMap?.filter(
             ({ shortname }: ICustomerDocDetail) =>
@@ -103,7 +105,7 @@ export const useClientDocsPreview = () => {
                         base64File?.slice(base64File.indexOf(',') + 1) ?? '',
                     type: 'ID_PROOF',
                     subtype: ProfileShortName,
-                    label: '',
+                    label: file.name,
                     isOcrchecked: true,
                     contentyype:
                         base64File?.substring(

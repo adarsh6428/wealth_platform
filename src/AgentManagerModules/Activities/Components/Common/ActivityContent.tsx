@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import {
+    ActivityTimelineSchedule,
     cardActivityDesText,
     cardActivityTitle,
     cardActivitymoreText1,
@@ -241,7 +242,12 @@ export const ActivityContent = ({
                                 </Stack>
                             )}
 
-                            {showHideActivityContent.moreText1 && (
+                            {showHideActivityContent.moreText1 &&
+                            activity?.activityName === 'MEETING' ? (
+                                <ActivityTimelineSchedule
+                                    scheduleData={activity.otherKeyID}
+                                />
+                            ) : (
                                 <Typography variant="body1">
                                     {cardActivitymoreText1(
                                         activity ?? '',

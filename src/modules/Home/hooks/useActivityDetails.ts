@@ -2,6 +2,7 @@ import { format, formatDistance, isToday } from 'date-fns'
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { EFundSetupSteps, useLoginStore } from 'src/providers'
 import {
@@ -134,6 +135,7 @@ export const useActivityDetails = ({
                 setCommentText('')
                 setIsAddCommentOpen(false)
                 setDocs(null)
+                setActiveComment('')
             },
         }
     )
@@ -141,12 +143,28 @@ export const useActivityDetails = ({
     const handleDocs = useCallback(
         ({ imgList }: { imgList: FileList }) => {
             const uploaded = Array.from(imgList).map(async (file) => {
+                if (
+                    !file.type.startsWith('image/') &&
+                    file.type !== 'application/pdf'
+                ) {
+                    toast.error('Only image and PDF files are allowed')
+                    return null
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    toast.error('File Size greater than 5MB')
+                    return null
+                }
                 const toBeConvertedFile = file
                 const base64File = await makeBase64(toBeConvertedFile)
                 return { image: base64File, name: file.name }
             })
+
             Promise.all(uploaded).then((res) => {
-                setDocs(res)
+                const validFiles = res.filter(
+                    (file): file is { image: string; name: string } =>
+                        file !== null
+                )
+                setDocs(validFiles)
             })
         },
         [setDocs]

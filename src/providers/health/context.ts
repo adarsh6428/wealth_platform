@@ -1,24 +1,46 @@
 import { createContext, useContext } from 'react'
+import {
+    ICurrentSelectedProduct,
+    IFeatureList,
+    IHealthApiSetObjectState,
+    Nullable,
+} from 'src/utilities'
 
-export enum HealthInsuranceSteps {
-    offersList = 'Health Offers List',
-    planDetails = 'Health Plan Details',
-    customisePlan = 'Customise Plan',
-    premiumBreakup = 'Premium Breakup',
+export enum EHealthInsuranceMemberSteps {
+    insureMember = 'Member to Insure',
+    otherDetails = 'Other Details',
 }
 
 export interface IHealthContext {
-    activeStep: HealthInsuranceSteps
-    setActiveStep: (step: HealthInsuranceSteps) => void
+    activeStep: EHealthInsuranceMemberSteps
+    setActiveStep: (step: EHealthInsuranceMemberSteps) => void
     selectedFeatures: string[]
-    handleCheckboxChange: (title: string) => void
+    handleFeaturePreferenceChange: (title: string) => void
+    apiHealthData: Nullable<IHealthApiSetObjectState>
+    setApiHealthData: React.Dispatch<
+        React.SetStateAction<Nullable<IHealthApiSetObjectState>>
+    >
+    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
+    setHealthFeaturesPreferencesList: React.Dispatch<
+        React.SetStateAction<Nullable<IFeatureList[]>>
+    >
+    selectedProductData: Nullable<ICurrentSelectedProduct>
+    setSelectedProductData: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedProduct>>
+    >
 }
 
 const initialHealthContext: IHealthContext = {
-    activeStep: HealthInsuranceSteps.offersList,
+    activeStep: EHealthInsuranceMemberSteps.insureMember,
     setActiveStep: () => {},
     selectedFeatures: [],
-    handleCheckboxChange: () => {},
+    handleFeaturePreferenceChange: () => {},
+    apiHealthData: null,
+    setApiHealthData: () => {},
+    selectedProductData: null,
+    setSelectedProductData: () => {},
+    healthFeaturesPreferencesList: null,
+    setHealthFeaturesPreferencesList: () => {},
 }
 
 export const HealthContext = createContext<IHealthContext>(initialHealthContext)

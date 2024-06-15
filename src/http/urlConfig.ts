@@ -7,6 +7,7 @@ const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
 const TRANSACTION_BASE_URL = API_BASE_URL.transaction
+const HEALTH_BASE_URL = API_BASE_URL.health
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
@@ -101,6 +102,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
     getSTPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSTPdatabySchemeCode/${apiArgs?.schemeCode}`,
     getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
+
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
@@ -108,6 +110,12 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
     getProposalFormData: `${LIFE_INSURANCE_BASE_URL}/ProposalForm/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
+
+    // Health
+    healthGetProductSuggestion: `${HEALTH_BASE_URL}/GetProductSuggestion`,
+    healthProductInput: `${HEALTH_BASE_URL}/ProductInput?ProductID=${apiArgs?.productID}`,
+    getProductFeaturesList: `${HEALTH_BASE_URL}/GetFeatureMaster`,
+
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,

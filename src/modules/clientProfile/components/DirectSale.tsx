@@ -15,15 +15,14 @@ import {
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useKYCStatus } from 'src/hooks'
-import { useCustomerContext } from 'src/providers'
 import { useDirectSale } from '..'
 
 export const DirectSale = () => {
     const navigate = useNavigate()
-    const { customerData } = useCustomerContext()
+    const { customerId } = useParams()
     const [loaderIndex, setLoaderIndex] = useState<string>('')
     const [showLoader, setShowLoader] = useState<boolean>(false)
     const { getLifeRedirectUrl } = useDirectSale(setShowLoader)
@@ -51,8 +50,9 @@ export const DirectSale = () => {
                 {
                     name: 'Explore Funds',
                     icon: <Groups2Outlined />,
-                    link: `/${customerData?.customerId}/mutual-funds`,
-                    onClick: () => {},
+                    link: '',
+                    onClick: () =>
+                        handleVerifyKYCStatus(`/${customerId}/mutual-funds`),
                     disabled: false,
                 },
             ],
@@ -61,6 +61,7 @@ export const DirectSale = () => {
             id: 3,
             name: 'Health Insurance ',
             productItem: [
+                // TODO: Update the INSURANCETYPE
                 {
                     name: 'Indemnity',
                     icon: (
@@ -69,15 +70,15 @@ export const DirectSale = () => {
                             src="/assets/icons/hr_resting.svg"
                         />
                     ),
-                    link: '',
-                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    link: `/${customerId}/health-insurance/INDM/coverage-steps`,
+                    onClick: () => {},
                     disabled: true,
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
-                    link: '',
-                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    link: `/${customerId}/health-insurance/CI/coverage-steps`,
+                    onClick: () => {},
                     disabled: true,
                 },
                 {
@@ -88,8 +89,8 @@ export const DirectSale = () => {
                             src="/assets/icons/personal_injury.svg"
                         />
                     ),
-                    link: '',
-                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    link: `/${customerId}/health-insurance/ACC/coverage-steps`,
+                    onClick: () => {},
                     disabled: true,
                 },
             ],
@@ -203,7 +204,8 @@ export const DirectSale = () => {
                                             {product.name}
                                         </Typography>
                                         {showLoader &&
-                                            product.name === loaderIndex && (
+                                            product.name === loaderIndex &&
+                                            isApiFetching && (
                                                 <CircularProgress
                                                     color="secondary"
                                                     size="20px"
@@ -215,9 +217,7 @@ export const DirectSale = () => {
                                 <Card
                                     sx={{ p: 1.8, borderRadius: 4 }}
                                     key={product.name}
-                                    onClick={(e) =>
-                                        handleVerifyKYCStatus(product.link)
-                                    }
+                                    onClick={() => navigate(product.link)}
                                 >
                                     <Stack
                                         flexDirection="row"
@@ -230,12 +230,6 @@ export const DirectSale = () => {
                                         <Typography variant="h5">
                                             {product.name}
                                         </Typography>
-                                        {isApiFetching && (
-                                            <CircularProgress
-                                                color="secondary"
-                                                size="20px"
-                                            />
-                                        )}
                                     </Stack>
                                 </Card>
                             )

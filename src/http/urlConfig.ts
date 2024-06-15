@@ -3,6 +3,7 @@ import { API_BASE_URL, BASE_URL } from './constants'
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
 const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
+const MOTOR_INSURANCE_BASE_URL = API_BASE_URL.motorInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
@@ -115,6 +116,15 @@ const routes = (apiArgs?: ApiArgs) => ({
     healthGetProductSuggestion: `${HEALTH_BASE_URL}/GetProductSuggestion`,
     healthProductInput: `${HEALTH_BASE_URL}/ProductInput?ProductID=${apiArgs?.productID}`,
     getProductFeaturesList: `${HEALTH_BASE_URL}/GetFeatureMaster`,
+
+    // MOTOR INSURANCE
+    getProductMaster: `${MOTOR_INSURANCE_BASE_URL}/GetProductMaster/${apiArgs?.vehicleTypeId}`,
+    getMakeMaster: `${MOTOR_INSURANCE_BASE_URL}/GetMakeMaster`,
+    getVehicleMaster: `${MOTOR_INSURANCE_BASE_URL}/GetVehicleMaster`,
+    getRTOMaster: `${MOTOR_INSURANCE_BASE_URL}/GetRTOMaster/${apiArgs?.searchText}`,
+    getAddOnMaster: `${MOTOR_INSURANCE_BASE_URL}/GetAddonMaster/${apiArgs?.vehicleTypeId}`,
+    getMotorPremium: `${MOTOR_INSURANCE_BASE_URL}/GetMotorPremium`,
+    getPreviousInsure: `${MOTOR_INSURANCE_BASE_URL}/GetCompanyMaster/PREV_INSURER`,
 
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,

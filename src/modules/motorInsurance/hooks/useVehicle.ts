@@ -1,0 +1,226 @@
+import { useState } from 'react'
+import { useMutation, useQuery } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import { useMotorInsuranceContext } from 'src/providers'
+import { Nullable } from 'src/utilities'
+import {
+    IAddOnMasterList,
+    IFilterCarInsurance,
+    IMakeVehicleList,
+    IMotorPremiumMasterList,
+    IPrevInsurer,
+    IProductMasterList,
+    IRTOMaster,
+    IVehicleMasterList,
+} from 'src/utilities/types/motorInsurance.types'
+
+export const useVehicleMake = () => {
+    const [makeVehicleList, setMakeVehicleList] =
+        useState<Nullable<IMakeVehicleList[]>>(null)
+
+    const getMakeMasterData = useQuery(
+        ['getMakeMaster'],
+        () =>
+            authAxios.post(getApiUrl('getMakeMaster'), {
+                vehicletypeid: 1,
+                vehiclesubtypeid: 1,
+            }),
+        {
+            onSuccess: (res) => {
+                setMakeVehicleList(res.data.response)
+            },
+            enabled: !makeVehicleList,
+        }
+    )
+    return {
+        makeVehicleList,
+        getMakeMasterData,
+    }
+}
+
+export const useVehicleModel = () => {
+    const [vehicleMasterList, setVehicleMasterList] =
+        useState<Nullable<IVehicleMasterList[]>>(null)
+
+    const [searchParams] = useSearchParams()
+
+    const getVehicleMasterData = useQuery(
+        ['getVehicleMaster'],
+        () =>
+            authAxios.post(getApiUrl('getVehicleMaster'), {
+                vehicletypeid: 1,
+                vehiclesubtypeid: 1,
+                make: searchParams.get('make') ?? '',
+            }),
+        {
+            onSuccess: (res) => {
+                setVehicleMasterList(res.data.response)
+            },
+            enabled: !vehicleMasterList,
+        }
+    )
+    return {
+        vehicleMasterList,
+    }
+}
+
+export const useVehicleRegistration = () => {
+    const [rtoMasterList, setRtoMasterList] =
+        useState<Nullable<IRTOMaster[]>>(null)
+
+    const getRTOMasterFilters = useQuery(
+        ['getRTOMaster'],
+        () =>
+            authAxios.get(
+                getApiUrl('getRTOMaster', {
+                    searchText: 'NA',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setRtoMasterList(res.data.response)
+            },
+            enabled: !rtoMasterList,
+        }
+    )
+
+    return {
+        rtoMasterList,
+        getRTOMasterFilters,
+    }
+}
+
+export const useVehicleAddOn = () => {
+    const [addOnMasterList, setAddOnMasterList] =
+        useState<Nullable<IAddOnMasterList[]>>(null)
+
+    const getAddOnMaster = useQuery(
+        ['getAddOnMaster'],
+        () =>
+            authAxios.get(
+                getApiUrl('getAddOnMaster', {
+                    vehicleTypeId: '1',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setAddOnMasterList(res.data.response)
+            },
+            enabled: !addOnMasterList,
+        }
+    )
+    return {
+        addOnMasterList,
+    }
+}
+
+export const useVehicleFilter = () => {
+    const [prevInsureList, setPrevInsureList] =
+        useState<Nullable<IPrevInsurer[]>>(null)
+
+    const getAddOnMaster = useQuery(
+        ['getPreviousInsure'],
+        () => authAxios.get(getApiUrl('getPreviousInsure')),
+        {
+            onSuccess: (res) => {
+                setPrevInsureList(res.data.response)
+            },
+            enabled: !prevInsureList,
+        }
+    )
+    return {
+        prevInsureList,
+    }
+}
+
+export const useVehicle = () => {
+    const [motorPremiumMasterList, setMotorPremiumMasterList] =
+        useState<Nullable<IMotorPremiumMasterList[]>>(null)
+
+    const [addOnDialogOpen, setAddOnDialogOpen] = useState<boolean>(false)
+    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
+
+    const [filterCarInsurance, setFilterCarInsurance] =
+        useState<Nullable<IFilterCarInsurance>>(null)
+
+    const { addOnsFeature, vehicleData } = useMotorInsuranceContext()
+
+    const getProductMaster = useQuery(
+        ['getProductMaster', addOnsFeature, filterCarInsurance],
+        () =>
+            authAxios.get(
+                getApiUrl('getProductMaster', {
+                    vehicleTypeId: '1',
+                })
+            ),
+        {
+            onSuccess: async (res) => {
+                const productMaster: IProductMasterList[] = res.data.response
+                const motorPremiumResponses = await Promise.all(
+                    productMaster.map(async (item) => {
+                        const response =
+                            await getMotorPremiumMaster.mutateAsync({
+                                productid: item.productid,
+                            })
+                        return response.data.response
+                    })
+                )
+                setMotorPremiumMasterList((prev) => [
+                    ...(prev ?? []),
+                    ...motorPremiumResponses,
+                ])
+            },
+            enabled: !addOnDialogOpen && !isFilterDialogOpen,
+        }
+    )
+
+    const getMotorPremiumMaster = useMutation(
+        ['getMotorPremium'],
+        (data: { productid: string }) => {
+            const addonInput = addOnsFeature.map((keyName) => ({
+                keyName,
+                keyInput: '',
+                keyOutput: '',
+                keyCaption: '',
+                keyTooltip: '',
+                keyCategory: '',
+                isApplicable: '',
+                isMandatory: '',
+                isSelected: '',
+            }))
+
+            return authAxios.post(getApiUrl('getMotorPremium'), {
+                productID: data.productid,
+                vehicleID: '10195',
+                policyType: filterCarInsurance?.type ?? '1',
+                registrationNo: 'string',
+                registrationDate: '04-06-2024',
+                registrationYear: '2024',
+                rtoCode: vehicleData.rtocode,
+                idvAmount: filterCarInsurance?.idv ?? 'string',
+                previousPolicyHasExpired: vehicleData.previousPolicyStatus,
+                previousPolicyHasClaimed: vehicleData.claimsInPreviousPolicy,
+                previousPolicyExpireTime: 'string',
+                previousPolicyInsurerID: filterCarInsurance?.insurer ?? '',
+                previosPolicyExpiryDate: vehicleData.policyExpireDate ?? '',
+                previousPolicyNcbPercentage: filterCarInsurance?.ncb ?? '',
+                previousPolicyType: 'string',
+                tpStartDate: 'string',
+                tpEndDate: 'string',
+                addonInput,
+            })
+        }
+    )
+
+    return {
+        motorPremiumMasterList,
+        addOnDialogOpen,
+        setAddOnDialogOpen,
+        setMotorPremiumMasterList,
+        setFilterCarInsurance,
+        isFilterDialogOpen,
+        setIsFilterDialogOpen,
+        filterCarInsurance,
+    }
+}

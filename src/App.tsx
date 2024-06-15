@@ -70,8 +70,6 @@ import {
     HealthInsuranceOffers,
     HealthMemberStepper,
     HealthPlanDetails,
-    PremiumBreakup,
-    ProposalForm,
 } from './modules/healthInsurance'
 import { Policies } from './modules/lifeInsurance'
 import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
@@ -558,18 +556,6 @@ function App() {
                                                             path="/:customerId/health-insurance/customise-health-plan"
                                                             element={
                                                                 <CustomiseHealthPlan />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/:customerId/health-insurance/premium-breakup"
-                                                            element={
-                                                                <PremiumBreakup />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/:customerId/health-insurance/health-proposal-form"
-                                                            element={
-                                                                <ProposalForm />
                                                             }
                                                         />
                                                     </Route>

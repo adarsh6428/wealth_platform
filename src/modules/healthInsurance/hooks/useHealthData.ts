@@ -10,46 +10,24 @@ import {
     Nullable,
 } from 'src/utilities'
 
+interface ICompleteResp {
+    quotationId: string
+    statusCode: number
+    errorMessage: string
+    card: IProductSuggestionsData[]
+}
+
 export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
-    // TODO: Reset apiHealthData on the API call
     const { setSelectedProductData } = useHealthContext()
-    // const updateHealthObject = useHealthApiValues()
-    // const { healthInitialApiObject } = useHealthInitialApiObject()
     const [healthProductDataList, setHealthProductDataList] =
         useState<Nullable<IProductSuggestionsData[]>>(null)
-
-    // const keysToHold = [
-    //     '@RECOTYPE',
-    //     '@COVERAGETYPE',
-    //     '@PED',
-    //     '@IS_INDIAN_NATIONAL',
-    //     '@FREEZEDATE',
-    //     '@PINCODE',
-    //     '@INSURANCETYPE',
-    //     '@AGENT_ID',
-    //     '@CUSTOMER_ID',
-    //     '@PR_SA',
-    // ]
-    // const updatedPolicyDetails =
-    //     apiHealthData?.PolicyDetails.filter((item) =>
-    //         keysToHold.includes(item.key)
-    //     ) ?? []
-
-    // const defaultApiHealthData = {
-    //     ...apiHealthData,
-    //     PolicyDetails: updatedPolicyDetails,
-    // }
-
-    // console.log(apiObj)
-    // console.log(!!apiObj && !!apiObj?.InsuredDetails && !!apiObj?.PolicyDetails)
+    const [completeResp, setCompleteResp] =
+        useState<Nullable<ICompleteResp>>(null)
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion'],
         (): Promise<AxiosResponse> =>
-            authAxios.post(
-                getApiUrl('healthGetProductSuggestion'),
-                apiObj // To call the default data
-            ),
+            authAxios.post(getApiUrl('healthGetProductSuggestion'), apiObj),
         {
             onSuccess: (res) => {
                 const cardsData = res.data.response.card
@@ -62,8 +40,8 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                 )
 
                 setHealthProductDataList(parsedCardsData)
-                setSelectedProductData(null)
-                // TODO: reset the data
+                setSelectedProductData(null) // setSelectedProductData is deprecated to be removed
+                setCompleteResp(res.data.response)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -76,6 +54,7 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
     )
 
     return {
+        completeResp,
         healthProductDataList,
         customProductSuggestion,
     }

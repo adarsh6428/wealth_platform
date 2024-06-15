@@ -9,7 +9,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 
 const RadioOptionLabel = ({
@@ -69,7 +69,7 @@ export const PlanDetailsHeader = ({
                     onChange={handlePrPtChange}
                 >
                     {modalValuesPrPt?.map((prPt, index) => (
-                        <>
+                        <Fragment key={prPt}>
                             <FormControlLabel
                                 control={<Radio color="secondary" />}
                                 value={(index + 1).toString()}
@@ -92,7 +92,7 @@ export const PlanDetailsHeader = ({
                                     }}
                                 />
                             )}
-                        </>
+                        </Fragment>
                     ))}
                 </RadioGroup>
             </CustomTermPlanStyles>

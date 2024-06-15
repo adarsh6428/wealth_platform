@@ -1,7 +1,9 @@
 import { Close } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Card,
+    CircularProgress,
     Container,
     Divider,
     Stack,
@@ -9,22 +11,28 @@ import {
     styled,
 } from '@mui/material'
 import { SetStateAction } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { IHealthApiSetObjectState } from 'src/utilities'
+import { usePremiumBreakup } from '../hooks'
 
 // export const PremiumBreakup = ({ data }: { data }) => {
 
 export const PremiumBreakup = ({
     setShowPremiumBreakup,
     productName,
+    getQuotationFormData,
 }: {
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productName: string
+    getQuotationFormData: () => IHealthApiSetObjectState
 }) => {
-    const navigate = useNavigate()
+    // const navigate = useNavigate()
+    const formData = getQuotationFormData()
+
+    const { isApiLoading, premiumTableData, handleQuatation, quotationId } =
+        usePremiumBreakup({ formData })
 
     // TODO: Integrate APIs
-    // TODO: understand the premium break up thing.. Like do we have to calculate things on frontend & send the data to backend as whole?
 
     return (
         <Container sx={{ px: 0 }}>
@@ -44,63 +52,157 @@ export const PremiumBreakup = ({
                 }}
             />
 
-            <PremiumBreakupStyle>
-                <Typography variant="body1" className="breakup-title">
-                    Product
-                </Typography>
-                <Stack className="breakup-price-detail">
-                    <Typography variant="body2">
-                        Family Health Protector
+            {isApiLoading ? (
+                <Box textAlign="center">
+                    <CircularProgress sx={{ color: 'common.white' }} />
+                </Box>
+            ) : (
+                <PremiumBreakupStyle>
+                    {/* product */}
+                    <Typography variant="body1" className="breakup-title">
+                        Quotation Id: {quotationId}
                     </Typography>
-                    <Typography variant="h6">₹1,250</Typography>
-                </Stack>
 
-                <Typography className="breakup-title">Riders</Typography>
-                <Stack className="breakup-price-detail">
-                    <Typography variant="body2">Critical illness</Typography>
-                    <Typography variant="h6">₹1,250</Typography>
-                </Stack>
+                    {premiumTableData.productData.length > 0 ? (
+                        <>
+                            <Typography
+                                variant="body1"
+                                className="breakup-title"
+                            >
+                                Product
+                            </Typography>
+                            <Stack className="breakup-price-detail">
+                                <Typography variant="body2">
+                                    {productName}
+                                </Typography>
+                                <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.Keyword === 'MODAL_PREM')?.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                            </Stack>
+                        </>
+                    ) : null}
 
-                <Divider className="divider" />
+                    {/* rider */}
+                    {(premiumTableData?.riderData?.length ?? 0) > 0 ? (
+                        <>
+                            <Typography className="breakup-title">
+                                Riders
+                            </Typography>
+                            {premiumTableData?.riderData?.map(
+                                (rider, index) => (
+                                    <>
+                                        <Stack
+                                            key={rider.Keyword}
+                                            className="breakup-price-detail"
+                                        >
+                                            <Typography variant="body2">
+                                                {rider.Name}
+                                            </Typography>
+                                            <Typography variant="h6">{`₹${(rider.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                        </Stack>
 
-                <Stack className="breakup-price-detail">
-                    <Typography variant="body2">
-                        Accidental Disability
-                    </Typography>
-                    <Typography variant="h6">₹850</Typography>
-                </Stack>
+                                        {index !==
+                                        (premiumTableData?.riderData.length ??
+                                            0) -
+                                            1 ? (
+                                            <Divider className="divider" />
+                                        ) : null}
+                                    </>
+                                )
+                            )}
+                        </>
+                    ) : null}
 
-                <Typography className="breakup-title">Addons</Typography>
-                <Stack className="breakup-price-detail">
-                    <Typography variant="body2">
-                        Supra Super Topup (I)
-                    </Typography>
-                    <Typography variant="h6">₹1,250</Typography>
-                </Stack>
+                    {/* addons */}
+                    {(premiumTableData?.addonsData?.length ?? 0) > 0 ? (
+                        <>
+                            <Typography className="breakup-title">
+                                Addons
+                            </Typography>
+                            {premiumTableData?.addonsData?.map(
+                                (addOn, index) => (
+                                    <>
+                                        <Stack
+                                            key={addOn.Keyword}
+                                            className="breakup-price-detail"
+                                        >
+                                            <Typography variant="body2">
+                                                {addOn.Name}
+                                            </Typography>
+                                            <Typography variant="h6">{`₹${(addOn.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                        </Stack>
 
-                <Divider className="divider" />
+                                        {index !==
+                                        (premiumTableData?.addonsData.length ??
+                                            0) -
+                                            1 ? (
+                                            <Divider className="divider" />
+                                        ) : null}
+                                    </>
+                                )
+                            )}
+                        </>
+                    ) : null}
 
-                <Stack className="breakup-price-detail">
-                    <Typography variant="body2">Health Recharge</Typography>
-                    <Typography variant="h6">₹850</Typography>
-                </Stack>
+                    {/* Tax */}
+                    {(premiumTableData?.taxData?.length ?? 0) > 0 ? (
+                        <>
+                            <Typography className="breakup-title">
+                                Taxes
+                            </Typography>
+                            {premiumTableData?.taxData?.map((tax, index) => (
+                                <>
+                                    <Stack
+                                        key={tax.Keyword}
+                                        className="breakup-price-detail"
+                                    >
+                                        <Typography variant="body2">
+                                            GST
+                                        </Typography>
+                                        <Typography variant="h6">{`₹${(tax.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                    </Stack>
 
-                <Typography className="breakup-title">Taxes</Typography>
-                <Stack className="breakup-price-detail">
-                    <Typography variant="body2">GST</Typography>
-                    <Typography variant="h6">₹1,250</Typography>
-                </Stack>
+                                    {index !==
+                                    (premiumTableData?.taxData.length ?? 0) -
+                                        1 ? (
+                                        <Divider className="divider" />
+                                    ) : null}
+                                </>
+                            ))}
+                        </>
+                    ) : null}
 
-                <Stack className="footer-container">
-                    <Typography sx={{ flex: 1, fontWeight: 700 }}>
-                        Total
-                    </Typography>
-                    <Box sx={{ textAlign: 'right' }}>
-                        <Typography>₹ 4,560 </Typography>
-                        <Typography>Monthly</Typography>
-                    </Box>
-                </Stack>
-            </PremiumBreakupStyle>
+                    <Stack className="footer-container">
+                        <Stack
+                            flexDirection="row"
+                            alignItems="flex-start"
+                            justifyContent="space-between"
+                            gap={2}
+                            width="100%"
+                        >
+                            <Typography
+                                variant="body1"
+                                sx={{ fontWeight: 700 }}
+                            >
+                                Total
+                            </Typography>
+                            <Box sx={{ textAlign: 'right' }}>
+                                <Typography variant="body1">
+                                    ₹ 4,560{' '}
+                                </Typography>
+                                <Typography variant="body2" fontSize="11px">
+                                    Monthly
+                                </Typography>
+                            </Box>
+                        </Stack>
+                        <Button
+                            variant="contained"
+                            onClick={() => handleQuatation()}
+                            sx={{ width: '100%' }}
+                        >
+                            Buy Now
+                        </Button>
+                    </Stack>
+                </PremiumBreakupStyle>
+            )}
         </Container>
     )
 }
@@ -116,7 +218,7 @@ const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
     '.breakup-price-detail': {
         display: 'flex',
         flexDirection: 'row',
-        alignItems: 'center',
+        // alignItems: 'center',
         justifyContent: 'space-between',
         gap: theme.spacing(2),
         padding: theme.spacing(0.5, 0),
@@ -126,18 +228,18 @@ const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
         margin: theme.spacing(1.25, 0),
     },
     '.footer-container': {
-        gap: theme.spacing(1.5),
         color: theme.palette.common.lightGreen,
         position: 'fixed',
         bottom: 0,
         left: 0,
         right: 0,
         backgroundColor: theme.palette.common.black,
-        padding: '16px',
+        padding: theme.spacing(2),
+        gap: theme.spacing(2),
         justifyContent: 'center',
         marginTop: 0,
         alignItems: 'flex-start',
-        flexDirection: 'row',
+        flexDirection: 'column',
         [theme.breakpoints.up('md')]: {
             backgroundColor: '',
             justifyContent: 'flex-end',

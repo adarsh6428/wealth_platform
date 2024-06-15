@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { IHealthApiSetObjectState } from 'src/utilities'
 import { useLoginStore } from '../authUserLogin'
 import { useCustomerContext } from '../customer'
 
 export const useHealthInitialApiObject = () => {
     const { insuranceType } = useParams()
+    const [searchParams] = useSearchParams()
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
@@ -114,7 +115,10 @@ export const useHealthInitialApiObject = () => {
                 if (detail.key === '@INSURANCETYPE') {
                     return {
                         ...detail,
-                        value: insuranceType ?? '',
+                        value:
+                            insuranceType ??
+                            searchParams.get('insuranceType') ??
+                            '',
                     }
                 }
                 // if (detail.key === '@FREEZEDATE') {
@@ -148,6 +152,7 @@ export const useHealthInitialApiObject = () => {
             customerPinCode,
             initialApiObject.PolicyDetails,
             insuranceType,
+            searchParams,
             userLoggedInData?.userid,
         ]
     )

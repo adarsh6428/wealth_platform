@@ -1,30 +1,34 @@
-import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
     CircularProgress,
     Container,
     Dialog,
-    IconButton,
     Stack,
     Typography,
     styled,
 } from '@mui/material'
-import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useHealthContext } from 'src/providers'
 import { CustomInputs, PlanDetailsHeader, Riders } from '.'
 import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
 import { PremiumBreakup } from '../PremiumBreakup'
 
 export const CustomiseHealthPlan = () => {
-    const navigate = useNavigate()
-    const { customerId } = useParams()
+    // const navigate = useNavigate()
+    // const { customerId } = useParams()
     const { isDesktop } = useViewPort()
-    const { selectedProductData } = useHealthContext()
+    // const [searchParams] = useSearchParams()
+    // const productId = searchParams.get('productID') ?? ''
+    // const suggestionCode = searchParams.get('suggestionCode') ?? ''
+    // const prVariant = searchParams.get('prVariant') ?? ''
+    // const sumAssured = searchParams.get('sumAssured') ?? ''
+    // const serializeData = encodeURIComponent(
+    //     searchParams.get('serializeData') ?? ''
+    // )
+    // const insuranceType = searchParams.get('insuranceType') ?? ''
+    // const { selectedProductData } = useHealthContext()
 
     const {
         filteredInputFields,
@@ -36,11 +40,14 @@ export const CustomiseHealthPlan = () => {
         uniqueRiderCover,
         // filterAddOnsFields,
         modalValuesPrPt,
+        // getQuotationFormData,
+        handleCustomiseSubmit,
+        showPremiumBreakup,
+        setShowPremiumBreakup,
+        getQuotationFormData,
     } = useCustomiseHealth()
 
-    const [showPremiumBreakup, setShowPremiumBreakup] = useState<boolean>(false)
-
-    // TODO integrate the fields
+    // TODO integrate the Addons & Optional Packages fields
 
     return (
         <HealthCashlessHospitalStyle>
@@ -100,25 +107,26 @@ export const CustomiseHealthPlan = () => {
                                 />
                             ) : null} */}
                             {/* // TODO: Optional Package */}
+                            {/* Integrate the Optional Package */}
                         </Box>
 
                         <Stack className="footer-container">
-                            <IconButton
+                            {/* <IconButton
                                 onClick={() => {
                                     setShowPremiumBreakup(true)
-                                    // navigate(
-                                    //     `/${customerId}/health-insurance/premium-breakup`
-                                    // )
+                                    const params = `productID=${productId}&suggestionCode=${suggestionCode}&prVariant=${prVariant}&sumAssured=${sumAssured}&insuranceType=${insuranceType}&serializeData=${serializeData}`
+                                    navigate(
+                                        `/${customerId}/health-insurance/premium-breakup?${params}`
+                                    )
                                 }}
                                 sx={{
                                     padding: 0,
                                 }}
                             >
                                 <InfoOutlined />
-                            </IconButton>
-                            <Box sx={{ flex: 1 }}>
+                            </IconButton> */}
+                            {/* <Box sx={{ flex: 1 }}>
                                 <Stack className="footer-text">
-                                    {/* // TODO: Fix the premium values */}
                                     <Typography variant="body2">
                                         ₹13,403 / M
                                     </Typography>
@@ -129,29 +137,30 @@ export const CustomiseHealthPlan = () => {
                                 <Typography variant="body2" fontSize="11px">
                                     Payable Premium
                                 </Typography>
-                            </Box>
+                            </Box> */}
                             <Button
                                 variant="contained"
                                 color="info"
-                                onClick={() =>
-                                    customInputsForm.handleSubmit((values) => {
-                                        const convertedArray: {
-                                            key: string
-                                            value: string
-                                        }[] = Object.keys(values).map(
-                                            (key: string) => ({
-                                                key,
-                                                value:
-                                                    values[
-                                                        key as keyof typeof values
-                                                    ] ?? '',
-                                            })
-                                        )
-                                        console.log(convertedArray)
-                                    })()
+                                onClick={
+                                    () => handleCustomiseSubmit()
+                                    // customInputsForm.handleSubmit((values) => {
+                                    //     const convertedArray: {
+                                    //         key: string
+                                    //         value: string
+                                    //     }[] = Object.keys(values).map(
+                                    //         (key: string) => ({
+                                    //             key,
+                                    //             value:
+                                    //                 values[
+                                    //                     key as keyof typeof values
+                                    //                 ] ?? '',
+                                    //         })
+                                    //     )
+                                    //     console.log(convertedArray)
+                                    // })()
                                 }
                             >
-                                Gen. Quote
+                                Generate Quote
                             </Button>
                         </Stack>
                     </FormProvider>
@@ -164,15 +173,11 @@ export const CustomiseHealthPlan = () => {
                     setShowPremiumBreakup(false)
                 }}
                 fullScreen
-                // PaperProps={{
-                //     sx: {
-                //         padding: theme.spacing(2),
-                //     },
-                // }}
             >
                 <PremiumBreakup
                     setShowPremiumBreakup={setShowPremiumBreakup}
                     productName={`${mainProduct?.productName ?? ''} - ${mainProduct?.suggestionName ?? ''}`}
+                    getQuotationFormData={getQuotationFormData}
                 />
             </Dialog>
         </HealthCashlessHospitalStyle>

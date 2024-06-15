@@ -105,7 +105,7 @@ export const useFilterOfferList = ({
             // TODO: Add Waiting Period Filter
 
             // Insurer
-            // TODO: add insurer filter
+            // TODO: test insurer filter
 
             onCloseDialog()
         })()

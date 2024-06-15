@@ -14,16 +14,19 @@ import {
     calculateAge,
     healthFormSetup,
 } from 'src/utilities'
+import { useCustomerContext } from '../customer'
 import { EHealthInsuranceMemberSteps, HealthContext } from './context'
 import { useHealthInitialApiObject } from './healthApiObject'
 import { parseData } from './healthProvider.helper'
 
 export const HealthProvider = () => {
     const insureGroup = useInsureGroup()
+    const { customerData } = useCustomerContext()
     const { healthInitialApiObject } = useHealthInitialApiObject()
     const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
         EHealthInsuranceMemberSteps.insureMember
     )
+
     const [apiHealthData, setApiHealthData] = useState<
         Nullable<IHealthApiSetObjectState>
     >(healthInitialApiObject)
@@ -34,6 +37,20 @@ export const HealthProvider = () => {
     // Get the Features List
     const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
         useState<Nullable<IFeatureList[]>>(null)
+
+    const customerPinCode =
+        customerData?.customerAddresses.find(
+            (item) => item.addressType === 'Permanent'
+        )?.pinCode ??
+        customerData?.customerAddresses.find(
+            (item) => item.addressType === 'Communication'
+        )?.pinCode
+
+    const isIndianNational = customerData?.customerAddresses.some(
+        (item) => item.countryName.toLowerCase() === 'india'
+    )
+        ? 'Y'
+        : 'N'
 
     const getProductFeaturesList = useQuery(
         ['getProductFeaturesList'],
@@ -86,12 +103,24 @@ export const HealthProvider = () => {
             ? 'N'
             : 'Y'
 
-        details = details.map((entry) =>
-            entry.key === '@PED' ? { ...entry, value: isHavingDiseases } : entry
-        ) as IHealthApiSetObjectState['PolicyDetails']
+        details = details.map((entry) => {
+            if (entry.key === '@PED') {
+                return { ...entry, value: isHavingDiseases }
+            }
+            if (entry.key === '@PINCODE' && customerPinCode) {
+                return { ...entry, value: customerPinCode }
+            }
+            if (entry.key === '@IS_INDIAN_NATIONAL') {
+                return {
+                    ...entry,
+                    value: isIndianNational,
+                }
+            }
+            return entry
+        }) as IHealthApiSetObjectState['PolicyDetails']
 
         return details
-    }, [data, apiHealthData])
+    }, [data, apiHealthData, customerPinCode, isIndianNational])
 
     const selectedCheckboxes = useMemo(() => {
         if (!data) return []

@@ -59,6 +59,7 @@ export const DrawInput = ({
         )}
 
         {/* // TODO: Radio Type */}
+
         {type === 'YesNo' && (
             <RadioButtons
                 name={fieldName}
@@ -77,6 +78,9 @@ export const DrawInput = ({
                 sx={{
                     flexDirection: 'row',
                     gap: 2,
+                    '& .radio-button': {
+                        borderRadius: 2,
+                    },
                     // p: 1,
                 }}
             />

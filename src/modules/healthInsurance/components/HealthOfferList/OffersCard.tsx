@@ -1,10 +1,8 @@
-import { MoreVert } from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
     Grid,
-    IconButton,
     Stack,
     Typography,
     styled,
@@ -31,14 +29,13 @@ export const OffersCard = ({
 }) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
-    // const { apiHealthData } = useHealthContext()
-    // const updateHealthObject = useHealthApiValues()
-    const maxItems = 4
+    const maxItems = 4 // for features show
     const limitedFeatures = data.features.slice(0, maxItems)
     const [searchParams] = useSearchParams()
     const currentInfo = encodeURIComponent(
         searchParams.get('serializeData') ?? ''
     )
+    const insuranceType = searchParams.get('insuranceType') ?? ''
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     // console.log(premiumData)
@@ -49,9 +46,13 @@ export const OffersCard = ({
             suggestionCode: data.suggestionCode,
         })
 
-        // TODO: handle the URL data to provider
+        const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}
+                        &prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}
+                        &insuranceType=${insuranceType}&serializeData=${currentInfo}`
+
+        // handle the URL data to provider
         navigate(
-            `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&serializeData=${currentInfo}`
+            `/${customerId}/health-insurance/health-plan-details?${params}`
         )
     }
 
@@ -83,10 +84,9 @@ export const OffersCard = ({
                     </Typography>
                 </Stack>
 
-                <IconButton>
-                    {/* // TODO: What's on clicking this? */}
+                {/* <IconButton>
                     <MoreVert />
-                </IconButton>
+                </IconButton> */}
             </Stack>
 
             <Grid container spacing={1} sx={{ marginTop: 2 }}>

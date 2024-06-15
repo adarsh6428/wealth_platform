@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { useHealthContext } from 'src/providers'
@@ -15,10 +16,13 @@ import {
 } from '../useHealthData'
 
 export const useCustomiseHealth = () => {
+    // const { customerId } = useParams()
+    // const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const { apiHealthData } = useHealthContext()
     const productID = searchParams.get('productID') ?? ''
     const productSuggestionName = searchParams.get('prVariant') ?? ''
+    const [showPremiumBreakup, setShowPremiumBreakup] = useState<boolean>(false)
 
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
@@ -85,12 +89,13 @@ export const useCustomiseHealth = () => {
     const suggestionCode = searchParams.get('suggestionCode') ?? ''
     const prVariant = searchParams.get('prVariant') ?? ''
     const sumAssured = searchParams.get('sumAssured') ?? ''
+    const insuranceType = searchParams.get('insuranceType') ?? ''
 
     const requiredPolicyDetails = [
         '@PR_SA',
         '@IS_INDIAN_NATIONAL',
         '@PINCODE',
-        '@COVERAGETYPE',
+        // '@COVERAGETYPE',
         '@CUSTOMER_ID',
         '@AGENT_ID',
     ]
@@ -107,6 +112,7 @@ export const useCustomiseHealth = () => {
         { key: '@IS_ALLTERM', value: 'Y' },
         { key: '@PR_VARIANT', value: prVariant?.toUpperCase() },
         { key: '@PR_SA', value: sumAssured },
+        { key: '@COVERAGETYPE', value: insuranceType },
     ]
 
     const updatedInsuredDetails = apiHealthData?.InsuredDetails.map((obj) => ({
@@ -182,8 +188,9 @@ export const useCustomiseHealth = () => {
                 ?.map((item) => item.Value)
         ) ?? []
 
+    // Form Setup
     const customInputsForm = useForm({
-        // TODO: set the default values from API resp
+        // set the default values from API resp
         defaultValues: {
             '@PR_SA': sumAssured,
             '@PR_PT': '1',
@@ -191,63 +198,81 @@ export const useCustomiseHealth = () => {
     })
 
     // Object for API call procutid
-    // Todo: Create a function to get all the data rather than creating the data on file load
-    const premiumBreakupData = apiHealthData
+    // const premiumBreakupData = apiHealthData
     // console.log(premiumBreakupData)
-    const keysToHold = [
-        '@INSURANCETYPE',
-        '@AGENT_ID',
-        '@CUSTOMER_ID',
-        '@IS_INDIAN_NATIONAL',
-        '@PED',
-    ]
-    const healthAdditionalData =
-        apiHealthData?.PolicyDetails.filter((item) =>
-            keysToHold.includes(item.key)
-        ) ?? []
 
-    const getFormData = () => {
-        const data = customInputsForm.getValues()
-        Object.keys(data).forEach((key) => console.log(key))
-        console.log()
+    const getQuotationFormData = () => {
+        const keysToHold = [
+            '@INSURANCETYPE',
+            '@AGENT_ID',
+            '@CUSTOMER_ID',
+            '@IS_INDIAN_NATIONAL',
+            '@PED',
+            '@COVERAGETYPE',
+            '@PINCODE',
+        ]
 
-        const freshData = Object.keys(data).forEach((key) => {
+        const healthAdditionalData =
+            apiHealthData?.PolicyDetails.filter((item) =>
+                keysToHold.includes(item.key)
+            ) ?? []
+
+        const formData = customInputsForm.getValues()
+
+        // remove non required things from form data
+        Object.keys(formData).forEach((key) => {
             if (
-                data[key as keyof typeof data] === undefined ||
-                data[key as keyof typeof data] === 'supersecretdefaultvalue'
+                formData[key as keyof typeof formData] === undefined ||
+                formData[key as keyof typeof formData] ===
+                    'supersecretdefaultvalue'
             ) {
-                delete data[key as keyof typeof data]
+                delete formData[key as keyof typeof formData]
             }
         })
 
-        // TODO: test
-        // const convertedArray: {
-        //     key: string
-        //     value: string
-        // }[] = Object.keys(freshData).map((key: string) => ({
-        //     key,
-        //     value: freshData[key as keyof typeof freshData] ?? '',
-        // }))
+        // convert the form data
+        const convertedFormArray: {
+            key: string
+            value: string
+        }[] =
+            Object.keys(formData).map((key: string) => ({
+                key,
+                value: formData[key as keyof typeof formData] ?? '',
+            })) ?? []
 
-        console.log(freshData)
-        return freshData
+        const getFinalPolicyData: { key: string; value: string }[] = [
+            { key: '@PR_ID', value: prId },
+            ...(suggestionCode.length > 0
+                ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
+                : []),
+            { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
+            { key: '@PR_VARIANT', value: prVariant.toUpperCase() },
+            // { key: '@PR_PT', value: customInputsForm.getValues('@PR_PT') },  // Will get from Form
+            // { key: '@PR_SA', value: sumAssured },
+            ...healthAdditionalData,
+            ...convertedFormArray,
+        ]
+
+        const apiObj = {
+            ...apiHealthData,
+            PolicyDetails: getFinalPolicyData,
+        } as IHealthApiSetObjectState
+
+        return apiObj
     }
 
-    const formData = getFormData()
+    // const formData = getQuotationFormData()
 
-    const getFinalPolicyData: { key: string; value: string }[] = [
-        { key: '@PR_ID', value: prId },
-        ...(suggestionCode.length > 0
-            ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
-            : []),
-        { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
-        // { key: '@PR_PT', value: customInputsForm.getValues('@PR_PT') },
-        { key: '@PR_VARIANT', value: prVariant.toUpperCase() },
-        // { key: '@PR_SA', value: sumAssured },
-        ...healthAdditionalData,
-    ]
+    // console.log(formData)
 
-    console.log(formData)
+    const handleCustomiseSubmit = () => {
+        // const PolicyDetails = getQuotationFormData()
+        // const params = encodeURIComponent(JSON.stringify(PolicyDetails))
+        setShowPremiumBreakup(true)
+        // navigate(`/${customerId}/health-insurance/premium-breakup?${params}`)
+
+        // console.log(PolicyDetails)
+    }
 
     const isInputsApiLoading =
         customHealthProductRequest.isFetching ||
@@ -264,5 +289,9 @@ export const useCustomiseHealth = () => {
         ridersInputs,
         // filterAddOnsFields,
         modalValuesPrPt,
+        getQuotationFormData,
+        handleCustomiseSubmit,
+        showPremiumBreakup,
+        setShowPremiumBreakup,
     }
 }

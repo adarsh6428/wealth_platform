@@ -14,14 +14,14 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 
 export const MotorInsurancePayment = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
-
+    const [searchParams] = useSearchParams()
     return (
         <>
             <Header
@@ -70,7 +70,7 @@ export const MotorInsurancePayment = () => {
                         <Stack gap={1.5}>
                             <Box
                                 component="img"
-                                src="https://picsum.photos/100/50"
+                                src={`/assets/images/MotorInsurance/${searchParams.get('productId')}.jpg`}
                                 sx={{ width: '100px', borderRadius: 3 }}
                             />
                             <Stack direction="row" gap={0.5}>
@@ -107,7 +107,7 @@ export const MotorInsurancePayment = () => {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        ₹16,50,000
+                                        ₹{searchParams.get('idvAmout')}
                                     </Typography>
                                 </Stack>
                             </Stack>

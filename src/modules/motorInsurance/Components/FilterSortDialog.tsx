@@ -193,7 +193,12 @@ export const FilterMotorDialog = ({
                         <Typography variant="h5">
                             Filter - Car Insurance
                         </Typography>
-                        <IconButton onClick={handleFilterDialog}>
+                        <IconButton
+                            onClick={() => {
+                                setIsFilterDialogOpen(false)
+                                setMotorPremiumMasterList(null)
+                            }}
+                        >
                             <Close />
                         </IconButton>
                     </Stack>

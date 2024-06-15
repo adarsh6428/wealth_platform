@@ -121,3 +121,16 @@ export interface IFilterCarInsurance {
     claiminPreviousPolicy?: string
     insurer?: string
 }
+
+export interface IOfferMotor {
+    productID: string
+    idvAmout: string | null
+    minIDVAmout: string | null
+    maxIDVAmount: string | null
+    netPremium: string
+    gst: string
+    grossPremium: string
+    uniqueTransationID: string | null
+    finalPremium: string | null
+    additionalField: AdditionalField[]
+}

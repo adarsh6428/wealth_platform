@@ -2,36 +2,11 @@ import { ExpandMoreOutlined } from '@mui/icons-material'
 import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-
-interface AdditionalField {
-    keyName: string
-    keyInput: string | null
-    keyOutput: string
-    keyCaption: string
-    keyTooltip: string
-    keyCategory: string
-    isApplicable: string
-    isMandatory: string
-    isSelected: string
-}
-
-interface IOfferMotor {
-    productID: string
-    idvAmout: string | null
-    minIDVAmout: string | null
-    maxIDVAmount: string | null
-    netPremium: string
-    gst: string
-    grossPremium: string
-    uniqueTransationID: string | null
-    finalPremium: string | null
-    additionalField: AdditionalField[]
-}
+import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
 
 export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
-
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>
@@ -118,7 +93,7 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                 variant="contained"
                 fullWidth
                 sx={{ mt: 2, backgroundColor: 'primary.dark' }}
-                href={`/${customerId}/motor-insurance/payment`}
+                href={`/${customerId}/motor-insurance/payment?productId=${offer?.productID}&idvAmout=${offer?.idvAmout}`}
             >
                 <Stack
                     gap={0.5}

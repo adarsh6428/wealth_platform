@@ -54,7 +54,12 @@ export const AddOnsDialog = ({
                         Car Insurance
                     </Typography>
                 </Stack>
-                <IconButton onClick={() => setOpen(false)}>
+                <IconButton
+                    onClick={() => {
+                        setOpen(false)
+                        setMotorPremiumMasterList(null)
+                    }}
+                >
                     <Close />
                 </IconButton>
             </Stack>

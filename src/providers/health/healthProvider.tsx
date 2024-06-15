@@ -190,7 +190,6 @@ export const HealthProvider = () => {
         }
     }, [data, updatedApiHealthData, apiHealthData, setApiHealthData])
 
-    // TODO: Move the form to new file
     const form = useForm({
         defaultValues: data ?? {
             insurerMemberGroup: insureGroup,

@@ -10,12 +10,10 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { SetStateAction } from 'react'
+import { Fragment, SetStateAction } from 'react'
 import { Header } from 'src/components'
 import { IHealthApiSetObjectState } from 'src/utilities'
 import { usePremiumBreakup } from '../hooks'
-
-// export const PremiumBreakup = ({ data }: { data }) => {
 
 export const PremiumBreakup = ({
     setShowPremiumBreakup,
@@ -26,13 +24,15 @@ export const PremiumBreakup = ({
     productName: string
     getQuotationFormData: () => IHealthApiSetObjectState
 }) => {
-    // const navigate = useNavigate()
     const formData = getQuotationFormData()
 
-    const { isApiLoading, premiumTableData, handleQuatation, quotationId } =
-        usePremiumBreakup({ formData })
-
-    // TODO: Integrate APIs
+    const {
+        isApiLoading,
+        premiumTableData,
+        handleQuatation,
+        quotationId,
+        totalValue,
+    } = usePremiumBreakup({ formData })
 
     return (
         <Container sx={{ px: 0 }}>
@@ -88,7 +88,7 @@ export const PremiumBreakup = ({
                             </Typography>
                             {premiumTableData?.riderData?.map(
                                 (rider, index) => (
-                                    <>
+                                    <Fragment key={rider.Keyword}>
                                         <Stack
                                             key={rider.Keyword}
                                             className="breakup-price-detail"
@@ -105,7 +105,7 @@ export const PremiumBreakup = ({
                                             1 ? (
                                             <Divider className="divider" />
                                         ) : null}
-                                    </>
+                                    </Fragment>
                                 )
                             )}
                         </>
@@ -119,7 +119,7 @@ export const PremiumBreakup = ({
                             </Typography>
                             {premiumTableData?.addonsData?.map(
                                 (addOn, index) => (
-                                    <>
+                                    <Fragment key={addOn.Keyword}>
                                         <Stack
                                             key={addOn.Keyword}
                                             className="breakup-price-detail"
@@ -136,7 +136,7 @@ export const PremiumBreakup = ({
                                             1 ? (
                                             <Divider className="divider" />
                                         ) : null}
-                                    </>
+                                    </Fragment>
                                 )
                             )}
                         </>
@@ -149,7 +149,7 @@ export const PremiumBreakup = ({
                                 Taxes
                             </Typography>
                             {premiumTableData?.taxData?.map((tax, index) => (
-                                <>
+                                <Fragment key={tax.Keyword}>
                                     <Stack
                                         key={tax.Keyword}
                                         className="breakup-price-detail"
@@ -165,7 +165,7 @@ export const PremiumBreakup = ({
                                         1 ? (
                                         <Divider className="divider" />
                                     ) : null}
-                                </>
+                                </Fragment>
                             ))}
                         </>
                     ) : null}
@@ -186,7 +186,7 @@ export const PremiumBreakup = ({
                             </Typography>
                             <Box sx={{ textAlign: 'right' }}>
                                 <Typography variant="body1">
-                                    ₹ 4,560{' '}
+                                    {`₹${totalValue?.toLocaleString('en-IN')}`}
                                 </Typography>
                                 <Typography variant="body2" fontSize="11px">
                                     Monthly

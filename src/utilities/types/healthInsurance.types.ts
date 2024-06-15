@@ -1,16 +1,15 @@
+export interface IKeyValue {
+    key: string
+    value: string
+}
+
 export interface IProductSuggestionsData {
     status: string
     productID: number
     productName: string
     companyName: string
-    addOns: {
-        key: string
-        value: string
-    }[]
-    riders: {
-        key: string
-        value: string
-    }[]
+    addOns: IKeyValue[]
+    riders: IKeyValue[]
     featuresToDisplay: string
     optionalPackage: string[]
     productFeatures: string | null
@@ -53,9 +52,9 @@ export interface ICurrentSelectedProduct {
 
 export interface IHealthApiSetObjectState {
     APIKey: string
-    PolicyDetails: { key: string; value: string }[]
+    PolicyDetails: IKeyValue[]
     InsuredDetails: {
-        InsuredInputs: { key: string; value: string }[]
+        InsuredInputs: IKeyValue[]
     }[]
 }
 
@@ -268,7 +267,7 @@ export interface IProductRiderMap {
     CalculationType: string
 }
 
-interface IRiderInputsValue {
+export interface IRiderInputsValue {
     Id: number
     Keyword: string
     ValueField: string

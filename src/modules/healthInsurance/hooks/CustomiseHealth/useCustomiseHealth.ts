@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useHealthContext } from 'src/providers'
 import {
     IHealthApiSetObjectState,
@@ -18,8 +18,14 @@ import {
 export const useCustomiseHealth = () => {
     // const { customerId } = useParams()
     // const navigate = useNavigate()
+    const { quotationId } = useParams()
+    console.log(quotationId)
+
     const [searchParams] = useSearchParams()
     const { apiHealthData } = useHealthContext()
+
+    // get the quotation data & store in variables
+
     const productID = searchParams.get('productID') ?? ''
     const productSuggestionName = searchParams.get('prVariant') ?? ''
     const [showPremiumBreakup, setShowPremiumBreakup] = useState<boolean>(false)
@@ -84,7 +90,9 @@ export const useCustomiseHealth = () => {
         })
     )
 
-    // Get the Product Info
+    // Get the Product
+    // TODO: get the quotation data & store it in the variables
+
     const prId = searchParams.get('productID') ?? ''
     const suggestionCode = searchParams.get('suggestionCode') ?? ''
     const prVariant = searchParams.get('prVariant') ?? ''
@@ -194,12 +202,9 @@ export const useCustomiseHealth = () => {
         defaultValues: {
             '@PR_SA': sumAssured,
             '@PR_PT': '1',
+            // TODO: set the default values from Quotation ID
         },
     })
-
-    // Object for API call procutid
-    // const premiumBreakupData = apiHealthData
-    // console.log(premiumBreakupData)
 
     const getQuotationFormData = () => {
         const keysToHold = [
@@ -261,17 +266,8 @@ export const useCustomiseHealth = () => {
         return apiObj
     }
 
-    // const formData = getQuotationFormData()
-
-    // console.log(formData)
-
     const handleCustomiseSubmit = () => {
-        // const PolicyDetails = getQuotationFormData()
-        // const params = encodeURIComponent(JSON.stringify(PolicyDetails))
         setShowPremiumBreakup(true)
-        // navigate(`/${customerId}/health-insurance/premium-breakup?${params}`)
-
-        // console.log(PolicyDetails)
     }
 
     const isInputsApiLoading =
@@ -282,16 +278,18 @@ export const useCustomiseHealth = () => {
 
     return {
         filteredInputFields: filterDependencyFieldsOptions,
-        customInputsForm,
-        isInputsApiLoading,
+        // addOnsData,
+        // filterAddOnsFields
+        quotationId,
         mainProduct,
-        uniqueRiderCover,
         ridersInputs,
-        // filterAddOnsFields,
         modalValuesPrPt,
+        uniqueRiderCover,
+        customInputsForm,
+        showPremiumBreakup,
+        isInputsApiLoading,
         getQuotationFormData,
         handleCustomiseSubmit,
-        showPremiumBreakup,
         setShowPremiumBreakup,
     }
 }

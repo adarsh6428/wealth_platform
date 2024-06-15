@@ -86,6 +86,7 @@ export const useCustomHealthProductRequest = (productID: string) => {
                 setHealthProductInput(
                     parseCustomInputsData.Responce as IProductInputApiMaster
                 )
+                console.log(parseCustomInputsData.Responce)
             },
             onError: (err: AxiosError) => {
                 console.log(err)

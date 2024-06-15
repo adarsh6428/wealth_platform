@@ -12,8 +12,10 @@ export const usePremiumBreakup = ({
     const quotationId = completeResp?.quotationId
 
     const premiumData = healthProductDataList?.[0].finalPremiumTable
-    const filteredData = premiumData?.filter((item) => item.Value !== 0) ?? []
-    console.log(premiumData, filteredData)
+    const filteredData =
+        premiumData
+            ?.filter((item) => item.Value !== 0)
+            ?.filter((item) => item.Section !== 'NotToDisplay') ?? []
 
     // Product
     const premiumTableData = {
@@ -25,6 +27,17 @@ export const usePremiumBreakup = ({
         addonsData:
             filteredData.filter((item) => item.Section === 'AddOns') ?? [],
     }
+
+    const calculateTotal = (filteredData: { Value: number }[]) => {
+        let total = 0
+        filteredData.forEach((item) => {
+            total += item.Value
+        })
+        return total
+    }
+
+    // Get total value
+    const totalValue = calculateTotal(filteredData)
 
     const handleQuatation = () => {
         // TODO: Navigate?
@@ -38,5 +51,6 @@ export const usePremiumBreakup = ({
             customProductSuggestion.isLoading,
         handleQuatation,
         quotationId,
+        totalValue,
     }
 }

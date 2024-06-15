@@ -60,7 +60,6 @@ export const DirectSale = () => {
             id: 3,
             name: 'Health Insurance ',
             productItem: [
-                // TODO: Update the INSURANCETYPE
                 {
                     name: 'Indemnity',
                     icon: (

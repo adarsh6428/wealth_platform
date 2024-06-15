@@ -1,5 +1,6 @@
 import {
     AddPhotoAlternateOutlined,
+    BorderColorOutlined,
     CameraOutlined,
     Check,
 } from '@mui/icons-material'
@@ -22,6 +23,7 @@ import { useState } from 'react'
 import { SlideUpTransition } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { BankDetail } from 'src/utilities'
+import { EditPhoneNo } from './EditPhoneNoDailog'
 import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
 interface IUploadPhotoProps {
@@ -277,6 +279,28 @@ export const PersonalInfo = ({
                         <Typography variant="h6">{value}</Typography>
                     </Stack>
                 ))}
+
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Contact Details
+                </Typography>
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
+                    <Stack flexDirection="row" justifyContent="space-between">
+                        <Box>
+                            <Typography>Permanent Address</Typography>
+                            <Typography variant="h6">
+                                +91 92484 92591
+                            </Typography>
+                        </Box>
+                        <IconButton>
+                            <BorderColorOutlined />
+                        </IconButton>
+                    </Stack>
+                    <Box>
+                        <Typography>Email</Typography>
+                        <Typography variant="h6">+91 92484 92591</Typography>
+                    </Box>
+                </Card>
+
                 <Typography mt={2} variant="h4" fontWeight={800}>
                     Addresses
                 </Typography>
@@ -465,6 +489,7 @@ export const PersonalInfo = ({
                         </RadioGroup>
                     ))}
             </Stack>
+            <EditPhoneNo />
         </Container>
     )
 }

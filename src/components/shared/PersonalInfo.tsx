@@ -17,13 +17,14 @@ import {
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { SlideUpTransition } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { BankDetail } from 'src/utilities'
-import { EditPhoneNo } from './EditPhoneNoDailog'
+import { EditEmailId, EditPhoneNo } from './EditPhoneNoDailog'
 import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
 interface IUploadPhotoProps {
@@ -231,6 +232,10 @@ export const PersonalInfo = ({
             },
         ]
     }
+    const [isEditPhoneDialogOpen, setIsEditPhoneDialogOpen] = useState(false)
+    const [isEditEmailDialogOpen, setIsEditEmailDialogOpen] = useState(false)
+
+    const theme = useTheme()
 
     return (
         <Container sx={{ px: 0 }}>
@@ -286,19 +291,49 @@ export const PersonalInfo = ({
                 <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack flexDirection="row" justifyContent="space-between">
                         <Box>
-                            <Typography>Permanent Address</Typography>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                Permanent Address
+                            </Typography>
                             <Typography variant="h6">
                                 +91 92484 92591
                             </Typography>
                         </Box>
-                        <IconButton>
-                            <BorderColorOutlined />
+                        <IconButton
+                            onClick={() => setIsEditPhoneDialogOpen(true)}
+                        >
+                            <BorderColorOutlined
+                                sx={{ color: theme.palette.info.light }}
+                            />
                         </IconButton>
                     </Stack>
-                    <Box>
-                        <Typography>Email</Typography>
-                        <Typography variant="h6">+91 92484 92591</Typography>
-                    </Box>
+
+                    <Stack
+                        flexDirection="row"
+                        justifyContent="space-between"
+                        mt={1}
+                    >
+                        <Box>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                Email
+                            </Typography>
+                            <Typography variant="h6">
+                                rohansharma@gmail.com
+                            </Typography>
+                        </Box>
+                        <IconButton
+                            onClick={() => setIsEditEmailDialogOpen(true)}
+                        >
+                            <BorderColorOutlined
+                                sx={{ color: theme.palette.info.light }}
+                            />
+                        </IconButton>
+                    </Stack>
                 </Card>
 
                 <Typography mt={2} variant="h4" fontWeight={800}>
@@ -489,7 +524,14 @@ export const PersonalInfo = ({
                         </RadioGroup>
                     ))}
             </Stack>
-            <EditPhoneNo />
+            <EditPhoneNo
+                isEditPhoneDialogOpen={isEditPhoneDialogOpen}
+                setIsEditPhoneDialogOpen={setIsEditPhoneDialogOpen}
+            />
+            <EditEmailId
+                isEditEmailDialogOpen={isEditEmailDialogOpen}
+                setIsEditEmailDialogOpen={setIsEditEmailDialogOpen}
+            />
         </Container>
     )
 }

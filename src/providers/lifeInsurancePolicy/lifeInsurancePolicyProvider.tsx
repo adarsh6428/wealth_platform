@@ -23,6 +23,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const [lifeInsuranceOffers, setLifeInsuranceOffers] = useState<
         ILifeInsuranceOffer[]
     >([])
+    console.log({ lifeInsuranceOffers })
     const [openSortDialog, setOpenSortDialog] = useState(false)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
     const [showFilters, setShowFilters] = useState(isDesktop)
@@ -191,7 +192,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
 
     const filteredLifeOffers = useMemo(
         () =>
-            lifeInsuranceOffers.filter((item) => {
+            lifeInsuranceOffers?.filter((item) => {
                 const insurerFilter =
                     !insurer || filters.insurer === item.companyID
                 const premiumFilter =
@@ -206,7 +207,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                         item.sumAssured <= Number(maximumCoverage))
 
                 return insurerFilter && premiumFilter && coverageFilter
-            }),
+            }) ?? [],
         [
             filters.insurer,
             insurer,

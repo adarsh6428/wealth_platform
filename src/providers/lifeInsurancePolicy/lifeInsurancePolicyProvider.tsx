@@ -9,12 +9,15 @@ import {
     lifeCoverValues,
 } from 'src/modules/lifeInsurance/dummyData'
 import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
-import { Nullable } from 'src/utilities'
+import { LabelWithValue, Nullable } from 'src/utilities'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
 export const LifeInsurancePolicyProvider: FC = () => {
     const [searchParams, setSearchparams] = useSearchParams()
-
+    const [lifeCoverValueOptions, setLifeCoverValueOptions] =
+        useState<LabelWithValue<string>[]>(lifeCoverValues)
+    const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
+        useState<LabelWithValue<string>[]>(coverageYearsValues)
     const policyId = searchParams.get('policyId')
     const { customerId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
@@ -23,7 +26,6 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const [lifeInsuranceOffers, setLifeInsuranceOffers] = useState<
         ILifeInsuranceOffer[]
     >([])
-    console.log({ lifeInsuranceOffers })
     const [openSortDialog, setOpenSortDialog] = useState(false)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
     const [showFilters, setShowFilters] = useState(isDesktop)
@@ -59,6 +61,16 @@ export const LifeInsurancePolicyProvider: FC = () => {
         paymentTerm: searchParams?.get('payment') || 'annually',
         returnPremium: searchParams?.get('return-premium') || 'off',
     })
+
+    const getFriendlyLifeCover = (cover: number) => {
+        if (cover >= 10000000) {
+            return `${cover / 10000000}Cr`
+        }
+        if (cover >= 100000) {
+            return `${cover / 100000}Lac`
+        }
+        return String(cover)
+    }
 
     const postLifeInsuranceOffers = useQuery(
         [
@@ -115,10 +127,53 @@ export const LifeInsurancePolicyProvider: FC = () => {
             )
         },
         {
-            onSuccess: (res) =>
+            onSuccess: (res) => {
+                const requestInput = res?.data.response.requestInput
+                const newParams = new URLSearchParams(searchParams.toString())
+                newParams.set(
+                    'life-cover',
+                    newParams.get('life-cover') ?? requestInput.amount
+                )
+                newParams.set(
+                    'coverage-years',
+                    newParams.get('coverage-years') ?? requestInput.pt
+                )
+                newParams.set(
+                    'paymentTerm',
+                    newParams.get('paymentTerm') ?? 'annual'
+                )
+                setLifeCoverValueOptions((prev) => {
+                    if (
+                        prev.find((item) => item.value === requestInput.amount)
+                    ) {
+                        return prev
+                    }
+                    return [
+                        {
+                            label: getFriendlyLifeCover(requestInput.amount),
+                            value: requestInput.amount,
+                        },
+                        ...prev,
+                    ]
+                })
+                setCoverageYearsOptionsValues((prev) => {
+                    if (prev.find((item) => item.value === requestInput.pt)) {
+                        return prev
+                    }
+                    return [
+                        {
+                            label: `${requestInput.pt} Years`,
+                            value: requestInput.pt,
+                        },
+                        ...prev,
+                    ]
+                })
+                setSearchparams(newParams, { replace: true })
+
                 setLifeInsuranceOffers(
                     res?.data.response.multipleProductDetails
-                ),
+                )
+            },
             onError: (error) => console.error(error),
             enabled:
                 !!IncomeStability &&
@@ -239,6 +294,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             postLifeInsuranceOffers,
             setOpenPremiumBreakDialog,
             openPremiumBreakDialog,
+            lifeCoverValueOptions,
+            coverageYearsOptionsValues,
         }),
         [
             policyId,
@@ -255,6 +312,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             filteredLifeOffers,
             postLifeInsuranceOffers,
             openPremiumBreakDialog,
+            lifeCoverValueOptions,
+            coverageYearsOptionsValues,
         ]
     )
 

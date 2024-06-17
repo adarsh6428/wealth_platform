@@ -225,7 +225,8 @@ export const coverageYearsValues = [
 ]
 
 export const paymentOptions: Array<LabelWithValue<string>> = [
+    { label: 'Annually', value: 'annual' },
+    { label: 'Semi-Annual', value: 'semi-annual' },
     { label: 'Monthly', value: 'monthly' },
     { label: 'Quarterly', value: 'quarterly' },
-    { label: 'Annually', value: 'annually' },
 ]

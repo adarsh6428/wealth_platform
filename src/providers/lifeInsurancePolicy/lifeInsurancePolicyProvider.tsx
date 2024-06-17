@@ -114,7 +114,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
             )
         },
         {
-            onSuccess: (res) => setLifeInsuranceOffers(res?.data.response),
+            onSuccess: (res) =>
+                setLifeInsuranceOffers(
+                    res?.data.response.multipleProductDetails
+                ),
             onError: (error) => console.error(error),
             enabled:
                 !!IncomeStability &&

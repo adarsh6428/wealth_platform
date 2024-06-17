@@ -91,6 +91,7 @@ export function FilterOptions() {
         })
         setShowFilters(false)
     }
+    console.log({ isDesktop })
 
     return (
         <Stack gap={3} minHeight="100dvh">

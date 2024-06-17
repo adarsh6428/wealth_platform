@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
@@ -82,6 +82,8 @@ export const HealthProvider = () => {
         [selectedFeatures]
     )
 
+    const [searchParams] = useSearchParams()
+
     // To get the data from URL & store in the healthAPI object
     const urlParams = new URLSearchParams(window.location.search)
     const data = parseData(urlParams.toString(), 'serializeData')
@@ -104,6 +106,9 @@ export const HealthProvider = () => {
             : 'Y'
 
         details = details.map((entry) => {
+            if (entry.key === '@PR_SA') {
+                return { ...entry, value: searchParams.get('sumAssured') ?? '' }
+            }
             if (entry.key === '@PED') {
                 return { ...entry, value: isHavingDiseases }
             }
@@ -120,7 +125,7 @@ export const HealthProvider = () => {
         }) as IHealthApiSetObjectState['PolicyDetails']
 
         return details
-    }, [data, apiHealthData, customerPinCode, isIndianNational])
+    }, [data, apiHealthData, customerPinCode, searchParams, isIndianNational])
 
     const selectedCheckboxes = useMemo(() => {
         if (!data) return []
@@ -190,7 +195,6 @@ export const HealthProvider = () => {
         }
     }, [data, updatedApiHealthData, apiHealthData, setApiHealthData])
 
-    // TODO: Move the form to new file
     const form = useForm({
         defaultValues: data ?? {
             insurerMemberGroup: insureGroup,

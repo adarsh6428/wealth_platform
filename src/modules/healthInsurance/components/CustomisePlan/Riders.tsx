@@ -9,7 +9,13 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { IProductRiderMap, IRiderInputs, Nullable } from 'src/utilities'
+import {
+    IKeyValue,
+    IProductRiderMap,
+    IRiderInputs,
+    IRiderInputsValue,
+    Nullable,
+} from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
 const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => {
@@ -24,25 +30,43 @@ const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => {
         return controlType
     }
 
+    // const sortedFieldsData = fields.sort((a, b) => a.Sequence - b.Sequence)
+
     return (
         <Stack gap={1}>
-            {fields.map((field) => (
-                <DrawInput
-                    key={field.Keyword}
-                    type={getControlType(field)}
-                    label={field.FieldCaption}
-                    options={field.KeywordValues?.map(
-                        (option: {
-                            TextField: string
-                            ValueField: string
-                        }) => ({
-                            label: option.TextField,
-                            value: option.ValueField,
-                        })
-                    )}
-                    fieldName={field.Keyword}
-                />
-            ))}
+            {fields.map((field) => {
+                // get the unique data of ValueField
+                const options = field.KeywordValues?.reduce(
+                    (uniqueObjects, currentObject) => {
+                        const isDuplicate = uniqueObjects.some(
+                            (obj) => obj.ValueField === currentObject.ValueField
+                        )
+                        if (!isDuplicate) {
+                            uniqueObjects.push(currentObject)
+                        }
+                        return uniqueObjects
+                    },
+                    [] as IRiderInputsValue[]
+                )
+
+                return (
+                    <DrawInput
+                        key={field.Keyword}
+                        type={getControlType(field)}
+                        label={field.FieldCaption}
+                        options={options?.map(
+                            (option: {
+                                TextField: string
+                                ValueField: string
+                            }) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            })
+                        )}
+                        fieldName={field.Keyword}
+                    />
+                )
+            })}
         </Stack>
     )
 }
@@ -50,12 +74,27 @@ const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => {
 const InputFieldsSection = ({
     riderData,
     fields,
+    riderDescription,
 }: {
     riderData: IProductRiderMap
     fields: IRiderInputs[]
+    riderDescription: string
 }) => {
-    const [checked, setChecked] = useState<boolean>(false)
     const form = useFormContext()
+    const formData = form.watch()
+
+    // We have data in quotation fetch
+    const isCheckInitialEnabled = fields.some((field) => {
+        if (field.Keyword in formData) {
+            const fieldValue = formData[field.Keyword]
+            return field.KeywordValues.some(
+                (kv) => kv.ValueField === fieldValue
+            )
+        }
+        return false
+    })
+
+    const [checked, setChecked] = useState<boolean>(isCheckInitialEnabled)
 
     const handleCheckboxChange = () => {
         if (checked) {
@@ -75,11 +114,13 @@ const InputFieldsSection = ({
                         <Checkbox
                             color="secondary"
                             id={`riders-${riderData.ProductName.replace(/\s+/g, '')}`}
+                            checked={checked}
                             onChange={() => {
                                 handleCheckboxChange()
                             }}
                         />
                     }
+                    checked={checked}
                     sx={{
                         '& .MuiButtonBase-root': {
                             color: 'common.white',
@@ -97,9 +138,11 @@ const InputFieldsSection = ({
                 <Typography variant="body2" fontWeight={700}>
                     {riderData.ProductName}
                 </Typography>
-                {/* <Typography variant="body2" fontWeight={400} mt={0.5}>
-                     {riderData.ProductName}
-                </Typography> */}
+                {riderDescription.length > 0 && (
+                    <Typography variant="body2" fontWeight={400} mt={0.5}>
+                        {riderDescription}
+                    </Typography>
+                )}
             </label>
             {checked && RenderInputs({ fields })}
         </>
@@ -109,9 +152,11 @@ const InputFieldsSection = ({
 export const Riders = ({
     uniqueRiderCover,
     ridersInputs,
+    ridersData,
 }: {
     uniqueRiderCover: Nullable<IProductRiderMap[]>
     ridersInputs: Nullable<IRiderInputs[]>
+    ridersData: Nullable<IKeyValue[]>
 }) => (
     <Card className="customise-plan-card">
         <Typography variant="h4" className="customise-plan-card-title">
@@ -124,13 +169,23 @@ export const Riders = ({
                     ridersInputs?.filter(
                         (input) => input.ProductId === rider.RiderId
                     ) ?? []
+
+                if (!ridersData?.some((item) => item.key === rider.ProductName))
+                    return null
+
+                const currentRider =
+                    ridersData?.find((item) => item.key === rider.ProductName)
+                        ?.value ?? ''
+
                 return (
                     <Box key={rider.RiderId}>
-                        <InputFieldsSection riderData={rider} fields={inputs} />
+                        {index !== 0 ? <Divider sx={{ mt: 2 }} /> : null}
 
-                        {index !== (uniqueRiderCover?.length ?? 0) - 1 ? (
-                            <Divider sx={{ mt: 2 }} />
-                        ) : null}
+                        <InputFieldsSection
+                            riderData={rider}
+                            riderDescription={currentRider}
+                            fields={inputs}
+                        />
                     </Box>
                 )
             })}

@@ -40,7 +40,7 @@ export const useHealthInitialApiObject = () => {
             //     value: '1',
             // },
             {
-                key: '@COVERAGETYPE',
+                key: '@COVERAGETYPE', // Cover type
                 value: 'INFF',
             },
             {

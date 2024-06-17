@@ -9,6 +9,7 @@ import {
     getActivityPriorityColor,
 } from 'src/utilities'
 import { ActivityDetails } from '.'
+import { getActivityIcon } from './activityIcons'
 
 interface IActivityProps {
     pendingActivities: Nullable<IActivityDetails[]>
@@ -36,45 +37,31 @@ export const ActivityCard = ({
 }: {
     activity: IActivityDetails
     onClickAction: () => void
-}) => {
-    const getActivityIcon = (activityName: string) => {
-        switch (activityName) {
-            case 'NEW_LEARNING_MATERIAL':
-                return <Box component="img" src="/assets/icons/Learning.svg" />
-            case 'BIRTHDAY_GREETINGS':
-                return <Box component="img" src="/assets/icons/Birthday.svg" />
-            default:
-                return <Box component="img" src="/assets/icons/Renewal.svg" />
-        }
-    }
-    return (
-        <Card className="card" onClick={onClickAction}>
-            <Divider
-                sx={{
-                    border: '2px solid',
-                    borderColor: getActivityPriorityColor(
-                        EActivityPriority[
-                            activity.activityName as keyof typeof EActivityPriority
-                        ]
-                    ),
-                    borderRadius: 2,
-                }}
-            />
-            <Stack width="100%">
-                <Box display="flex" justifyContent="space-between">
-                    <Typography variant="overline">
-                        {activity.taskHeading}
-                    </Typography>
-                    {/* <Box component="img" src={activity.icon} /> */}
-                    {getActivityIcon(activity.activityName)}
-                </Box>
-                <Typography variant="body2">
-                    {activity.taskSubHeading}
+}) => (
+    <Card className="card" onClick={onClickAction}>
+        <Divider
+            sx={{
+                border: '2px solid',
+                borderColor: getActivityPriorityColor(
+                    EActivityPriority[
+                        activity.activityName as keyof typeof EActivityPriority
+                    ]
+                ),
+                borderRadius: 2,
+            }}
+        />
+        <Stack width="100%">
+            <Box display="flex" justifyContent="space-between">
+                <Typography variant="overline">
+                    {activity.taskHeading}
                 </Typography>
-            </Stack>
-        </Card>
-    )
-}
+                {/* <Box component="img" src={activity.icon} /> */}
+                {getActivityIcon(activity.activityName)}
+            </Box>
+            <Typography variant="body2">{activity.taskSubHeading}</Typography>
+        </Stack>
+    </Card>
+)
 
 export const Activities = ({
     pendingActivities,

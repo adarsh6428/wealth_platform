@@ -1,8 +1,4 @@
-import {
-    CurrencyRupeeOutlined,
-    SchoolOutlined,
-    SpaOutlined,
-} from '@mui/icons-material'
+import { CurrencyRupeeOutlined } from '@mui/icons-material'
 import {
     Box,
     CircularProgress,
@@ -12,6 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import { Fragment, useMemo, useState } from 'react'
+import { getActivityIcon } from 'src/modules/Home/components/activityIcons'
 import {
     EActivityPriority,
     IActivityDetails,
@@ -37,17 +34,6 @@ export const AgentManagerActivities = () => {
         )
         return { pendingActivities, todoActivities }
     }, [data])
-
-    const getActivityIcon = (activityName: string) => {
-        switch (activityName) {
-            case 'NEW_LEARNING_MATERIAL':
-                return <SchoolOutlined />
-            case 'BIRTHDAY_GREETINGS':
-                return <SpaOutlined />
-            default:
-                return <CurrencyRupeeOutlined />
-        }
-    }
 
     return (
         <Stack gap={2} height="100%">

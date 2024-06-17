@@ -24,11 +24,13 @@ export const AgentManagerEfficiency = () => {
     const [openTooltip, setOpenTooltip] = useState<Nullable<string>>(null)
     const theme = useTheme()
     const {
+        agentData,
         efficiencyData,
         efficiencyChartData,
         allUserOption,
         agentDropDownForm,
     } = useAgentManagerEfficiency()
+
     return (
         <>
             <Stack direction="row" gap={2} alignItems="center">
@@ -39,7 +41,14 @@ export const AgentManagerEfficiency = () => {
                 <FormProvider {...agentDropDownForm}>
                     <DropDown
                         name="agent"
-                        options={[DefaultAgentOption, ...allUserOption]}
+                        options={[
+                            DefaultAgentOption,
+                            {
+                                label: `${agentData?.firstName} ${agentData?.lastName} (Self)`,
+                                value: agentData?.userId,
+                            },
+                            ...allUserOption,
+                        ]}
                     />
                 </FormProvider>
             </Stack>
@@ -155,7 +164,9 @@ export const AgentManagerEfficiency = () => {
                                                 </Typography>
                                                 <Typography
                                                     // variant="h6"
-                                                    sx={{ paddingTop: 2.5 }}
+                                                    sx={{
+                                                        paddingTop: 2.5,
+                                                    }}
                                                     variant="body1"
                                                     color={alpha(
                                                         theme.palette.common
@@ -163,22 +174,28 @@ export const AgentManagerEfficiency = () => {
                                                         0.5
                                                     )}
                                                 >
-                                                    (
-                                                    {getEfficiency({
+                                                    {data.details.total === 0
+                                                        ? '(0.00 %)'
+                                                        : `(
+                                                    ${getEfficiency({
                                                         score: data.details
                                                             .score,
                                                         total: data.details
                                                             .total,
                                                     }).toFixed(2)}
-                                                    %)
+                                                    %)`}
                                                 </Typography>
                                             </Stack>
                                         </Stack>
                                     )}
                                     <Chip
-                                        label="Above Average"
+                                        label={data?.performanceStatus}
                                         sx={{
-                                            backgroundColor: 'success.light',
+                                            backgroundColor:
+                                                data?.performanceStatus ===
+                                                'Below Average'
+                                                    ? `${theme.palette.warning.light}`
+                                                    : 'success.light',
                                             fontWeight: 700,
                                             textTransform: 'uppercase',
                                         }}

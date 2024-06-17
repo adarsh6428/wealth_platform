@@ -21,6 +21,7 @@ export const CustomiseHealthPlan = () => {
     const {
         // addOnsData,
         // filterAddOnsFields,
+        quotationId,
         mainProduct,
         ridersInputs,
         modalValuesPrPt,
@@ -29,6 +30,7 @@ export const CustomiseHealthPlan = () => {
         showPremiumBreakup,
         isInputsApiLoading,
         filteredInputFields,
+        quotationPremiumData,
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
@@ -106,7 +108,12 @@ export const CustomiseHealthPlan = () => {
                                 color="info"
                                 onClick={() => handleCustomiseSubmit()}
                             >
-                                Generate Quote
+                                {!!quotationId &&
+                                Object.keys(
+                                    customInputsForm.formState?.dirtyFields
+                                ).length === 0
+                                    ? 'View Quote'
+                                    : 'Generate Quote'}
                             </Button>
                         </Stack>
                     </FormProvider>
@@ -124,11 +131,24 @@ export const CustomiseHealthPlan = () => {
                     setShowPremiumBreakup={setShowPremiumBreakup}
                     productName={`${mainProduct?.productName ?? ''} - ${mainProduct?.suggestionName ?? ''}`}
                     getQuotationFormData={getQuotationFormData}
+                    // If have quotationId & form is not updated then sent the quotationId
+                    // not sending the quotationId will prevent the api call
+                    currentQuotationId={
+                        !!quotationId &&
+                        Object.keys(customInputsForm.formState?.dirtyFields)
+                            .length === 0
+                            ? quotationId ?? null
+                            : null
+                    }
+                    quotationPremiumData={quotationPremiumData}
                 />
             </Dialog>
         </HealthCashlessHospitalStyle>
     )
 }
+
+// !!quotationId &&
+//     Object.keys(customInputsForm.formState?.dirtyFields).length === 0
 
 const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
     '.customise-plan-card': {

@@ -18,13 +18,13 @@ export const usePlanDetails = () => {
     ) => {
         setIsPlanDetailsTabIndex(newValue)
     }
-    const prId = searchParams.get('productID')
-    const suggestionCode = searchParams.get('suggestionCode')
-    const prVariant = searchParams.get('prVariant')
-    const sumAssured = searchParams.get('sumAssured')
+    const prId = searchParams.get('productID') ?? ''
+    const suggestionCode = searchParams.get('suggestionCode') ?? ''
+    const prVariant = searchParams.get('prVariant') ?? ''
+    const sumAssured = searchParams.get('sumAssured') ?? ''
 
     const requiredPolicyDetails = [
-        '@PR_SA',
+        // '@PR_SA',
         '@IS_INDIAN_NATIONAL',
         '@PINCODE',
         '@COVERAGETYPE',
@@ -39,11 +39,16 @@ export const usePlanDetails = () => {
     updatedPolicyDetails = [
         ...(updatedPolicyDetails ?? []),
         { key: '@PR_ID', value: prId ?? '' },
-        { key: '@SUGGESTION_CODE', value: suggestionCode ?? '' },
+        ...(suggestionCode.length > 0
+            ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
+            : []),
         { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
         { key: '@IS_ALLTERM', value: 'Y' },
-        { key: '@PR_VARIANT', value: prVariant?.toUpperCase() ?? '' },
-        { key: '@PR_SA', value: sumAssured ?? '' },
+        ...(prVariant.length > 0
+            ? [{ key: '@PR_VARIANT', value: prVariant?.toUpperCase() }]
+            : []),
+        // { key: '@PR_VARIANT', value: prVariant?.toUpperCase() },
+        { key: '@PR_SA', value: sumAssured },
     ]
 
     const updatedInsuredDetails = apiHealthData?.InsuredDetails.map((obj) => ({

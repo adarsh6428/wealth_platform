@@ -12,19 +12,31 @@ import {
 } from '@mui/material'
 import { Fragment, SetStateAction } from 'react'
 import { Header } from 'src/components'
-import { IHealthApiSetObjectState } from 'src/utilities'
+import {
+    IFinalPremium,
+    IHealthApiSetObjectState,
+    Nullable,
+} from 'src/utilities'
 import { usePremiumBreakup } from '../hooks'
 
 export const PremiumBreakup = ({
     setShowPremiumBreakup,
     productName,
     getQuotationFormData,
+    // isSameQuotation,
+    currentQuotationId,
+    quotationPremiumData,
 }: {
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productName: string
     getQuotationFormData: () => IHealthApiSetObjectState
+    // isSameQuotation: boolean
+    currentQuotationId: Nullable<string>
+    quotationPremiumData: Nullable<IFinalPremium[]>
 }) => {
     const formData = getQuotationFormData()
+
+    // TODO: Show the data of Quotation ID
 
     const {
         isApiLoading,
@@ -32,7 +44,12 @@ export const PremiumBreakup = ({
         handleQuatation,
         quotationId,
         totalValue,
-    } = usePremiumBreakup({ formData })
+    } = usePremiumBreakup({
+        formData,
+        quotationPremiumData,
+        // isSameQuotation,
+        currentQuotationId,
+    })
 
     return (
         <Container sx={{ px: 0 }}>
@@ -60,7 +77,7 @@ export const PremiumBreakup = ({
                 <PremiumBreakupStyle>
                     {/* product */}
                     <Typography variant="body1" className="breakup-title">
-                        Quotation Id: {quotationId}
+                        Quotation Id: {currentQuotationId || quotationId}
                     </Typography>
 
                     {premiumTableData.productData.length > 0 ? (

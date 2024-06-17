@@ -4,11 +4,13 @@ import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
 import {
+    IFinalPremium,
     IHealthApiSetObjectState,
     IProductInputApiMaster,
     IProductSuggestionsData,
     Nullable,
 } from 'src/utilities'
+import { useHealthApiValues } from './useUpdateHealthObj'
 
 interface ICompleteResp {
     quotationId: string
@@ -48,8 +50,9 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
             },
             enabled:
                 !!apiObj &&
-                apiObj?.InsuredDetails.length !== 0 &&
-                apiObj?.PolicyDetails.length !== 0,
+                Object.keys(apiObj).length !== 0 &&
+                apiObj?.InsuredDetails?.length !== 0 &&
+                apiObj?.PolicyDetails?.length !== 0,
         }
     )
 
@@ -86,7 +89,7 @@ export const useCustomHealthProductRequest = (productID: string) => {
                 setHealthProductInput(
                     parseCustomInputsData.Responce as IProductInputApiMaster
                 )
-                console.log(parseCustomInputsData.Responce)
+                // console.log(parseCustomInputsData.Responce)
             },
             onError: (err: AxiosError) => {
                 console.log(err)
@@ -96,4 +99,80 @@ export const useCustomHealthProductRequest = (productID: string) => {
     )
 
     return { healthProductInput, customHealthProductRequest }
+}
+
+export const useHealthQuotationData = (quotationId: string) => {
+    const [quotationData, setQuotationData] =
+        useState<Nullable<IHealthApiSetObjectState>>(null)
+    const [quotationPremiumData, setQuotationPremiumData] =
+        useState<Nullable<IFinalPremium[]>>(null)
+
+    const updateHealthObject = useHealthApiValues()
+
+    const getHealthQuotationData = useQuery(
+        ['getAllBIValuesByQuotationId'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId,
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const inputString: string =
+                    res.data.response.quotationdetailList?.[0]?.inputstring
+                const outputString: string =
+                    res.data.response.quotationdetailList?.[0]?.outputstring
+                const inputData: IHealthApiSetObjectState =
+                    JSON.parse(inputString)
+                const outputData: IFinalPremium[] = JSON.parse(outputString)
+                setQuotationPremiumData(outputData)
+
+                const updatedPolicyData = inputData.PolicyDetails.map(
+                    (item) => ({
+                        key: item.Key,
+                        value: item.Value,
+                    })
+                )
+
+                const insuredInputsToHold = [
+                    '@INSUREDDOB',
+                    '@INSUREDGENDER',
+                    '@INSUREDCATEGORY',
+                    '@INSUREDRELATIONSHIP',
+                ]
+
+                const filteredInsuredInputDetails =
+                    inputData.InsuredDetails.map((insuredDetail) => ({
+                        InsuredInputs: insuredDetail.InsuredInputs.filter(
+                            (item) =>
+                                insuredInputsToHold.includes(item.Key ?? '')
+                        ),
+                    }))
+
+                updateHealthObject(
+                    'InsuredDetails',
+                    filteredInsuredInputDetails
+                )
+
+                const apiObj = {
+                    ...inputData,
+                    PolicyDetails: updatedPolicyData,
+                    InsuredDetails: filteredInsuredInputDetails,
+                } as IHealthApiSetObjectState
+
+                setQuotationData(apiObj)
+            },
+            enabled: !!quotationId,
+        }
+    )
+
+    return {
+        quotationData,
+        quotationPremiumData,
+        isQuotationApiLoading:
+            getHealthQuotationData.isLoading ||
+            getHealthQuotationData.isFetching,
+        // isQuotationFetched: getHealthQuotationData.isFetched,
+    }
 }

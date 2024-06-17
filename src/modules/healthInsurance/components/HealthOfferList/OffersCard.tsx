@@ -28,14 +28,13 @@ export const OffersCard = ({
     healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
     const navigate = useNavigate()
-    const { customerId } = useParams()
+    const { customerId, insuranceType } = useParams()
     const maxItems = 4 // for features show
-    const limitedFeatures = data.features.slice(0, maxItems)
+    const limitedFeatures = data.features?.slice(0, maxItems)
     const [searchParams] = useSearchParams()
     const currentInfo = encodeURIComponent(
         searchParams.get('serializeData') ?? ''
     )
-    const insuranceType = searchParams.get('insuranceType') ?? ''
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     // console.log(premiumData)
@@ -46,9 +45,7 @@ export const OffersCard = ({
             suggestionCode: data.suggestionCode,
         })
 
-        const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}
-                        &prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}
-                        &insuranceType=${insuranceType}&serializeData=${currentInfo}`
+        const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&insuranceType=${insuranceType}&serializeData=${currentInfo}`
 
         // handle the URL data to provider
         navigate(
@@ -90,7 +87,7 @@ export const OffersCard = ({
             </Stack>
 
             <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                {limitedFeatures.map((item) => (
+                {limitedFeatures?.map((item) => (
                     <Grid key={item} item xs={6} className="card-features">
                         {
                             healthFeaturesPreferencesList?.find(

@@ -1,6 +1,8 @@
 export interface IKeyValue {
     key: string
     value: string
+    Key?: string // For Quotation API
+    Value?: string // For Quotation API
 }
 
 export interface IProductSuggestionsData {
@@ -56,6 +58,8 @@ export interface IHealthApiSetObjectState {
     InsuredDetails: {
         InsuredInputs: IKeyValue[]
     }[]
+    AddOns?: IKeyValue[]
+    ComboInput?: IKeyValue[]
 }
 
 // export interface IFinalPremium {

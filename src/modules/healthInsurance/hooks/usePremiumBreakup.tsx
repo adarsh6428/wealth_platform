@@ -1,17 +1,31 @@
-import { IHealthApiSetObjectState } from 'src/utilities'
+import {
+    IFinalPremium,
+    IHealthApiSetObjectState,
+    Nullable,
+} from 'src/utilities'
 import { useHealthApiRequest } from './useHealthData'
 
 export const usePremiumBreakup = ({
     formData,
+    quotationPremiumData,
+    // isSameQuotation,
+    currentQuotationId,
 }: {
     formData: IHealthApiSetObjectState
+    quotationPremiumData: Nullable<IFinalPremium[]>
+    // isSameQuotation: boolean
+    currentQuotationId: Nullable<string>
 }) => {
     const { completeResp, healthProductDataList, customProductSuggestion } =
-        useHealthApiRequest(formData)
+        useHealthApiRequest(
+            currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
+        )
 
     const quotationId = completeResp?.quotationId
 
-    const premiumData = healthProductDataList?.[0].finalPremiumTable
+    const premiumData = currentQuotationId
+        ? quotationPremiumData
+        : healthProductDataList?.[0].finalPremiumTable
     const filteredData =
         premiumData
             ?.filter((item) => item.Value !== 0)

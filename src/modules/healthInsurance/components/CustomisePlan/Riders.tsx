@@ -81,9 +81,20 @@ const InputFieldsSection = ({
     riderDescription: string
 }) => {
     const form = useFormContext()
+    const formData = form.watch()
 
-    // TODO: The checkbox needs to be checked if the inner fields has some values
-    const [checked, setChecked] = useState<boolean>(false)
+    // We have data in quotation fetch
+    const isCheckInitialEnabled = fields.some((field) => {
+        if (field.Keyword in formData) {
+            const fieldValue = formData[field.Keyword]
+            return field.KeywordValues.some(
+                (kv) => kv.ValueField === fieldValue
+            )
+        }
+        return false
+    })
+
+    const [checked, setChecked] = useState<boolean>(isCheckInitialEnabled)
 
     const handleCheckboxChange = () => {
         if (checked) {

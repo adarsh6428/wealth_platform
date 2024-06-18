@@ -1,21 +1,31 @@
-import { OpenInFull } from '@mui/icons-material'
+import { useTheme } from '@emotion/react'
+import {
+    AddCircleOutlineOutlined,
+    Close,
+    OpenInFull,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
+    Container,
     Dialog,
+    DialogTitle,
     Divider,
     IconButton,
     Stack,
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
+import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { DropDown } from 'src/components'
+import { useNavigate } from 'react-router-dom'
+import { ButtonContainer, DropDown, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { IArtifacts, ICustomerAllDetails } from 'src/utilities'
 import { useDocsUpload } from '.'
-import { DocumentUploadCard } from '..'
+import { DocUploadCard, DocumentUploadCard } from '..'
 
 type IUniqueDocs = Omit<ICustomerAllDetails['docDetails'][number], 'type'> & {
     type: string[]
@@ -67,6 +77,11 @@ export const ClientDocs = ({
         })
     }
 
+    const [isDialogOpen, setIsDialogOpen] = useState(false)
+    const theme = useTheme()
+    const { isMobile } = useViewPort()
+    const [isDialogVersionOpen, setIsDialogVersionOpen] = useState(false)
+    const navigate = useNavigate()
     return (
         <>
             <Stack>
@@ -90,6 +105,31 @@ export const ClientDocs = ({
                                     >
                                         <OpenInFull />
                                     </IconButton>
+
+                                    <Box
+                                        sx={{
+                                            display:
+                                                requireDoc?.mandatory?.some(
+                                                    ({
+                                                        subtypevalue,
+                                                    }: IArtifacts) =>
+                                                        subtypevalue ===
+                                                        doc.shortname
+                                                )
+                                                    ? 'block'
+                                                    : 'none',
+                                        }}
+                                    >
+                                        <IconButton
+                                            sx={{ color: 'info.light' }}
+                                            onClick={() =>
+                                                setIsDialogOpen(true)
+                                            }
+                                        >
+                                            <AddCircleOutlineOutlined />
+                                        </IconButton>
+                                    </Box>
+
                                     {isEdit ? (
                                         <IconButton
                                             disabled={requireDoc?.mandatory?.some(
@@ -99,7 +139,19 @@ export const ClientDocs = ({
                                                     subtypevalue ===
                                                     doc.shortname
                                             )}
-                                            sx={{ color: 'info.light' }}
+                                            sx={{
+                                                color: 'info.light',
+                                                display:
+                                                    requireDoc?.mandatory?.some(
+                                                        ({
+                                                            subtypevalue,
+                                                        }: IArtifacts) =>
+                                                            subtypevalue ===
+                                                            doc.shortname
+                                                    )
+                                                        ? 'none'
+                                                        : 'block',
+                                            }}
                                             onClick={() =>
                                                 handleDeleteDocs(doc)
                                             }
@@ -188,6 +240,155 @@ export const ClientDocs = ({
                     handleUploadedDocs={handleUploadedDocs}
                     isDisabled={isDisabled}
                 />
+            </Dialog>
+
+            <Dialog
+                open={isDialogOpen}
+                onClose={() => setIsDialogOpen(false)}
+                fullWidth
+                maxWidth="md"
+                fullScreen={isMobile}
+                PaperProps={{
+                    sx: {
+                        backgroundColor: 'common.black',
+                    },
+                }}
+            >
+                <Header
+                    options={{
+                        text: {
+                            title: customerData?.fullName ?? 'Hi User',
+                            subtitle: customerData?.customerId,
+                        },
+                        iconAction: {
+                            primary: () => navigate(-1),
+                        },
+                    }}
+                />
+                <Container>
+                    <Box py={3}>
+                        <Typography variant="h4" fontWeight={800}>
+                            Aadhaar Card Versions
+                        </Typography>
+                    </Box>
+
+                    {uniqueDocs?.map((doc) => (
+                        <Stack direction="column" key={doc.custDocId}>
+                            <Card sx={{ p: 2, borderRadius: '8px', my: 1 }}>
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography variant="h6">
+                                        {doc.subTypeDisplay}
+                                    </Typography>
+                                    <Stack direction="row" gap={1}>
+                                        <IconButton
+                                            onClick={() => {
+                                                handleOpenPreview(doc)
+                                            }}
+                                            sx={{ color: 'info.light' }}
+                                        >
+                                            <OpenInFull />
+                                        </IconButton>
+                                    </Stack>
+                                </Stack>
+                                <Typography variant="body2">
+                                    Fetched on{' '}
+                                    {format(
+                                        new Date(doc.addeddate),
+                                        'dd/MM/yyyy'
+                                    )}
+                                </Typography>
+                            </Card>
+                        </Stack>
+                    ))}
+
+                    <Box
+                        onClick={() => setIsDialogVersionOpen(true)}
+                        sx={{ my: 2.5, color: '#33BADD' }}
+                    >
+                        <Typography variant="h5">ADD LATEST VERSION</Typography>
+                    </Box>
+                </Container>
+            </Dialog>
+
+            <Dialog
+                open={isDialogVersionOpen}
+                onClose={() => setIsDialogVersionOpen(false)}
+                fullWidth
+                maxWidth="md"
+                fullScreen={isMobile}
+                PaperProps={{
+                    sx: {
+                        backgroundColor: 'common.black',
+                    },
+                }}
+            >
+                <DialogTitle>
+                    <Stack
+                        flexDirection="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        gap={2}
+                    >
+                        <IconButton
+                            onClick={() => {
+                                setIsDialogVersionOpen(false)
+                            }}
+                        >
+                            <Close />
+                        </IconButton>
+                    </Stack>
+                </DialogTitle>
+
+                <Container>
+                    <Box py={3}>
+                        <Typography variant="h4" fontWeight={800}>
+                            Aadhaar Card Versions
+                        </Typography>
+                    </Box>
+
+                    <Stack gap={2} flex={1}>
+                        <DocUploadCard
+                            title="Front Side"
+                            docDetail={frontDocDetail}
+                            setDocDetail={setFrontDocDetail}
+                        />
+                        {documentType?.doclabel === 'both' ? (
+                            <DocUploadCard
+                                title="Back Side"
+                                docDetail={backDocDetail}
+                                setDocDetail={setBackDocDetail}
+                            />
+                        ) : null}
+                    </Stack>
+
+                    <ButtonContainer
+                        sx={{
+                            position: 'fixed',
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            backgroundColor: 'primary.dark',
+                        }}
+                    >
+                        <Button
+                            variant="contained"
+                            // href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
+                            fullWidth
+                            // disabled={!vehicleData.make}
+                            // onClick={() => setIsDialogOpen(true)}
+                            disabled={documentOption?.every(
+                                (option: { disabled: boolean }) =>
+                                    option.disabled
+                            )}
+                            onClick={handleUploadDialogOpen}
+                        >
+                            SAVE DOCUMENT
+                        </Button>
+                    </ButtonContainer>
+                </Container>
             </Dialog>
         </>
     )

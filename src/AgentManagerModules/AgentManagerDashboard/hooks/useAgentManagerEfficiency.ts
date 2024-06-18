@@ -32,7 +32,7 @@ export const useAgentManagerEfficiency = () => {
         defaultValues: { agent: 'all' },
     })
 
-    const { data: efficiencyRawData } = useDashboardApi({
+    const { data: efficiencyRawData, isLoading } = useDashboardApi({
         sectionName: EFFICIENCY,
         searchUserid: agentDropDownForm.watch('agent'),
     })
@@ -133,6 +133,7 @@ export const useAgentManagerEfficiency = () => {
     const { agentData } = useAgentDetails()
 
     return {
+        isLoading,
         agentData,
         efficiencyData,
         efficiencyChartData,

@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 import { UseQueryResult } from 'react-query'
 import { SetURLSearchParams } from 'react-router-dom'
 import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
-import { Nullable } from 'src/utilities'
+import { LabelWithValue, Nullable } from 'src/utilities'
 
 export interface IOnChange {
     event?: SelectChangeEvent<string | null>
@@ -48,6 +48,8 @@ export interface IPolicyProviderProps {
     postLifeInsuranceOffers?: UseQueryResult<AxiosResponse, unknown>
     lifeInsuranceOffers: ILifeInsuranceOffer[]
     filteredLifeOffers: ILifeInsuranceOffer[]
+    lifeCoverValueOptions: LabelWithValue<string>[]
+    coverageYearsOptionsValues: LabelWithValue<string>[]
 }
 
 export const PolicyContext = createContext<IPolicyProviderProps>({
@@ -76,5 +78,7 @@ export const PolicyContext = createContext<IPolicyProviderProps>({
     filteredLifeOffers: [],
     setOpenPremiumBreakDialog: () => {},
     openPremiumBreakDialog: false,
+    lifeCoverValueOptions: [],
+    coverageYearsOptionsValues: [],
 })
 export const useLifePolicyContext = () => useContext(PolicyContext)

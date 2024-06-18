@@ -7,7 +7,7 @@ import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.typ
 import { LabelWithValue, Nullable } from 'src/utilities'
 
 export interface IOnChange {
-    event?: SelectChangeEvent<string | null>
+    event?: SelectChangeEvent<string | number | null>
     value: string | null
     range?: number | number[] | undefined
 }
@@ -28,7 +28,7 @@ export interface IPolicyProviderProps {
         premiumRange: number[]
         coverage: number[]
         insurer: Nullable<string>
-        lifeCover: string
+        lifeCover: number
         coverageYears: string
         paymentTerm: string
         returnPremium: string
@@ -38,7 +38,7 @@ export interface IPolicyProviderProps {
             premiumRange: number[]
             coverage: number[]
             insurer: Nullable<string>
-            lifeCover: string
+            lifeCover: number
             coverageYears: string
             paymentTerm: string
             returnPremium: string
@@ -48,7 +48,7 @@ export interface IPolicyProviderProps {
     postLifeInsuranceOffers?: UseQueryResult<AxiosResponse, unknown>
     lifeInsuranceOffers: ILifeInsuranceOffer[]
     filteredLifeOffers: ILifeInsuranceOffer[]
-    lifeCoverValueOptions: LabelWithValue<string>[]
+    lifeCoverValueOptions: LabelWithValue<number>[]
     coverageYearsOptionsValues: LabelWithValue<string>[]
 }
 
@@ -67,7 +67,7 @@ export const PolicyContext = createContext<IPolicyProviderProps>({
         premiumRange: [0, 0],
         coverage: [0, 0],
         insurer: '',
-        lifeCover: '',
+        lifeCover: 0,
         coverageYears: '',
         paymentTerm: '',
         returnPremium: '',

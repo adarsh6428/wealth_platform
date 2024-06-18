@@ -18,7 +18,7 @@ export function PaymentFailed() {
                 disableBack
                 centerAligned
             />
-            <Box sx={{ padding: 3 }}>
+            <Box sx={{ padding: 2 }}>
                 <Box
                     display="flex"
                     flexDirection="column"
@@ -45,18 +45,23 @@ export function PaymentFailed() {
                         PLease check your internet connection and try again
                         later.
                     </Typography>
+                    <Button
+                        // fullWidth
+                        sx={{
+                            marginTop: 5,
+                            minWidth: '280px !important',
+                            width: '100%',
+                        }}
+                        variant="contained"
+                        onClick={() =>
+                            navigate(
+                                `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
+                            )
+                        }
+                    >
+                        RETRY
+                    </Button>
                 </Box>
-                <Button
-                    fullWidth
-                    variant="contained"
-                    onClick={() =>
-                        navigate(
-                            `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
-                        )
-                    }
-                >
-                    RETRY
-                </Button>
             </Box>
         </Container>
     )

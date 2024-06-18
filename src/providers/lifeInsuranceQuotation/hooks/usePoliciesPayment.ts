@@ -3,6 +3,7 @@ import { useMutation, useQuery } from 'react-query'
 import useRazorpay from 'react-razorpay'
 import { useNavigate, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCountryContext } from 'src/providers/country'
 import {
     IOptions,
     IQuotationDetailList,
@@ -16,7 +17,10 @@ export const usePoliciesPayment = () => {
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
-    const amount = quotationDetailsList?.grosspremium ?? '1234'
+    const { symbol, formatCurrency } = useCountryContext()
+    // const amount = quotationDetailsList?.grosspremium ?? 1234 * 100
+    const amount = Math.round(quotationDetailsList?.netpremium ?? 0) * 100
+
     const UniqueID = quotationDetailsList?.productid ?? '123456789'
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
     const navigate = useNavigate()
@@ -84,6 +88,7 @@ export const usePoliciesPayment = () => {
                 key: 'rzp_test_VQNG64JidAlK8G', // Enter the Key ID generated from the Dashboard
                 // key_secret: 'JuLQkhFfm6MTGpe2Cmee1ByX',
                 amount: amount?.toString(),
+                // amount: '5000',
                 currency: 'INR',
                 name: 'Wealth Right',
                 description: 'Test Transaction',
@@ -109,13 +114,13 @@ export const usePoliciesPayment = () => {
                         paymentref: 'string',
                         paymentmode: 'RAZORPAY',
                     }
+                    console.log(response)
 
                     savePaymentDetails.mutate(data)
                 },
                 modal: {
                     ondismiss: () => {
                         // If the payment is dismissed or fails, navigate to failure screen
-                        // history.push('/payment-failure');
                         // navigate(
                         //     `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
                         // )
@@ -140,21 +145,39 @@ export const usePoliciesPayment = () => {
             const paymentObject = new Razorpay(options)
             paymentObject.open()
 
-            paymentObject.on('payment.failed', () =>
+            // paymentObject.on('payment.failed', () => {
+            //     // const iframe = document.querySelector('#razorpay-container iframe');
+            //     // if (iframe) {
+            //     //     (iframe as HTMLIFrameElement).style.width = '80%';
+            //     //     (iframe as HTMLIFrameElement).style.maxWidth = '500px';
+            //     // }
+
+            // const container = document.querySelector(
+            //     '.razorpay-container'
+            // ) as HTMLElement
+            // // if (container && container instanceof HTMLElement) {
+            // container.style.display = 'none'
+            // // }
+            //     console.log('payment failed')
+
+            //     navigate(
+            //         `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+            //     )
+            // })
+
+            paymentObject.on('payment.error', () => {
                 navigate(
                     `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
                 )
-            )
-            paymentObject.on('payment.error', () =>
-                navigate(
-                    `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
-                )
-            )
+                const container = document.querySelector(
+                    '.razorpay-container'
+                ) as HTMLElement
+                // if (container && container instanceof HTMLElement) {
+                container.style.display = 'none'
+                // }
+            })
         } catch (error) {
             // console.error('Payment API call failed', error);
-            navigate(
-                `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
-            )
         }
     }
 

@@ -65,7 +65,6 @@ export function LifeOfferOptions() {
             </Container>
             <ButtonContainer>
                 <Button
-                    onClick={getLifeOffers}
                     href={`policies?${searchParams.toString()}`}
                     disabled={
                         !searchParams.get('financial-stability') ||

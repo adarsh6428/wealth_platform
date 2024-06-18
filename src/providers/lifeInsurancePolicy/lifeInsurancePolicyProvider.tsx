@@ -2,20 +2,25 @@ import { Theme, useMediaQuery } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { FC, useCallback, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     coverageYearsValues,
     lifeCoverValues,
 } from 'src/modules/lifeInsurance/dummyData'
 import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
-import { Nullable } from 'src/utilities'
+import { LabelWithValue, Nullable } from 'src/utilities'
+import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
 export const LifeInsurancePolicyProvider: FC = () => {
     const [searchParams, setSearchparams] = useSearchParams()
-
+    const [lifeCoverValueOptions, setLifeCoverValueOptions] =
+        useState<LabelWithValue<number>[]>(lifeCoverValues)
+    const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
+        useState<LabelWithValue<string>[]>(coverageYearsValues)
     const policyId = searchParams.get('policyId')
+    const { customerId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
@@ -51,12 +56,24 @@ export const LifeInsurancePolicyProvider: FC = () => {
             parseInt(maximumCoverage || '0', 10) || 0,
         ],
         insurer: searchParams?.get('insurer'),
-        lifeCover: searchParams?.get('life-cover') || lifeCoverValues[0].value,
+        lifeCover:
+            Number(searchParams?.get('life-cover')) || lifeCoverValues[0].value,
         coverageYears:
             searchParams?.get('coverage-years') || coverageYearsValues[0].value,
         paymentTerm: searchParams?.get('payment') || 'annually',
         returnPremium: searchParams?.get('return-premium') || 'off',
     })
+    const { symbol } = useCountryContext()
+
+    const getFriendlyLifeCover = (cover: number) => {
+        if (cover >= 10000000) {
+            return `${symbol}${cover / 10000000}Cr`
+        }
+        if (cover >= 100000) {
+            return `${symbol}${cover / 100000}Lac`
+        }
+        return String(cover)
+    }
 
     const postLifeInsuranceOffers = useQuery(
         [
@@ -82,20 +99,11 @@ export const LifeInsurancePolicyProvider: FC = () => {
                         return 1
                 }
             }
-            const friendlyLifeCoverValue = (cover: string) => {
-                switch (true) {
-                    case cover?.includes('cr'):
-                        return Number(cover.replace('cr', '')) * 10000000
-                    case cover?.includes('L'):
-                        return Number(cover.replace('L', '')) * 100000
-                    default:
-                        Number(cover)
-                }
-            }
             return authAxios.post(
                 getApiUrl('postLifeInsuranceRecommendations'),
                 {
                     // regId: 225,
+                    customerid: String(customerId),
                     apikey: 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA',
                     AnnualIncome,
                     Education,
@@ -104,18 +112,64 @@ export const LifeInsurancePolicyProvider: FC = () => {
                     ...(coverageYears
                         ? { pt: coverageYears, ppt: coverageYears }
                         : {}),
-                    ...(lifeCover
-                        ? { amount: friendlyLifeCoverValue(lifeCover) }
-                        : {}),
+                    ...(lifeCover ? { amount: Number(lifeCover) } : {}),
                 },
                 { signal }
             )
         },
         {
-            onSuccess: (res) => setLifeInsuranceOffers(res?.data.response),
+            onSuccess: (res) => {
+                const requestInput = res?.data.response.requestInput
+                const newParams = new URLSearchParams(searchParams.toString())
+                newParams.set(
+                    'life-cover',
+                    newParams.get('life-cover') ?? requestInput.amount
+                )
+                newParams.set(
+                    'coverage-years',
+                    newParams.get('coverage-years') ?? requestInput.pt
+                )
+                newParams.set(
+                    'paymentTerm',
+                    newParams.get('paymentTerm') ?? 'annual'
+                )
+                setLifeCoverValueOptions((prev) => {
+                    if (
+                        prev.find((item) => item.value === requestInput.amount)
+                    ) {
+                        return prev
+                    }
+                    return [
+                        {
+                            label: getFriendlyLifeCover(requestInput.amount),
+                            value: requestInput.amount,
+                        },
+                        ...prev,
+                    ]
+                })
+                setCoverageYearsOptionsValues((prev) => {
+                    if (prev.find((item) => item.value === requestInput.pt)) {
+                        return prev
+                    }
+                    return [
+                        {
+                            label: `${requestInput.pt} Years`,
+                            value: requestInput.pt,
+                        },
+                        ...prev,
+                    ]
+                })
+                setSearchparams(newParams, { replace: true })
+                setLifeInsuranceOffers(
+                    res?.data.response.multipleProductDetails
+                )
+            },
             onError: (error) => console.error(error),
             enabled:
-                !!IncomeStability && !Number.isNaN(AnnualIncome) && !!Education,
+                !!IncomeStability &&
+                !!Number(AnnualIncome) &&
+                !!Education &&
+                !!customerId,
         }
     )
 
@@ -172,7 +226,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
         updatedParams.set('maximum-coverage', filters.coverage[1].toString())
         if (filters.insurer) updatedParams.set('insurer', filters.insurer)
         if (isDesktop) {
-            updatedParams.set('life-cover', filters.lifeCover)
+            updatedParams.set('life-cover', String(filters.lifeCover))
             updatedParams.set('coverage-years', filters.coverageYears)
             updatedParams.set('paymentTerm', filters.paymentTerm)
             updatedParams.set('return-premium', filters.returnPremium)
@@ -183,7 +237,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
 
     const filteredLifeOffers = useMemo(
         () =>
-            lifeInsuranceOffers.filter((item) => {
+            lifeInsuranceOffers?.filter((item) => {
                 const insurerFilter =
                     !insurer || filters.insurer === item.companyID
                 const premiumFilter =
@@ -198,7 +252,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                         item.sumAssured <= Number(maximumCoverage))
 
                 return insurerFilter && premiumFilter && coverageFilter
-            }),
+            }) ?? [],
         [
             filters.insurer,
             insurer,
@@ -230,6 +284,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             postLifeInsuranceOffers,
             setOpenPremiumBreakDialog,
             openPremiumBreakDialog,
+            lifeCoverValueOptions,
+            coverageYearsOptionsValues,
         }),
         [
             policyId,
@@ -246,6 +302,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             filteredLifeOffers,
             postLifeInsuranceOffers,
             openPremiumBreakDialog,
+            lifeCoverValueOptions,
+            coverageYearsOptionsValues,
         ]
     )
 

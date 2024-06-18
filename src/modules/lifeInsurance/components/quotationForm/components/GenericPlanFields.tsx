@@ -15,11 +15,20 @@ export const GenericPlanFields = ({
     hidden,
 }: IGenericInsuranceField) => {
     const { register, watch, setValue } = useFormContext()
+    let finalFieldType = fieldType
+    if (
+        fieldType === 'dropdown' &&
+        options?.length === 1 &&
+        options[0].label === '' &&
+        options[0].fieldType !== undefined
+    ) {
+        finalFieldType = options[0].fieldType?.toLowerCase()
+    }
 
     if (hidden) return
     return (
         <>
-            {fieldType === 'dropdown' && (
+            {finalFieldType === 'dropdown' && (
                 <DropDown
                     disabled={disabled}
                     label={label}
@@ -30,13 +39,13 @@ export const GenericPlanFields = ({
                     placeholder="--Select--"
                 />
             )}
-            {fieldType === 'checkbox' && (
+            {finalFieldType === 'checkbox' && (
                 <CheckboxInput disabled={disabled} label={label} name={name} />
             )}
-            {fieldType === 'radio' && (
+            {finalFieldType === 'radio' && (
                 <RadioButtons row label={label} name={name} options={options} />
             )}
-            {fieldType === 'dob' && (
+            {finalFieldType === 'dob' && (
                 <DateInput
                     disabled={disabled}
                     label={label}
@@ -69,10 +78,10 @@ export const GenericPlanFields = ({
                     }}
                 />
             )}
-            {fieldType === 'date' && (
+            {finalFieldType === 'date' && (
                 <DateInput disabled={disabled} label={label} name={name} />
             )}
-            {fieldType === 'number' && (
+            {finalFieldType === 'number' && (
                 <TextInput
                     disabled={disabled}
                     label={label}
@@ -80,7 +89,7 @@ export const GenericPlanFields = ({
                     type="number"
                 />
             )}
-            {fieldType === 'text' && (
+            {finalFieldType === 'text' && (
                 <TextInput
                     disabled={disabled}
                     label={label}

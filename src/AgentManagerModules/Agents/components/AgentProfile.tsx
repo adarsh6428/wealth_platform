@@ -10,7 +10,6 @@ import {
 } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
-    Avatar,
     Box,
     Container,
     Divider,
@@ -174,15 +173,17 @@ export const AgentProfile = () => {
                     <Grid item xs={12} md={4} lg={3}>
                         <Box className="agent-tabs-container">
                             <Stack direction="row" spacing={2}>
-                                <Avatar
+                                <Box
+                                    component="img"
                                     src={
                                         agentDetailAPI?.userDocs?.find(
                                             (doc) => doc.shortname === 'APP'
                                         )?.docpath ??
-                                        '/assets/images/addLead.png'
+                                        '/assets/icons/addUserIcon.svg'
                                     }
-                                    alt={agentDetailAPI?.firstName}
+                                    borderRadius="100%"
                                     sx={{ width: '80px', height: '80px' }}
+                                    border="2px solid white"
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">
@@ -233,7 +234,9 @@ export const AgentProfile = () => {
                                         indicatorColor="secondary"
                                         className="tab-list-container"
                                     >
-                                        {/* <Tab
+                                        {/* 
+                                        // TODO: Overview tab integrate
+                                        <Tab
                                             label="Overview"
                                             value="1"
                                             className="tab-btn"
@@ -260,7 +263,9 @@ export const AgentProfile = () => {
                                         />
                                     </TabList>
                                 </Box>
-                                {/* <TabPanel
+                                {/* 
+                                // TODO: Overview tab integrate
+                                <TabPanel
                                     value="1"
                                     sx={{
                                         px: isMobile ? 0 : 3,

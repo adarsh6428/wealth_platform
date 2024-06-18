@@ -208,11 +208,11 @@ export const insurerOptions = [
 ]
 
 export const lifeCoverValues = [
-    { label: '₹50Lac', value: '50lac' },
-    { label: '₹1Cr', value: '1cr' },
-    { label: '₹1.5Cr', value: '1.5cr' },
-    { label: '₹2Cr', value: '2cr' },
-    { label: '₹2.5Cr', value: '2.5cr' },
+    { label: '₹50Lac', value: 5000000 },
+    { label: '₹1Cr', value: 10000000 },
+    { label: '₹1.5Cr', value: 15000000 },
+    { label: '₹2Cr', value: 20000000 },
+    { label: '₹2.5Cr', value: 25000000 },
 ]
 
 export const coverageYearsValues = [
@@ -225,7 +225,8 @@ export const coverageYearsValues = [
 ]
 
 export const paymentOptions: Array<LabelWithValue<string>> = [
+    { label: 'Annually', value: 'annual' },
+    { label: 'Semi-Annual', value: 'semi-annual' },
     { label: 'Monthly', value: 'monthly' },
     { label: 'Quarterly', value: 'quarterly' },
-    { label: 'Annually', value: 'annually' },
 ]

@@ -549,49 +549,50 @@ function App() {
                                                                 <FuturePlanning />
                                                             }
                                                         />
-                                                    </Route>
-                                                    <Route
-                                                        element={
-                                                            <LifeInsurancePolicyProvider />
-                                                        }
-                                                    >
-                                                        <Route
-                                                            path="/:customerId/life-insurance"
-                                                            element={
-                                                                <LifeInsuranceWrapper />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/:customerId/life-insurance/policies"
-                                                            element={
-                                                                <Policies />
-                                                            }
-                                                        />
+
                                                         <Route
                                                             element={
-                                                                <LifeInsuranceQuotationProvider />
+                                                                <LifeInsurancePolicyProvider />
                                                             }
                                                         >
                                                             <Route
-                                                                path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                                path="/:customerId/life-insurance"
                                                                 element={
-                                                                    <CustomizePlanDialog />
+                                                                    <LifeInsuranceWrapper />
                                                                 }
                                                             />
-
                                                             <Route
-                                                                path="/:customerId/proposal-form/:proposalId"
+                                                                path="/:customerId/life-insurance/policies"
                                                                 element={
-                                                                    <Proposal />
+                                                                    <Policies />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                element={
+                                                                    <LifeInsuranceQuotationProvider />
+                                                                }
+                                                            >
+                                                                <Route
+                                                                    path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                                    element={
+                                                                        <CustomizePlanDialog />
+                                                                    }
+                                                                />
+
+                                                                <Route
+                                                                    path="/:customerId/proposal-form/:proposalId"
+                                                                    element={
+                                                                        <Proposal />
+                                                                    }
+                                                                />
+                                                            </Route>
+                                                            <Route
+                                                                path="/:customerId/proposal-form/:proposalId/review-proposal"
+                                                                element={
+                                                                    <ReviewProposal />
                                                                 }
                                                             />
                                                         </Route>
-                                                        <Route
-                                                            path="/:customerId/proposal-form/:proposalId/review-proposal"
-                                                            element={
-                                                                <ReviewProposal />
-                                                            }
-                                                        />
                                                     </Route>
                                                     <Route
                                                         element={
@@ -605,6 +606,7 @@ function App() {
                                                             }
                                                         />
                                                     </Route>
+
                                                     <Route
                                                         path="/life-insurance/review-proposal"
                                                         element={

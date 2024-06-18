@@ -129,6 +129,7 @@ import {
     UserLoginAuthProvider,
 } from './providers'
 import { AddAgentProvider } from './providers/addAgent'
+import { ProposalProvider } from './providers/proposal'
 
 Chart.register(Filler, annotationPlugin)
 
@@ -500,20 +501,25 @@ function App() {
                                                                     <CustomizePlanDialog />
                                                                 }
                                                             />
-
                                                             <Route
-                                                                path="/:customerId/proposal-form/:proposalId"
                                                                 element={
-                                                                    <Proposal />
+                                                                    <ProposalProvider />
                                                                 }
-                                                            />
+                                                            >
+                                                                <Route
+                                                                    path="/:customerId/proposal-form/:proposalId"
+                                                                    element={
+                                                                        <Proposal />
+                                                                    }
+                                                                />
+                                                                <Route
+                                                                    path="/:customerId/proposal-form/:proposalId/upload-documents"
+                                                                    element={
+                                                                        <UploadDocumentsPage />
+                                                                    }
+                                                                />
+                                                            </Route>
                                                         </Route>
-                                                        <Route
-                                                            path="/:customerId/proposal-form/:proposalId/review-proposal"
-                                                            element={
-                                                                <ReviewProposal />
-                                                            }
-                                                        />
                                                     </Route>
                                                     <Route
                                                         element={

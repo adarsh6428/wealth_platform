@@ -9,6 +9,7 @@ import {
     getActivityPriorityColor,
 } from 'src/utilities'
 import { ActivityDetails } from '.'
+import { getActivityIcon } from './activityIcons'
 
 interface IActivityProps {
     pendingActivities: Nullable<IActivityDetails[]>
@@ -55,11 +56,13 @@ export const ActivityCard = ({
                     {activity.taskHeading}
                 </Typography>
                 {/* <Box component="img" src={activity.icon} /> */}
+                {getActivityIcon(activity.activityName)}
             </Box>
             <Typography variant="body2">{activity.taskSubHeading}</Typography>
         </Stack>
     </Card>
 )
+
 export const Activities = ({
     pendingActivities,
     todoActivities,

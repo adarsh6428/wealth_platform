@@ -8,6 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import { Fragment, useMemo, useState } from 'react'
+import { getActivityIcon } from 'src/modules/Home/components/activityIcons'
 import {
     EActivityPriority,
     IActivityDetails,
@@ -202,7 +203,9 @@ export const AgentManagerActivities = () => {
                                                                     'common.darkBlue',
                                                             }}
                                                         >
-                                                            <CurrencyRupeeOutlined />
+                                                            {getActivityIcon(
+                                                                activity.activityName
+                                                            )}
                                                         </IconButton>
                                                     </Stack>
                                                 </Stack>

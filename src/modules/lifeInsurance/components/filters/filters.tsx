@@ -84,7 +84,7 @@ export function FilterOptions() {
             insurer: '',
             coverage: [minimumCoverage, maximumCoverage],
             premiumRange: [minimumPremium, maximumPremium],
-            lifeCover: '',
+            lifeCover: 0,
             coverageYears: '',
             paymentTerm: '',
             returnPremium: '',

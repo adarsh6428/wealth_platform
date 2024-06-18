@@ -10,12 +10,13 @@ import {
 } from 'src/modules/lifeInsurance/dummyData'
 import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
 import { LabelWithValue, Nullable } from 'src/utilities'
+import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
 export const LifeInsurancePolicyProvider: FC = () => {
     const [searchParams, setSearchparams] = useSearchParams()
     const [lifeCoverValueOptions, setLifeCoverValueOptions] =
-        useState<LabelWithValue<string>[]>(lifeCoverValues)
+        useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
     const policyId = searchParams.get('policyId')
@@ -55,19 +56,21 @@ export const LifeInsurancePolicyProvider: FC = () => {
             parseInt(maximumCoverage || '0', 10) || 0,
         ],
         insurer: searchParams?.get('insurer'),
-        lifeCover: searchParams?.get('life-cover') || lifeCoverValues[0].value,
+        lifeCover:
+            Number(searchParams?.get('life-cover')) || lifeCoverValues[0].value,
         coverageYears:
             searchParams?.get('coverage-years') || coverageYearsValues[0].value,
         paymentTerm: searchParams?.get('payment') || 'annually',
         returnPremium: searchParams?.get('return-premium') || 'off',
     })
+    const { symbol } = useCountryContext()
 
     const getFriendlyLifeCover = (cover: number) => {
         if (cover >= 10000000) {
-            return `${cover / 10000000}Cr`
+            return `${symbol}${cover / 10000000}Cr`
         }
         if (cover >= 100000) {
-            return `${cover / 100000}Lac`
+            return `${symbol}${cover / 100000}Lac`
         }
         return String(cover)
     }
@@ -96,16 +99,6 @@ export const LifeInsurancePolicyProvider: FC = () => {
                         return 1
                 }
             }
-            const friendlyLifeCoverValue = (cover: string) => {
-                switch (true) {
-                    case cover?.includes('cr'):
-                        return Number(cover.replace('cr', '')) * 10000000
-                    case cover?.includes('L'):
-                        return Number(cover.replace('L', '')) * 100000
-                    default:
-                        Number(cover)
-                }
-            }
             return authAxios.post(
                 getApiUrl('postLifeInsuranceRecommendations'),
                 {
@@ -119,9 +112,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                     ...(coverageYears
                         ? { pt: coverageYears, ppt: coverageYears }
                         : {}),
-                    ...(lifeCover
-                        ? { amount: friendlyLifeCoverValue(lifeCover) }
-                        : {}),
+                    ...(lifeCover ? { amount: Number(lifeCover) } : {}),
                 },
                 { signal }
             )
@@ -169,7 +160,6 @@ export const LifeInsurancePolicyProvider: FC = () => {
                     ]
                 })
                 setSearchparams(newParams, { replace: true })
-
                 setLifeInsuranceOffers(
                     res?.data.response.multipleProductDetails
                 )
@@ -177,7 +167,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             onError: (error) => console.error(error),
             enabled:
                 !!IncomeStability &&
-                !Number.isNaN(AnnualIncome) &&
+                !!Number(AnnualIncome) &&
                 !!Education &&
                 !!customerId,
         }
@@ -236,7 +226,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
         updatedParams.set('maximum-coverage', filters.coverage[1].toString())
         if (filters.insurer) updatedParams.set('insurer', filters.insurer)
         if (isDesktop) {
-            updatedParams.set('life-cover', filters.lifeCover)
+            updatedParams.set('life-cover', String(filters.lifeCover))
             updatedParams.set('coverage-years', filters.coverageYears)
             updatedParams.set('paymentTerm', filters.paymentTerm)
             updatedParams.set('return-premium', filters.returnPremium)

@@ -87,7 +87,7 @@ export const useCustomiseHealth = () => {
         )?.ValueField
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr.some((item) => {
+        dependenciesArr?.some((item) => {
             const dependencyValue = getDependencyValue(item)
             return dependencyValue?.toLowerCase() === prVariant.toLowerCase()
         })
@@ -96,7 +96,7 @@ export const useCustomiseHealth = () => {
         if (field.Dependencies === '') {
             return true
         }
-        const dependenciesArr = field.Dependencies.split(',')
+        const dependenciesArr = field.Dependencies?.split(',')
         return hasMatchingDependency(dependenciesArr)
     })
 

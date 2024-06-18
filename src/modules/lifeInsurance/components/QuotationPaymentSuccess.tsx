@@ -20,6 +20,7 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
 import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
@@ -44,7 +45,7 @@ export function QuotationPaymentSuccess({
     const { planData, ridersData } = useGeneratedBIData()
     const { postSaveApplication } = useGenerateProposalForm()
     const navigate = useNavigate()
-
+    const { quotationDetailsList } = usePoliciesPayment()
     console.log(planData)
 
     const onProposalFill = () => {
@@ -106,7 +107,7 @@ export function QuotationPaymentSuccess({
                     <Typography variant="h4">Payment Successful!</Typography>
                     <Typography variant="body1">
                         {symbol}
-                        {planData?.modalPremium} paid
+                        {quotationDetailsList?.netpremium} paid
                     </Typography>
 
                     <Stack direction="row" alignItems="center">
@@ -178,9 +179,12 @@ export function QuotationPaymentSuccess({
                             {productMaster?.ProductName}
                         </Typography>
                         <Typography variant="h6">
-                            {formatCurrency(planData?.modalPremium, {
-                                notation: 'compact',
-                            })}
+                            {formatCurrency(
+                                quotationDetailsList?.netpremium ?? 0,
+                                {
+                                    notation: 'compact',
+                                }
+                            )}
                             / M
                         </Typography>
                     </Stack>

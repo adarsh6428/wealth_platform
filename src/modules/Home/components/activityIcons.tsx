@@ -78,6 +78,6 @@ export const getActivityIcon = (activityName: string) => {
                 />
             )
         default:
-            return <Box component="img" src="/assets/icons/Renewal.svg" />
+            return ''
     }
 }

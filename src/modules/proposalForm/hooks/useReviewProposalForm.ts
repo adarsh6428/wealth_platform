@@ -73,10 +73,12 @@ export const useReviewProposalForm = () => {
             return
         }
 
-        const stepIndex =
+        const stepIndex = Math.max(
             currentStepGroupPagesSorted?.findIndex(
                 (page) => page.StepID === group.StepID
-            ) ?? 0
+            ),
+            0
+        )
         console.info(
             'Redirecting to group for edit',
             group.StepGroupID,

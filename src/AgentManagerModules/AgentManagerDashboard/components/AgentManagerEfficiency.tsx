@@ -313,6 +313,11 @@ export const AgentManagerEfficiency = () => {
                                                 },
                                                 y: {
                                                     display: true,
+                                                    title: {
+                                                        display: true,
+                                                        text: '%',
+                                                        color: '#FFF',
+                                                    },
                                                 },
                                             },
                                             plugins: {

@@ -547,7 +547,7 @@ function App() {
                                                         }
                                                     />
                                                     <Route
-                                                        path="/life-insurance/payment-fail"
+                                                        path="/:customerId/life-insurance/:policyId/:quotationId/payment-fail"
                                                         element={
                                                             <PaymentFailed />
                                                         }

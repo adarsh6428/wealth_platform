@@ -15,40 +15,49 @@ export function PaymentFailed() {
                         subtitle: '#XXXXXXX-xxx | Rohan Sharma',
                     },
                 }}
+                disableBack
+                centerAligned
             />
-            <Box
-                display="flex"
-                flexDirection="column"
-                alignContent="center"
-                alignItems="center"
-                justifyContent="center"
-                sx={{ height: '100%', textAlign: 'center', padding: 5 }}
-            >
-                <Box>
-                    <Cancel sx={{ fontSize: 250, color: 'red' }} />
+            <Box sx={{ padding: 3 }}>
+                <Box
+                    display="flex"
+                    flexDirection="column"
+                    alignContent="center"
+                    alignItems="center"
+                    justifyContent="center"
+                    sx={{ height: '100%', textAlign: 'center', padding: 5 }}
+                >
+                    <Box>
+                        <Cancel sx={{ fontSize: 150, color: 'red' }} />
+                    </Box>
+                    <Typography
+                        fontSize={30}
+                        fontWeight="fontWeightBold"
+                        mb={2}
+                    >
+                        Submission Failed
+                    </Typography>
+                    <Typography>
+                        Network connectivity issues were encountered during the
+                        submisison process
+                    </Typography>
+                    <Typography mt={2} fontWeight="fontWeightBold">
+                        PLease check your internet connection and try again
+                        later.
+                    </Typography>
                 </Box>
-                <Typography fontSize={30} fontWeight="fontWeightBold" mb={2}>
-                    Submission Failed
-                </Typography>
-                <Typography>
-                    Network connectivity issues were encountered during the
-                    submisison process
-                </Typography>
-                <Typography mt={2} fontWeight="fontWeightBold">
-                    PLease check your internet connection and try again later.
-                </Typography>
+                <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={() =>
+                        navigate(
+                            `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
+                        )
+                    }
+                >
+                    RETRY
+                </Button>
             </Box>
-            <Button
-                fullWidth
-                variant="contained"
-                onClick={() =>
-                    navigate(
-                        `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
-                    )
-                }
-            >
-                RETRY
-            </Button>
         </Container>
     )
 }

@@ -1,4 +1,4 @@
-import { Check, Close } from '@mui/icons-material'
+import { Check, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -45,6 +45,8 @@ export function QuotationPaymentSuccess({
     const { postSaveApplication } = useGenerateProposalForm()
     const navigate = useNavigate()
 
+    console.log(planData)
+
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
@@ -78,11 +80,11 @@ export function QuotationPaymentSuccess({
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },
-                    iconAction: {
-                        secondary: onClose,
-                    },
+                    // iconAction: {
+                    //     secondary: onClose,
+                    // },
                     icon: {
-                        secondary: <Close />,
+                        secondary: <InfoOutlined />,
                     },
                 }}
                 disableBack

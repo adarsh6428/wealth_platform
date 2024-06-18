@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -54,6 +55,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const { loggedInData } = useLoginStore()
     const { proposalId } = useParams()
     const productId = searchParams.get('productId') ?? ''
+    const { quotationId } = useCustomerStore()
 
     const hiddenGroups: string[] = useMemo(
         () =>
@@ -120,6 +122,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     productId,
                     partnerId: '1',
                     sameProposer: '0',
+                    userId: loggedInData?.userid ?? '',
+                    quotationId: quotationId ?? 'LI541699902424',
                 })
             ),
         {

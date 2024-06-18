@@ -21,6 +21,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const [lifeInsuranceOffers, setLifeInsuranceOffers] = useState<
         ILifeInsuranceOffer[]
     >([])
+    console.log(lifeInsuranceOffers)
+
     const [openSortDialog, setOpenSortDialog] = useState(false)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
     const [showFilters, setShowFilters] = useState(isDesktop)
@@ -67,7 +69,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 // mode: from duration filter annual - 1, semi-annual - 2, quarterly - 3, monthly - 4, single - 5
             }),
         {
-            onSuccess: (res) => setLifeInsuranceOffers(res?.data.response),
+            onSuccess: (res) =>
+                setLifeInsuranceOffers(
+                    res?.data.response.multipleProductDetails
+                ),
             onError: (error) => console.log(error),
             enabled:
                 !!IncomeStability && !Number.isNaN(AnnualIncome) && !!Education,

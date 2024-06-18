@@ -332,8 +332,16 @@ export interface IOptions {
     name: string
     description?: string
     image?: string
-    order_id?: string
+    order_id: string
     handler?: (args: ISuccesshandlerArgs) => void
+    modal?: {
+        backdropclose?: boolean
+        escape?: boolean
+        handleback?: boolean
+        confirm_close?: boolean
+        ondismiss?: () => void
+        animation?: boolean
+    }
     prefill?: {
         name?: string
         email?: string

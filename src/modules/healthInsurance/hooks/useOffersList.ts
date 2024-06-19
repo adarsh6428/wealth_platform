@@ -95,11 +95,14 @@ export const useOffersList = () => {
                 return parseInt(b.sumAssured, 10) - parseInt(a.sumAssured, 10)
             }
             if (sortCriteria === 'Premium - Low to High') {
-                // TODO: Update the condition for sorting
-                // return (
-                //     a.finalPremiumTable[0].BASE_PREM -
-                //     b.finalPremiumTable[0].BASE_PREM
-                // )
+                return (
+                    (a.finalPremiumTable.find(
+                        (item) => item.Keyword === 'BASE_PREM'
+                    )?.Value ?? 0) -
+                    (b.finalPremiumTable.find(
+                        (item) => item.Keyword === 'BASE_PREM'
+                    )?.Value ?? 0)
+                )
             }
             return 0
         })

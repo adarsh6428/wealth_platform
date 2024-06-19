@@ -27,6 +27,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const [lifeInsuranceOffers, setLifeInsuranceOffers] = useState<
         ILifeInsuranceOffer[]
     >([])
+    const [initialDefaultFilters, setInitialDefaultFilters] = useState({
+        coverageYears: null,
+        lifeCover: null,
+    })
     const [openSortDialog, setOpenSortDialog] = useState(false)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
     const [showFilters, setShowFilters] = useState(isDesktop)
@@ -41,7 +45,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const minimumCoverage = searchParams.get('minimum-coverage')
     const maximumCoverage = searchParams.get('maximum-coverage')
     const paymentTerm = searchParams.get('paymentTerm')
-    const lifeCover = searchParams.get('life-cover')
+    const lifeCover = Number(searchParams.get('life-cover'))
     const coverageYears = Number(
         searchParams.get('coverage-years')?.replace('yr', '')
     )
@@ -163,13 +167,19 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 setLifeInsuranceOffers(
                     res?.data.response.multipleProductDetails
                 )
+                setInitialDefaultFilters({
+                    lifeCover: requestInput.amount,
+                    coverageYears: requestInput.pt,
+                })
             },
             onError: (error) => console.error(error),
             enabled:
                 !!IncomeStability &&
                 !!Number(AnnualIncome) &&
                 !!Education &&
-                !!customerId,
+                !!customerId &&
+                (initialDefaultFilters.coverageYears !== coverageYears ||
+                    initialDefaultFilters.lifeCover !== lifeCover),
         }
     )
 

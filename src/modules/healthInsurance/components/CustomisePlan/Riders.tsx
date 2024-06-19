@@ -7,7 +7,6 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import {
     IKeyValue,
@@ -18,58 +17,56 @@ import {
 } from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
-const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => {
-    const getControlType = (field: IRiderInputs) => {
-        const controlType = field.KeywordValues.every(
-            (option: { ValueField: string }) =>
-                option.ValueField === 'Y' || option.ValueField === 'N'
-        )
-            ? 'YesNo'
-            : (field.ControlType as 'Dropdown' | 'Number' | 'DOB' | 'Text')
+const getControlType = (field: IRiderInputs) => {
+    const controlType = field.KeywordValues.every(
+        (option: { ValueField: string }) =>
+            option.ValueField === 'Y' || option.ValueField === 'N'
+    )
+        ? 'YesNo'
+        : (field.ControlType as 'Dropdown' | 'Number' | 'DOB' | 'Text')
 
-        return controlType
-    }
+    return controlType
+}
 
+const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => (
     // const sortedFieldsData = fields.sort((a, b) => a.Sequence - b.Sequence)
 
-    return (
-        <Stack gap={1}>
-            {fields.map((field) => {
-                // get the unique data of ValueField
-                const options = field.KeywordValues?.reduce(
-                    (uniqueObjects, currentObject) => {
-                        const isDuplicate = uniqueObjects.some(
-                            (obj) => obj.ValueField === currentObject.ValueField
-                        )
-                        if (!isDuplicate) {
-                            uniqueObjects.push(currentObject)
-                        }
-                        return uniqueObjects
-                    },
-                    [] as IRiderInputsValue[]
-                )
+    <Stack gap={1}>
+        {fields.map((field) => {
+            // get the unique data of ValueField
+            const options = field.KeywordValues?.reduce(
+                (uniqueObjects, currentObject) => {
+                    const isDuplicate = uniqueObjects.some(
+                        (obj) => obj.ValueField === currentObject.ValueField
+                    )
+                    if (!isDuplicate) {
+                        uniqueObjects.push(currentObject)
+                    }
+                    return uniqueObjects
+                },
+                [] as IRiderInputsValue[]
+            )
 
-                return (
-                    <DrawInput
-                        key={field.Keyword}
-                        type={getControlType(field)}
-                        label={field.FieldCaption}
-                        options={options?.map(
-                            (option: {
-                                TextField: string
-                                ValueField: string
-                            }) => ({
-                                label: option.TextField,
-                                value: option.ValueField,
-                            })
-                        )}
-                        fieldName={field.Keyword}
-                    />
-                )
-            })}
-        </Stack>
-    )
-}
+            return (
+                <DrawInput
+                    key={field.Keyword}
+                    type={getControlType(field)}
+                    label={field.FieldCaption}
+                    options={options?.map(
+                        (option: {
+                            TextField: string
+                            ValueField: string
+                        }) => ({
+                            label: option.TextField,
+                            value: option.ValueField,
+                        })
+                    )}
+                    fieldName={field.Keyword}
+                />
+            )
+        })}
+    </Stack>
+)
 
 const InputFieldsSection = ({
     riderData,
@@ -81,29 +78,31 @@ const InputFieldsSection = ({
     riderDescription: string
 }) => {
     const form = useFormContext()
-    const formData = form.watch()
+    // const formData = form.watch()
+    // console.log(formData)
 
-    // We have data in quotation fetch
-    const isCheckInitialEnabled = fields.some((field) => {
-        if (field.Keyword in formData) {
-            const fieldValue = formData[field.Keyword]
-            return field.KeywordValues.some(
-                (kv) => kv.ValueField === fieldValue
+    const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
+
+    const handleCheckboxChange = (val: boolean) => {
+        if (val) {
+            form.setValue(riderFieldName, 'Y')
+
+            // set the radiobuttons as false on inital rider select
+            // TODO: What about the default values on other fields
+            fields.map(
+                (item) =>
+                    getControlType(item) === 'YesNo' &&
+                    form.setValue(item.Keyword, 'N')
             )
-        }
-        return false
-    })
+        } else {
+            form.setValue(riderFieldName, 'N')
 
-    const [checked, setChecked] = useState<boolean>(isCheckInitialEnabled)
-
-    const handleCheckboxChange = () => {
-        if (checked) {
+            // reset the selected rider fields
             const values = form.getValues()
             fields.map((item) =>
                 form.resetField(item.Keyword as keyof typeof values)
             )
         }
-        setChecked(!checked)
     }
 
     return (
@@ -114,13 +113,13 @@ const InputFieldsSection = ({
                         <Checkbox
                             color="secondary"
                             id={`riders-${riderData.ProductName.replace(/\s+/g, '')}`}
-                            checked={checked}
-                            onChange={() => {
-                                handleCheckboxChange()
+                            checked={form.watch(riderFieldName) === 'Y'}
+                            onChange={(e, val) => {
+                                handleCheckboxChange(val)
                             }}
                         />
                     }
-                    checked={checked}
+                    checked={form.watch(riderFieldName) === 'Y'}
                     sx={{
                         '& .MuiButtonBase-root': {
                             color: 'common.white',
@@ -144,7 +143,7 @@ const InputFieldsSection = ({
                     </Typography>
                 )}
             </label>
-            {checked && RenderInputs({ fields })}
+            {form.watch(riderFieldName) === 'Y' && RenderInputs({ fields })}
         </>
     )
 }

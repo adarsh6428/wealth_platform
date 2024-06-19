@@ -35,152 +35,172 @@ export const TopFeatures = ({
 
     return (
         <Stack gap={2}>
-            <Box>
-                <Stack
-                    className="collapsible-feature-title"
-                    onClick={() => handleMenuToggle('Top Features')}
-                >
-                    <Typography variant="h6" className="plan-desc-title">
-                        Top Features
-                    </Typography>
-                    <IconButton
-                        sx={{
-                            p: 0,
-                            transform: `rotate(${openMenu === 'Top Features' ? '0' : '180deg'})`,
-                            transition: '0.3s',
-                        }}
+            {(topFeaturesList?.length ?? 0) > 0 && (
+                <Box>
+                    <Stack
+                        className="collapsible-feature-title"
+                        onClick={() => handleMenuToggle('Top Features')}
                     >
-                        <ExpandLess />
-                    </IconButton>
-                </Stack>
-
-                <Collapse in={openMenu === 'Top Features'}>
-                    <Stack mt={2} gap={2.5}>
-                        {topFeaturesList?.map((topfeat) => (
-                            <Stack
-                                className="plan-details"
-                                key={topfeat.FeaturesName}
-                            >
-                                <IconButton className="list-check-item">
-                                    <Check />
-                                </IconButton>
-                                <Box flex="1">
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-subtitle"
-                                    >
-                                        {topfeat.FeaturesName}
-                                    </Typography>
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-description"
-                                    >
-                                        {topfeat.Description}
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                        ))}
+                        <Typography variant="h6" className="plan-desc-title">
+                            Top Features
+                        </Typography>
+                        <IconButton
+                            sx={{
+                                p: 0,
+                                transform: `rotate(${openMenu === 'Top Features' ? '0' : '180deg'})`,
+                                transition: '0.3s',
+                            }}
+                        >
+                            <ExpandLess />
+                        </IconButton>
                     </Stack>
-                </Collapse>
-            </Box>
-            <Divider />
-            <Box>
-                <Stack
-                    className="collapsible-feature-title"
-                    onClick={() => handleMenuToggle('Additional Features')}
-                >
-                    <Typography variant="h6" className="plan-desc-title">
-                        Additional Features
-                    </Typography>
-                    <IconButton
-                        sx={{
-                            p: 0,
-                            transform: `rotate(${openMenu === 'Additional Features' ? '0' : '180deg'})`,
-                            transition: '0.3s',
-                        }}
-                    >
-                        <ExpandLess />
-                    </IconButton>
-                </Stack>
 
-                <Collapse in={openMenu === 'Additional Features'}>
-                    <Stack mt={2} gap={2.5}>
-                        {additionalFeaturesList?.map((addFeat) => (
-                            <Stack
-                                className="plan-details"
-                                key={addFeat.FeaturesName}
+                    <Collapse in={openMenu === 'Top Features'}>
+                        <Stack mt={2} gap={2.5}>
+                            {topFeaturesList?.map((topfeat) => (
+                                <Stack
+                                    className="plan-details"
+                                    key={topfeat.FeaturesName}
+                                >
+                                    <IconButton className="list-check-item">
+                                        <Check />
+                                    </IconButton>
+                                    <Box flex="1">
+                                        <Typography
+                                            variant="body1"
+                                            className="product-feature-subtitle"
+                                        >
+                                            {topfeat.FeaturesName}
+                                        </Typography>
+                                        <Typography
+                                            variant="body1"
+                                            className="product-feature-description"
+                                        >
+                                            {topfeat.Description}
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            ))}
+                        </Stack>
+                    </Collapse>
+                </Box>
+            )}
+            {(additionalFeaturesList?.length ?? 0) > 0 && (
+                <>
+                    <Divider />
+                    <Box>
+                        <Stack
+                            className="collapsible-feature-title"
+                            onClick={() =>
+                                handleMenuToggle('Additional Features')
+                            }
+                        >
+                            <Typography
+                                variant="h6"
+                                className="plan-desc-title"
                             >
-                                <IconButton className="list-check-item">
-                                    <Check />
-                                </IconButton>
-                                <Box flex="1">
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-subtitle"
-                                    >
-                                        {addFeat?.FeaturesName}
-                                    </Typography>
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-description"
-                                    >
-                                        {addFeat?.Description}
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                        ))}
-                    </Stack>
-                </Collapse>
-            </Box>
-            <Divider />
-            <Box>
-                <Stack
-                    className="collapsible-feature-title"
-                    onClick={() => handleMenuToggle('Value Added Services')}
-                >
-                    <Typography variant="h6" className="plan-desc-title">
-                        Value Added Services
-                    </Typography>
-                    <IconButton
-                        sx={{
-                            p: 0,
-                            transform: `rotate(${openMenu === 'Value Added Services' ? '0' : '180deg'})`,
-                            transition: '0.3s',
-                        }}
-                    >
-                        <ExpandLess />
-                    </IconButton>
-                </Stack>
+                                Additional Features
+                            </Typography>
+                            <IconButton
+                                sx={{
+                                    p: 0,
+                                    transform: `rotate(${openMenu === 'Additional Features' ? '0' : '180deg'})`,
+                                    transition: '0.3s',
+                                }}
+                            >
+                                <ExpandLess />
+                            </IconButton>
+                        </Stack>
 
-                <Collapse in={openMenu === 'Value Added Services'}>
-                    <Stack mt={2} gap={2.5}>
-                        {valueAddedFeaturesList?.map((valueFeat) => (
-                            <Stack
-                                className="plan-details"
-                                key={valueFeat.FeaturesName}
-                            >
-                                <IconButton className="list-check-item">
-                                    <Check />
-                                </IconButton>
-                                <Box flex="1">
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-subtitle"
+                        <Collapse in={openMenu === 'Additional Features'}>
+                            <Stack mt={2} gap={2.5}>
+                                {additionalFeaturesList?.map((addFeat) => (
+                                    <Stack
+                                        className="plan-details"
+                                        key={addFeat.FeaturesName}
                                     >
-                                        {valueFeat.FeaturesName}
-                                    </Typography>
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-description"
-                                    >
-                                        {valueFeat.Description}
-                                    </Typography>
-                                </Box>
+                                        <IconButton className="list-check-item">
+                                            <Check />
+                                        </IconButton>
+                                        <Box flex="1">
+                                            <Typography
+                                                variant="body1"
+                                                className="product-feature-subtitle"
+                                            >
+                                                {addFeat?.FeaturesName}
+                                            </Typography>
+                                            <Typography
+                                                variant="body1"
+                                                className="product-feature-description"
+                                            >
+                                                {addFeat?.Description}
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                ))}
                             </Stack>
-                        ))}
-                    </Stack>
-                </Collapse>
-            </Box>
+                        </Collapse>
+                    </Box>
+                </>
+            )}
+            {(valueAddedFeaturesList?.length ?? 0) > 0 && (
+                <>
+                    <Divider />
+                    <Box>
+                        <Stack
+                            className="collapsible-feature-title"
+                            onClick={() =>
+                                handleMenuToggle('Value Added Services')
+                            }
+                        >
+                            <Typography
+                                variant="h6"
+                                className="plan-desc-title"
+                            >
+                                Value Added Services
+                            </Typography>
+                            <IconButton
+                                sx={{
+                                    p: 0,
+                                    transform: `rotate(${openMenu === 'Value Added Services' ? '0' : '180deg'})`,
+                                    transition: '0.3s',
+                                }}
+                            >
+                                <ExpandLess />
+                            </IconButton>
+                        </Stack>
+
+                        <Collapse in={openMenu === 'Value Added Services'}>
+                            <Stack mt={2} gap={2.5}>
+                                {valueAddedFeaturesList?.map((valueFeat) => (
+                                    <Stack
+                                        className="plan-details"
+                                        key={valueFeat.FeaturesName}
+                                    >
+                                        <IconButton className="list-check-item">
+                                            <Check />
+                                        </IconButton>
+                                        <Box flex="1">
+                                            <Typography
+                                                variant="body1"
+                                                className="product-feature-subtitle"
+                                            >
+                                                {valueFeat.FeaturesName}
+                                            </Typography>
+                                            <Typography
+                                                variant="body1"
+                                                className="product-feature-description"
+                                            >
+                                                {valueFeat.Description}
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                ))}
+                            </Stack>
+                        </Collapse>
+                    </Box>
+                </>
+            )}
         </Stack>
     )
 }

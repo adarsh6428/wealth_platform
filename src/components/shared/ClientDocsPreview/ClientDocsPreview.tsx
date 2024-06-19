@@ -1,4 +1,3 @@
-import { useTheme } from '@emotion/react'
 import {
     AddCircleOutlineOutlined,
     Close,
@@ -19,11 +18,10 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, DropDown, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
-import { IArtifacts, ICustomerAllDetails } from 'src/utilities'
+import { IArtifacts, ICustomerAllDetails, Nullable } from 'src/utilities'
 import { useDocsUpload } from '.'
 import { DocUploadCard, DocumentUploadCard } from '..'
 
@@ -37,6 +35,22 @@ type IClientDocsProps = {
     isEdit?: boolean
     customerId?: string
 }
+
+type IClientAdditionDocsProps = {
+    custDocId: number
+    customerId: string
+    shortname: string
+    docName: string
+    type: string[]
+    label: string
+    isocrchecked: boolean
+    persontype: string | null
+    extension: string | null
+    docpath: string
+    addeddate: string
+    subTypeDisplay: string
+}
+
 export const ClientDocs = ({
     handleDeleteDocs,
     uniqueDocs,
@@ -77,11 +91,19 @@ export const ClientDocs = ({
         })
     }
 
+    const [filtereAddDocs, setFiltereAddDocs] =
+        useState<Nullable<IClientAdditionDocsProps[]>>()
+
+    const handleAdditionalDocs = (doc: IUniqueDocs) => {
+        const filteredDoc = customerData?.docDetails.filter(
+            ({ shortname }) => doc.shortname === shortname
+        )
+        // setFiltereAddDocs(filteredDoc)
+    }
+
     const [isDialogOpen, setIsDialogOpen] = useState(false)
-    const theme = useTheme()
     const { isMobile } = useViewPort()
     const [isDialogVersionOpen, setIsDialogVersionOpen] = useState(false)
-    const navigate = useNavigate()
     return (
         <>
             <Stack>
@@ -122,9 +144,10 @@ export const ClientDocs = ({
                                     >
                                         <IconButton
                                             sx={{ color: 'info.light' }}
-                                            onClick={() =>
+                                            onClick={() => {
                                                 setIsDialogOpen(true)
-                                            }
+                                                handleAdditionalDocs(doc)
+                                            }}
                                         >
                                             <AddCircleOutlineOutlined />
                                         </IconButton>
@@ -261,18 +284,19 @@ export const ClientDocs = ({
                             subtitle: customerData?.customerId,
                         },
                         iconAction: {
-                            primary: () => navigate(-1),
+                            primary: () => setIsDialogOpen(false),
                         },
                     }}
                 />
                 <Container>
                     <Box py={3}>
                         <Typography variant="h4" fontWeight={800}>
-                            Aadhaar Card Versions
+                            {/* Aadhaar Card Versions */}
+                            {filtereAddDocs?.[0]?.subTypeDisplay ?? ''} Versions
                         </Typography>
                     </Box>
 
-                    {uniqueDocs?.map((doc) => (
+                    {filtereAddDocs?.map((doc) => (
                         <Stack direction="column" key={doc.custDocId}>
                             <Card sx={{ p: 2, borderRadius: '8px', my: 1 }}>
                                 <Stack
@@ -296,7 +320,7 @@ export const ClientDocs = ({
                                 <Typography variant="body2">
                                     Fetched on{' '}
                                     {format(
-                                        new Date(doc.addeddate),
+                                        new Date(doc?.addeddate),
                                         'dd/MM/yyyy'
                                     )}
                                 </Typography>

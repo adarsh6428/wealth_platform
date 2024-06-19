@@ -46,6 +46,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 new Date(customerData?.dob)
             )
             customerBIParams = {
+                '@CUSTOMER_ID': customerData.customerId,
                 // LI_SALUTATION: customerData.title,
                 // hardcoded
                 '@NSAP_FLAG': '0',

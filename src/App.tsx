@@ -505,12 +505,12 @@ function App() {
                                                                         <Proposal />
                                                                     }
                                                                 />
-                                                                <Route
+                                                                {/* <Route
                                                                     path="/:customerId/proposal-form/:proposalId/upload-documents"
                                                                     element={
                                                                         <UploadDocumentsPage />
                                                                     }
-                                                                />
+                                                                /> */}
                                                             </Route>
                                                         </Route>
                                                     </Route>

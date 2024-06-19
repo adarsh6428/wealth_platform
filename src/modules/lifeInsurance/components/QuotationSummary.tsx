@@ -151,9 +151,14 @@ export const QuotationSummary = () => {
                                     Total Premium
                                 </Typography>
                                 <Typography variant="overline" lineHeight={1.5}>
-                                    {formatCurrency(totalPremium, {
-                                        notation: 'compact',
-                                    })}
+                                    {formatCurrency(
+                                        totalPremium,
+                                        {
+                                            notation: 'compact',
+                                            currency: 'INR',
+                                        },
+                                        'IN'
+                                    )}
                                     / M
                                 </Typography>
                             </Stack>
@@ -165,9 +170,14 @@ export const QuotationSummary = () => {
                                     Total Benefits{' '}
                                 </Typography>
                                 <Typography variant="overline" lineHeight={1.5}>
-                                    {formatCurrency(totalSumAssured, {
-                                        notation: 'compact',
-                                    })}
+                                    {formatCurrency(
+                                        totalSumAssured,
+                                        {
+                                            currency: 'INR',
+                                            notation: 'compact',
+                                        },
+                                        'IN'
+                                    )}
                                     / M
                                 </Typography>
                             </Stack>
@@ -209,9 +219,14 @@ const PlanDetail = ({
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h6">{name}</Typography>
                     <Typography variant="overline" lineHeight={1.5}>
-                        {formatCurrency(modalPremium, {
-                            notation: 'compact',
-                        })}
+                        {formatCurrency(
+                            modalPremium,
+                            {
+                                notation: 'compact',
+                                currency: 'INR',
+                            },
+                            'IN'
+                        )}
                         /M
                     </Typography>
                 </Stack>
@@ -252,9 +267,14 @@ const PlanDetail = ({
                             Benefits
                         </Typography>
                         <Typography variant="body2">
-                            {formatCurrency(sumAssured, {
-                                notation: 'compact',
-                            })}
+                            {formatCurrency(
+                                sumAssured,
+                                {
+                                    notation: 'compact',
+                                    currency: 'INR',
+                                },
+                                'IN'
+                            )}
                         </Typography>
                     </Grid>
                 </Grid>

@@ -6,11 +6,13 @@ export const DrawInput = ({
     label,
     options,
     fieldName,
+    required,
 }: {
     type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'YesNo'
     label: string
     options?: LabelWithValue<string>[]
     fieldName: string
+    required?: boolean
 }) => (
     <>
         {type === 'Dropdown' && (
@@ -64,6 +66,7 @@ export const DrawInput = ({
             <RadioButtons
                 name={fieldName}
                 label={label}
+                // required={required}
                 variant="dark"
                 options={[
                     {

@@ -61,6 +61,7 @@ const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => (
                             value: option.ValueField,
                         })
                     )}
+                    required
                     fieldName={field.Keyword}
                 />
             )
@@ -93,6 +94,7 @@ const InputFieldsSection = ({
                 (item) =>
                     getControlType(item) === 'YesNo' &&
                     form.setValue(item.Keyword, 'N')
+                // form.setValue(item.Keyword, item.DefaultValue)
             )
         } else {
             form.setValue(riderFieldName, 'N')
@@ -134,7 +136,7 @@ const InputFieldsSection = ({
             <label
                 htmlFor={`riders-${riderData.ProductName.replace(/\s+/g, '')}`}
             >
-                <Typography variant="body2" fontWeight={700}>
+                <Typography variant="body1" fontWeight={700}>
                     {riderData.ProductName}
                 </Typography>
                 {riderDescription.length > 0 && (

@@ -16,15 +16,19 @@ import {
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { SetStateAction, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { ButtonContainer, PhoneInput, TextInput } from '..'
+import { useCustomerContext } from 'src/providers'
+import { ButtonContainer, Header, PhoneInput, TextInput } from '..'
 
 export const EditPhoneNo = ({
     isEditPhoneDialogOpen,
     setIsEditPhoneDialogOpen,
+    contactDetails,
 }: {
     isEditPhoneDialogOpen: boolean
     setIsEditPhoneDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    contactDetails: string
 }) => {
     const { isMobile } = useViewPort()
     const methods = useForm()
@@ -34,9 +38,9 @@ export const EditPhoneNo = ({
     const onFormSubmit = () => {
         // console.log('Form Data:', data)
     }
-
+    const navigate = useNavigate()
     const theme = useTheme()
-
+    const { customerData } = useCustomerContext()
     return (
         <Dialog
             open={isEditPhoneDialogOpen}
@@ -50,30 +54,28 @@ export const EditPhoneNo = ({
                 },
             }}
         >
-            <DialogTitle>
-                <Stack
-                    flexDirection="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    gap={2}
-                >
-                    <Typography variant="h5">Change Phone Number</Typography>
-                    <IconButton
-                        onClick={() => {
-                            setIsEditPhoneDialogOpen(false)
-                        }}
-                    >
-                        <Close />
-                    </IconButton>
-                </Stack>
-            </DialogTitle>
+            <Header
+                options={{
+                    text: {
+                        title: 'Change Phone Number',
+                        subtitle: customerData?.fullName ?? '',
+                    },
+                    // icon: {
+                    //     secondary: <MoreVert />,
+                    // },
+                    iconAction: {
+                        primary: () => setIsEditPhoneDialogOpen(false),
+                    },
+                }}
+            />
+
             <EditPhoneNoStyles>
                 <Container>
                     <Box py={3}>
                         <Typography variant="body1" color="common.lightgrey">
-                            Permanent Address
+                            Current Phone Number
                         </Typography>
-                        <Typography variant="h6">+91 92484 92591</Typography>
+                        <Typography variant="h6">{contactDetails}</Typography>
                     </Box>
                     <Divider />
                     <FormProvider {...methods}>
@@ -185,9 +187,11 @@ export const EditPhoneNo = ({
 export const EditEmailId = ({
     isEditEmailDialogOpen,
     setIsEditEmailDialogOpen,
+    contactDetails,
 }: {
     isEditEmailDialogOpen: boolean
     setIsEditEmailDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    contactDetails: string
 }) => {
     const { isMobile } = useViewPort()
     const methods = useForm()
@@ -201,6 +205,8 @@ export const EditEmailId = ({
         // console.log('Form Data:', data)
     }
     const theme = useTheme()
+    const navigate = useNavigate()
+    const { customerData } = useCustomerContext()
     return (
         <>
             <Dialog
@@ -215,32 +221,27 @@ export const EditEmailId = ({
                     },
                 }}
             >
-                <DialogTitle>
-                    <Stack
-                        flexDirection="row"
-                        alignItems="center"
-                        justifyContent="space-between"
-                        gap={2}
-                    >
-                        <Typography variant="h5">
-                            Change Email Address
-                        </Typography>
-                        <IconButton
-                            onClick={() => {
-                                setIsEditEmailDialogOpen(false)
-                            }}
-                        >
-                            <Close />
-                        </IconButton>
-                    </Stack>
-                </DialogTitle>
+                <Header
+                    options={{
+                        text: {
+                            title: 'Change Email Address',
+                            subtitle: customerData?.fullName ?? '',
+                        },
+                        // icon: {
+                        //     secondary: <MoreVert />,
+                        // },
+                        iconAction: {
+                            primary: () => setIsEditEmailDialogOpen(false),
+                        },
+                    }}
+                />
 
                 <Container>
                     <Box py={3}>
                         <Typography variant="body1" color="common.lightgrey">
                             Current Email Address
                         </Typography>
-                        <Typography variant="h6">+91 92484 92591</Typography>
+                        <Typography variant="h6">{contactDetails}</Typography>
                     </Box>
                     <Divider />
                     <FormProvider {...methods}>
@@ -363,15 +364,6 @@ export const EditSuccess = ({
     setIsEditSuccessDialogOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
     const { isMobile } = useViewPort()
-    const methods = useForm()
-    const [otp, setOtp] = useState('')
-    const [timeRemaining, setTimeRemaining] = useState(0)
-    const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
-
-    const onFormSubmit = () => {
-        // console.log('Form Data:', data)
-    }
-
     return (
         <Dialog
             open={isEditSuccessDialogOpen}

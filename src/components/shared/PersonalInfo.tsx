@@ -234,8 +234,29 @@ export const PersonalInfo = ({
     }
     const [isEditPhoneDialogOpen, setIsEditPhoneDialogOpen] = useState(false)
     const [isEditEmailDialogOpen, setIsEditEmailDialogOpen] = useState(false)
-
     const theme = useTheme()
+
+    const emailAndMobile: { label: string; value: string | undefined }[] = []
+    const otherFields: { label: string; value: string | undefined }[] = []
+
+    personalInfo.forEach((item) => {
+        if (item.label === 'Email' || item.label === 'Mobile') {
+            emailAndMobile.push(item)
+        } else {
+            otherFields.push(item)
+        }
+    })
+
+    const [contactDetails, setContactDetails] = useState('')
+    const handleContactDetails = (label: string, value: string | undefined) => {
+        if (label === 'Email') {
+            setIsEditEmailDialogOpen(true)
+        }
+        if (label === 'Mobile') {
+            setIsEditPhoneDialogOpen(true)
+        }
+        setContactDetails(value ?? '')
+    }
 
     return (
         <Container sx={{ px: 0 }}>
@@ -276,70 +297,67 @@ export const PersonalInfo = ({
                         </Button>
                     ) : null}
                 </Stack>
-                {personalInfo.map(({ label, value }) => (
-                    <Stack direction="column" gap={0.8} key={value}>
-                        <Typography variant="body1" color="common.lightgrey">
-                            {label}
-                        </Typography>
-                        <Typography variant="h6">{value}</Typography>
-                    </Stack>
-                ))}
+
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Basic Details
+                </Typography>
+
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
+                    {otherFields?.map(({ label, value }) => (
+                        <Stack direction="column" gap={0.8} key={value}>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                {label}
+                            </Typography>
+                            <Typography variant="h6">{value}</Typography>
+                        </Stack>
+                    ))}
+                </Card>
 
                 <Typography mt={2} variant="h4" fontWeight={800}>
                     Contact Details
                 </Typography>
-                <Card sx={{ p: 2, borderRadius: '18px' }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Box>
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
-                            >
-                                Permanent Address
-                            </Typography>
-                            <Typography variant="h6">
-                                +91 92484 92591
-                            </Typography>
-                        </Box>
-                        <IconButton
-                            onClick={() => setIsEditPhoneDialogOpen(true)}
-                        >
-                            <BorderColorOutlined
-                                sx={{ color: theme.palette.info.light }}
-                            />
-                        </IconButton>
-                    </Stack>
 
-                    <Stack
-                        flexDirection="row"
-                        justifyContent="space-between"
-                        mt={1}
-                    >
-                        <Box>
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
+                    <Stack spacing={1}>
+                        {emailAndMobile?.map(({ label, value }) => (
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="space-between"
+                                key={label}
                             >
-                                Email
-                            </Typography>
-                            <Typography variant="h6">
-                                rohansharma@gmail.com
-                            </Typography>
-                        </Box>
-                        <IconButton
-                            onClick={() => setIsEditEmailDialogOpen(true)}
-                        >
-                            <BorderColorOutlined
-                                sx={{ color: theme.palette.info.light }}
-                            />
-                        </IconButton>
+                                <Box>
+                                    <Typography
+                                        variant="body1"
+                                        color="common.lightgrey"
+                                    >
+                                        {label}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {value}
+                                    </Typography>
+                                </Box>
+                                <IconButton
+                                    onClick={() =>
+                                        handleContactDetails(label, value)
+                                    }
+                                >
+                                    <BorderColorOutlined
+                                        sx={{ color: theme.palette.info.light }}
+                                    />
+                                </IconButton>
+                            </Stack>
+                        ))}
                     </Stack>
                 </Card>
 
                 <Typography mt={2} variant="h4" fontWeight={800}>
                     Addresses
                 </Typography>
-                <Card sx={{ p: 2 }}>
+
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack gap={2}>
                         <Typography variant="h5">Permanent Address</Typography>
                         {addressList('Permanent').map(({ label, value }) => (
@@ -357,7 +375,7 @@ export const PersonalInfo = ({
                         ))}
                     </Stack>
                 </Card>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack gap={2}>
                         <Typography variant="h5">
                             Communication Address
@@ -387,7 +405,7 @@ export const PersonalInfo = ({
                 <Typography mt={2} variant="h4" fontWeight={800}>
                     Document Related Info
                 </Typography>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack gap={2}>
                         {docInfo.map(({ label, value }) => (
                             <Stack direction="column" gap={0.8} key={value}>
@@ -527,10 +545,12 @@ export const PersonalInfo = ({
             <EditPhoneNo
                 isEditPhoneDialogOpen={isEditPhoneDialogOpen}
                 setIsEditPhoneDialogOpen={setIsEditPhoneDialogOpen}
+                contactDetails={contactDetails}
             />
             <EditEmailId
                 isEditEmailDialogOpen={isEditEmailDialogOpen}
                 setIsEditEmailDialogOpen={setIsEditEmailDialogOpen}
+                contactDetails={contactDetails}
             />
         </Container>
     )

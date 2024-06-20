@@ -30,7 +30,6 @@ const RadioOptionLabel = ({
             yearly
         </Typography>
         {discount ? (
-            // TODO: Confirm the discount is correct
             <Typography variant="body2" sx={{ fontSize: '11px' }}>
                 {`₹${parseInt(discount, 10).toLocaleString('en-IN')} OFF`}
             </Typography>

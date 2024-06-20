@@ -28,46 +28,58 @@ const getControlType = (field: IRiderInputs) => {
     return controlType
 }
 
-const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => (
-    // const sortedFieldsData = fields.sort((a, b) => a.Sequence - b.Sequence)
+const RenderInputs = ({
+    fields,
+    riderFieldName,
+}: {
+    fields: IRiderInputs[]
+    riderFieldName: string
+}) => {
+    const form = useFormContext()
 
-    <Stack gap={1}>
-        {fields.map((field) => {
-            // get the unique data of ValueField
-            const options = field.KeywordValues?.reduce(
-                (uniqueObjects, currentObject) => {
-                    const isDuplicate = uniqueObjects.some(
-                        (obj) => obj.ValueField === currentObject.ValueField
-                    )
-                    if (!isDuplicate) {
-                        uniqueObjects.push(currentObject)
-                    }
-                    return uniqueObjects
-                },
-                [] as IRiderInputsValue[]
-            )
+    return (
+        // const sortedFieldsData = fields.sort((a, b) => a.Sequence - b.Sequence)
 
-            return (
-                <DrawInput
-                    key={field.Keyword}
-                    type={getControlType(field)}
-                    label={field.FieldCaption}
-                    options={options?.map(
-                        (option: {
-                            TextField: string
-                            ValueField: string
-                        }) => ({
-                            label: option.TextField,
-                            value: option.ValueField,
-                        })
-                    )}
-                    required
-                    fieldName={field.Keyword}
-                />
-            )
-        })}
-    </Stack>
-)
+        <Stack gap={1}>
+            {fields.map((field) => {
+                // get the unique data of ValueField
+                const options = field.KeywordValues?.reduce(
+                    (uniqueObjects, currentObject) => {
+                        const isDuplicate = uniqueObjects.some(
+                            (obj) => obj.ValueField === currentObject.ValueField
+                        )
+                        if (!isDuplicate) {
+                            uniqueObjects.push(currentObject)
+                        }
+                        return uniqueObjects
+                    },
+                    [] as IRiderInputsValue[]
+                )
+                // console.log(form.watch(riderFieldName) === 'Y')
+                // console.log(form.watch())
+
+                return (
+                    <DrawInput
+                        key={field.Keyword}
+                        type={getControlType(field)}
+                        label={field.FieldCaption}
+                        options={options?.map(
+                            (option: {
+                                TextField: string
+                                ValueField: string
+                            }) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            })
+                        )}
+                        required={form.watch(riderFieldName) === 'Y'}
+                        fieldName={field.Keyword}
+                    />
+                )
+            })}
+        </Stack>
+    )
+}
 
 const InputFieldsSection = ({
     riderData,
@@ -89,13 +101,12 @@ const InputFieldsSection = ({
             form.setValue(riderFieldName, 'Y')
 
             // set the radiobuttons as false on inital rider select
-            // TODO: What about the default values on other fields
-            fields.map(
-                (item) =>
-                    getControlType(item) === 'YesNo' &&
-                    form.setValue(item.Keyword, 'N')
-                // form.setValue(item.Keyword, item.DefaultValue)
-            )
+            // fields.map(
+            //     (item) =>
+            //         getControlType(item) === 'YesNo' &&
+            //         form.setValue(item.Keyword, 'N')
+            //     // form.setValue(item.Keyword, item.DefaultValue)
+            // )
         } else {
             form.setValue(riderFieldName, 'N')
 
@@ -145,7 +156,8 @@ const InputFieldsSection = ({
                     </Typography>
                 )}
             </label>
-            {form.watch(riderFieldName) === 'Y' && RenderInputs({ fields })}
+            {form.watch(riderFieldName) === 'Y' &&
+                RenderInputs({ fields, riderFieldName })}
         </>
     )
 }

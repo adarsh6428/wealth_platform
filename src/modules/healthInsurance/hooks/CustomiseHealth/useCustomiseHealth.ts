@@ -329,7 +329,11 @@ export const useCustomiseHealth = () => {
         return apiObj
     }
 
-    const handleCustomiseSubmit = () => {
+    const handleCustomiseSubmit = async () => {
+        const isValid = await customInputsForm.trigger()
+        if (!isValid) {
+            return false
+        }
         setShowPremiumBreakup(true)
     }
 

@@ -533,11 +533,14 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     json = json.filter((el) => Number(el[0]) <= Number(maxPPT))
                 }
             }
-            if (json[0][1]) {
+            if (json.length === 1 && json[0][1]) {
                 form.setValue('@PR_PPT', json[0][1])
             }
             setPremiumPaymentTermOptions(
-                json.map(([label, value]) => ({ label, value }))
+                json.map(([value, label]) => ({
+                    label,
+                    value,
+                }))
             )
         },
         [

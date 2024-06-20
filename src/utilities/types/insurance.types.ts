@@ -349,9 +349,15 @@ export interface IOptions {
         method?: 'card' | 'netbanking' | 'wallet' | 'emi' | 'upi'
     }
     notes?: { address?: string }
+    timeout?: number
     theme?: {
         hide_topbar?: boolean
         color?: string
         backdrop_color?: string
+    }
+    redirect?: boolean
+    retry?: {
+        enabled?: boolean
+        max_count?: boolean
     }
 }

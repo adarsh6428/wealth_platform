@@ -2,13 +2,22 @@ import { Cancel } from '@mui/icons-material'
 import { Box, Button, Container, Typography } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import {
+    useCustomerContext,
+    useLifeInsuranceQuotationContext,
+} from 'src/providers'
 
 export function PaymentFailed() {
     const navigate = useNavigate()
     const { customerId, policyId, quotationId } = useParams()
+    const { productMaster } = useLifeInsuranceQuotationContext()
+    const { customerData, userAge } = useCustomerContext()
+    const smokingStatus = customerData?.smokingStatus
+        ? 'Smoking'
+        : 'Non Smoking'
     return (
         <Container sx={{ height: '100%', padding: 0, margin: 0 }}>
-            <Header
+            {/* <Header
                 options={{
                     text: {
                         title: 'Proposal Form',
@@ -17,6 +26,16 @@ export function PaymentFailed() {
                 }}
                 disableBack
                 centerAligned
+            /> */}
+            <Header
+                options={{
+                    text: {
+                        title:
+                            productMaster?.ProductName ?? 'Life insurance Plan',
+                        subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
+                    },
+                }}
+                disableBack
             />
             <Box sx={{ padding: 2 }}>
                 <Box
@@ -53,11 +72,11 @@ export function PaymentFailed() {
                             width: '100%',
                         }}
                         variant="contained"
-                        onClick={() =>
+                        onClick={() => {
                             navigate(
                                 `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
                             )
-                        }
+                        }}
                     >
                         RETRY
                     </Button>

@@ -1,7 +1,7 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import {
     useCustomerContext,
@@ -12,7 +12,6 @@ import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
 
 export const PoliciesPayment = () => {
     const navigate = useNavigate()
-    const { customerId } = useParams()
     const { customerData, userAge } = useCustomerContext()
     // const { quotationId } = useCustomerStore()
     const { productMaster } = useLifeInsuranceQuotationContext()
@@ -79,7 +78,6 @@ export const PoliciesPayment = () => {
                 openDialog={openPaymentDialog}
                 onClose={() => {
                     setOpenPaymentDialog(false)
-                    // navigate(`/${customerId}/proposal-form/${proposalId}`)
                 }}
             />
         </Container>

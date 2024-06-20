@@ -40,15 +40,24 @@ export const GenericPlanFields = ({
                 <DateInput
                     disabled={disabled}
                     label={label}
-                    name={name}
+                    name={name.replace('@', '@DISPLAY_')}
                     disableFuture
                     format="dd MMM yyyy"
-                    onChange={(date) =>
+                    onChange={(date) => {
+                        if (!date) return
+                        const yearFieldName = name.replace('@', '@DISPLAY_')
                         setValue(
-                            name,
+                            yearFieldName,
                             format(date ?? new Date(), 'dd MMM yyyy')
                         )
-                    }
+                        setValue(
+                            name,
+                            differenceInYears(
+                                new Date(),
+                                new Date(date)
+                            ).toString()
+                        )
+                    }}
                     slotProps={{
                         textField: {
                             InputProps: {
@@ -57,7 +66,11 @@ export const GenericPlanFields = ({
                                         <Typography fontWeight={600}>
                                             {differenceInYears(
                                                 new Date(),
-                                                new Date(watch(`${name}`))
+                                                new Date(
+                                                    watch(
+                                                        `${name.replace('@', '@DISPLAY_')}`
+                                                    )
+                                                )
                                             ).toString()}
                                         </Typography>
                                     </Stack>

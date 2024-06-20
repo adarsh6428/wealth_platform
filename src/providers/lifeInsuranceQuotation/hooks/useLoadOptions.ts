@@ -401,6 +401,7 @@ export const useLoadOptions = ({
     // Bind Product Option
     const LoadOptionMaster = useCallback(() => {
         const maxLevel = masters[0].OptionLevel?.length ?? 0
+        console.log('OptionMaster', masters[0].OptionMaster)
         function OptionSelectChange(id: { id: string; value: string }) {
             if (id.value === undefined) return
             const OptionId = id.value
@@ -416,21 +417,43 @@ export const useLoadOptions = ({
 
             if (!(opList == null || opList.InputFieldType == null)) {
                 const createInputField = (lvl: number, fieldType: string) => {
-                    setDynamicDropdowns((prev) =>
-                        prev?.map((dropdown) => {
-                            if (
-                                dropdown.id === `@PR_OPTION_${lvl.toString()}`
-                            ) {
-                                const { onChange, options, ...rest } = dropdown
-                                return {
-                                    ...rest,
-                                    id: `@OPTION_VALUE_${lvl.toString()}`,
-                                    fieldType,
+                    setDynamicDropdowns((prev) => {
+                        const index = prev?.findIndex(
+                            (dropdown) => dropdown.id === id.id
+                        )
+                        if (opList.OptionName === '') {
+                            return prev?.map((dropdown) => {
+                                if (
+                                    dropdown.id ===
+                                    `@PR_OPTION_${lvl.toString()}`
+                                ) {
+                                    const { onChange, options, ...rest } =
+                                        dropdown
+                                    return {
+                                        ...rest,
+                                        id: `@OPTION_VALUE_${lvl.toString()}`,
+                                        label: opList.InputFieldName,
+                                        fieldType,
+                                    }
                                 }
-                            }
-                            return dropdown
-                        })
-                    )
+                                return dropdown
+                            })
+                        }
+                        if (!prev || !index || index === -1) return prev
+                        const newField = {
+                            ...prev?.[index],
+                            label: opList.InputFieldName,
+                            fieldType,
+                        }
+                        if (!prev) return prev
+                        const returnValue = [
+                            ...prev.slice(0, index),
+                            newField,
+                            ...prev.slice(index + 1),
+                        ]
+                        console.log({ returnValue })
+                        return returnValue
+                    })
                 }
 
                 switch (opList.InputFieldType.toUpperCase()) {

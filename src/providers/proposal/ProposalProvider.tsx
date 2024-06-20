@@ -2,7 +2,12 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+    Outlet,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
@@ -489,7 +494,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             {/* <Button onClick={onPartialSaveForm}>save</Button> */}
             {(getProposalFormData?.isLoading ||
                 getAllPFProposalFormData?.isLoading) && <LoadingAnimation />}
-            <FormProvider {...form}>{children}</FormProvider>
+            <FormProvider {...form}>
+                <Outlet />
+            </FormProvider>
         </ProposalContext.Provider>
     )
 }

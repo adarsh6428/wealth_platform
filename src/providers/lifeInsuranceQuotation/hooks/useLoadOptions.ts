@@ -64,10 +64,12 @@ export const useLoadOptions = ({
 
             const record = masters[0]
             const { OptionMaster, PtPptMaster } = record
+
             const opList = OptionMaster.filter(
                 (n) => n.OptionLevelId === lvl
             ).map((p) => p.OptionId)
             const FieldsSequence = mainProduct?.Value.FieldsSequence ?? []
+
             if (Sender.toLowerCase() === 'default') {
                 if (FieldsSequence?.length > 0) {
                     const lvlSeq =
@@ -116,19 +118,11 @@ export const useLoadOptions = ({
                             ).length > 0
                     )
 
-                    const result = v.map((a) => [
-                        a.OptionId,
-                        a.OptionName,
-                        a?.InputFieldType ?? '',
-                    ])
+                    const result = v.map((a) => [a.OptionId, a.OptionName])
                 } else {
                     const v = filt.filter((n, i) => n.OptionParent === null)
 
-                    const result = v.map((a) => [
-                        a.OptionId,
-                        a.OptionName,
-                        a?.InputFieldType ?? '',
-                    ])
+                    const result = v.map((a) => [a.OptionId, a.OptionName])
                     return result
                 }
             } else if (Sender.toLowerCase() === 'option') {
@@ -193,11 +187,7 @@ export const useLoadOptions = ({
                             ).length > 0
                     )
 
-                    const result = v.map((a) => [
-                        a.OptionId,
-                        a.OptionName,
-                        a?.InputFieldType ?? '',
-                    ])
+                    const result = v.map((a) => [a.OptionId, a.OptionName])
                     return result
                     // returns from function so no need of 'else' after this 'if'
                 }
@@ -237,11 +227,7 @@ export const useLoadOptions = ({
                                 ).length > 0
                         )
 
-                        const result = v.map((a) => [
-                            a.OptionId,
-                            a.OptionName,
-                            a?.InputFieldType ?? '',
-                        ])
+                        const result = v.map((a) => [a.OptionId, a.OptionName])
                         return result
                         // returns from function so no need of 'else' after this 'if'
                     }
@@ -258,11 +244,7 @@ export const useLoadOptions = ({
                             ).length > 0
                     )
 
-                    const result = v.map((a) => [
-                        a.OptionId,
-                        a.OptionName,
-                        a?.InputFieldType ?? '',
-                    ])
+                    const result = v.map((a) => [a.OptionId, a.OptionName])
                     return result
                     // no need of 'else' after this 'if'
                 }
@@ -274,11 +256,7 @@ export const useLoadOptions = ({
                             n.OptionParent?.split(',').includes(element)
                         ).length > 0
                 )
-                const result = v.map((a) => [
-                    a.OptionId,
-                    a.OptionName,
-                    a?.InputFieldType ?? '',
-                ])
+                const result = v.map((a) => [a.OptionId, a.OptionName])
                 return result
             } else if (Sender.toLowerCase() === 'pt') {
                 if (
@@ -317,11 +295,7 @@ export const useLoadOptions = ({
                                 n.OptionParent?.split(',').includes(element)
                             )
                     )
-                    const result = v.map((a) => [
-                        a.OptionId,
-                        a.OptionName,
-                        a?.InputFieldType ?? '',
-                    ])
+                    const result = v.map((a) => [a.OptionId, a.OptionName])
                     return result
                     // no need of 'else' after  return
                 }
@@ -338,11 +312,7 @@ export const useLoadOptions = ({
                         )
                 )
 
-                const result = v.map((a) => [
-                    a.OptionId,
-                    a.OptionName,
-                    a?.InputFieldType ?? '',
-                ])
+                const result = v.map((a) => [a.OptionId, a.OptionName])
                 return result
             }
             return null
@@ -389,10 +359,9 @@ export const useLoadOptions = ({
                 // disable & hide fields logicnolevels
                 return []
             } else {
-                const options = json.map(([value, label, fieldType]) => ({
+                const options = json.map(([value, label]) => ({
                     value,
-                    label: label?.toString(),
-                    fieldType: fieldType?.toString(),
+                    label: label.toString(),
                 }))
 
                 if (json.length !== 1) {

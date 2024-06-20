@@ -3,7 +3,7 @@ import { Dialog } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCustomerContext } from 'src/providers'
+import { useCountryContext, useCustomerContext } from 'src/providers'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
 import { QuotationSummary } from '..'
 import {
@@ -15,6 +15,7 @@ import {
 export const CustomizePlanDialog = () => {
     const { isMobile } = useViewPort()
     const { showSummary } = useLifeInsuranceQuotationContext()
+    const { formatCurrency } = useCountryContext()
 
     return (
         <Dialog PaperComponent={DarkPaper} open fullScreen={isMobile}>

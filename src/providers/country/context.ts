@@ -9,7 +9,8 @@ export interface ICountryContext {
     symbol: string
     formatCurrency: (
         value: number,
-        options?: Intl.NumberFormatOptions
+        options?: Intl.NumberFormatOptions,
+        country?: 'IN' | 'US'
     ) => string
     dialCode: string
     currency: string

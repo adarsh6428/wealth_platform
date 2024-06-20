@@ -70,7 +70,7 @@ export const ProductInformation = () => {
                     {fundStrategyOptions?.length > 1 && (
                         <DropDown
                             label="Fund Strategy"
-                            name="ddlFundStrategy"
+                            name="@FUNDSTRATEGYID"
                             options={fundStrategyOptions}
                             variant="dark"
 

@@ -9,6 +9,7 @@ export const CustomInputs = ({
     filteredInputFields: IPolicyKeyword[] | undefined
 }) => {
     const fields = filteredInputFields
+    console.log(fields)
 
     return (
         <Card className="customise-plan-card">

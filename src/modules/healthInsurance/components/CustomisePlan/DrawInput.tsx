@@ -15,7 +15,7 @@ export const DrawInput = ({
     fieldName: string
     required?: boolean
 }) => {
-    const { control, register } = useFormContext()
+    const { register } = useFormContext()
     return (
         <>
             {type === 'Dropdown' && (
@@ -30,7 +30,7 @@ export const DrawInput = ({
                             message: `${label} is required`,
                         },
                     })}
-                    name={fieldName}
+                    // name={fieldName}
                     label={label}
                 />
             )}
@@ -43,7 +43,7 @@ export const DrawInput = ({
                             message: `${label} is required`,
                         },
                     })}
-                    name={fieldName}
+                    // name={fieldName}
                     type="number"
                     variant="dark"
                     label={label}
@@ -59,7 +59,7 @@ export const DrawInput = ({
                     //         message: `${label} is required`,
                     //     },
                     // })}
-                    name={fieldName}
+                    // name={fieldName}
                     variant="dark"
                     label={label}
                     placeholder={label}
@@ -74,7 +74,7 @@ export const DrawInput = ({
                             message: `${label} is required`,
                         },
                     })}
-                    name={fieldName}
+                    // name={fieldName}
                     variant="dark"
                     label={label}
                     placeholder={label}
@@ -85,15 +85,14 @@ export const DrawInput = ({
 
             {type === 'YesNo' && (
                 <RadioButtons
-                    {...register(fieldName, {
-                        required: {
-                            value: required ?? false,
-                            message: `${label} is required`,
-                        },
-                    })}
+                    // {...register(fieldName, {
+                    //     required: {
+                    //         value: required ?? false,
+                    //         message: `${label} is required`,
+                    //     },
+                    // })}
                     name={fieldName}
                     label={label}
-                    // required={required}
                     variant="dark"
                     options={[
                         {

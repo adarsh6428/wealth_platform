@@ -61,6 +61,7 @@ const RenderInputs = ({
                 return (
                     <DrawInput
                         key={field.Keyword}
+                        // type="Text"
                         type={getControlType(field)}
                         label={field.FieldCaption}
                         options={options?.map(
@@ -101,12 +102,12 @@ const InputFieldsSection = ({
             form.setValue(riderFieldName, 'Y')
 
             // set the radiobuttons as false on inital rider select
-            // fields.map(
-            //     (item) =>
-            //         getControlType(item) === 'YesNo' &&
-            //         form.setValue(item.Keyword, 'N')
-            //     // form.setValue(item.Keyword, item.DefaultValue)
-            // )
+            fields.map(
+                (item) =>
+                    getControlType(item) === 'YesNo' &&
+                    form.setValue(item.Keyword, 'N')
+                // form.setValue(item.Keyword, item.DefaultValue)
+            )
         } else {
             form.setValue(riderFieldName, 'N')
 

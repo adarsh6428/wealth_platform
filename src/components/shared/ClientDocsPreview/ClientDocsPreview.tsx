@@ -41,7 +41,7 @@ type IClientAdditionDocsProps = {
     customerId: string
     shortname: string
     docName: string
-    type: string[]
+    type: string
     label: string
     isocrchecked: boolean
     persontype: string | null
@@ -74,7 +74,7 @@ export const ClientDocs = ({
         isOpen,
         requireDoc,
     } = useDocsUpload({ customerId, uniqueDocs })
-
+    const [isDialogVersionOpen, setIsDialogVersionOpen] = useState(false)
     const handleOpenPreview = (doc: IUniqueDocs) => {
         const filteredDoc = customerData?.docDetails
             .filter(({ shortname }) => doc.shortname === shortname)
@@ -98,12 +98,11 @@ export const ClientDocs = ({
         const filteredDoc = customerData?.docDetails.filter(
             ({ shortname }) => doc.shortname === shortname
         )
-        // setFiltereAddDocs(filteredDoc)
+        setFiltereAddDocs(filteredDoc)
     }
 
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const { isMobile } = useViewPort()
-    const [isDialogVersionOpen, setIsDialogVersionOpen] = useState(false)
     return (
         <>
             <Stack>
@@ -243,6 +242,7 @@ export const ClientDocs = ({
                     </Card>
                 ) : null}
             </Stack>
+
             <Dialog
                 open={isOpen}
                 fullScreen
@@ -309,7 +309,9 @@ export const ClientDocs = ({
                                     <Stack direction="row" gap={1}>
                                         <IconButton
                                             onClick={() => {
-                                                handleOpenPreview(doc)
+                                                handleOpenPreview(
+                                                    doc as unknown as IUniqueDocs
+                                                )
                                             }}
                                             sx={{ color: 'info.light' }}
                                         >
@@ -369,7 +371,7 @@ export const ClientDocs = ({
                 <Container>
                     <Box py={3}>
                         <Typography variant="h4" fontWeight={800}>
-                            Aadhaar Card Versions
+                            {filtereAddDocs?.[0]?.subTypeDisplay ?? ''} Versions
                         </Typography>
                     </Box>
 
@@ -399,15 +401,8 @@ export const ClientDocs = ({
                     >
                         <Button
                             variant="contained"
-                            // href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
                             fullWidth
-                            // disabled={!vehicleData.make}
-                            // onClick={() => setIsDialogOpen(true)}
-                            disabled={documentOption?.every(
-                                (option: { disabled: boolean }) =>
-                                    option.disabled
-                            )}
-                            onClick={handleUploadDialogOpen}
+                            onClick={() => setIsDialogVersionOpen(false)}
                         >
                             SAVE DOCUMENT
                         </Button>

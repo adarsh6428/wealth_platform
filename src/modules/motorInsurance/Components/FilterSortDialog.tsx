@@ -33,7 +33,6 @@ import {
 } from 'src/utilities/types/motorInsurance.types'
 import { useVehicleFilter } from '../hooks'
 import {
-    filterOpIdv,
     filterOpNCB,
     filterOpTenure,
     filterOpType,
@@ -120,6 +119,7 @@ export const FilterMotorDialog = ({
     handleFilterDialog,
     setFilterCarInsurance,
     setMotorPremiumMasterList,
+    motorPremiumMasterList,
 }: {
     isFilterDialogOpen: boolean
     setIsFilterDialogOpen: React.Dispatch<SetStateAction<boolean>>
@@ -130,6 +130,7 @@ export const FilterMotorDialog = ({
     setMotorPremiumMasterList: React.Dispatch<
         SetStateAction<Nullable<IMotorPremiumMasterList[]>>
     >
+    motorPremiumMasterList: Nullable<IMotorPremiumMasterList[]>
 }) => {
     const { isMobile, isDesktop } = useViewPort()
     const { prevInsureList } = useVehicleFilter()
@@ -138,6 +139,21 @@ export const FilterMotorDialog = ({
         label: company.companyname,
         value: company.companyid,
     }))
+
+    const idvValues = motorPremiumMasterList?.map((offer) =>
+        parseFloat(
+            offer.additionalField.find((field) => field.keyName === 'IDV')
+                ?.keyOutput ?? '0'
+        )
+    )
+
+    const maxIDV = Math.max(...(idvValues ?? []))
+    const minIDV = Math.min(...(idvValues ?? []))
+    const filterOpIdv = [
+        { label: `Lowest (₹${minIDV})`, value: minIDV },
+        { label: `Highest (₹${maxIDV})`, value: maxIDV },
+        { label: 'Choose Yours (Enter Value)', value: 'Choose Yours' },
+    ]
 
     const filterForm = useForm({
         defaultValues: {
@@ -163,7 +179,6 @@ export const FilterMotorDialog = ({
             })
         ),
     })
-
     const handleFilterSubmit = filterForm.handleSubmit((values) =>
         setFilterCarInsurance(values)
     )
@@ -235,8 +250,8 @@ export const FilterMotorDialog = ({
                                     divider
                                     variant="light"
                                     options={filterOpIdv.map((item) => ({
-                                        label: item,
-                                        value: item,
+                                        label: item.label,
+                                        value: item.value,
                                     }))}
                                     className="filter-inputs"
                                 />

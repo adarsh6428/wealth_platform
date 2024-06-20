@@ -145,7 +145,6 @@ export const useVehicle = () => {
         useState<Nullable<IFilterCarInsurance>>(null)
 
     const { addOnsFeature, vehicleData } = useMotorInsuranceContext()
-
     const getProductMaster = useQuery(
         ['getProductMaster', addOnsFeature, filterCarInsurance],
         () =>
@@ -198,7 +197,10 @@ export const useVehicle = () => {
                 registrationDate: '04-06-2024',
                 registrationYear: '2024',
                 rtoCode: vehicleData.rtocode,
-                idvAmount: filterCarInsurance?.idv ?? 'string',
+                idvAmount:
+                    filterCarInsurance?.idv === 'Choose Yours'
+                        ? filterCarInsurance?.customIDV
+                        : filterCarInsurance?.idv,
                 previousPolicyHasExpired: vehicleData.previousPolicyStatus,
                 previousPolicyHasClaimed: vehicleData.claimsInPreviousPolicy,
                 previousPolicyExpireTime: 'string',

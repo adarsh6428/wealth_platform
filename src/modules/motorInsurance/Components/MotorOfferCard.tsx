@@ -9,6 +9,10 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
     const { vehicleData } = useMotorInsuranceContext()
+
+    const addonFields = offer?.additionalField.filter(
+        (field) => field.keyCategory === 'ADDON'
+    )
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>
@@ -28,7 +32,10 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                             IDV
                         </Typography>
                         <Typography variant="body1" fontWeight="700">
-                            ₹{offer?.idvAmout}
+                            ₹
+                            {offer?.additionalField?.find(
+                                (field) => field.keyName === 'IDV'
+                            )?.keyOutput ?? 0}
                         </Typography>
                     </Stack>
                 </Stack>
@@ -42,11 +49,11 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                 >
                     <Typography variant="body2">
                         {
-                            offer?.additionalField?.filter(
+                            addonFields?.filter(
                                 (cost) => cost.isApplicable !== '0'
                             ).length
                         }
-                        {`/${offer?.additionalField.length} Add-ons Added `}
+                        {`/${addonFields.length} Add-ons Added `}
                     </Typography>
                     <ExpandMoreOutlined
                         sx={{
@@ -61,7 +68,7 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
 
             <Collapse in={isMoreAddOnsOpen}>
                 <Stack gap={1}>
-                    {offer?.additionalField?.map((ele, index) => (
+                    {addonFields?.map((ele, index) => (
                         <Stack
                             gap={2}
                             alignItems="center"

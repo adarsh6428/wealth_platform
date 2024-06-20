@@ -34,9 +34,9 @@ export const DocumentCard: FC<IDocumentCardProps> = ({
 
     const { pValueOptionsByControlId } = useProposalContext()
     const proposalForm = useFormContext()
-    console.log({
-        [control.ControlId]: proposalForm.getValues(control.ControlId),
-    })
+    // console.log({
+    //     [control.ControlId]: proposalForm.getValues(control.ControlId),
+    // })
     // const documentForm = useForm<{ document: string }>()
 
     const createOptions = (controlId: string) =>

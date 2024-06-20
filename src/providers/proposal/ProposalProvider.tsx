@@ -393,9 +393,26 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
     const onPartialSaveForm = useCallback(
         ({ activeStepGroup }: { activeStepGroup: number }) => {
-            const values = form.getValues()
+            console.log('activeStepGroup', activeStepGroup)
+            const allValues = form.getValues()
+            const filteredValues = Object.entries(allValues)?.reduce(
+                (acc, [key, val]) => {
+                    if (
+                        allPFControls?.some(
+                            (control) =>
+                                control.ControlId === key &&
+                                control.StepGroupID === activeStepGroup
+                        )
+                    ) {
+                        acc[key] = val
+                    }
+                    return acc
+                },
+                {} as typeof allValues
+            )
+
             const proposaldata = JSON.stringify(
-                Object.entries(values).map(([key, value]) => ({
+                Object.entries(filteredValues).map(([key, value]) => ({
                     ControlId: key,
                     Value: value ?? '',
                 }))
@@ -424,7 +441,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             )
             console.log({ savedData: JSON.parse(proposaldata) })
         },
-        [changeStep, form, loggedInData?.userid, proposalId, saveForm]
+        [
+            allPFControls,
+            changeStep,
+            form,
+            loggedInData?.userid,
+            proposalId,
+            saveForm,
+        ]
     )
 
     const controlsInfoByControlId = useMemo(

@@ -8,6 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import React, { useCallback, useMemo, useState } from 'react'
+import { useFormContext } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -55,7 +56,8 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
     const { proposalId } = useParams()
     console.log('selectedSubTypeDoc', selectedSubTypeDoc)
     const { customerData } = useCustomerContext()
-    const { onPartialSaveForm, activeStepGroup } = useProposalContext()
+    const proposalForm = useFormContext()
+    const { onPartialSaveForm, allPFControls } = useProposalContext()
     const formattedDocId = selectedSubTypeDoc.ControlId.replace('Drd_File_', '')
 
     const [frontDocDetail, setFrontDocDetail] = useState<IDocDetail>({})
@@ -65,14 +67,19 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
         ['submitProposalDocs'],
         (data: unknown) => authAxios.post(getApiUrl('submitDocs'), data),
         {
-            onSuccess: (_, payload) => {
+            onSuccess: (res, payload) => {
                 // onClose()
                 // queryClient.refetchQueries([
                 //     'getCustomerAllDetails',
                 //     customerId,
                 // ])
-                onPartialSaveForm({ activeStepGroup })
+                const currentStep = allPFControls?.find(
+                    (control) =>
+                        control.ControlId === selectedSubTypeDoc?.ControlId
+                )?.StepGroupID
                 toast.success('Documents uploaded successfully')
+                if (!currentStep) return
+                onPartialSaveForm({ activeStepGroup: currentStep })
             },
             onError: (err) => console.log(err),
         }

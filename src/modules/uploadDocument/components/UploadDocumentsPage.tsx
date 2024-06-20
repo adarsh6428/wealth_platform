@@ -134,6 +134,9 @@ export const UploadDocumentsPage = () => {
                                             <Stack
                                                 gap={2}
                                                 key={group.ControlId}
+                                                border="2px solid #1A2A30"
+                                                borderRadius={4}
+                                                padding={2}
                                             >
                                                 <Typography>
                                                     {group.ControlId}

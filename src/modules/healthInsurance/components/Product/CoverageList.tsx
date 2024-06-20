@@ -35,101 +35,110 @@ export const CoverageList = ({
 
     return (
         <Stack gap={2}>
-            <Box>
-                <Stack
-                    className="collapsible-feature-title"
-                    onClick={() => handleMenuToggle('Covered')}
-                >
-                    <Typography variant="h6" className="plan-desc-title">
-                        What&apos;s Covered
-                    </Typography>
-                    <IconButton
-                        sx={{
-                            p: 0,
-                            transform: `rotate(${openMenu === 'Covered' ? '0' : '180deg'})`,
-                            transition: '0.3s',
-                        }}
+            {(coveredFeatureList?.length ?? 0) > 0 && (
+                <Box>
+                    <Stack
+                        className="collapsible-feature-title"
+                        onClick={() => handleMenuToggle('Covered')}
                     >
-                        <ExpandLess />
-                    </IconButton>
-                </Stack>
-                <Collapse in={openMenu === 'Covered'}>
-                    <Stack mt={2} gap={2.5}>
-                        {coveredFeatureList?.map((coverFeat) => (
-                            <Stack
-                                className="plan-details"
-                                key={coverFeat.FeaturesName}
-                            >
-                                <IconButton className="list-check-item">
-                                    <Check />
-                                </IconButton>
-                                <Box flex="1">
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-subtitle"
-                                    >
-                                        {coverFeat.FeaturesName}
-                                    </Typography>
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-description"
-                                    >
-                                        {coverFeat.Description}
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                        ))}
+                        <Typography variant="h6" className="plan-desc-title">
+                            What&apos;s Covered
+                        </Typography>
+                        <IconButton
+                            sx={{
+                                p: 0,
+                                transform: `rotate(${openMenu === 'Covered' ? '0' : '180deg'})`,
+                                transition: '0.3s',
+                            }}
+                        >
+                            <ExpandLess />
+                        </IconButton>
                     </Stack>
-                </Collapse>
-            </Box>
-            <Divider />
-            <Box>
-                <Stack
-                    className="collapsible-feature-title"
-                    onClick={() => handleMenuToggle('Not Covered')}
-                >
-                    <Typography variant="h6" className="plan-desc-title">
-                        What&apos;s Not Covered
-                    </Typography>
-                    <IconButton
-                        sx={{
-                            p: 0,
-                            transform: `rotate(${openMenu === 'Not Covered' ? '0' : '180deg'})`,
-                            transition: '0.3s',
-                        }}
-                    >
-                        <ExpandLess />
-                    </IconButton>
-                </Stack>
-                <Collapse in={openMenu === 'Not Covered'}>
-                    <Stack mt={2} gap={2.5}>
-                        {notCoveredFeatureList?.map((notCoverFeat) => (
-                            <Stack
-                                className="plan-details"
-                                key={notCoverFeat.FeaturesName}
+                    <Collapse in={openMenu === 'Covered'}>
+                        <Stack mt={2} gap={2.5}>
+                            {coveredFeatureList?.map((coverFeat) => (
+                                <Stack
+                                    className="plan-details"
+                                    key={coverFeat.FeaturesName}
+                                >
+                                    <IconButton className="list-check-item">
+                                        <Check />
+                                    </IconButton>
+                                    <Box flex="1">
+                                        <Typography
+                                            variant="body1"
+                                            className="product-feature-subtitle"
+                                        >
+                                            {coverFeat.FeaturesName}
+                                        </Typography>
+                                        <Typography
+                                            variant="body1"
+                                            className="product-feature-description"
+                                        >
+                                            {coverFeat.Description}
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            ))}
+                        </Stack>
+                    </Collapse>
+                </Box>
+            )}
+            {(notCoveredFeatureList?.length ?? 0) > 0 && (
+                <>
+                    <Divider />
+                    <Box>
+                        <Stack
+                            className="collapsible-feature-title"
+                            onClick={() => handleMenuToggle('Not Covered')}
+                        >
+                            <Typography
+                                variant="h6"
+                                className="plan-desc-title"
                             >
-                                <IconButton className="list-check-item">
-                                    <Check />
-                                </IconButton>
-                                <Box flex="1">
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-subtitle"
+                                What&apos;s Not Covered
+                            </Typography>
+                            <IconButton
+                                sx={{
+                                    p: 0,
+                                    transform: `rotate(${openMenu === 'Not Covered' ? '0' : '180deg'})`,
+                                    transition: '0.3s',
+                                }}
+                            >
+                                <ExpandLess />
+                            </IconButton>
+                        </Stack>
+                        <Collapse in={openMenu === 'Not Covered'}>
+                            <Stack mt={2} gap={2.5}>
+                                {notCoveredFeatureList?.map((notCoverFeat) => (
+                                    <Stack
+                                        className="plan-details"
+                                        key={notCoverFeat.FeaturesName}
                                     >
-                                        {notCoverFeat.FeaturesName}
-                                    </Typography>
-                                    <Typography
-                                        variant="body1"
-                                        className="product-feature-description"
-                                    >
-                                        {notCoverFeat.Description}
-                                    </Typography>
-                                </Box>
+                                        <IconButton className="list-check-item">
+                                            <Check />
+                                        </IconButton>
+                                        <Box flex="1">
+                                            <Typography
+                                                variant="body1"
+                                                className="product-feature-subtitle"
+                                            >
+                                                {notCoverFeat.FeaturesName}
+                                            </Typography>
+                                            <Typography
+                                                variant="body1"
+                                                className="product-feature-description"
+                                            >
+                                                {notCoverFeat.Description}
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                ))}
                             </Stack>
-                        ))}
-                    </Stack>
-                </Collapse>
-            </Box>
+                        </Collapse>
+                    </Box>
+                </>
+            )}
         </Stack>
     )
 }

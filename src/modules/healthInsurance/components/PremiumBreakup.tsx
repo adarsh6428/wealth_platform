@@ -23,14 +23,12 @@ export const PremiumBreakup = ({
     setShowPremiumBreakup,
     productName,
     getQuotationFormData,
-    // isSameQuotation,
     currentQuotationId,
     quotationPremiumData,
 }: {
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productName: string
     getQuotationFormData: () => IHealthApiSetObjectState
-    // isSameQuotation: boolean
     currentQuotationId: Nullable<string>
     quotationPremiumData: Nullable<IFinalPremium[]>
 }) => {
@@ -47,7 +45,6 @@ export const PremiumBreakup = ({
     } = usePremiumBreakup({
         formData,
         quotationPremiumData,
-        // isSameQuotation,
         currentQuotationId,
     })
 
@@ -235,7 +232,6 @@ const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
     '.breakup-price-detail': {
         display: 'flex',
         flexDirection: 'row',
-        // alignItems: 'center',
         justifyContent: 'space-between',
         gap: theme.spacing(2),
         padding: theme.spacing(0.5, 0),

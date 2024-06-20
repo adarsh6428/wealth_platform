@@ -35,6 +35,7 @@ export interface IProposalContext {
     activeStepIndex: number
     setActiveStepIndex: React.Dispatch<React.SetStateAction<number>>
     changeStep: (direction: 'prev' | 'next') => void
+    allPFControls?: IPForm[]
 }
 
 const initialProposal: IProposalContext = {

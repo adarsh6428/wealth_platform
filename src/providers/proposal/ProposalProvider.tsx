@@ -48,6 +48,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const { quotationId } = useCustomerStore()
+    const { customerId } = useParams()
     const [allPFControls, setAllPFControls] = useState<IPForm[]>()
     const [proposalFormDataResponse, setProposalFormDataResponse] =
         useState<IInitialProposalData>()
@@ -118,6 +119,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ...savedValues,
         })
     }
+
     // * to fetch all proposal form data
     const getProposalFormData = useQuery(
         ['getProposalFormData', proposalId],
@@ -420,7 +422,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     },
                 }
             )
-            // console.log({ savedData: JSON.parse(proposaldata) })
+            console.log({ savedData: JSON.parse(proposaldata) })
         },
         [changeStep, form, loggedInData?.userid, proposalId, saveForm]
     )
@@ -468,6 +470,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             activeStepIndex,
             setActiveStepIndex,
             changeStep,
+            allPFControls,
         }),
         [
             isSaveFormLoading,
@@ -487,6 +490,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             activeStepIndex,
             setActiveStepIndex,
             changeStep,
+            allPFControls,
         ]
     )
     return (

@@ -69,6 +69,7 @@ export function ReviewProposal() {
         expandedControlIds,
         redirectToGroup,
         pagesGroupedByStepId,
+        handleRedirectTOUploadDocuments,
     } = useReviewProposalForm()
 
     const { symbol } = useCountryContext()
@@ -327,6 +328,11 @@ export function ReviewProposal() {
                                 )}
                             </Stack>
                         </List>
+                    </CustomTabPanel>
+                    <CustomTabPanel value={tabValue} index={1}>
+                        <Button onClick={handleRedirectTOUploadDocuments}>
+                            Upload documents
+                        </Button>
                     </CustomTabPanel>
                 </Box>
                 <InfoFooter

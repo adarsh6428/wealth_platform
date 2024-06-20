@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useProposalContext } from 'src/providers/proposal'
 import { IPForm } from 'src/providers/proposal/types'
 
 export const useReviewProposalForm = () => {
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
+    const location = useLocation()
     const {
         pages,
         groupAndRepeaterByPage,
@@ -21,6 +22,16 @@ export const useReviewProposalForm = () => {
     const proposalForm = useFormContext()
 
     const [expandedControlIds, setExpandedControlIds] = useState<string[]>([])
+
+    const handleRedirectTOUploadDocuments = () => {
+        const path = location.pathname.split('/')
+        path.push('upload-documents')
+        const np = new URLSearchParams(searchParams)
+        np.delete('review')
+        path.push(`?${np.toString()}`)
+
+        navigate(path.join('/'))
+    }
 
     const handleAccordionChange = (panel: string) => {
         setExpandedControlIds((prev) => {
@@ -107,5 +118,6 @@ export const useReviewProposalForm = () => {
         proposalForm,
         pagesGroupedByStepId,
         redirectToGroup,
+        handleRedirectTOUploadDocuments,
     }
 }

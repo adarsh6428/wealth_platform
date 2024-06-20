@@ -34,6 +34,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getFetchedDocuments: `${CUSTOMER_BASE_URL}/GetDocs/${apiArgs?.customerId}`,
     getRequiredDocuments: `${CUSTOMER_BASE_URL}/GetDocsRequired`,
     submitDocs: `${CUSTOMER_BASE_URL}/SubmitDocs`,
+    getDocsByRefId: `${CUSTOMER_BASE_URL}/GetDocsByRefId/${apiArgs?.refId}`,
     deleteDocs: `${CUSTOMER_BASE_URL}/DeleteDocs/${apiArgs?.id}`,
     getCustomerFNAs: `${CUSTOMER_BASE_URL}/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `${CUSTOMER_BASE_URL}/GetcustomerbyId/${apiArgs?.customerId}`,

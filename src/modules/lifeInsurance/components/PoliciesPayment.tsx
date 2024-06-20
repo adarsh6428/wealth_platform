@@ -56,7 +56,8 @@ export const PoliciesPayment = () => {
                         p: 2,
                     }}
                 >
-                    Payment Amount: ₹ {quotationDetailsList?.netpremium}
+                    Payment Amount: ₹{' '}
+                    {Math.ceil(quotationDetailsList?.netpremium ?? 0)}
                 </Typography>
                 <LoadingButton
                     sx={{

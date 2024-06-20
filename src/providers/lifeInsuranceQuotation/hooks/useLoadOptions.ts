@@ -432,7 +432,7 @@ export const useLoadOptions = ({
                                     return {
                                         ...rest,
                                         id: `@OPTION_VALUE_${lvl.toString()}`,
-                                        label: opList.InputFieldName,
+                                        label: opList.InputFieldName ?? '',
                                         fieldType,
                                     }
                                 }
@@ -442,7 +442,7 @@ export const useLoadOptions = ({
                         if (!prev || !index || index === -1) return prev
                         const newField = {
                             ...prev?.[index],
-                            label: opList.InputFieldName,
+                            label: opList.InputFieldName ?? '',
                             fieldType,
                         }
                         if (!prev) return prev

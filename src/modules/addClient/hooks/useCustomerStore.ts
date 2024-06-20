@@ -7,6 +7,8 @@ interface ICustomerStore {
     customerId: Nullable<string>
     isSkippingKyc: boolean
     addClientStepStore: Nullable<EAddClientSteps>
+    quotationId: Nullable<string>
+    setQuotationId: (quotationId: string) => void
     setCustomerId: (updateCustomerId: Nullable<string>) => void
     resetStore: () => void
     setIsSkippingKyc: (setIsSkippingKyc: boolean) => void
@@ -17,6 +19,8 @@ export const useCustomerStore = create(
         (set) => ({
             customerId: null,
             isSkippingKyc: false,
+            quotationId: null,
+            setQuotationId: (quotationId: string) => set({ quotationId }),
             setCustomerId: (updateCustomerId: Nullable<string>) =>
                 set({
                     customerId: updateCustomerId,

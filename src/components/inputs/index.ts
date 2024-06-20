@@ -1,5 +1,6 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
 export * from './DropDown'
+export * from './MultiSelectInput'
 export * from './autocompleteInput'
 export * from './buttonContainer'
 export * from './checkboxInput'

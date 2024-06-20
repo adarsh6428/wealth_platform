@@ -24,6 +24,7 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { getDifferenceInYearsFromNow } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import { useGeneratedBIData } from '../hooks'
 import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
@@ -46,14 +47,16 @@ export const QuotationSummary = () => {
     const handleCloseSummary = () => {
         setShowSummary(false)
     }
+    const { customerData } = useCustomerContext()
 
+    const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
         <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
                         title: 'Quotation Summary',
-                        subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                        subtitle: headerSubTitle,
                     },
                     icon: {
                         primary: <ArrowBack />,
@@ -148,9 +151,14 @@ export const QuotationSummary = () => {
                                     Total Premium
                                 </Typography>
                                 <Typography variant="overline" lineHeight={1.5}>
-                                    {formatCurrency(totalPremium, {
-                                        notation: 'compact',
-                                    })}
+                                    {formatCurrency(
+                                        totalPremium,
+                                        {
+                                            notation: 'compact',
+                                            currency: 'INR',
+                                        },
+                                        'IN'
+                                    )}
                                     / M
                                 </Typography>
                             </Stack>
@@ -162,9 +170,14 @@ export const QuotationSummary = () => {
                                     Total Benefits{' '}
                                 </Typography>
                                 <Typography variant="overline" lineHeight={1.5}>
-                                    {formatCurrency(totalSumAssured, {
-                                        notation: 'compact',
-                                    })}
+                                    {formatCurrency(
+                                        totalSumAssured,
+                                        {
+                                            currency: 'INR',
+                                            notation: 'compact',
+                                        },
+                                        'IN'
+                                    )}
                                     / M
                                 </Typography>
                             </Stack>
@@ -206,9 +219,14 @@ const PlanDetail = ({
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h6">{name}</Typography>
                     <Typography variant="overline" lineHeight={1.5}>
-                        {formatCurrency(modalPremium, {
-                            notation: 'compact',
-                        })}
+                        {formatCurrency(
+                            modalPremium,
+                            {
+                                notation: 'compact',
+                                currency: 'INR',
+                            },
+                            'IN'
+                        )}
                         /M
                     </Typography>
                 </Stack>
@@ -249,9 +267,14 @@ const PlanDetail = ({
                             Benefits
                         </Typography>
                         <Typography variant="body2">
-                            {formatCurrency(sumAssured, {
-                                notation: 'compact',
-                            })}
+                            {formatCurrency(
+                                sumAssured,
+                                {
+                                    notation: 'compact',
+                                    currency: 'INR',
+                                },
+                                'IN'
+                            )}
                         </Typography>
                     </Grid>
                 </Grid>

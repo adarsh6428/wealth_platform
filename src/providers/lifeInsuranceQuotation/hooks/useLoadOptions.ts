@@ -400,60 +400,104 @@ export const useLoadOptions = ({
 
     // Bind Product Option
     const LoadOptionMaster = useCallback(() => {
+        const maxLevel = masters[0].OptionLevel?.length ?? 0
+        console.log('OptionMaster', masters[0].OptionMaster)
         function OptionSelectChange(id: { id: string; value: string }) {
             if (id.value === undefined) return
             const OptionId = id.value
-            const lvl = Number(id.id.replace('@PR_OPTION_', ''))
+            const lvl = Number(
+                id.id.startsWith('@PR_OPTION_')
+                    ? id.id.replace('@PR_OPTION_', '')
+                    : id.id.replace('@OPTION_VALUE_', '')
+            )
 
             const opList = masters[0].OptionMaster?.find(
                 (n) => n.OptionId.toString() === OptionId
             )
 
-            const options = LoadSubOptions(lvl + 1, 'Option', lvl)
-            if (options == null) return
+            if (!(opList == null || opList.InputFieldType == null)) {
+                const createInputField = (lvl: number, fieldType: string) => {
+                    setDynamicDropdowns((prev) => {
+                        const index = prev?.findIndex(
+                            (dropdown) => dropdown.id === id.id
+                        )
+                        if (opList.OptionName === '') {
+                            return prev?.map((dropdown) => {
+                                if (
+                                    dropdown.id ===
+                                    `@PR_OPTION_${lvl.toString()}`
+                                ) {
+                                    const { onChange, options, ...rest } =
+                                        dropdown
+                                    return {
+                                        ...rest,
+                                        id: `@OPTION_VALUE_${lvl.toString()}`,
+                                        label: opList.InputFieldName,
+                                        fieldType,
+                                    }
+                                }
+                                return dropdown
+                            })
+                        }
+                        if (!prev || !index || index === -1) return prev
+                        const newField = {
+                            ...prev?.[index],
+                            label: opList.InputFieldName,
+                            fieldType,
+                        }
+                        if (!prev) return prev
+                        const returnValue = [
+                            ...prev.slice(0, index),
+                            newField,
+                            ...prev.slice(index + 1),
+                        ]
+                        console.log({ returnValue })
+                        return returnValue
+                    })
+                }
 
-            if (opList == null || opList.InputFieldType == null) {
+                switch (opList.InputFieldType.toUpperCase()) {
+                    case 'DOB':
+                        createInputField(lvl, 'dob')
+                        break
+                    case 'STRING':
+                        createInputField(lvl, 'text')
+                        break
+                    case 'CHECKBOX':
+                        createInputField(lvl, 'checkbox')
+                        break
+                    default:
+                        createInputField(lvl, 'number')
+                }
+            }
+            Array.from({ length: 17 }).forEach((_, i) => {
+                if (i <= lvl - 1) return
+                const options = LoadSubOptions(i + 1, 'Option', lvl)
+                if (options == null) return
+                if (options.length === 1 && options[0].value !== '') {
+                    const id = `@PR_OPTION_${(i + 1).toString()}`
+                    if (form.getValues(id) !== options[0].value) {
+                        form.setValue(id, options[0].value)
+                        OptionSelectChange({
+                            id,
+                            value: String(options[0].value),
+                        })
+                    }
+                }
+                // if (options.length === 1 && options[0].value === '') {
+                //     debugger
+                // }
                 setDynamicDropdowns((prev) =>
                     prev?.map((dropdown) => {
                         if (
-                            dropdown.id === `@PR_OPTION_${(lvl + 1).toString()}`
+                            dropdown.id === `@PR_OPTION_${(i + 1).toString()}`
                         ) {
                             return { ...dropdown, options }
                         }
                         return dropdown
                     })
                 )
-                return
-            }
-
-            const createInputField = (lvl: number, fieldType: string) => {
-                setDynamicDropdowns((prev) =>
-                    prev?.map((dropdown) => {
-                        if (dropdown.id === `@PR_OPTION_${lvl.toString()}`) {
-                            const { onChange, options, ...rest } = dropdown
-                            return {
-                                ...rest,
-                                fieldType,
-                            }
-                        }
-                        return dropdown
-                    })
-                )
-            }
-
-            switch (opList.InputFieldType.toUpperCase()) {
-                case 'DOB':
-                    createInputField(lvl, 'dob')
-                    return
-                case 'STRING':
-                    createInputField(lvl, 'text')
-                    return
-                case 'CHECKBOX':
-                    createInputField(lvl, 'checkbox')
-                    return
-                default:
-                    createInputField(lvl, 'number')
-            }
+            })
         }
         const json = masters[0].OptionLevel ?? []
 
@@ -464,6 +508,15 @@ export const useLoadOptions = ({
                     LoadSubOptions(OptionLevelId, 'Default', 0) ?? []
                 const label = OptionLevelName
                 const isPTDependent = checkOptionDependentOnPT(OptionLevelId)
+                if (options.length === 1) {
+                    setTimeout(() => {
+                        form.setValue(id, options[0]?.value)
+                        OptionSelectChange({
+                            id,
+                            value: String(options[0]?.value),
+                        })
+                    }, 100)
+                }
                 return {
                     level: OptionLevelId,
                     fieldType: 'dropdown' as const,

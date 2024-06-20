@@ -212,7 +212,9 @@ const FinancialAnalysisCard = ({
     gap,
     onBtnClick,
 }: IFinancialAnalysisCard) => {
+    const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
+    const { customerData } = useCustomerContext()
     const value = !current ? 0 : Math.trunc((current / ideal) * 100)
     const getColor = () => {
         switch (true) {
@@ -248,7 +250,12 @@ const FinancialAnalysisCard = ({
                                 {subtitle}
                             </Typography>
                         </Stack>
-                        <DoughnutProgress value={value} variant="secondary" />
+                        <IconButton onClick={onBtnClick}>
+                            <DoughnutProgress
+                                value={value}
+                                variant="secondary"
+                            />
+                        </IconButton>
                     </Stack>
                     <Stack direction="row" justifyContent="flex-end" gap={1}>
                         {!!current && (
@@ -317,7 +324,15 @@ const FinancialAnalysisCard = ({
                             <DueDateComponent id={id} />
                         )}
                     </Stack>
-                    <IconButton onClick={onBtnClick}>
+                    <IconButton
+                        onClick={() => {
+                            if (id === 'lifeProtection') {
+                                navigate(
+                                    `/${customerData?.customerId}/life-insurance`
+                                )
+                            } else onBtnClick()
+                        }}
+                    >
                         <Box
                             component="img"
                             src="/assets/icons/arrow_circle_right.svg"

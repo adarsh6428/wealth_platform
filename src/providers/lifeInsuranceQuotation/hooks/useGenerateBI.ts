@@ -4,18 +4,38 @@ import { UseFormReturn } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { useCustomerContext } from 'src/providers'
 import { IGenerateBI } from '../generateBI.type'
+
+const formatValuesForRiders = (
+    values: Record<string, string>
+): Record<string, string> => {
+    const formattedValues = Object.entries(values).reduce(
+        (acc, [key, value]) => {
+            if (key.startsWith('RD_ID_')) {
+                return {
+                    ...acc,
+                    [key]: value ? Number(key?.replace('RD_ID_', '')) : 0,
+                }
+            }
+            return { ...acc, [key]: value }
+        },
+        {}
+    )
+    return formattedValues
+}
 
 export const useGenerateBI = (form: UseFormReturn) => {
     const [generatedBI, setGeneratedBI] = useState<IGenerateBI>()
     const [generateBIError, setGenerateBIError] = useState<string[]>([])
     const { customerData } = useCustomerContext()
+    const { setQuotationId } = useCustomerStore()
     const { policyId } = useParams()
 
     const GetBIParams = () => {
         const { getValues } = form
-        const values = getValues()
+        const values = formatValuesForRiders(getValues())
 
         console.log({ BIformValues: values })
 
@@ -26,6 +46,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 new Date(customerData?.dob)
             )
             customerBIParams = {
+                '@CUSTOMER_ID': customerData.customerId,
                 // LI_SALUTATION: customerData.title,
                 // hardcoded
                 '@NSAP_FLAG': '0',
@@ -174,6 +195,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 const { response }: { response: IGenerateBI } = res.data
                 setGeneratedBI(response)
                 if (response.status === 'Success') {
+                    setQuotationId(response.quotationId)
                     setGenerateBIError([])
                     return
                 }

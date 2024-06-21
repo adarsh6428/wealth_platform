@@ -66,7 +66,6 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
             (siblingDrd ?? field)?.ControlId.includes(doc.type) &&
             doc.persontype === currentPage?.Caption
     )
-    console.log({ uniqueDocs }, currentPage?.Caption, currentPage?.ControlId)
 
     const handleOpenPreview = (doc: IDocDetail) => {
         const renderedDoc = {
@@ -96,6 +95,11 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
         if (siblingDrd && !selectedSubTypeDoc) return
         setIsOpen(true)
     }
+
+    const label = useMemo(() => {
+        const suffix = field.ControlId.split('_').pop()
+        return suffix === 'back' ? 'back' : 'front'
+    }, [field?.ControlId])
 
     return (
         <>
@@ -145,8 +149,11 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
                         (siblingDrd && !selectedSubTypeDoc) ||
                         uniqueDocs.length > 0
                     }
+                    sx={{
+                        textTransform: 'none',
+                    }}
                 >
-                    UPLOAD DOCUMENT
+                    {`upload document (${label})`}
                 </Button>
             </Stack>
             {isOpen && (

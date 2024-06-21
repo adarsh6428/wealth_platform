@@ -14,7 +14,7 @@ import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import * as React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
 import { UploadDocumentsPage } from 'src/modules/uploadDocument'
 import { useCountryContext, useCustomerContext } from 'src/providers'
@@ -72,7 +72,7 @@ export function ReviewProposal() {
         pagesGroupedByStepId,
         handleRedirectTOUploadDocuments,
     } = useReviewProposalForm()
-
+    const [searchParams] = useSearchParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
@@ -338,11 +338,12 @@ export function ReviewProposal() {
                     title={`${symbol + (6504).toLocaleString()} /M`}
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
-                    onClick={() => {
-                        alert('navigate to payment')
-                    }}
-                    // onClick={() => navigate('/life-insurance/payment-success')}
-                    // hideBtn
+                    onClick={() =>
+                        navigate({
+                            pathname: '/life-insurance/payment-success',
+                            search: searchParams.toString(),
+                        })
+                    }
                 />
             </Stack>
         </Container>

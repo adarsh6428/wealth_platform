@@ -27,7 +27,7 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
-import { getDifferenceInYearsFromNow } from 'src/utilities'
+import { getDifferenceInYearsFromNow, handleDownloadFile } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import { useGeneratedBIData } from '../hooks'
 import { QuotationFooter } from './quotationForm/components'
@@ -63,11 +63,9 @@ export const QuotationSummary = () => {
             ),
         {
             onSuccess: async ({ data }) => {
-                const docPath = data.response[0].docpath
-                // const blob = await fetch(docPath)
-                // console.log({ blob: blob })
-                // handleDownloadFile(blob, 'quotation.pdf')
-                window.open(docPath, '_blank')
+                const pdfUrl = data.response[0].docpath
+                const blob = await fetch(pdfUrl).then((res) => res.blob())
+                handleDownloadFile(blob, 'quotation.pdf')
             },
             onError: (error) => {
                 console.error(error)

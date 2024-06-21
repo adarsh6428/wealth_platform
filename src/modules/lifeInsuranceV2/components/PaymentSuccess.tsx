@@ -17,15 +17,21 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useCustomerContext } from 'src/providers'
 
 export function PaymentSuccess() {
     const navigate = useNavigate()
     const theme = useTheme()
     const [isPayment, setIsPayment] = useState(false)
+    const { customerData } = useCustomerContext()
+    const [searchParams] = useSearchParams()
     const onPayment = () => {
-        setIsPayment(true)
+        navigate(
+            `/${customerData?.customerId}/life-insurance/policies/${searchParams.get('productId')}/pay-premium/${searchParams.get('quotationId')}`
+        )
+        // setIsPayment(true)
     }
     return (
         <Container sx={{ px: 0 }}>

@@ -38,7 +38,7 @@ export const UploadDocumentsPage = () => {
             {} as Record<string, IPForm[]>
         )
 
-        console.log({ documentUploadGroupsByPageId })
+        // console.log({ documentUploadGroupsByPageId })
         const documentControlsByGroupId = Object.values(
             documentUploadGroupsByPageId
         )
@@ -54,7 +54,7 @@ export const UploadDocumentsPage = () => {
                 },
                 {} as Record<string, IPForm[]>
             )
-        console.log({ documentControlsByGroupId })
+        // console.log({ documentControlsByGroupId })
 
         return {
             documentUploadPages,

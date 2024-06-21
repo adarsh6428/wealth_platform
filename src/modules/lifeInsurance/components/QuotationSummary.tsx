@@ -35,8 +35,13 @@ export const QuotationSummary = () => {
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
     const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
-    const { planData, ridersData, totalPremium, totalSumAssured } =
-        useGeneratedBIData()
+    const {
+        planData,
+        ridersData,
+        totalPremium,
+        totalSumAssured,
+        amountIncludingTaxes,
+    } = useGeneratedBIData()
     const { setShowSummary } = useLifeInsuranceQuotationContext()
 
     const onPayNow = useCallback(() => {
@@ -189,7 +194,8 @@ export const QuotationSummary = () => {
             </Stack>
             <QuotationFooter
                 btnContent="PAY PREMIUM"
-                amount={totalPremium}
+                amount={amountIncludingTaxes}
+                // amount={totalPremium}
                 onClick={() => setOpenPayOptionsDialog(true)}
             />
         </Container>

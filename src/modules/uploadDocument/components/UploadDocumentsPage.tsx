@@ -6,10 +6,10 @@ import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
+import { FormCard } from 'src/modules/proposalForm/components'
 import { useCustomerContext } from 'src/providers'
 import { useProposalContext } from 'src/providers/proposal'
 import { ControlTypeEnum, IPForm } from 'src/providers/proposal/types'
-import { DocumentCard } from './DocumentCard'
 
 export const UploadDocumentsPage = () => {
     const { customerData } = useCustomerContext()
@@ -17,21 +17,6 @@ export const UploadDocumentsPage = () => {
     const [expandedControls, setExpandedControls] = useState<string[]>([])
 
     const { allPFControls } = useProposalContext()
-
-    const { data: uploadedDocs } = useQuery(
-        ['getUploadedDocsForProposalForm'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getDocsByRefId', {
-                    refId: proposalId ?? '',
-                })
-            ),
-        {
-            select: (res) => res.data.response,
-            onError: (err) => console.log(err),
-            enabled: !!proposalId,
-        }
-    )
 
     const {
         documentUploadPages,
@@ -114,7 +99,7 @@ export const UploadDocumentsPage = () => {
                 }}
             />
             <Stack p={2} gap={2}>
-                <Typography variant="h4">Documents</Typography>
+                <Typography variant="h4">Upload Documents</Typography>
                 <Stack gap={2}>
                     {documentUploadPages.map((page) => {
                         const groups =
@@ -126,51 +111,24 @@ export const UploadDocumentsPage = () => {
                                 </Typography>
                                 <Stack gap={2}>
                                     {groups.map((group) => {
-                                        const controls =
-                                            documentControlsByGroupId[
+                                        const isExpanded =
+                                            true ||
+                                            expandedControls.includes(
                                                 group.ControlId
-                                            ]
+                                            )
                                         return (
-                                            <Stack
-                                                gap={2}
+                                            <FormCard
+                                                isExpanded={isExpanded}
+                                                onToggleExpand={(
+                                                    toggle?: boolean
+                                                ) =>
+                                                    toggleExpandedControls?.(
+                                                        group.ControlId
+                                                    )
+                                                }
                                                 key={group.ControlId}
-                                                border="2px solid #1A2A30"
-                                                borderRadius={4}
-                                                padding={2}
-                                            >
-                                                <Typography>
-                                                    {group.ControlId}
-                                                </Typography>
-                                                <Stack gap={2}>
-                                                    {controls.map((control) => {
-                                                        const isExpanded =
-                                                            true ||
-                                                            expandedControls.includes(
-                                                                control.ControlId
-                                                            )
-                                                        return (
-                                                            <DocumentCard
-                                                                key={
-                                                                    control.ControlId
-                                                                }
-                                                                control={
-                                                                    control
-                                                                }
-                                                                proposerType={
-                                                                    page.Caption ??
-                                                                    'personType'
-                                                                }
-                                                                isExpanded={
-                                                                    isExpanded
-                                                                }
-                                                                toggleExpandedControls={
-                                                                    toggleExpandedControls
-                                                                }
-                                                            />
-                                                        )
-                                                    })}
-                                                </Stack>
-                                            </Stack>
+                                                group={group}
+                                            />
                                         )
                                     })}
                                 </Stack>

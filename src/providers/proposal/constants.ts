@@ -11,6 +11,7 @@ export const FieldTypeArray = [
     'Radio',
     'Text',
     'Time',
+    'FileUpload',
 ]
 
 export const FieldsWithRepeater = [

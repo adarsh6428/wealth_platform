@@ -8,8 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import React, { useCallback, useMemo, useState } from 'react'
-import { useFormContext } from 'react-hook-form'
-import { useMutation } from 'react-query'
+import { useMutation, useQueryClient } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { ButtonContainer } from 'src/components'
@@ -22,7 +21,7 @@ import { DocUploadCard } from './DocUploadCard'
 
 interface IUploadDialogProps {
     isOpen: boolean
-    handleToggleDialog: () => void
+    closeDialog: () => void
     selectedSubTypeDoc: IPValue
     proposerType: string
 }
@@ -49,14 +48,15 @@ export interface IDocDetail {
 
 export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
     isOpen,
-    handleToggleDialog,
+    closeDialog,
     selectedSubTypeDoc,
     proposerType,
 }) => {
     const { proposalId } = useParams()
+    const queryClient = useQueryClient()
+
     console.log('selectedSubTypeDoc', selectedSubTypeDoc)
     const { customerData } = useCustomerContext()
-    const proposalForm = useFormContext()
     const { onPartialSaveForm, allPFControls } = useProposalContext()
     const formattedDocId = selectedSubTypeDoc.ControlId.replace('Drd_File_', '')
 
@@ -68,16 +68,14 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
         (data: unknown) => authAxios.post(getApiUrl('submitDocs'), data),
         {
             onSuccess: (res, payload) => {
-                // onClose()
-                // queryClient.refetchQueries([
-                //     'getCustomerAllDetails',
-                //     customerId,
-                // ])
                 const currentStep = allPFControls?.find(
                     (control) =>
                         control.ControlId === selectedSubTypeDoc?.ControlId
                 )?.StepGroupID
                 toast.success('Documents uploaded successfully')
+                queryClient.refetchQueries(['getUploadedDocsForProposalForm'])
+                closeDialog()
+
                 if (!currentStep) return
                 onPartialSaveForm({ activeStepGroup: currentStep })
             },
@@ -151,7 +149,7 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
         <Dialog
             open={isOpen}
             fullScreen
-            onClose={() => handleToggleDialog()}
+            onClose={closeDialog}
             PaperProps={{
                 sx: {
                     bgcolor: 'background.default',
@@ -169,7 +167,7 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
                 <Stack flex={1} bgcolor="background.default" p={2}>
                     <IconButton
                         sx={{ alignSelf: 'flex-start' }}
-                        onClick={() => handleToggleDialog()}
+                        onClick={closeDialog}
                     >
                         <Close />
                     </IconButton>

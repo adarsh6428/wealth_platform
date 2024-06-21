@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
@@ -10,7 +11,6 @@ import {
 } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
-import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -47,7 +47,6 @@ import {
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
-    const { quotationId } = useCustomerStore()
     const { customerId } = useParams()
     const [allPFControls, setAllPFControls] = useState<IPForm[]>()
     const [proposalFormDataResponse, setProposalFormDataResponse] =
@@ -62,6 +61,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const { loggedInData } = useLoginStore()
     const { proposalId } = useParams()
     const productId = searchParams.get('productId') ?? ''
+    const quotationId = searchParams.get('quotationId') ?? ''
 
     const hiddenGroups: string[] = useMemo(
         () =>
@@ -473,6 +473,21 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         []
     )
 
+    const { data: uploadedDocs } = useQuery(
+        ['getUploadedDocsForProposalForm'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getDocsByRefId', {
+                    refId: proposalId ?? '',
+                })
+            ),
+        {
+            select: (res) => res.data.response,
+            onError: (err) => console.log(err),
+            enabled: !!proposalId,
+        }
+    )
+
     const value = useMemo(
         () => ({
             isSaveFormLoading,
@@ -495,6 +510,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             setActiveStepIndex,
             changeStep,
             allPFControls,
+            uploadedDocs,
         }),
         [
             isSaveFormLoading,
@@ -515,6 +531,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             setActiveStepIndex,
             changeStep,
             allPFControls,
+            uploadedDocs,
         ]
     )
     return (

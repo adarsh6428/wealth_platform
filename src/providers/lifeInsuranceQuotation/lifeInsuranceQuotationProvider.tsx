@@ -616,10 +616,12 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             ),
         }
     }, [ReverseCalFieldKeywordNames, masters])
+    console.log({ mainProduct })
 
     const { LoadDynamicField, dynamicFields } = useLoadDynamicField({
         form,
         dynamicKeywordList,
+        reverseCalcFields: mainProduct?.Value.ReverseCalcIO ?? [],
     })
 
     const { riderWithFields } = useShowRiders({
@@ -704,6 +706,61 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
     })
+    const { setValue, getValues } = form
+
+    useEffect(() => {
+        const prefillFields = [
+            '@CUSTOMER_ID',
+            '@LI_FNAME',
+            '@LI_MNAME',
+            '@LI_LNAME',
+            '@LI_ENTRY_AGE',
+            '@LI_DOB',
+            '@LI_GENDER',
+            '@PROPOSER_AGE',
+            '@PROPOSER_GENDER',
+            '@SameProposer',
+            '@FREEZEDATE',
+        ]
+        sequencedFields.forEach((field) => {
+            prefillFields.push(field.id)
+        })
+        const reducedFields = mainProduct?.Value.ProdNeedDefaultInputs.reduce(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (acc: Record<string, string>, item: any) => {
+                acc[item.PName] = item.PValue
+                return acc
+            },
+            {}
+        )
+
+        const values = getValues()
+
+        prefillFields.forEach((field) => {
+            if (values[field] === undefined) {
+                const value = reducedFields?.[field]
+                if (!value) return
+                if ((Number(value) || 0) < 0) return
+                if (field === '@PR_PT') {
+                    GetPPTList(Number(value))
+                    LoadOptionMaster()
+                } else if (field === '@PR_PPT') {
+                    GetModeOnPPT()
+                    LoadOptionMaster()
+                }
+                setValue(field, value)
+            }
+        })
+    }, [
+        GetModeOnPPT,
+        GetPPTList,
+        LoadOptionMaster,
+        getValues,
+        mainProduct?.Value.ProdNeedDefaultInputs,
+        sequencedFields,
+        setValue,
+    ])
+
     // useEffect(() => {
     //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     //     mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
@@ -777,7 +834,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     useEffect(() => {
         if (!mainProduct) return
-        console.log('iran')
 
         EnableDisable()
         GetModeList()

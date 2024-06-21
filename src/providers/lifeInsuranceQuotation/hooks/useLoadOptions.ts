@@ -401,7 +401,6 @@ export const useLoadOptions = ({
     // Bind Product Option
     const LoadOptionMaster = useCallback(() => {
         const maxLevel = masters[0].OptionLevel?.length ?? 0
-        console.log('OptionMaster', masters[0].OptionMaster)
         function OptionSelectChange(id: { id: string; value: string }) {
             if (id.value === undefined) return
             const OptionId = id.value
@@ -432,7 +431,7 @@ export const useLoadOptions = ({
                                     return {
                                         ...rest,
                                         id: `@OPTION_VALUE_${lvl.toString()}`,
-                                        label: opList.InputFieldName,
+                                        label: opList.InputFieldName ?? '',
                                         fieldType,
                                     }
                                 }
@@ -442,7 +441,7 @@ export const useLoadOptions = ({
                         if (!prev || !index || index === -1) return prev
                         const newField = {
                             ...prev?.[index],
-                            label: opList.InputFieldName,
+                            label: opList.InputFieldName ?? '',
                             fieldType,
                         }
                         if (!prev) return prev
@@ -470,7 +469,7 @@ export const useLoadOptions = ({
                         createInputField(lvl, 'number')
                 }
             }
-            Array.from({ length: 17 }).forEach((_, i) => {
+            Array.from({ length: maxLevel }).forEach((_, i) => {
                 if (i <= lvl - 1) return
                 const options = LoadSubOptions(i + 1, 'Option', lvl)
                 if (options == null) return

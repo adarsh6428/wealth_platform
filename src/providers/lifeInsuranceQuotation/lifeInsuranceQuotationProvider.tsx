@@ -638,6 +638,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             onChange: (e) => {
                 form.register('@PR_PT').onChange(e)
                 GetPPTList(e.target.value)
+                LoadOptionMaster()
             },
             fieldType: fields.txtPT ? 'text' : 'dropdown',
             disabled: !fields.ddlPT,
@@ -650,6 +651,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             onChange: (e) => {
                 form.register('@PR_PPT').onChange(e)
                 GetModeOnPPT()
+                LoadOptionMaster()
             },
             fieldType: fields.txtPPT ? 'text' : 'dropdown',
             disabled: !fields.ddlPPT,
@@ -673,6 +675,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     }, [
         GetModeOnPPT,
         GetPPTList,
+        LoadOptionMaster,
         dynamicDropdowns,
         dynamicFields,
         fields.ddlPPT,
@@ -701,25 +704,25 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
     })
-    useEffect(() => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
-            if ((Number(item.PValue) || 0) < 0) {
-                return
-            }
-            form.setValue(item.PName, item.PValue)
-            if (item.PName === '@PR_PT') {
-                GetPPTList(item.PValue)
-            } else if (item.PName === '@PR_PPT') {
-                GetModeOnPPT()
-            }
-        })
-    }, [
-        GetModeOnPPT,
-        GetPPTList,
-        form,
-        mainProduct?.Value.ProdNeedDefaultInputs,
-    ])
+    // useEffect(() => {
+    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //     mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
+    //         if ((Number(item.PValue) || 0) < 0) {
+    //             return
+    //         }
+    //         form.setValue(item.PName, item.PValue)
+    //         if (item.PName === '@PR_PT') {
+    //             GetPPTList(item.PValue)
+    //         } else if (item.PName === '@PR_PPT') {
+    //             GetModeOnPPT()
+    //         }
+    //     })
+    // }, [
+    //     GetModeOnPPT,
+    //     GetPPTList,
+    //     form,
+    //     mainProduct?.Value.ProdNeedDefaultInputs,
+    // ])
     const staticFields: IGenericInsuranceField[] = useMemo(() => {
         const annualPremium = {
             ...ANNUAL_PREMIUM,
@@ -774,6 +777,8 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     useEffect(() => {
         if (!mainProduct) return
+        console.log('iran')
+
         EnableDisable()
         GetModeList()
         LoadOptionMaster()

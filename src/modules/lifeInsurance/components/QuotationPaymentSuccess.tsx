@@ -8,8 +8,8 @@ import {
     Fab,
     IconButton,
     Stack,
-    Typography,
     styled,
+    Typography,
 } from '@mui/material'
 import { Fragment } from 'react'
 import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
@@ -24,7 +24,7 @@ import {
 import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
 import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
+import { useGeneratedBIData, useGenerateProposalForm } from '../hooks'
 
 const paymentId = '#249829-39401'
 const claimSettlment = 99.3
@@ -68,7 +68,6 @@ export function QuotationPaymentSuccess({
             },
         })
     }
-
     return (
         <Dialog
             open={openDialog}

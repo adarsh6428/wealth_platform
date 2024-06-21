@@ -115,7 +115,7 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                 onClick={updateParams}
             >
                 {symbol}
-                {Math.ceil((policy.modalPremium ?? 0) / 12)} / M
+                {Math.ceil((policy.modalPremium ?? 0) / 12)}
             </Button>
         </Card>
     )

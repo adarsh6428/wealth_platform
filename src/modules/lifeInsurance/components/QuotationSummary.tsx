@@ -17,7 +17,7 @@ import {
 import { format } from 'date-fns'
 import { PropsWithChildren, useMemo, useRef, useState } from 'react'
 import { useMutation } from 'react-query'
-import { useNavigate, useParams } from 'react-router-dom'
+import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { GenderMap } from 'src/modules/addClient/constant'
@@ -27,9 +27,13 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
-import { getDifferenceInYearsFromNow, handleDownloadFile } from 'src/utilities'
+import {
+    getDifferenceInYearsFromNow,
+    handleDownloadFile,
+    ISaveApplication,
+} from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGeneratedBIData } from '../hooks'
+import { useGeneratedBIData, useGenerateProposalForm } from '../hooks'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
@@ -465,6 +469,27 @@ const PayOptionsDialog = ({
     setOpenPayOptionsDialog,
     onClose,
 }: IPayOptionsDialogProps) => {
+    const { postSaveApplication } = useGenerateProposalForm()
+    const { productMaster } = useLifeInsuranceQuotationContext()
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+                if (!proposalId) return
+                navigate({
+                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    search: createSearchParams({
+                        productId: (productMaster?.ProductId ?? '').toString(),
+                        quotationId: (quotationId ?? '').toString(),
+                    })?.toString(),
+                })
+            },
+        })
+    }
     const navigate = useNavigate()
     const { customerId, policyId } = useParams()
     const { quotationId } = useCustomerStore()
@@ -506,7 +531,7 @@ const PayOptionsDialog = ({
                 >
                     Pay Now - Send Link to Client
                 </Button>
-                <Button variant="outlined" onClick={onClose}>
+                <Button variant="outlined" onClick={onProposalFill}>
                     Pay Later
                 </Button>
             </Stack>

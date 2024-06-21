@@ -1,22 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import {
-    Box,
-    Button,
-    Container,
-    FormControlLabel,
-    Radio,
-    RadioGroup,
-    Stack,
-    Typography,
-} from '@mui/material'
-import { Controller, FormProvider, useForm } from 'react-hook-form'
+import { Box, Button, Container, Stack, Typography } from '@mui/material'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ButtonContainer, DateInput, Header } from 'src/components'
+import {
+    ButtonContainer,
+    DateInput,
+    Header,
+    RadioButtons,
+} from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 import { yup } from 'src/utilities'
 
 interface Data {
-    previousClaims?: string
+    claiminPreviousPolicy?: string
     previousPolicyExpired?: string
     policyExpireDate?: string | null
 }
@@ -32,25 +28,25 @@ export const VehiclePolicy = () => {
         defaultValues: {
             policyExpireDate: '',
             previousPolicyExpired: '',
-            previousClaims: '',
+            claiminPreviousPolicy: '',
         },
         resolver: yupResolver(
             yup.object().shape({
                 policyExpireDate: yup.string(),
                 previousPolicyExpired: yup.string(),
-                previousClaims: yup.string(),
+                claiminPreviousPolicy: yup.string(),
             })
         ),
     })
 
-    const { handleSubmit, watch } = form
+    const { handleSubmit } = form
 
     const onSubmit = (data: Data) => {
         setVehicleData((prev) => ({
             ...prev,
             previousPolicyStatus:
                 data.previousPolicyExpired === 'no' ? 'Not Expired' : 'Expired',
-            claimsInPreviousPolicy: data.previousClaims ?? '',
+            claimsInPreviousPolicy: data.claiminPreviousPolicy ?? '',
             policyExpireDate: data.policyExpireDate ?? '',
         }))
         navigate(
@@ -89,54 +85,29 @@ export const VehiclePolicy = () => {
                 <FormProvider {...form}>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <Box>
-                            <Typography variant="h6" my={1.5}>
-                                Previous Policy Expired?
-                            </Typography>
                             <Stack flexDirection="row" gap={2} my={1.5}>
-                                <Controller
+                                <RadioButtons
+                                    label="Previous Policy Expired?"
                                     name="previousPolicyExpired"
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <RadioGroup {...field} row>
-                                            <Stack
-                                                flexDirection="row"
-                                                gap={2}
-                                                my={1.5}
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        border: '1px solid gray',
-                                                        p: 1,
-                                                        width: '100%',
-                                                    }}
-                                                >
-                                                    <FormControlLabel
-                                                        value="yes"
-                                                        control={<Radio />}
-                                                        label="Yes"
-                                                    />
-                                                </Box>
-                                                <Box
-                                                    sx={{
-                                                        border: '1px solid gray',
-                                                        p: 1,
-                                                        width: '100%',
-                                                    }}
-                                                >
-                                                    <FormControlLabel
-                                                        value="no"
-                                                        control={<Radio />}
-                                                        label="No"
-                                                    />
-                                                </Box>
-                                            </Stack>
-                                        </RadioGroup>
-                                    )}
+                                    divider
+                                    variant="light"
+                                    options={[
+                                        {
+                                            label: 'Yes',
+                                            value: 'Yes',
+                                        },
+                                        {
+                                            label: 'No',
+                                            value: 'No',
+                                        },
+                                    ]}
+                                    sx={{ flexDirection: 'row' }}
                                 />
                             </Stack>
                         </Box>
 
-                        {watch('previousPolicyExpired') === 'yes' && (
+                        {form.watch('previousPolicyExpired')?.toLowerCase() ===
+                            'no' && (
                             <Box
                                 my={1.5}
                                 sx={{ borderLeft: '3px solid gray', pl: 2 }}
@@ -150,51 +121,24 @@ export const VehiclePolicy = () => {
                                 />
                             </Box>
                         )}
-
                         <Box>
-                            <Typography variant="h6">
-                                Claims made in previous policy?
-                            </Typography>
                             <Stack flexDirection="row" gap={2} my={1.5}>
-                                <Controller
-                                    name="previousClaims"
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <RadioGroup {...field} row>
-                                            <Stack
-                                                flexDirection="row"
-                                                gap={2}
-                                                my={1.5}
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        border: '1px solid gray',
-                                                        p: 1,
-                                                        width: '100%',
-                                                    }}
-                                                >
-                                                    <FormControlLabel
-                                                        value="yes"
-                                                        control={<Radio />}
-                                                        label="Yes"
-                                                    />
-                                                </Box>
-                                                <Box
-                                                    sx={{
-                                                        border: '1px solid gray',
-                                                        p: 1,
-                                                        width: '100%',
-                                                    }}
-                                                >
-                                                    <FormControlLabel
-                                                        value="no"
-                                                        control={<Radio />}
-                                                        label="No"
-                                                    />
-                                                </Box>
-                                            </Stack>
-                                        </RadioGroup>
-                                    )}
+                                <RadioButtons
+                                    label="Claims made in previous policy?"
+                                    name="claiminPreviousPolicy"
+                                    divider
+                                    variant="light"
+                                    options={[
+                                        {
+                                            label: 'Yes',
+                                            value: 'Yes',
+                                        },
+                                        {
+                                            label: 'No',
+                                            value: 'No',
+                                        },
+                                    ]}
+                                    sx={{ flexDirection: 'row' }}
                                 />
                             </Stack>
                         </Box>

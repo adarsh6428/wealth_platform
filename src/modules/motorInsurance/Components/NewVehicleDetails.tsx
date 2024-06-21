@@ -10,7 +10,7 @@ import {
 import { ChangeEvent, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
-import { useMotorInsuranceContext } from 'src/providers'
+import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 
 type FieldKeys =
     | 'make'
@@ -35,6 +35,7 @@ export const NewVehicleDetails = () => {
     const navigate = useNavigate()
     const { vehicleData } = useMotorInsuranceContext()
     const { customerId } = useParams()
+    const { customerData } = useCustomerContext()
     const [fields, setFields] = useState<Fields>({
         make: vehicleData.make ?? '',
         model: vehicleData.model ?? '',
@@ -75,10 +76,7 @@ export const NewVehicleDetails = () => {
                 options={{
                     text: {
                         title: 'Motor Insurance',
-                        //     insuranceType.length > 0
-                        //         ? insuranceType
-                        //         : 'Motor Insurance',
-                        // subtitle: `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`,
+                        subtitle: `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`,
                     },
                     iconAction: {
                         primary: () => navigate(-1),

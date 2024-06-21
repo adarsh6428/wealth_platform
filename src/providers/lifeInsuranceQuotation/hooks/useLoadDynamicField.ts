@@ -1,15 +1,17 @@
 import { useCallback, useState } from 'react'
 import { UseFormReturn } from 'react-hook-form'
-import { DynamicKeywordList } from 'src/utilities'
+import { DynamicKeywordList, ReverseCalcIO } from 'src/utilities'
 import { IGenericInsuranceField } from '../types'
 
 interface IUseLoadDynamicField {
     form: UseFormReturn
     dynamicKeywordList?: DynamicKeywordList
+    reverseCalcFields: ReverseCalcIO[]
 }
 export const useLoadDynamicField = ({
     form,
     dynamicKeywordList,
+    reverseCalcFields,
 }: IUseLoadDynamicField) => {
     const [dynamicFields, setDynamicFields] = useState<
         IGenericInsuranceField[]
@@ -42,11 +44,21 @@ export const useLoadDynamicField = ({
             '@Other_Extra',
         ]
         // form.setValue('HdnCompanyId', JSON.stringify(json))
-
+        const reverseCalcFieldName = reverseCalcFields?.reduce(
+            (acc: string[], { Input, Output }) => {
+                acc.push(Input)
+                acc.push(Output)
+                return acc
+            },
+            []
+        )
         const fields = json
             .filter(
                 ({ OnlyForUnderwriter, IsMapped, KeywordName }) =>
                     !OnlyForUnderwriter && !IsMapped
+            )
+            .filter(
+                ({ KeywordName }) => !reverseCalcFieldName.includes(KeywordName)
             )
             .map(
                 ({
@@ -156,7 +168,7 @@ export const useLoadDynamicField = ({
                 }
             )
         setDynamicFields(fields)
-    }, [dynamicKeywordList])
+    }, [dynamicKeywordList, reverseCalcFields])
 
     return { LoadDynamicField, dynamicFields }
 }

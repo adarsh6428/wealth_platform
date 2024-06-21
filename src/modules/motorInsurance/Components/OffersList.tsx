@@ -80,8 +80,16 @@ export const MotorOffersList = () => {
         (a, b) => {
             if (sortValue === 'IDV - High to Low') {
                 return (
-                    parseFloat(b?.idvAmout ?? '0') -
-                    parseFloat(a?.idvAmout ?? '0')
+                    parseFloat(
+                        b?.additionalField?.find(
+                            (field) => field.keyName === 'IDV'
+                        )?.keyOutput ?? '0'
+                    ) -
+                    parseFloat(
+                        a?.additionalField?.find(
+                            (field) => field.keyName === 'IDV'
+                        )?.keyOutput ?? '0'
+                    )
                 )
             }
             return (
@@ -309,6 +317,7 @@ export const MotorOffersList = () => {
                 handleFilterDialog={handleFilterDialog}
                 setFilterCarInsurance={setFilterCarInsurance}
                 setMotorPremiumMasterList={setMotorPremiumMasterList}
+                motorPremiumMasterList={motorPremiumMasterList}
             />
             <AddOnsDialog
                 open={addOnDialogOpen}

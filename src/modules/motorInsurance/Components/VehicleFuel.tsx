@@ -84,7 +84,7 @@ export const VehicleFuel = () => {
                     <Button
                         variant="contained"
                         // href={`/${customerId}/motor-insurance/vehicle-variant`}
-                        href={`/${customerId}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}`}
+                        href={`/${customerId}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                     >
                         NEXT

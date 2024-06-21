@@ -8,15 +8,63 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { RadioButtonsWithDivider } from 'src/components'
 import { ButtonContainer } from 'src/components/inputs/buttonContainer'
+import { useFnaGoalContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
 import { OffersRecommendationSchema } from '../lifeInsurance.contants'
 
 export function LifeOfferOptions() {
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const { getLifeOffers } = useLifePolicyContext()
+    const { clientFnaData, getClientFna } = useFnaGoalContext()
+
+    const annualIncome =
+        clientFnaData?.custFNAList?.[0]?.input?.formValues?.monthlyIncome ??
+        0 * 12
+
+    const incomeStability =
+        clientFnaData?.custFNAList?.[0]?.input?.formValues?.incomeStability ?? 0
+
+    useEffect(() => {
+        const updatedParams = new URLSearchParams(searchParams.toString())
+
+        let annualIncomeCategory
+        if (annualIncome <= 500000) {
+            annualIncomeCategory = '1'
+        } else if (annualIncome <= 1000000) {
+            annualIncomeCategory = '2'
+        } else if (annualIncome <= 1500000) {
+            annualIncomeCategory = '3'
+        } else if (annualIncome <= 2000000) {
+            annualIncomeCategory = '4'
+        } else {
+            annualIncomeCategory = '5'
+        }
+        updatedParams.set('annual-income', annualIncomeCategory)
+
+        let financialStabilityCategory
+        if (incomeStability === 10) {
+            financialStabilityCategory = 'VUSB'
+        } else if (incomeStability === 20) {
+            financialStabilityCategory = 'USB'
+        } else if (incomeStability === 30) {
+            financialStabilityCategory = 'SSB'
+        } else if (incomeStability === 40) {
+            financialStabilityCategory = 'SB'
+        } else if (incomeStability === 50) {
+            financialStabilityCategory = 'VSB'
+        }
+        updatedParams.set(
+            'financial-stability',
+            financialStabilityCategory ?? ''
+        )
+
+        setSearchParams(updatedParams.toString(), { replace: true })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [annualIncome, incomeStability])
 
     const theme = useTheme()
     return (

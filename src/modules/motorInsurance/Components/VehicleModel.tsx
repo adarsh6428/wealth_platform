@@ -96,6 +96,7 @@ export const VehicleModel = () => {
                                     ...prev,
                                     model: ele.modal,
                                     fueltype: ele.fueltype,
+                                    vehicleid: `${ele.vehicleid}`,
                                 }))
                             }
                             sx={{
@@ -141,7 +142,7 @@ export const VehicleModel = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}`}
+                        href={`/${customerId}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                         disabled={!vehicleData.model}
                     >

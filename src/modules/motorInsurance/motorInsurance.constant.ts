@@ -127,7 +127,7 @@ export const OffersList = [
     },
 ]
 
-export const filterOpType = ['Comprehensive', 'Third Party']
+export const filterOpType = ['Comprehensive', 'Third Party', 'Own Damage']
 
 export const filterOpTenure = ['1 Year', '2 Year', '3 Year']
 

@@ -126,7 +126,7 @@ export const VehicleRegistration = () => {
                     <Button
                         variant="contained"
                         // href={`/${customerId}/motor-insurance/vehicle-policy`}
-                        href={`/${customerId}/motor-insurance/vehicle-policy?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}`}
+                        href={`/${customerId}/motor-insurance/vehicle-policy?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}`}
                         fullWidth
                         disabled={!vehicleData.rtocode}
                     >

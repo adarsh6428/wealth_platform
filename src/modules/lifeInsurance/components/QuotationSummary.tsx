@@ -15,10 +15,19 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import {
+    PropsWithChildren,
+    useCallback,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
+import { useMutation } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { GenderMap } from 'src/modules/addClient/constant'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     useCountryContext,
     useCustomerContext,
@@ -42,6 +51,7 @@ export const QuotationSummary = () => {
         totalSumAssured,
         amountIncludingTaxes,
     } = useGeneratedBIData()
+    const { quotationId } = useCustomerStore()
     const { setShowSummary } = useLifeInsuranceQuotationContext()
 
     const onPayNow = useCallback(() => {
@@ -53,6 +63,30 @@ export const QuotationSummary = () => {
         setShowSummary(false)
     }
     const { customerData } = useCustomerContext()
+    const linkRef = useRef<HTMLAnchorElement>(null)
+    const { mutate: generateQuotationPDF } = useMutation(
+        ['generateQuotationPDF'],
+        (quotationId: string) =>
+            authAxios.post<{
+                response: { docpath: string }[]
+            }>(
+                getApiUrl('generateQuotationPDF', {
+                    quotationId,
+                })
+            ),
+        {
+            onSuccess: async ({ data }) => {
+                const docPath = data.response[0].docpath
+                // const blob = await fetch(docPath)
+                // console.log({ blob: blob })
+                // handleDownloadFile(blob, 'quotation.pdf')
+                window.open(docPath, '_blank')
+            },
+            onError: (error) => {
+                console.error(error)
+            },
+        }
+    )
 
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
@@ -109,7 +143,11 @@ export const QuotationSummary = () => {
                                     />
                                 </IconButton>
                                 <Divider orientation="vertical" />
-                                <IconButton>
+                                <IconButton
+                                    onClick={() =>
+                                        generateQuotationPDF(quotationId ?? '')
+                                    }
+                                >
                                     <Box
                                         component="img"
                                         src="/assets/icons/download.svg"

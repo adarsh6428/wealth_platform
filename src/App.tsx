@@ -75,6 +75,7 @@ import {
     CustomizePlanDialog,
     LifeInsuranceWrapper,
     Policies,
+    PoliciesPayment,
 } from './modules/lifeInsurance'
 import {
     AdditionalDocument,
@@ -115,6 +116,7 @@ import { Proposal } from './modules/proposalForm'
 
 import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
+import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
     AddClientProvider,
     AgentManagerAuthProvider,
@@ -510,6 +512,12 @@ function App() {
                                                         element={<Login />}
                                                     />
                                                     <Route
+                                                        path="/upload-documents"
+                                                        element={
+                                                            <UploadDocumentsPage />
+                                                        }
+                                                    />
+                                                    <Route
                                                         element={
                                                             <FnaGoalProvider />
                                                         }
@@ -580,6 +588,12 @@ function App() {
                                                                 }
                                                             />
                                                             <Route
+                                                                path="/:customerId/life-insurance/policies/:policyId/pay-premium/:quotationId"
+                                                                element={
+                                                                    <PoliciesPayment />
+                                                                }
+                                                            />
+                                                            <Route
                                                                 element={
                                                                     <ProposalProvider />
                                                                 }
@@ -590,12 +604,6 @@ function App() {
                                                                         <Proposal />
                                                                     }
                                                                 />
-                                                                {/* <Route
-                                                                    path="/:customerId/proposal-form/:proposalId/upload-documents"
-                                                                    element={
-                                                                        <UploadDocumentsPage />
-                                                                    }
-                                                                /> */}
                                                             </Route>
                                                         </Route>
                                                     </Route>
@@ -630,7 +638,7 @@ function App() {
                                                         }
                                                     />
                                                     <Route
-                                                        path="/life-insurance/payment-fail"
+                                                        path="/:customerId/life-insurance/:policyId/:quotationId/payment-fail"
                                                         element={
                                                             <PaymentFailed />
                                                         }

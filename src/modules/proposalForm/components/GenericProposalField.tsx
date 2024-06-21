@@ -1,4 +1,4 @@
-import { SelectChangeEvent, Typography } from '@mui/material'
+import { SelectChangeEvent } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
@@ -8,6 +8,7 @@ import {
     TextInput,
 } from 'src/components'
 import { CheckboxInput } from 'src/components/inputs/checkboxInput'
+import { DocumentCard } from 'src/modules/uploadDocument/components/DocumentCard'
 import { useProposalContext } from 'src/providers/proposal'
 import { ILocalPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
@@ -76,7 +77,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
         return
     return (
         <>
-            <Typography variant="body2">{`(${name} + ${ControlType})`}</Typography>
+            {/* <Typography variant="body2">{`(${name} + ${ControlType})`}</Typography> */}
             {fieldType === 'dropdown' && (
                 <DropDown
                     disabled={!!disabled}
@@ -182,6 +183,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     }}
                 />
             )}
+            {fieldType === 'fileupload' && <DocumentCard field={props} />}
             {/* {fieldType === 'repeater' && <Repeater {...props} />} */}
             {/* {fieldType === 'number' && (
                     <TextInput

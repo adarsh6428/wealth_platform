@@ -113,6 +113,7 @@ export enum ControlTypeEnum {
     RepeaterInGroup = 'RepeaterInGroup',
     Text = 'Text',
     Time = 'Time',
+    File = 'FileUpload',
 }
 
 export interface ILocalPValue extends IPValue {

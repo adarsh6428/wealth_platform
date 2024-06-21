@@ -10,6 +10,7 @@ import {
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { Outlet, useParams } from 'react-router-dom'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { Input, InputValue, LabelWithValue, Nullable } from 'src/utilities'
 import {
@@ -706,7 +707,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
     })
-    const { setValue, getValues } = form
+    const { setValue, getValues, getFieldState } = form
 
     useEffect(() => {
         const prefillFields = [
@@ -737,16 +738,26 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         const values = getValues()
 
         prefillFields.forEach((field) => {
-            if (values[field] === undefined) {
+            if (
+                getFieldState(field) &&
+                !getFieldState(field)?.isDirty &&
+                (!values[field] || values[field] === PLACEHOLDER_VALUE)
+            ) {
                 const value = reducedFields?.[field]
                 if (!value) return
                 if ((Number(value) || 0) < 0) return
                 if (field === '@PR_PT') {
+                    console.log('iran2', field, value)
+
                     GetPPTList(Number(value))
                     LoadOptionMaster()
+                    LoadDynamicField()
                 } else if (field === '@PR_PPT') {
+                    console.log('iran3', field, value)
+
                     GetModeOnPPT()
                     LoadOptionMaster()
+                    LoadDynamicField()
                 }
                 setValue(field, value)
             }
@@ -754,7 +765,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     }, [
         GetModeOnPPT,
         GetPPTList,
+        LoadDynamicField,
         LoadOptionMaster,
+        getFieldState,
         getValues,
         mainProduct?.Value.ProdNeedDefaultInputs,
         sequencedFields,

@@ -13,7 +13,7 @@ export const useGenerateProposalForm = () => {
             authAxios.post(
                 getApiUrl('postSaveApplication', {
                     // quotationId: generatedBI?.quotationId ?? '',
-                    quotationId: quotationId ?? '',
+                    quotationId: quotationId ?? generatedBI?.quotationId ?? '',
                 })
             ),
         {

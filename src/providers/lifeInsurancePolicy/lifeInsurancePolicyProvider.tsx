@@ -27,9 +27,14 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const [lifeInsuranceOffers, setLifeInsuranceOffers] = useState<
         ILifeInsuranceOffer[]
     >([])
-    const [initialDefaultFilters, setInitialDefaultFilters] = useState({
+    const [initialDefaultFilters, setInitialDefaultFilters] = useState<{
+        coverageYears: null | string | number
+        lifeCover: null | string | number
+        paymentTerm: null | string | number
+    }>({
         coverageYears: null,
         lifeCover: null,
+        paymentTerm: null,
     })
     const [openSortDialog, setOpenSortDialog] = useState(false)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
@@ -123,6 +128,22 @@ export const LifeInsurancePolicyProvider: FC = () => {
         },
         {
             onSuccess: (res) => {
+                const getUnnfriendlyValueForMode = (val: number) => {
+                    switch (val) {
+                        case 1:
+                            return 'annual'
+                        case 2:
+                            return 'semi-annual'
+                        case 3:
+                            return 'quarterly'
+                        case 4:
+                            return 'monthly'
+                        case 5:
+                            return 'single'
+                        default:
+                            return 'annual'
+                    }
+                }
                 const requestInput = res?.data.response.requestInput
                 const newParams = new URLSearchParams(searchParams.toString())
                 newParams.set(
@@ -135,7 +156,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 )
                 newParams.set(
                     'paymentTerm',
-                    newParams.get('paymentTerm') ?? 'annual'
+                    newParams.get('paymentTerm') ??
+                        getUnnfriendlyValueForMode(requestInput.mode) ??
+                        'annual'
                 )
                 setLifeCoverValueOptions((prev) => {
                     if (
@@ -170,6 +193,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 setInitialDefaultFilters({
                     lifeCover: requestInput.amount,
                     coverageYears: requestInput.pt,
+                    paymentTerm: getUnnfriendlyValueForMode(requestInput.mode),
                 })
             },
             onError: (error) => console.error(error),
@@ -179,7 +203,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 !!Education &&
                 !!customerId &&
                 (initialDefaultFilters.coverageYears !== coverageYears ||
-                    initialDefaultFilters.lifeCover !== lifeCover),
+                    initialDefaultFilters.lifeCover !== lifeCover ||
+                    initialDefaultFilters.paymentTerm !== paymentTerm),
         }
     )
 

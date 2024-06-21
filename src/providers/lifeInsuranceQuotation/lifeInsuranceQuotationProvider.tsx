@@ -70,8 +70,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         }
     }, [planInitialValues])
 
-    console.log({ mainProduct })
-
     const fetchRDInput = useCallback(
         async (
             RiderIDs: number[],
@@ -535,11 +533,14 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     json = json.filter((el) => Number(el[0]) <= Number(maxPPT))
                 }
             }
-            if (json[0][1]) {
+            if (json.length === 1 && json[0][1]) {
                 form.setValue('@PR_PPT', json[0][1])
             }
             setPremiumPaymentTermOptions(
-                json.map(([label, value]) => ({ label, value }))
+                json.map(([value, label]) => ({
+                    label,
+                    value,
+                }))
             )
         },
         [
@@ -696,12 +697,29 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     })
 
     const { LoadChannel } = useLoadChannel({ form })
-
     const reverseCalcFields = useLoadReverseCalc({
         DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
     })
-
+    useEffect(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
+            if ((Number(item.PValue) || 0) < 0) {
+                return
+            }
+            form.setValue(item.PName, item.PValue)
+            if (item.PName === '@PR_PT') {
+                GetPPTList(item.PValue)
+            } else if (item.PName === '@PR_PPT') {
+                GetModeOnPPT()
+            }
+        })
+    }, [
+        GetModeOnPPT,
+        GetPPTList,
+        form,
+        mainProduct?.Value.ProdNeedDefaultInputs,
+    ])
     const staticFields: IGenericInsuranceField[] = useMemo(() => {
         const annualPremium = {
             ...ANNUAL_PREMIUM,

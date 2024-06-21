@@ -64,11 +64,11 @@ export default function Home() {
                 Health Insurance
             </Button>
             <Button
-                href={`/mutual-funds/holdings/${CUSTOMER_ID}/T00035`}
+                href={`/${CUSTOMER_ID}/proposal-form`}
                 variant="contained"
                 color="info"
             >
-                Holdings
+                Proposal Form
             </Button>
         </Stack>
     )

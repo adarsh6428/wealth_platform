@@ -50,7 +50,6 @@ export const useLoadSequencingFields = ({
             const y = seqWithId.find(({ id }) => id === b.id)?.SequenceNo ?? 999
             return x - y
         })
-        console.log({ sequencedFields })
         return sequencedFields
     }, [fieldsSequence, fieldsToSort])
     return sequencedFields

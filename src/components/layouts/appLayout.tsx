@@ -279,6 +279,7 @@ const modulesWithNoAppBarInMobile = [
     '/fixed-deposits',
     '/CustomerAuthorisation',
     '/life-insurance',
+    '/proposal-form',
     '/profile',
     '/agent-profile',
     '/login',

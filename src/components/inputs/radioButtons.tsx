@@ -19,6 +19,7 @@ interface Props extends RadioGroupProps {
     divider?: boolean
     label: InputWrapperProps['label']
     tooltip?: string
+    disabled?: boolean
 }
 
 export const RadioButtons: FC<Props> = ({
@@ -28,6 +29,7 @@ export const RadioButtons: FC<Props> = ({
     variant = 'dark',
     options = [],
     tooltip,
+    disabled = false,
     ...rest
 }) => {
     const { control, register, setValue } = useFormContext()
@@ -48,6 +50,7 @@ export const RadioButtons: FC<Props> = ({
                 onBlur={field.onBlur}
                 value={field.value ?? null}
                 onChange={(e, v) => {
+                    if (disabled) return
                     field.onChange(v)
                     // setValue(name, v)
                 }}
@@ -85,7 +88,7 @@ export const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(
             },
             margin: 0,
             padding: theme.spacing(0, 2, 0, 0),
-            borderRadius: 2,
+            borderRadius: 8,
             '& checked': {
                 color: '#1CC7F4',
             },

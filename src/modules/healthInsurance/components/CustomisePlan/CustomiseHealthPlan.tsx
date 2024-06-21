@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { useViewPort } from 'src/hooks'
-import { CustomInputs, PlanDetailsHeader, Riders } from '.'
+import { Addons, CustomInputs, PlanDetailsHeader, Riders } from '.'
 import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
 import { PremiumBreakup } from '../PremiumBreakup'
@@ -27,6 +27,7 @@ export const CustomiseHealthPlan = () => {
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
+        filterAddonsFields,
         showPremiumBreakup,
         isInputsApiLoading,
         filteredInputFields,
@@ -93,11 +94,12 @@ export const CustomiseHealthPlan = () => {
                             ) : null}
 
                             {/* // TODO: Addons selection */}
-                            {/* {(filterAddOnsFields?.length ?? 0) > 0 ? (
+                            {(filterAddonsFields?.length ?? 0) > 0 ? (
                                 <Addons
-                                    filterAddOnsFields={filterAddOnsFields}
+                                    filterAddonsFields={filterAddonsFields}
+                                    addOnsData={mainProduct?.addOns ?? null}
                                 />
-                            ) : null} */}
+                            ) : null}
                             {/* // TODO: Optional Package */}
                             {/* Integrate the Optional Package */}
                         </Box>

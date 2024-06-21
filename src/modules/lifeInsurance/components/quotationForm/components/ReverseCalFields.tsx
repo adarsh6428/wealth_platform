@@ -12,6 +12,8 @@ interface IReverseCalFieldsProps {
 export const ReverseCalFields = ({
     reverseCalFields,
 }: IReverseCalFieldsProps) => {
+    console.log({ reverseCalFields })
+
     const { register, unregister } = useFormContext()
     const [selectedOption] = useWatch({
         name: ['Premium-dropdown'],

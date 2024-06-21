@@ -103,10 +103,10 @@ export const useCustomiseHealth = () => {
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
             .filter((value) => {
-                if (value.Dependencies === '') {
+                if (value.Dependencies === '' || value.Dependencies === null) {
                     return true
                 }
-                const dependenciesArr = value.Dependencies.split(',')
+                const dependenciesArr = value.Dependencies?.split(',')
                 return hasMatchingDependency(dependenciesArr)
             })
             .sort((a, b) => {
@@ -203,18 +203,27 @@ export const useCustomiseHealth = () => {
     //         (item) => item.AddOnsType === 'AddOns'
     //     )
     // )
-    // const addOnsInputs = healthProductInput?.PolicyKeyword.filter(
-    //     (item) => item.AddOnsType === 'AddOns'
-    // )
+    const addOnsInputs = healthProductInput?.PolicyKeyword.filter(
+        (item) => item.AddOnsType === 'AddOns'
+    )
 
-    // const filterAddOnsFields =
-    //     addOnsInputs?.filter((addOns) => {
-    //         if (addOns.Dependencies === '') {
-    //             return true
-    //         }
-    //         const dependenciesArr = addOns.Dependencies.split(',')
-    //         return hasMatchingDependency(dependenciesArr)
-    //     }) ?? null
+    const filterAddOnsFields =
+        addOnsInputs?.filter((addOns) => {
+            if (addOns.Dependencies === '') {
+                return true
+            }
+            const dependenciesArr = addOns.Dependencies.split(',')
+            return hasMatchingDependency(dependenciesArr)
+        }) ?? null
+    // console.log(filterAddOnsFields)
+
+    const filterAddOnsDependencyFieldsOptions = filterAddOnsFields?.map(
+        (field) => ({
+            ...field,
+            KeywordValues: filterKeywordValues(field.KeywordValues),
+        })
+    ) as IPolicyKeyword[]
+    // console.log(filterAddOnsDependencyFieldsOptions)
 
     // PR_PT values
     const modalValuesPrPt =
@@ -245,7 +254,7 @@ export const useCustomiseHealth = () => {
                 },
                 {} as { [key: string]: string }
             )
-            console.log(policyDetailsValues)
+            // console.log(policyDetailsValues)
 
             // Set the values for all keys in PolicyDetails
             Object.entries(policyDetailsValues).forEach(([key, value]) => {
@@ -333,6 +342,7 @@ export const useCustomiseHealth = () => {
 
     return {
         filteredInputFields: filterDependencyFieldsOptions,
+        filterAddonsFields: filterAddOnsDependencyFieldsOptions,
         // addOnsData,
         // filterAddOnsFields
         quotationId,

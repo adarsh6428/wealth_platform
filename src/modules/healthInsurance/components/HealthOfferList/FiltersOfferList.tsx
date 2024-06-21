@@ -11,7 +11,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { FormProvider } from 'react-hook-form'
+import { FormProvider, UseFormReturn } from 'react-hook-form'
 import { useParams } from 'react-router-dom'
 import {
     AutoCompleteInput,
@@ -20,33 +20,35 @@ import {
     TextInput,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { IHealthApiSetObjectState } from 'src/utilities'
 import {
     SumAssuredOptions,
     WaitingPeriodOptions,
     insuranceTypeValue,
 } from '../../health.constants'
-import { useFilterOfferList } from '../../hooks'
 
 export const OfferListFilters = ({
     isDialogOpen,
     onCloseDialog,
     insurerList,
-    apiHealthData,
+    healthFilterForm,
+    handleResetValues,
+    handleSaveFilters,
 }: {
     isDialogOpen: boolean
     onCloseDialog: () => void
     insurerList: string[]
-    apiHealthData: IHealthApiSetObjectState
+    healthFilterForm: UseFormReturn<{
+        sumAssuredInput?: number | undefined
+        sumAssured: string
+        waitingPeriod: string
+        insurer?: (string | undefined)[] | undefined
+    }>
+    handleResetValues: () => void
+    handleSaveFilters: () => void
 }) => {
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
     const { insuranceType } = useParams()
-    const { healthFilterForm, handleResetValues, handleSaveFilters } =
-        useFilterOfferList({
-            apiHealthData,
-            onCloseDialog,
-        })
 
     return (
         <Dialog
@@ -105,15 +107,14 @@ export const OfferListFilters = ({
                             <AutoCompleteInput
                                 multiple
                                 limitTags={3}
+                                placeholder="Select Insurer"
                                 variant="light"
                                 label="Insurer"
                                 name="insurer"
-                                options={['Any', ...insurerList].map(
-                                    (item) => ({
-                                        value: item,
-                                        label: item,
-                                    })
-                                )}
+                                options={[...insurerList].map((item) => ({
+                                    value: item,
+                                    label: item,
+                                }))}
                                 disableCloseOnSelect
                             />
                         </Stack>

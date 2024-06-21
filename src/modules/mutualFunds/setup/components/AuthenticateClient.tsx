@@ -121,7 +121,8 @@ export const AuthenticateClient = () => {
                                 {permanentAddress?.countryName}
                             </Typography>
                         </Stack>
-                        {!bseClientDetails?.isCustomerAuthenticated && (
+                        {/* NOTE: Cheque upload flow */}
+                        {/* {!bseClientDetails?.isCustomerAuthenticated && (
                             <Stack gap={1}>
                                 <LoadingButton
                                     loading={clientAuthMutation.isLoading}
@@ -143,9 +144,10 @@ export const AuthenticateClient = () => {
                                         </Typography>
                                     )}
                             </Stack>
-                        )}
+                        )} */}
+
                         {/* NOTE: uncomment this section when BSE auth starts working */}
-                        {/* {!bseClientDetails?.isCustomerAuthenticated && (
+                        {!bseClientDetails?.isCustomerAuthenticated && (
                             <Stack gap={1}>
                                 <LoadingButton
                                     loading={clientAuthMutation.isLoading}
@@ -167,7 +169,7 @@ export const AuthenticateClient = () => {
                                         </Typography>
                                     )}
                             </Stack>
-                        )} */}
+                        )}
                     </Stack>
                 </Card>
                 {bseClientDetails?.investingFor.toLowerCase() !== 'self' && (

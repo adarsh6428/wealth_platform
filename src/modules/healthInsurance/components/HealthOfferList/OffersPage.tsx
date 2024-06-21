@@ -23,7 +23,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
-import { IHealthApiSetObjectState } from 'src/utilities'
 import {
     HealthFeaturePreferences,
     OfferListFilters,
@@ -44,11 +43,14 @@ export const HealthInsuranceOffers = () => {
         insurerList,
         isApiLoading,
         sortCriteria,
-        apiHealthData,
+        // apiHealthData,
         handleSortDialog,
         selectedFeatures,
+        healthFilterForm,
         isSearchExpanded,
         isSortDialogOpen,
+        handleSaveFilters,
+        handleResetValues,
         handleSearchInput,
         handleFilterDialog,
         isFilterDialogOpen,
@@ -196,7 +198,9 @@ export const HealthInsuranceOffers = () => {
                     isDialogOpen={isFilterDialogOpen}
                     onCloseDialog={() => handleFilterDialog(false)}
                     insurerList={insurerList}
-                    apiHealthData={apiHealthData as IHealthApiSetObjectState}
+                    healthFilterForm={healthFilterForm}
+                    handleResetValues={handleResetValues}
+                    handleSaveFilters={handleSaveFilters}
                 />
 
                 <SortHealthOfferList

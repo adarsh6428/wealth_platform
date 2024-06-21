@@ -154,13 +154,12 @@ export const FilterMotorDialog = ({
         { label: `Highest (₹${maxIDV})`, value: maxIDV },
         { label: 'Choose Yours (Enter Value)', value: 'Choose Yours' },
     ]
-
     const filterForm = useForm({
         defaultValues: {
             type: '',
             tenure: '',
             idv: '',
-            customIDV: '',
+            customIDV: 0,
             ncb: '',
             previousPolicyExpired: '',
             claiminPreviousPolicy: '',
@@ -171,7 +170,13 @@ export const FilterMotorDialog = ({
                 type: yup.string(),
                 tenure: yup.string(),
                 idv: yup.string(),
-                customIDV: yup.string(),
+                customIDV: yup.number().when('idv', {
+                    is: (value: string) => value === 'Choose Yours',
+                    then: (schema) =>
+                        schema
+                            .min(minIDV, 'Enter Vaild MINIDV')
+                            .max(maxIDV, 'Enter Vaild MAXIDV'),
+                }),
                 ncb: yup.string(),
                 previousPolicyExpired: yup.string(),
                 claiminPreviousPolicy: yup.string(),
@@ -179,9 +184,23 @@ export const FilterMotorDialog = ({
             })
         ),
     })
-    const handleFilterSubmit = filterForm.handleSubmit((values) =>
-        setFilterCarInsurance(values)
-    )
+
+    const handleFilterSubmit = async () => {
+        const isValid = await filterForm.trigger()
+        if (!isValid) {
+            return false
+        }
+        filterForm.handleSubmit(
+            (values) => {
+                setIsFilterDialogOpen(false)
+                setMotorPremiumMasterList(null)
+                setFilterCarInsurance(values)
+            },
+            (err) => {
+                console.log(err)
+            }
+        )()
+    }
 
     return (
         <Dialog
@@ -220,158 +239,153 @@ export const FilterMotorDialog = ({
 
                 <Container>
                     <FormProvider {...filterForm}>
-                        <form onSubmit={handleFilterSubmit}>
-                            <Stack sx={{ mb: 10, gap: 2 }}>
-                                <RadioButtons
-                                    label="Type"
-                                    name="type"
-                                    divider
-                                    variant="light"
-                                    options={filterOpType.map((item) => ({
-                                        label: item,
-                                        value: item,
-                                    }))}
-                                    className="filter-inputs"
-                                />
-                                <RadioButtons
-                                    label="Tenure"
-                                    name="tenure"
-                                    divider
-                                    variant="light"
-                                    options={filterOpTenure.map((item) => ({
-                                        label: item,
-                                        value: item,
-                                    }))}
-                                    className="filter-inputs"
-                                />
-                                <RadioButtons
-                                    label="IDV"
-                                    name="idv"
-                                    divider
-                                    variant="light"
-                                    options={filterOpIdv.map((item) => ({
-                                        label: item.label,
-                                        value: item.value,
-                                    }))}
-                                    className="filter-inputs"
-                                />
-                                {filterForm.watch('idv')?.toLowerCase() ===
-                                    'choose yours' && (
-                                    <Box sx={{ ml: 2 }}>
-                                        <TextInput
-                                            name="customIDV"
-                                            label="Custom IDV"
-                                            placeholder="Enter Custom IDV"
-                                            variant="light"
-                                            sx={{
-                                                backgroundColor: 'primary.dark',
-                                            }}
-                                        />
-                                    </Box>
-                                )}
-                                <DropDown
-                                    name="ncb"
-                                    label="NCB"
-                                    placeholder="Select NCB"
-                                    options={filterOpNCB.map((item) => ({
-                                        label: item,
-                                        value: item,
-                                    }))}
-                                    variant="light"
-                                    sx={{
-                                        borderRadius: 4,
-                                        backgroundColor: 'primary.dark',
-                                    }}
-                                />
-                                <RadioButtons
-                                    label="Previous Policy Expired"
-                                    name="previousPolicyExpired"
-                                    divider
-                                    variant="light"
-                                    options={[
-                                        {
-                                            label: 'Yes',
-                                            value: 'Yes',
-                                        },
-                                        {
-                                            label: 'No',
-                                            value: 'No',
-                                        },
-                                    ]}
-                                    className="filter-inputs horizontal"
-                                />
-                                <RadioButtons
-                                    label="Claims in Previous Policy"
-                                    name="claiminPreviousPolicy"
-                                    divider
-                                    variant="light"
-                                    options={[
-                                        {
-                                            label: 'Yes',
-                                            value: 'Yes',
-                                        },
-                                        {
-                                            label: 'No',
-                                            value: 'No',
-                                        },
-                                    ]}
-                                    className="filter-inputs horizontal"
-                                />
-                                <AutoCompleteInput
-                                    variant="dark"
-                                    name="insurer"
-                                    label="Insurer"
-                                    placeholder="Insurer"
-                                    options={newOptions}
-                                    sx={{
-                                        backgroundColor: 'primary.dark',
-                                        borderRadius: 4,
-                                        '& .MuiOutlinedInput-root': {
-                                            borderRadius: 4,
+                        <Stack sx={{ mb: 10, gap: 2 }}>
+                            <RadioButtons
+                                label="Type"
+                                name="type"
+                                divider
+                                variant="light"
+                                options={filterOpType.map((item) => ({
+                                    label: item,
+                                    value: item,
+                                }))}
+                                className="filter-inputs"
+                            />
+                            <RadioButtons
+                                label="Tenure"
+                                name="tenure"
+                                divider
+                                variant="light"
+                                options={filterOpTenure.map((item) => ({
+                                    label: item,
+                                    value: item,
+                                }))}
+                                className="filter-inputs"
+                            />
+                            <RadioButtons
+                                label="IDV"
+                                name="idv"
+                                divider
+                                variant="light"
+                                options={filterOpIdv.map((item) => ({
+                                    label: item.label,
+                                    value: item.value,
+                                }))}
+                                className="filter-inputs"
+                            />
+                            {filterForm.watch('idv')?.toLowerCase() ===
+                                'choose yours' && (
+                                <Box sx={{ ml: 2 }}>
+                                    <TextInput
+                                        name="customIDV"
+                                        label="Custom IDV"
+                                        placeholder="Enter Custom IDV"
+                                        variant="light"
+                                        sx={{
                                             backgroundColor: 'primary.dark',
-                                        },
-                                    }}
-                                />
-                            </Stack>
-                            <ButtonContainer
+                                        }}
+                                    />
+                                </Box>
+                            )}
+                            <DropDown
+                                name="ncb"
+                                label="NCB"
+                                placeholder="Select NCB"
+                                options={filterOpNCB.map((item) => ({
+                                    label: item,
+                                    value: item,
+                                }))}
+                                variant="light"
                                 sx={{
-                                    gap: 1.5,
-                                    position: isDesktop ? 'relative' : 'fixed',
-                                    bottom: 0,
-                                    left: 0,
-                                    right: 0,
-                                    backgroundColor: isDesktop
-                                        ? 'none'
-                                        : 'common.black',
-                                    padding: 2,
-                                    justifyContent: isDesktop
-                                        ? 'flex-end'
-                                        : 'center',
-                                    marginTop: isDesktop ? 2 : 0,
-                                    alignItems: 'center',
-                                    flexDirection: 'row',
+                                    borderRadius: 4,
+                                    backgroundColor: 'primary.dark',
                                 }}
+                            />
+                            <RadioButtons
+                                label="Previous Policy Expired"
+                                name="previousPolicyExpired"
+                                divider
+                                variant="light"
+                                options={[
+                                    {
+                                        label: 'Yes',
+                                        value: 'Yes',
+                                    },
+                                    {
+                                        label: 'No',
+                                        value: 'No',
+                                    },
+                                ]}
+                                className="filter-inputs horizontal"
+                            />
+                            <RadioButtons
+                                label="Claims in Previous Policy"
+                                name="claiminPreviousPolicy"
+                                divider
+                                variant="light"
+                                options={[
+                                    {
+                                        label: 'Yes',
+                                        value: 'Yes',
+                                    },
+                                    {
+                                        label: 'No',
+                                        value: 'No',
+                                    },
+                                ]}
+                                className="filter-inputs horizontal"
+                            />
+                            <AutoCompleteInput
+                                variant="dark"
+                                name="insurer"
+                                label="Insurer"
+                                placeholder="Insurer"
+                                options={newOptions}
+                                sx={{
+                                    backgroundColor: 'primary.dark',
+                                    borderRadius: 4,
+                                    '& .MuiOutlinedInput-root': {
+                                        borderRadius: 4,
+                                        backgroundColor: 'primary.dark',
+                                    },
+                                }}
+                            />
+                        </Stack>
+                        <ButtonContainer
+                            sx={{
+                                gap: 1.5,
+                                position: isDesktop ? 'relative' : 'fixed',
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                backgroundColor: isDesktop
+                                    ? 'none'
+                                    : 'common.black',
+                                padding: 2,
+                                justifyContent: isDesktop
+                                    ? 'flex-end'
+                                    : 'center',
+                                marginTop: isDesktop ? 2 : 0,
+                                alignItems: 'center',
+                                flexDirection: 'row',
+                            }}
+                        >
+                            <Button
+                                sx={{ color: 'common.white', flex: 1 }}
+                                variant="text"
+                                onClick={() => filterForm.reset()}
                             >
-                                <Button
-                                    sx={{ color: 'common.white', flex: 1 }}
-                                    variant="text"
-                                    onClick={() => filterForm.reset()}
-                                >
-                                    Reset Filters
-                                </Button>
-                                <Button
-                                    sx={{ color: 'common.white', flex: 1 }}
-                                    variant="contained"
-                                    type="submit"
-                                    onClick={() => {
-                                        setIsFilterDialogOpen(false)
-                                        setMotorPremiumMasterList(null)
-                                    }}
-                                >
-                                    See results
-                                </Button>
-                            </ButtonContainer>
-                        </form>
+                                Reset Filters
+                            </Button>
+                            <Button
+                                sx={{ color: 'common.white', flex: 1 }}
+                                variant="contained"
+                                type="submit"
+                                onClick={handleFilterSubmit}
+                            >
+                                See results
+                            </Button>
+                        </ButtonContainer>
                     </FormProvider>
                 </Container>
             </FilterSortDialogStyles>

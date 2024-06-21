@@ -115,7 +115,7 @@ export interface IFilterCarInsurance {
     type?: string
     tenure?: string
     idv?: string
-    customIDV?: string
+    customIDV?: number
     ncb?: string
     previousPolicyExpired?: string
     claiminPreviousPolicy?: string

@@ -10,6 +10,7 @@ export interface IMotorInsuranceContext {
         make: Nullable<string>
         model: Nullable<string>
         fueltype: Nullable<string>
+        vehicleid: Nullable<string>
         rtoname: Nullable<string>
         rtocode: Nullable<string>
         previousPolicyStatus: Nullable<string>
@@ -21,6 +22,7 @@ export interface IMotorInsuranceContext {
             make: Nullable<string>
             model: Nullable<string>
             fueltype: Nullable<string>
+            vehicleid: Nullable<string>
             rtoname: Nullable<string>
             rtocode: Nullable<string>
             previousPolicyStatus: Nullable<string>
@@ -39,6 +41,7 @@ const initialMotorContext: IMotorInsuranceContext = {
         make: null,
         model: null,
         fueltype: null,
+        vehicleid: null,
         rtoname: null,
         rtocode: null,
         previousPolicyStatus: null,

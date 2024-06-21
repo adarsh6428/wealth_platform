@@ -191,7 +191,7 @@ export const useVehicle = () => {
 
             return authAxios.post(getApiUrl('getMotorPremium'), {
                 productID: data.productid,
-                vehicleID: '10195',
+                vehicleID: `${vehicleData.vehicleid}`,
                 policyType: filterCarInsurance?.type ?? '1',
                 registrationNo: 'string',
                 registrationDate: '04-06-2024',
@@ -199,7 +199,7 @@ export const useVehicle = () => {
                 rtoCode: vehicleData.rtocode,
                 idvAmount:
                     filterCarInsurance?.idv === 'Choose Yours'
-                        ? filterCarInsurance?.customIDV
+                        ? `${filterCarInsurance?.customIDV}`
                         : filterCarInsurance?.idv,
                 previousPolicyHasExpired: vehicleData.previousPolicyStatus,
                 previousPolicyHasClaimed: vehicleData.claimsInPreviousPolicy,

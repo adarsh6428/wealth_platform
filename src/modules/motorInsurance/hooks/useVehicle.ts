@@ -210,6 +210,8 @@ export const useVehicle = () => {
                 previousPolicyType: 'string',
                 tpStartDate: 'string',
                 tpEndDate: 'string',
+                vehicletypeid: 1,
+                vehiclesubtypeid: 1,
                 addonInput,
             })
         }

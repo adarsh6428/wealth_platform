@@ -30,16 +30,14 @@ export const VehiclePolicy = () => {
 
     const form = useForm({
         defaultValues: {
-            policyExpireDate: null,
-            previousPolicyExpired: 'no',
-            previousClaims: 'no',
+            policyExpireDate: '',
+            previousPolicyExpired: '',
+            previousClaims: '',
         },
         resolver: yupResolver(
             yup.object().shape({
-                policyExpireDate: yup.string().nullable(),
-                previousPolicyExpired: yup
-                    .string()
-                    .required('Comment is required'),
+                policyExpireDate: yup.string(),
+                previousPolicyExpired: yup.string(),
                 previousClaims: yup.string(),
             })
         ),
@@ -55,7 +53,6 @@ export const VehiclePolicy = () => {
             claimsInPreviousPolicy: data.previousClaims ?? '',
             policyExpireDate: data.policyExpireDate ?? '',
         }))
-
         navigate(
             `/${customerId}/motor-insurance/newvehicle-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`
         )

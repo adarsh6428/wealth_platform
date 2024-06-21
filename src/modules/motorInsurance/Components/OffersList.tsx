@@ -98,14 +98,14 @@ export const MotorOffersList = () => {
             )
         }
     )
-
+    const { vehicleData } = useMotorInsuranceContext()
     return (
         <>
             <Header
                 options={{
                     text: {
                         title: 'Car Insurance',
-                        subtitle: 'Honda Amaze 1.2L XZ',
+                        subtitle: `${vehicleData.make} ${vehicleData.model} ${vehicleData.fueltype}`,
                     },
                     icon: {
                         secondary: <EditNote />,

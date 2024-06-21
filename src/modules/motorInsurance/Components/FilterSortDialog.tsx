@@ -190,16 +190,11 @@ export const FilterMotorDialog = ({
         if (!isValid) {
             return false
         }
-        filterForm.handleSubmit(
-            (values) => {
-                setIsFilterDialogOpen(false)
-                setMotorPremiumMasterList(null)
-                setFilterCarInsurance(values)
-            },
-            (err) => {
-                console.log(err)
-            }
-        )()
+        filterForm.handleSubmit((values) => {
+            setIsFilterDialogOpen(false)
+            setMotorPremiumMasterList(null)
+            setFilterCarInsurance(values)
+        })()
     }
 
     return (
@@ -318,38 +313,44 @@ export const FilterMotorDialog = ({
                                 ]}
                                 className="filter-inputs horizontal"
                             />
-                            <RadioButtons
-                                label="Claims in Previous Policy"
-                                name="claiminPreviousPolicy"
-                                divider
-                                variant="light"
-                                options={[
-                                    {
-                                        label: 'Yes',
-                                        value: 'Yes',
-                                    },
-                                    {
-                                        label: 'No',
-                                        value: 'No',
-                                    },
-                                ]}
-                                className="filter-inputs horizontal"
-                            />
-                            <AutoCompleteInput
-                                variant="dark"
-                                name="insurer"
-                                label="Insurer"
-                                placeholder="Insurer"
-                                options={newOptions}
-                                sx={{
-                                    backgroundColor: 'primary.dark',
-                                    borderRadius: 4,
-                                    '& .MuiOutlinedInput-root': {
-                                        borderRadius: 4,
-                                        backgroundColor: 'primary.dark',
-                                    },
-                                }}
-                            />
+                            {filterForm
+                                .watch('previousPolicyExpired')
+                                ?.toLowerCase() === 'no' && (
+                                <>
+                                    <RadioButtons
+                                        label="Claims in Previous Policy"
+                                        name="claiminPreviousPolicy"
+                                        divider
+                                        variant="light"
+                                        options={[
+                                            {
+                                                label: 'Yes',
+                                                value: 'Yes',
+                                            },
+                                            {
+                                                label: 'No',
+                                                value: 'No',
+                                            },
+                                        ]}
+                                        className="filter-inputs horizontal"
+                                    />
+                                    <AutoCompleteInput
+                                        variant="dark"
+                                        name="insurer"
+                                        label="Previous Insurer"
+                                        placeholder="Previous Insurer"
+                                        options={newOptions}
+                                        sx={{
+                                            backgroundColor: 'primary.dark',
+                                            borderRadius: 4,
+                                            '& .MuiOutlinedInput-root': {
+                                                borderRadius: 4,
+                                                backgroundColor: 'primary.dark',
+                                            },
+                                        }}
+                                    />
+                                </>
+                            )}
                         </Stack>
                         <ButtonContainer
                             sx={{

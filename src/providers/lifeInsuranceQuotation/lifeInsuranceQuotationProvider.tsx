@@ -747,14 +747,10 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                 if (!value) return
                 if ((Number(value) || 0) < 0) return
                 if (field === '@PR_PT') {
-                    console.log('iran2', field, value)
-
                     GetPPTList(Number(value))
                     LoadOptionMaster()
                     LoadDynamicField()
                 } else if (field === '@PR_PPT') {
-                    console.log('iran3', field, value)
-
                     GetModeOnPPT()
                     LoadOptionMaster()
                     LoadDynamicField()

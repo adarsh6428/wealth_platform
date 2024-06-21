@@ -31,13 +31,7 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
     const { pValueOptionsByControlId, allPFControls, uploadedDocs } =
         useProposalContext()
     const proposalForm = useFormContext()
-    const closeDialog = () => {
-        setIsOpen(false)
-    }
-    const openDialog = () => {
-        if (!selectedSubTypeDoc) return
-        setIsOpen(true)
-    }
+
     const currentPage = useMemo(
         () =>
             allPFControls?.find(
@@ -56,17 +50,20 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
             ),
         [allPFControls, field.ParentId]
     )
+
     const selectedSubTypeDoc = useMemo(() => {
         if (!siblingDrd) return
-        const value = proposalForm.getValues(siblingDrd.ControlId) as string
+        const siblingDrdValue = proposalForm.getValues(
+            siblingDrd.ControlId
+        ) as string
         return pValueOptionsByControlId?.[siblingDrd.ControlId]?.find(
-            (option) => option.Value === value
+            (option) => option.Value === siblingDrdValue
         )
     }, [pValueOptionsByControlId, proposalForm, siblingDrd])
 
     const uniqueDocs = uploadedDocs?.filter(
         (doc) =>
-            siblingDrd?.ControlId.includes(doc.type) &&
+            (siblingDrd ?? field)?.ControlId.includes(doc.type) &&
             doc.persontype === currentPage?.Caption
     )
     console.log({ uniqueDocs }, currentPage?.Caption, currentPage?.ControlId)
@@ -92,6 +89,13 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
             },
         }
     )
+    const closeDialog = () => {
+        setIsOpen(false)
+    }
+    const openDialog = () => {
+        if (siblingDrd && !selectedSubTypeDoc) return
+        setIsOpen(true)
+    }
 
     return (
         <>
@@ -137,7 +141,10 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
                     variant="contained"
                     fullWidth
                     onClick={openDialog}
-                    disabled={!selectedSubTypeDoc || uniqueDocs.length > 0}
+                    disabled={
+                        (siblingDrd && !selectedSubTypeDoc) ||
+                        uniqueDocs.length > 0
+                    }
                 >
                     UPLOAD DOCUMENT
                 </Button>
@@ -146,7 +153,9 @@ export const DocumentCard: FC<IDocumentCardProps> = ({ field }) => {
                 <UploadDocumentDialog
                     isOpen={isOpen}
                     closeDialog={closeDialog}
-                    selectedSubTypeDoc={selectedSubTypeDoc!}
+                    selectedSubTypeDoc={
+                        siblingDrd ? selectedSubTypeDoc! : field
+                    }
                     proposerType={currentPage?.Caption ?? 'personType'}
                 />
             )}

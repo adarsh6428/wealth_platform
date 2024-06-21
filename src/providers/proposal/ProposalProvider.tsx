@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { ErrorOutlineTwoTone } from '@mui/icons-material'
 import { AxiosResponse } from 'axios'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -434,8 +435,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     onSuccess: () => {
                         changeStep('next')
                     },
-                    onError: () => {
-                        changeStep('next')
+                    onError: (err) => {
+                        // changeStep('next')
+                        console.error(ErrorOutlineTwoTone)
                     },
                 }
             )

@@ -15,14 +15,14 @@ import { ButtonContainer } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerContext } from 'src/providers'
 import { useProposalContext } from 'src/providers/proposal'
-import { IPValue } from 'src/providers/proposal/types'
+import { IPForm, IPValue } from 'src/providers/proposal/types'
 import { makeBase64, Nullable } from 'src/utilities'
 import { DocUploadCard } from './DocUploadCard'
 
 interface IUploadDialogProps {
     isOpen: boolean
     closeDialog: () => void
-    selectedSubTypeDoc: IPValue
+    selectedSubTypeDoc: IPValue | IPForm
     proposerType: string
 }
 
@@ -58,7 +58,10 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
     console.log('selectedSubTypeDoc', selectedSubTypeDoc)
     const { customerData } = useCustomerContext()
     const { onPartialSaveForm, allPFControls } = useProposalContext()
-    const formattedDocId = selectedSubTypeDoc.ControlId.replace('Drd_File_', '')
+    const formattedDocId = selectedSubTypeDoc.ControlId.replace(
+        'Drd_File_',
+        ''
+    ).replace('file_', '')
 
     const [frontDocDetail, setFrontDocDetail] = useState<IDocDetail>({})
     const [backDocDetail, setBackDocDetail] = useState<IDocDetail>({})
@@ -100,7 +103,8 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
                             base64File.indexOf(',') + 1
                         ),
                         type: formattedDocId,
-                        subtype: selectedSubTypeDoc?.Value,
+                        subtype:
+                            (selectedSubTypeDoc as IPValue)?.Value ?? 'subtype',
                         label: side,
                         isOcrchecked: true,
                         contentyype: base64File.substring(
@@ -136,7 +140,7 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
         frontDocDetail,
         proposalId,
         proposerType,
-        selectedSubTypeDoc?.Value,
+        selectedSubTypeDoc,
         sides,
     ])
 
@@ -175,7 +179,7 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
                         variant="h4"
                         sx={{ fontWeight: 800, paddingY: 2 }}
                     >
-                        {`Capture ${selectedSubTypeDoc.Display}`}
+                        {`Capture ${(selectedSubTypeDoc as IPValue).Display ?? (selectedSubTypeDoc as IPForm)?.Caption}`}
                     </Typography>
                     <Stack gap={2} flex={1}>
                         <DocUploadCard
@@ -195,8 +199,6 @@ export const UploadDocumentDialog: React.FC<IUploadDialogProps> = ({
                         variant="contained"
                         fullWidth
                         onClick={handleUploadedDocs}
-                        // disabled
-                        // disabled={isDisabled}
                     >
                         Save Document
                     </Button>

@@ -80,6 +80,7 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
+    console.log(healthProductInput?.PolicyKeyword)
 
     const getDependencyValue = (item: string) =>
         healthProductInput?.InputKeywordDefaultValues.find(

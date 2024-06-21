@@ -111,16 +111,16 @@ export const OffersCard = ({
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            {`₹${premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value.toLocaleString()} / M`}
+                            {`₹${premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value.toLocaleString()}`}
                         </Typography>
-                        <Typography
+                        {/* <Typography
                             variant="body2"
                             sx={{
                                 fontSize: 11,
                             }}
                         >
                             {`₹${((premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value ?? 0) * 12).toLocaleString()} / Y`}
-                        </Typography>
+                        </Typography> */}
                     </Stack>
                 </Button>
             </Stack>

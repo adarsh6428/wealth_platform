@@ -1,3 +1,4 @@
+import { useNavigate, useParams } from 'react-router-dom'
 import {
     IFinalPremium,
     IHealthApiSetObjectState,
@@ -22,6 +23,9 @@ export const usePremiumBreakup = ({
         )
 
     const quotationId = completeResp?.quotationId
+
+    const navigate = useNavigate()
+    const { customerId, proposalId } = useParams()
 
     const premiumData = currentQuotationId
         ? quotationPremiumData
@@ -56,6 +60,7 @@ export const usePremiumBreakup = ({
     const handleQuatation = () => {
         // TODO: Navigate?
         console.log(quotationId)
+        navigate(`/${customerId}/proposal-form/${proposalId}`)
     }
 
     return {

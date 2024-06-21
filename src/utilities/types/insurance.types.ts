@@ -286,3 +286,78 @@ export interface ReverseCalcIO {
     Output: string
     SecondOutput: null
 }
+
+export interface IQuotationDetailList {
+    id: string
+    quotationid: string
+    customerid: null
+    productid: number
+    parentproductid: number
+    mode: string
+    pt: number
+    ppt: number
+    coveramount: number
+    netpremium: number
+    tax: number
+    grosspremium: number
+    partnerquoteid: string
+    lob: string
+    status: string
+}
+
+export interface IQuotationDetails {
+    quotationdetailList: IQuotationDetailList[]
+}
+
+export interface ISavePayment {
+    proposaluniqueid: string
+    requesttranid: string
+    requesttranamt: number
+    responcetranid: string
+    responcetranamt: number
+    responcetranstatus: string
+    paymentref: string
+    paymentmode: string
+}
+export interface ISuccesshandlerArgs {
+    razorpay_signature: string
+    razorpay_order_id: string
+    razorpay_payment_id: string
+}
+
+export interface IOptions {
+    key: string
+    amount: string
+    currency: string
+    name: string
+    description?: string
+    image?: string
+    order_id: string
+    handler?: (args: ISuccesshandlerArgs) => void
+    modal?: {
+        backdropclose?: boolean
+        escape?: boolean
+        handleback?: boolean
+        confirm_close?: boolean
+        ondismiss?: () => void
+        animation?: boolean
+    }
+    prefill?: {
+        name?: string
+        email?: string
+        contact?: string
+        method?: 'card' | 'netbanking' | 'wallet' | 'emi' | 'upi'
+    }
+    notes?: { address?: string }
+    timeout?: number
+    theme?: {
+        hide_topbar?: boolean
+        color?: string
+        backdrop_color?: string
+    }
+    redirect?: boolean
+    retry?: {
+        enabled?: boolean
+        max_count?: boolean
+    }
+}

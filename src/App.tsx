@@ -78,6 +78,7 @@ import {
     CustomizePlanDialog,
     LifeInsuranceWrapper,
     Policies,
+    PoliciesPayment,
 } from './modules/lifeInsurance'
 import {
     AdditionalDocument,
@@ -502,6 +503,12 @@ function App() {
                                                                 }
                                                             />
                                                             <Route
+                                                                path="/:customerId/life-insurance/policies/:policyId/pay-premium/:quotationId"
+                                                                element={
+                                                                    <PoliciesPayment />
+                                                                }
+                                                            />
+                                                            <Route
                                                                 element={
                                                                     <ProposalProvider />
                                                                 }
@@ -510,12 +517,6 @@ function App() {
                                                                     path="/:customerId/proposal-form/:proposalId"
                                                                     element={
                                                                         <Proposal />
-                                                                    }
-                                                                />
-                                                                <Route
-                                                                    path="/:customerId/proposal-form/:proposalId/upload-documents"
-                                                                    element={
-                                                                        <UploadDocumentsPage />
                                                                     }
                                                                 />
                                                             </Route>
@@ -552,7 +553,7 @@ function App() {
                                                         }
                                                     />
                                                     <Route
-                                                        path="/life-insurance/payment-fail"
+                                                        path="/:customerId/life-insurance/:policyId/:quotationId/payment-fail"
                                                         element={
                                                             <PaymentFailed />
                                                         }

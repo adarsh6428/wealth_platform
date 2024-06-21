@@ -1,4 +1,4 @@
-import { Check, Close } from '@mui/icons-material'
+import { Check, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -21,6 +21,7 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
 import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
@@ -46,6 +47,8 @@ export function QuotationPaymentSuccess({
     const { postSaveApplication } = useGenerateProposalForm()
     const { quotationId } = useCustomerStore()
     const navigate = useNavigate()
+    const { quotationDetailsList } = usePoliciesPayment()
+    console.log(planData)
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -81,11 +84,11 @@ export function QuotationPaymentSuccess({
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },
-                    iconAction: {
-                        secondary: onClose,
-                    },
+                    // iconAction: {
+                    //     secondary: onClose,
+                    // },
                     icon: {
-                        secondary: <Close />,
+                        secondary: <InfoOutlined />,
                     },
                 }}
                 disableBack
@@ -107,7 +110,7 @@ export function QuotationPaymentSuccess({
                     <Typography variant="h4">Payment Successful!</Typography>
                     <Typography variant="body1">
                         {symbol}
-                        {planData?.modalPremium} paid
+                        {quotationDetailsList?.netpremium} paid
                     </Typography>
 
                     <Stack direction="row" alignItems="center">
@@ -179,9 +182,12 @@ export function QuotationPaymentSuccess({
                             {productMaster?.ProductName}
                         </Typography>
                         <Typography variant="h6">
-                            {formatCurrency(planData?.modalPremium, {
-                                notation: 'compact',
-                            })}
+                            {formatCurrency(
+                                quotationDetailsList?.netpremium ?? 0,
+                                {
+                                    notation: 'compact',
+                                }
+                            )}
                             / M
                         </Typography>
                     </Stack>

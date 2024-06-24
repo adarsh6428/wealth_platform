@@ -1,12 +1,17 @@
 import { Divider, MenuItem, Select, Stack, Typography } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
-import { coverageYearsValues, lifeCoverValues, paymentOptions } from '../..'
+import { paymentOptions } from '../..'
 
 export const AdditionalFiltersMobile = () => {
     const [searchParams] = useSearchParams()
-    const { handleApplyFilterOnChange, setFilters, filters } =
-        useLifePolicyContext()
+    const {
+        handleApplyFilterOnChange,
+        setFilters,
+        filters,
+        lifeCoverValueOptions,
+        coverageYearsOptionsValues,
+    } = useLifePolicyContext()
     return (
         <Stack
             direction="row"
@@ -22,7 +27,7 @@ export const AdditionalFiltersMobile = () => {
                     variant="standard"
                     value={
                         searchParams.get('life-cover') ??
-                        lifeCoverValues[0].value
+                        lifeCoverValueOptions[0].value
                     }
                     sx={{
                         backgroundColor: 'background.paper',
@@ -41,7 +46,7 @@ export const AdditionalFiltersMobile = () => {
                         },
                     }}
                 >
-                    {lifeCoverValues.map((option) => (
+                    {lifeCoverValueOptions.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
                             {option.label}
                         </MenuItem>
@@ -56,7 +61,7 @@ export const AdditionalFiltersMobile = () => {
                     variant="standard"
                     value={
                         searchParams.get('coverage-years') ??
-                        coverageYearsValues[0].value
+                        coverageYearsOptionsValues[0].value
                     }
                     sx={{
                         backgroundColor: 'background.paper',
@@ -75,7 +80,7 @@ export const AdditionalFiltersMobile = () => {
                         },
                     }}
                 >
-                    {coverageYearsValues.map((option) => (
+                    {coverageYearsOptionsValues.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
                             {option.label}
                         </MenuItem>

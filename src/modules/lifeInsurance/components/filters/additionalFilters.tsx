@@ -1,19 +1,17 @@
-import {
-    FormControlLabel,
-    MenuItem,
-    Radio,
-    RadioGroup,
-    Select,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { MenuItem, Select, Stack, Typography } from '@mui/material'
 import { RadioButtonsWithDivider } from 'src/components'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
-import { coverageYearsValues, lifeCoverValues, paymentOptions } from '../..'
+import { paymentOptions } from '../..'
 
 export function AdditionalFilters() {
-    const { searchParams, handleApplyFilterOnChange, setFilters, filters } =
-        useLifePolicyContext()
+    const {
+        searchParams,
+        handleApplyFilterOnChange,
+        setFilters,
+        filters,
+        lifeCoverValueOptions,
+        coverageYearsOptionsValues,
+    } = useLifePolicyContext()
     return (
         <Stack>
             <Stack>
@@ -21,7 +19,7 @@ export function AdditionalFilters() {
                 <Select
                     value={
                         searchParams.get('life-cover') ??
-                        lifeCoverValues[0].value
+                        lifeCoverValueOptions[0].value
                     }
                     sx={{
                         backgroundColor: 'background.paper',
@@ -34,9 +32,8 @@ export function AdditionalFilters() {
                         })
                     }
                 >
-                    {lifeCoverValues.map((option) => (
+                    {lifeCoverValueOptions.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
-                            {' '}
                             {option.label}
                         </MenuItem>
                     ))}
@@ -47,7 +44,7 @@ export function AdditionalFilters() {
                 <Select
                     value={
                         searchParams.get('coverage-years') ??
-                        coverageYearsValues[0].value
+                        coverageYearsOptionsValues[0].value
                     }
                     sx={{
                         backgroundColor: 'background.paper',
@@ -60,9 +57,8 @@ export function AdditionalFilters() {
                         })
                     }
                 >
-                    {coverageYearsValues.map((option) => (
+                    {coverageYearsOptionsValues.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
-                            {' '}
                             {option.label}
                         </MenuItem>
                     ))}
@@ -77,7 +73,7 @@ export function AdditionalFilters() {
                     paramsTitle="paymentTerm"
                 />
             </Stack>
-            <Stack>
+            {/* <Stack>
                 <Typography variant="overline">Return of premium</Typography>
                 <RadioGroup
                     value={filters.returnPremium}
@@ -99,7 +95,7 @@ export function AdditionalFilters() {
                         label="Off"
                     />
                 </RadioGroup>
-            </Stack>{' '}
+            </Stack> */}
         </Stack>
     )
 }

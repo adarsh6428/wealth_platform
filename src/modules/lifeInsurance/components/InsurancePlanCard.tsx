@@ -41,7 +41,7 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                 <Stack direction="row" gap={1.5}>
                     <Box
                         component="img"
-                        src="/assets/images/life-insurance-company.png"
+                        src="/assets/images/logo.svg"
                         height={50}
                         width={50}
                         sx={{ objectFit: 'contain', objectPosition: 'center' }}
@@ -115,7 +115,7 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                 onClick={updateParams}
             >
                 {symbol}
-                {Math.ceil((policy.modalPremium ?? 0) / 12)} / M
+                {Math.ceil((policy.modalPremium ?? 0) / 12)}
             </Button>
         </Card>
     )

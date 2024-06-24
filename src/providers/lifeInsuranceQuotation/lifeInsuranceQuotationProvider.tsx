@@ -10,6 +10,7 @@ import {
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { Outlet, useParams } from 'react-router-dom'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { Input, InputValue, LabelWithValue, Nullable } from 'src/utilities'
 import {
@@ -69,8 +70,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             Value: planInitialValues,
         }
     }, [planInitialValues])
-
-    console.log({ mainProduct })
 
     const fetchRDInput = useCallback(
         async (
@@ -535,11 +534,14 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     json = json.filter((el) => Number(el[0]) <= Number(maxPPT))
                 }
             }
-            if (json[0][1]) {
+            if (json.length === 1 && json[0][1]) {
                 form.setValue('@PR_PPT', json[0][1])
             }
             setPremiumPaymentTermOptions(
-                json.map(([label, value]) => ({ label, value }))
+                json.map(([value, label]) => ({
+                    label,
+                    value,
+                }))
             )
         },
         [
@@ -615,10 +617,12 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             ),
         }
     }, [ReverseCalFieldKeywordNames, masters])
+    console.log({ mainProduct })
 
     const { LoadDynamicField, dynamicFields } = useLoadDynamicField({
         form,
         dynamicKeywordList,
+        reverseCalcFields: mainProduct?.Value.ReverseCalcIO ?? [],
     })
 
     const { riderWithFields } = useShowRiders({
@@ -637,6 +641,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             onChange: (e) => {
                 form.register('@PR_PT').onChange(e)
                 GetPPTList(e.target.value)
+                LoadOptionMaster()
             },
             fieldType: fields.txtPT ? 'text' : 'dropdown',
             disabled: !fields.ddlPT,
@@ -649,6 +654,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             onChange: (e) => {
                 form.register('@PR_PPT').onChange(e)
                 GetModeOnPPT()
+                LoadOptionMaster()
             },
             fieldType: fields.txtPPT ? 'text' : 'dropdown',
             disabled: !fields.ddlPPT,
@@ -672,6 +678,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     }, [
         GetModeOnPPT,
         GetPPTList,
+        LoadOptionMaster,
         dynamicDropdowns,
         dynamicFields,
         fields.ddlPPT,
@@ -696,12 +703,92 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     })
 
     const { LoadChannel } = useLoadChannel({ form })
-
     const reverseCalcFields = useLoadReverseCalc({
         DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
     })
+    const { setValue, getValues, getFieldState } = form
 
+    useEffect(() => {
+        const prefillFields = [
+            '@CUSTOMER_ID',
+            '@LI_FNAME',
+            '@LI_MNAME',
+            '@LI_LNAME',
+            '@LI_ENTRY_AGE',
+            '@LI_DOB',
+            '@LI_GENDER',
+            '@PROPOSER_AGE',
+            '@PROPOSER_GENDER',
+            '@SameProposer',
+            '@FREEZEDATE',
+        ]
+        sequencedFields.forEach((field) => {
+            prefillFields.push(field.id)
+        })
+        const reducedFields = mainProduct?.Value.ProdNeedDefaultInputs.reduce(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (acc: Record<string, string>, item: any) => {
+                acc[item.PName] = item.PValue
+                return acc
+            },
+            {}
+        )
+
+        const values = getValues()
+
+        prefillFields.forEach((field) => {
+            if (
+                getFieldState(field) &&
+                !getFieldState(field)?.isDirty &&
+                (!values[field] || values[field] === PLACEHOLDER_VALUE)
+            ) {
+                const value = reducedFields?.[field]
+                if (!value) return
+                if ((Number(value) || 0) < 0) return
+                if (field === '@PR_PT') {
+                    GetPPTList(Number(value))
+                    LoadOptionMaster()
+                    LoadDynamicField()
+                } else if (field === '@PR_PPT') {
+                    GetModeOnPPT()
+                    LoadOptionMaster()
+                    LoadDynamicField()
+                }
+                setValue(field, value)
+            }
+        })
+    }, [
+        GetModeOnPPT,
+        GetPPTList,
+        LoadDynamicField,
+        LoadOptionMaster,
+        getFieldState,
+        getValues,
+        mainProduct?.Value.ProdNeedDefaultInputs,
+        sequencedFields,
+        setValue,
+    ])
+
+    // useEffect(() => {
+    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //     mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
+    //         if ((Number(item.PValue) || 0) < 0) {
+    //             return
+    //         }
+    //         form.setValue(item.PName, item.PValue)
+    //         if (item.PName === '@PR_PT') {
+    //             GetPPTList(item.PValue)
+    //         } else if (item.PName === '@PR_PPT') {
+    //             GetModeOnPPT()
+    //         }
+    //     })
+    // }, [
+    //     GetModeOnPPT,
+    //     GetPPTList,
+    //     form,
+    //     mainProduct?.Value.ProdNeedDefaultInputs,
+    // ])
     const staticFields: IGenericInsuranceField[] = useMemo(() => {
         const annualPremium = {
             ...ANNUAL_PREMIUM,
@@ -756,6 +843,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     useEffect(() => {
         if (!mainProduct) return
+
         EnableDisable()
         GetModeList()
         LoadOptionMaster()

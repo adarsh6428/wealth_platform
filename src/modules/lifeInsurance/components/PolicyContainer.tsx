@@ -16,9 +16,10 @@ import {
 } from '@mui/material'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
-import { useCountryContext } from 'src/providers'
+import { useCustomerContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
-import { sortOptions } from '..'
+import { getDifferenceInYearsFromNow } from 'src/utilities'
+import { OffersRecommendationSchema, sortOptions } from '..'
 import { InsurancePlanCard } from './InsurancePlanCard'
 import { AdditionalFiltersMobile } from './filters/AdditionalFiltersMobile'
 import { FilterOptions } from './filters/filters'
@@ -28,12 +29,14 @@ export const LifeOffersHeader = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
+    const { customerData } = useCustomerContext()
+    const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
         <Header
             options={{
                 text: {
                     title: 'Life Insurance',
-                    subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                    subtitle: headerSubTitle,
                 },
                 icon: {
                     primary: <ArrowBack />,
@@ -61,7 +64,20 @@ export const PolicyContainer = () => {
         setShowFilters,
         postLifeInsuranceOffers,
     } = useLifePolicyContext()
-    const { symbol } = useCountryContext()
+    const { customerData } = useCustomerContext()
+
+    const getFriendlyValueOfFilter = (key: string) => {
+        const value = searchParams.get(key)
+        if (!value) return ''
+        const schema = OffersRecommendationSchema.find(
+            (item) => item.key === key
+        )
+        if (!schema) return value
+        const option = schema.options.find(
+            (item) => item.value.toString() === value
+        )
+        return option?.label ?? value
+    }
 
     const UserInfo = () => (
         <Card
@@ -75,26 +91,28 @@ export const PolicyContainer = () => {
         >
             <Stack>
                 <Typography variant="body2">Smoking status</Typography>
-                <Typography variant="h6">Non Smoker</Typography>
+                <Typography variant="h6">
+                    {customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'}
+                </Typography>
             </Stack>
             <Stack>
                 <Typography variant="body2">
                     Educational Qualification
                     <Typography variant="h6">
-                        {searchParams.get('educational-qualification')}
+                        {getFriendlyValueOfFilter('educational-qualification')}
                     </Typography>
                 </Typography>
             </Stack>
             <Stack>
                 <Typography variant="body2">Income Stability</Typography>
                 <Typography variant="h6">
-                    {searchParams.get('financial-stability')}
+                    {getFriendlyValueOfFilter('financial-stability')}
                 </Typography>
             </Stack>
             <Stack>
                 <Typography variant="body2">Annual Income</Typography>
                 <Typography variant="h6">
-                    {searchParams.get('annual-income')}
+                    {getFriendlyValueOfFilter('annual-income')}
                 </Typography>
             </Stack>
         </Card>

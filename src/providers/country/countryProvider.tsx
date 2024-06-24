@@ -23,7 +23,18 @@ export const countryConfig = [
             },
         },
 
-        formatCurrency: (value: number, options?: Intl.NumberFormatOptions) => {
+        formatCurrency: (
+            value: number,
+            options?: Intl.NumberFormatOptions,
+            country: 'IN' | 'US' = 'US'
+        ) => {
+            const INRupees = new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+                ...options,
+            })
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
                 currency: 'INR',
@@ -31,7 +42,9 @@ export const countryConfig = [
                 maximumFractionDigits: 0,
                 ...options,
             })
-            return USDollar.format(value)
+            return country === 'IN'
+                ? INRupees.format(value)
+                : USDollar.format(value)
         },
     },
     {

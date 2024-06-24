@@ -3,6 +3,7 @@ import { API_BASE_URL, BASE_URL } from './constants'
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
 const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
+const MOTOR_INSURANCE_BASE_URL = API_BASE_URL.motorInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
@@ -17,6 +18,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     verifyUserOtpV2: `${BASE_URL}/api/verifyuserotp`,
     getTokenUser: `${BASE_URL}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
     getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
+
+    getPaymentOrder: `${BASE_URL}/Payment/CreateOrder?UniqueID=${apiArgs?.UniqueID}`,
 
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
@@ -35,6 +38,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getFetchedDocuments: `${CUSTOMER_BASE_URL}/GetDocs/${apiArgs?.customerId}`,
     getRequiredDocuments: `${CUSTOMER_BASE_URL}/GetDocsRequired`,
     submitDocs: `${CUSTOMER_BASE_URL}/SubmitDocs`,
+    getDocsByRefId: `${CUSTOMER_BASE_URL}/GetDocsByRefId/${apiArgs?.refId}`,
     deleteDocs: `${CUSTOMER_BASE_URL}/DeleteDocs/${apiArgs?.id}`,
     getCustomerFNAs: `${CUSTOMER_BASE_URL}/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `${CUSTOMER_BASE_URL}/GetcustomerbyId/${apiArgs?.customerId}`,
@@ -107,6 +111,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
+    generateQuotationPDF: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBIPDF/${apiArgs?.quotationId}/BI_PDF`,
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
 
@@ -114,6 +119,15 @@ const routes = (apiArgs?: ApiArgs) => ({
     healthGetProductSuggestion: `${HEALTH_BASE_URL}/GetProductSuggestion`,
     healthProductInput: `${HEALTH_BASE_URL}/ProductInput?ProductID=${apiArgs?.productID}`,
     getProductFeaturesList: `${HEALTH_BASE_URL}/GetFeatureMaster`,
+
+    // MOTOR INSURANCE
+    getProductMaster: `${MOTOR_INSURANCE_BASE_URL}/GetProductMaster/${apiArgs?.vehicleTypeId}`,
+    getMakeMaster: `${MOTOR_INSURANCE_BASE_URL}/GetMakeMaster`,
+    getVehicleMaster: `${MOTOR_INSURANCE_BASE_URL}/GetVehicleMaster`,
+    getRTOMaster: `${MOTOR_INSURANCE_BASE_URL}/GetRTOMaster/${apiArgs?.searchText}`,
+    getAddOnMaster: `${MOTOR_INSURANCE_BASE_URL}/GetAddonMaster/${apiArgs?.vehicleTypeId}`,
+    getMotorPremium: `${MOTOR_INSURANCE_BASE_URL}/GetMotorPremium`,
+    getPreviousInsure: `${MOTOR_INSURANCE_BASE_URL}/GetCompanyMaster/PREV_INSURER`,
 
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
@@ -171,7 +185,9 @@ const routes = (apiArgs?: ApiArgs) => ({
     saveProposalForm: `${TRANSACTION_BASE_URL}/SavePfProposalForm`,
     getAllBIValuesByQuotationId: `${TRANSACTION_BASE_URL}/GetQuotationDetailsDataOnQuotationId/${apiArgs?.quotationId}`,
     getAllPFProposalFormData: `${TRANSACTION_BASE_URL}/GetAllPFProposalFormData/${apiArgs?.proposalId}`,
+    getProposalFormData: `${TRANSACTION_BASE_URL}/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
+    savePaymentDetails: `${TRANSACTION_BASE_URL}/SavePaymentDetails`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

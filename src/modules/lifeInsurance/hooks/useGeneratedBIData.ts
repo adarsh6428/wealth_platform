@@ -6,54 +6,70 @@ export const useGeneratedBIData = () => {
     const { generatedBI } = useLifeInsuranceQuotationContext()
     const { policyId: productId } = useParams()
 
-    const { planData, ridersData, totalPremium, totalSumAssured } =
-        useMemo(() => {
-            const quotationData = generatedBI?.quotationData
-            const quotationObj =
-                quotationData?.reduce(
-                    (acc, data) => ({ ...acc, [data.key]: data.value }),
-                    {} as Record<string, string>
-                ) ?? {}
-            const riderIds = quotationData
-                ?.filter(
-                    ({ key, value }) =>
-                        key.startsWith('RD_FLAG_') && value === '1'
-                )
-                .map(({ key }) => key)
-
-            const ridersData = riderIds?.map((id) => ({
-                id,
-                name: quotationObj[`RD_NAME_${id}`],
-                modalPremium: Number(quotationObj[`RD_MODAL_PREM_${id}`]),
-                sumAssured: Number(quotationObj[`RD_SA_${id}`]),
-                policyTerm: Number(quotationObj[`RD_PT_${id}`]),
-                premiumPaymentTerm: Number(quotationObj[`RD_PPT_${id}`]),
-            }))
-            const planData = {
-                id: productId,
-                name: quotationObj.ProductName,
-                modalPremium: Number(quotationObj.ModalPremium),
-                sumAssured: Number(quotationObj.SumAssured),
-                policyTerm: Number(quotationObj.PolicyTerm),
-                premiumPaymentTerm: Number(quotationObj.PremiumPaymentTerm),
-            }
-            const total = (ridersData ?? [])?.reduce(
-                (acc, { modalPremium, sumAssured }) => ({
-                    totalPremium: acc.totalPremium + modalPremium,
-                    totalSumAssured: acc.totalSumAssured + sumAssured,
-                }),
-                {
-                    totalPremium: planData.modalPremium,
-                    totalSumAssured: planData.sumAssured,
-                }
+    const {
+        planData,
+        ridersData,
+        totalPremium,
+        totalSumAssured,
+        amountIncludingTaxes,
+    } = useMemo(() => {
+        const quotationData = generatedBI?.quotationData
+        const quotationObj =
+            quotationData?.reduce(
+                (acc, data) => ({ ...acc, [data.key]: data.value }),
+                {} as Record<string, string>
+            ) ?? {}
+        const riderIds = quotationData
+            ?.filter(
+                ({ key, value }) => key.startsWith('RD_FLAG_') && value === '1'
             )
-            return {
-                planData,
-                ridersData,
-                totalPremium: total.totalPremium,
-                totalSumAssured: total.totalSumAssured,
-            }
-        }, [generatedBI, productId])
+            .map(({ key }) => key)
 
-    return { planData, ridersData, totalPremium, totalSumAssured, generatedBI }
+        const ridersData = riderIds?.map((id) => ({
+            id,
+            name: quotationObj[`RD_NAME_${id}`],
+            modalPremium: Number(quotationObj[`RD_MODAL_PREM_${id}`]),
+            sumAssured: Number(quotationObj[`RD_SA_${id}`]),
+            policyTerm: Number(quotationObj[`RD_PT_${id}`]),
+            premiumPaymentTerm: Number(quotationObj[`RD_PPT_${id}`]),
+        }))
+        const planData = {
+            id: productId,
+            name: quotationObj.ProductName,
+            modalPremium: Number(quotationObj.ModalPremium),
+            sumAssured: Number(quotationObj.SumAssured),
+            policyTerm: Number(quotationObj.PolicyTerm),
+            premiumPaymentTerm: Number(quotationObj.PremiumPaymentTerm),
+        }
+        const total = (ridersData ?? [])?.reduce(
+            (acc, { modalPremium, sumAssured }) => ({
+                totalPremium: acc.totalPremium + modalPremium,
+                totalSumAssured: acc.totalSumAssured + sumAssured,
+            }),
+            {
+                totalPremium: planData.modalPremium,
+                totalSumAssured: planData.sumAssured,
+            }
+        )
+
+        const amountIncludingTaxes = Number(
+            quotationObj.InstallmentPremiumWithTax
+        )
+        return {
+            planData,
+            ridersData,
+            totalPremium: total.totalPremium,
+            totalSumAssured: total.totalSumAssured,
+            amountIncludingTaxes,
+        }
+    }, [generatedBI, productId])
+
+    return {
+        planData,
+        ridersData,
+        totalPremium,
+        totalSumAssured,
+        generatedBI,
+        amountIncludingTaxes,
+    }
 }

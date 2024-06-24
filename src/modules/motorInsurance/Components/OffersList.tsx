@@ -1,0 +1,329 @@
+import {
+    Category,
+    EditNote,
+    OpenInFullOutlined,
+    Search,
+    SearchOutlined,
+    Share,
+} from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Card,
+    Container,
+    Divider,
+    IconButton,
+    OutlinedInput,
+    Stack,
+    Typography,
+} from '@mui/material'
+import { SetStateAction, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ButtonContainer, Header, InputWrapper } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import { useMotorInsuranceContext } from 'src/providers'
+import {
+    AddOnsDialog,
+    FilterMotorDialog,
+    MotorOfferCard,
+    SortMotorDialog,
+} from '.'
+import { useVehicle } from '../hooks'
+
+export const MotorOffersList = () => {
+    const navigate = useNavigate()
+    const { addOnsFeature } = useMotorInsuranceContext()
+    const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
+    const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
+    const { isDesktop } = useViewPort()
+    const [searchValue, setSearchValue] = useState<string>('')
+
+    const {
+        motorPremiumMasterList,
+        setMotorPremiumMasterList,
+        addOnDialogOpen,
+        setAddOnDialogOpen,
+        setFilterCarInsurance,
+        filterCarInsurance,
+        isFilterDialogOpen,
+        setIsFilterDialogOpen,
+    } = useVehicle()
+
+    const [sortValue, setSortValue] = useState<
+        'IDV - High to Low' | 'Premium - Low to High'
+    >('IDV - High to Low')
+    const handleSortChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setSortValue(
+            event.target.value as 'IDV - High to Low' | 'Premium - Low to High'
+        )
+    }
+
+    const handleSearchIconClick = () => {
+        setIsSearchExpanded(!isSearchExpanded)
+    }
+
+    const handleSearchInput = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
+    }
+
+    const handleSortDialog = () => {
+        setIsSortDialogOpen((p) => !p)
+    }
+
+    const handleFilterDialog = () => {
+        setIsFilterDialogOpen((p) => !p)
+    }
+
+    const sortedOffersList = [...(motorPremiumMasterList ?? [])].sort(
+        (a, b) => {
+            if (sortValue === 'IDV - High to Low') {
+                return (
+                    parseFloat(
+                        b?.additionalField?.find(
+                            (field) => field.keyName === 'IDV'
+                        )?.keyOutput ?? '0'
+                    ) -
+                    parseFloat(
+                        a?.additionalField?.find(
+                            (field) => field.keyName === 'IDV'
+                        )?.keyOutput ?? '0'
+                    )
+                )
+            }
+            return (
+                parseFloat(a?.finalPremium ?? '0') -
+                parseFloat(b?.finalPremium ?? '0')
+            )
+        }
+    )
+    const { vehicleData } = useMotorInsuranceContext()
+    return (
+        <>
+            <Header
+                options={{
+                    text: {
+                        title: 'Car Insurance',
+                        subtitle: `${vehicleData.make} ${vehicleData.model} ${vehicleData.fueltype}`,
+                    },
+                    icon: {
+                        secondary: <EditNote />,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                }}
+            />
+
+            <Stack
+                sx={{
+                    p: 2,
+                    backgroundColor: 'primary.dark',
+                    overflow: 'auto',
+                    gap: 2,
+                    flexDirection: 'row',
+                    whiteSpace: 'nowrap',
+                }}
+            >
+                <Stack gap={0.5} sx={{ mr: 4 }}>
+                    <Typography variant="body1">Type</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.type ?? 'Comprehensive'}
+                    </Typography>
+                </Stack>
+                <Divider orientation="vertical" variant="middle" flexItem />
+                <Stack gap={0.5} sx={{ mr: 4 }}>
+                    <Typography variant="body1">Tenure</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.tenure ?? '1Y'}
+                    </Typography>
+                </Stack>
+                <Divider orientation="vertical" variant="middle" flexItem />
+                <Stack gap={0.5} sx={{ mr: 4 }}>
+                    <Typography variant="body1">IDV</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.idv ?? 'Lowest'}
+                    </Typography>
+                </Stack>
+                <Divider orientation="vertical" variant="middle" flexItem />
+                <Stack gap={0.5} sx={{ mr: 4 }}>
+                    <Typography variant="body1">NCB</Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.ncb ?? '20%'}
+                    </Typography>
+                </Stack>
+                <Divider orientation="vertical" variant="middle" flexItem />
+                <Stack gap={0.5} sx={{ mr: 4 }}>
+                    <Typography variant="body1">
+                        Prev. Policy Expired
+                    </Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.previousPolicyExpired ?? 'No'}
+                    </Typography>
+                </Stack>
+                <Divider orientation="vertical" variant="middle" flexItem />
+                <Stack gap={0.5} sx={{ mr: 4 }}>
+                    <Typography variant="body1">
+                        Claims in Prev. Policy
+                    </Typography>
+                    <Typography variant="h6">
+                        {filterCarInsurance?.claiminPreviousPolicy ?? 'No'}
+                    </Typography>
+                </Stack>
+            </Stack>
+
+            <Container sx={{ mt: 3 }}>
+                <Stack sx={{ gap: 2, mb: 10 }}>
+                    {/* <Card
+                        sx={{
+                            backgroundColor: 'warning.light',
+                            p: 2,
+                            borderRadius: 3,
+                        }}
+                    >
+                        <Stack flexDirection="row" gap={1}>
+                            <IconButton sx={{ p: 0 }}>
+                                <ReportOutlined />
+                            </IconButton>
+                            <Typography variant="body2" fontWeight="700">
+                                Vehicle inspection required as previous policy
+                                is expired.
+                            </Typography>
+                        </Stack>
+                    </Card> */}
+
+                    <Card
+                        sx={{
+                            p: 2,
+                            borderRadius: 2,
+                            backgroundColor: 'primary.dark',
+                        }}
+                    >
+                        <Stack
+                            flexDirection="row"
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
+                            <Stack
+                                flexDirection="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                            >
+                                <IconButton>
+                                    <Category />
+                                </IconButton>
+                                <Stack gap={0.5}>
+                                    <Typography variant="h6">
+                                        Add-Ons
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        {addOnsFeature.length} Selected
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                            <IconButton
+                                onClick={() => setAddOnDialogOpen(true)}
+                            >
+                                <OpenInFullOutlined />
+                            </IconButton>
+                        </Stack>
+                    </Card>
+
+                    <Stack
+                        flexDirection="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        gap={2}
+                    >
+                        <Typography variant="h4">
+                            {motorPremiumMasterList?.length} Offers Found!
+                        </Typography>
+                        <Box>
+                            <IconButton onClick={handleSearchIconClick}>
+                                <Search />
+                            </IconButton>
+                            <IconButton>
+                                <Share />
+                            </IconButton>
+                        </Box>
+                    </Stack>
+
+                    {isSearchExpanded && (
+                        <InputWrapper label="">
+                            <OutlinedInput
+                                type="text"
+                                sx={{
+                                    backgroundColor: 'background.paper',
+                                    borderRadius: 1.5,
+                                }}
+                                value={searchValue}
+                                onChange={handleSearchInput}
+                                endAdornment={
+                                    <SearchOutlined color="secondary" />
+                                }
+                                placeholder="Search"
+                            />
+                        </InputWrapper>
+                    )}
+
+                    {sortedOffersList?.map((offer) => (
+                        <MotorOfferCard key={offer.productID} offer={offer} />
+                    ))}
+                </Stack>
+
+                <ButtonContainer
+                    sx={{
+                        gap: 1.5,
+                        position: isDesktop ? 'relative' : 'fixed',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        backgroundColor: isDesktop ? 'none' : 'common.black',
+                        padding: 1,
+                        justifyContent: isDesktop ? 'flex-end' : 'center',
+                        marginTop: isDesktop ? 2 : 0,
+                        alignItems: 'center',
+                        flexDirection: 'row',
+                    }}
+                >
+                    <Button
+                        sx={{ color: 'common.white', flex: 1 }}
+                        variant="text"
+                        onClick={handleFilterDialog}
+                    >
+                        Filters
+                    </Button>
+                    <Button
+                        sx={{ color: 'common.white', flex: 1 }}
+                        variant="text"
+                        onClick={handleSortDialog}
+                    >
+                        Sort
+                    </Button>
+                </ButtonContainer>
+            </Container>
+
+            <SortMotorDialog
+                isSortDialogOpen={isSortDialogOpen}
+                handleSortDialog={handleSortDialog}
+                sortValue={sortValue}
+                handleSortChange={handleSortChange}
+            />
+
+            <FilterMotorDialog
+                isFilterDialogOpen={isFilterDialogOpen}
+                setIsFilterDialogOpen={setIsFilterDialogOpen}
+                handleFilterDialog={handleFilterDialog}
+                setFilterCarInsurance={setFilterCarInsurance}
+                setMotorPremiumMasterList={setMotorPremiumMasterList}
+                motorPremiumMasterList={motorPremiumMasterList}
+            />
+            <AddOnsDialog
+                open={addOnDialogOpen}
+                setOpen={setAddOnDialogOpen}
+                setMotorPremiumMasterList={setMotorPremiumMasterList}
+            />
+        </>
+    )
+}

@@ -84,13 +84,14 @@ export function FilterOptions() {
             insurer: '',
             coverage: [minimumCoverage, maximumCoverage],
             premiumRange: [minimumPremium, maximumPremium],
-            lifeCover: '',
+            lifeCover: 0,
             coverageYears: '',
             paymentTerm: '',
             returnPremium: '',
         })
         setShowFilters(false)
     }
+    console.log({ isDesktop })
 
     return (
         <Stack gap={3} minHeight="100dvh">

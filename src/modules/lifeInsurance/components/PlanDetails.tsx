@@ -29,7 +29,7 @@ import { PlanBenefits } from './PlanBenefits'
 const QUOTATION_FORM_PRODUCT_ID = 60001
 
 export function PlanDetails() {
-    const { symbol } = useCountryContext()
+    const { symbol, formatCurrency } = useCountryContext()
     const { lifeInsuranceOffers } = useLifePolicyContext()
     const { customerId } = useParams()
     const [searchParams, setSearchParams] = useSearchParams()
@@ -143,7 +143,15 @@ export function PlanDetails() {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        {selectedPolicy.claimSettlment}%
+                                        {formatCurrency(
+                                            selectedPolicy.sumAssured,
+                                            {
+                                                style: 'currency',
+                                                currency: 'INR',
+                                                notation: 'compact',
+                                            },
+                                            'IN'
+                                        )}
                                     </Typography>
                                 </Stack>
                                 <Stack gap={0.5} className="coverage-upto">
@@ -338,7 +346,7 @@ export function PlanDetails() {
                     href={`/${customerId}/life-insurance/policies/${policyId}/quotation-form?${searchParams}`}
                 >
                     CUSTOMISE PLAN ({symbol}
-                    {Math.ceil((selectedPolicy.modalPremium ?? 0) / 12)} / M)
+                    {Math.ceil((selectedPolicy.modalPremium ?? 0) / 12)})
                 </Button>
             </ButtonContainer>
         </Stack>

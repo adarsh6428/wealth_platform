@@ -225,11 +225,11 @@ export const HealthPlanDetails = () => {
                                 )
                             }}
                         >
-                            {`Purchase at ₹${basePremium?.Value?.toLocaleString('en-IN').toLocaleString()} / M`}
+                            {`Purchase at ₹${basePremium?.Value?.toLocaleString('en-IN').toLocaleString()}`}
                         </Button>
-                        <Typography variant="body2" className="footersubtitle">
+                        {/* <Typography variant="body2" className="footersubtitle">
                             {`₹${((basePremium?.Value ?? 0) * 12).toLocaleString('en-IN')} / Y`}
-                        </Typography>
+                        </Typography> */}
                     </Stack>
                 </Container>
             )}

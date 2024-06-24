@@ -42,8 +42,6 @@ export const useShowRiders = ({ riderDetails }: IUseShowRidersProps) => {
         }))
     )
 
-    console.log({ ridersData })
-
     const riderWithFields = useMemo(() => {
         const riders = ridersData.map((rider) => {
             const { ProductId, ProductName, Description } = rider.ProductMaster
@@ -52,24 +50,24 @@ export const useShowRiders = ({ riderDetails }: IUseShowRidersProps) => {
                 InputOutputFields.SA !== 0 && InputOutputFields.SA !== 2
             const SumAssuredField = {
                 fieldType: 'number',
-                id: `RD_SA_${ProductId}`,
+                id: `@RD_SA_${ProductId}`,
                 label: 'Sum Assured',
                 hidden: !isSumAssuredShown,
             }
             const PT = {
                 fieldType: 'dropdown',
-                id: `RD_PT_${ProductId}`,
+                id: `@RD_PT_${ProductId}`,
                 label: 'Policy Term',
                 hidden: true,
             }
             const PPT = {
                 fieldType: 'dropdown',
-                id: `RD_PPT_${ProductId}`,
+                id: `@RD_PPT_${ProductId}`,
                 label: 'Premium Paying Term',
                 hidden: true,
             }
             return {
-                id: `RD_ID_${ProductId}`,
+                id: `@RD_ID_${ProductId}`,
                 label: ProductName,
                 description: Description,
                 fields: [SumAssuredField, PT, PPT] as IGenericInsuranceField[],

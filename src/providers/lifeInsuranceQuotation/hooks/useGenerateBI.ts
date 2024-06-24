@@ -4,21 +4,40 @@ import { UseFormReturn } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { useCustomerContext } from 'src/providers'
 import { IGenerateBI } from '../generateBI.type'
+
+const formatValuesForRiders = (
+    values: Record<string, string>
+): Record<string, string> => {
+    const formattedValues = Object.entries(values).reduce(
+        (acc, [key, value]) => {
+            if (key.startsWith('@RD_ID_')) {
+                return {
+                    ...acc,
+                    [key]: value ? Number(key?.replace('@RD_ID_', '')) : 0,
+                }
+            }
+            return { ...acc, [key]: value }
+        },
+        {}
+    )
+    return formattedValues
+}
 
 export const useGenerateBI = (form: UseFormReturn) => {
     const [generatedBI, setGeneratedBI] = useState<IGenerateBI>()
     const [generateBIError, setGenerateBIError] = useState<string[]>([])
     const { customerData } = useCustomerContext()
+    const { setQuotationId } = useCustomerStore()
     const { policyId } = useParams()
 
     const GetBIParams = () => {
         const { getValues } = form
-        const values = getValues()
+        const values = formatValuesForRiders(getValues())
 
         console.log({ BIformValues: values })
-
         let customerBIParams: Record<string, string> = {}
         if (customerData) {
             const ageOfCustomer = differenceInYears(
@@ -26,6 +45,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 new Date(customerData?.dob)
             )
             customerBIParams = {
+                '@CUSTOMER_ID': customerData.customerId,
                 // LI_SALUTATION: customerData.title,
                 // hardcoded
                 '@NSAP_FLAG': '0',
@@ -67,6 +87,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
 
             // DISPLAY_INPUT_MODE: values.dynInput_Mode || 'NA',
         }
+
         const requiredObj = {
             ...customerBIParams,
             ...values,
@@ -74,12 +95,23 @@ export const useGenerateBI = (form: UseFormReturn) => {
         }
         delete requiredObj['@PR_MODALPREM']
         // delete requiredObj['@PR_OPTION_0']
-        const requiredArray = Object.entries(requiredObj)?.map(
-            ([key, value]) => ({
-                key,
-                value: value?.toString() ?? '',
+        const requiredArray = Object.entries(requiredObj)
+            ?.map(([key, value]) => {
+                if (key === 'ddlFundStrategy') {
+                    return {
+                        key: '@FUNDSTRATEGYID',
+                        value: value?.toString() ?? '',
+                    }
+                }
+                if (key.startsWith('@RD_')) {
+                    if (!value) return null
+                }
+                return {
+                    key,
+                    value: value?.toString() ?? '',
+                }
             })
-        )
+            .filter((item) => item !== null)
         return requiredArray ?? []
         const dynamicControlBIObj = Object.entries(values)
             .filter(
@@ -174,6 +206,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 const { response }: { response: IGenerateBI } = res.data
                 setGeneratedBI(response)
                 if (response.status === 'Success') {
+                    setQuotationId(response.quotationId)
                     setGenerateBIError([])
                     return
                 }

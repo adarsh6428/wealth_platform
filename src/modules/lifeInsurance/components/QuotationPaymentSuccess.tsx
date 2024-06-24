@@ -1,4 +1,4 @@
-import { Check, Close } from '@mui/icons-material'
+import { Check, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -8,19 +8,23 @@ import {
     Fab,
     IconButton,
     Stack,
-    Typography,
     styled,
+    Typography,
 } from '@mui/material'
 import { Fragment } from 'react'
+import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     useCountryContext,
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
+import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGeneratedBIData } from '../hooks'
+import { useGeneratedBIData, useGenerateProposalForm } from '../hooks'
 
 const paymentId = '#249829-39401'
 const claimSettlment = 99.3
@@ -34,11 +38,36 @@ export function QuotationPaymentSuccess({
     onClose,
     openDialog,
 }: IPaymentDialogProps) {
+    const { customerId } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
     const { symbol, formatCurrency } = useCountryContext()
     const { planData, ridersData } = useGeneratedBIData()
+    const { postSaveApplication } = useGenerateProposalForm()
+    const { quotationId } = useCustomerStore()
+    const navigate = useNavigate()
+    const { quotationDetailsList } = usePoliciesPayment()
+    console.log(planData)
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+                if (!proposalId) return
+                navigate({
+                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    search: createSearchParams({
+                        productId: (productMaster?.ProductId ?? '').toString(),
+                        quotationId: (quotationId ?? '').toString(),
+                    })?.toString(),
+                })
+            },
+        })
+    }
     return (
         <Dialog
             open={openDialog}
@@ -51,14 +80,14 @@ export function QuotationPaymentSuccess({
                         title:
                             productMaster?.ProductName ?? 'Life Insurance Plan',
                         subtitle: `${paymentId} | ${
-                            customerData?.firstName ?? 'Rohan Sharma'
+                            customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },
-                    iconAction: {
-                        secondary: onClose,
-                    },
+                    // iconAction: {
+                    //     secondary: onClose,
+                    // },
                     icon: {
-                        secondary: <Close />,
+                        secondary: <InfoOutlined />,
                     },
                 }}
                 disableBack
@@ -80,7 +109,7 @@ export function QuotationPaymentSuccess({
                     <Typography variant="h4">Payment Successful!</Typography>
                     <Typography variant="body1">
                         {symbol}
-                        {planData?.modalPremium} paid
+                        {quotationDetailsList?.netpremium} paid
                     </Typography>
 
                     <Stack direction="row" alignItems="center">
@@ -152,9 +181,12 @@ export function QuotationPaymentSuccess({
                             {productMaster?.ProductName}
                         </Typography>
                         <Typography variant="h6">
-                            {formatCurrency(planData?.modalPremium, {
-                                notation: 'compact',
-                            })}
+                            {formatCurrency(
+                                quotationDetailsList?.netpremium ?? 0,
+                                {
+                                    notation: 'compact',
+                                }
+                            )}
                             / M
                         </Typography>
                     </Stack>
@@ -174,11 +206,7 @@ export function QuotationPaymentSuccess({
                     )}
                 </Card>
 
-                <Button
-                    href="/life-insurance/life-insurance"
-                    variant="contained"
-                    fullWidth
-                >
+                <Button onClick={onProposalFill} variant="contained" fullWidth>
                     Fill Proposal Form
                 </Button>
 

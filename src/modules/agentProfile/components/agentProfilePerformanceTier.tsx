@@ -15,6 +15,7 @@ import {
     Stack,
     Tooltip,
     Typography,
+    alpha,
     linearProgressClasses,
     styled,
     tooltipClasses,
@@ -31,7 +32,6 @@ import {
     dataForParams,
     performanceDataTierBenefits,
     performanceMarks,
-    performanceMarksPercentage,
 } from '../hooks/PerformanceData.constant'
 
 export const AgentProfilePerformanceTier = () => {
@@ -163,22 +163,44 @@ export const AgentProfilePerformanceTier = () => {
                             />
                         </Stack>
                     </Stack>
-                    <Box sx={{ px: 2, pt: 2.5 }}>
+                    <Box sx={{ pt: 2.5 }}>
                         <Box position="relative">
-                            <Box width="100%" height={20}>
-                                {performanceMarksPercentage.map((mark) => (
+                            <Box
+                                width="100%"
+                                height={20}
+                                sx={{
+                                    color: alpha(
+                                        theme.palette.common.white,
+                                        0.5
+                                    ),
+                                }}
+                            >
+                                {performanceMarks.map((mark, index) => (
                                     <Typography
                                         key={mark.value}
                                         variant="body2"
                                         sx={{
                                             position: 'absolute',
-                                            transform: 'translateX(-50%)',
-                                            left: `${mark.label}`,
+                                            transform:
+                                                index === 0
+                                                    ? 'translateX(0%)'
+                                                    : 'translateX(-50%)',
+                                            left: `${mark.value}%`,
                                         }}
                                     >
-                                        {mark.label}
+                                        {`${mark.value}%`}
                                     </Typography>
                                 ))}
+                                <Typography
+                                    variant="body2"
+                                    sx={{
+                                        position: 'absolute',
+                                        transform: 'translateX(0%)',
+                                        right: `0%`,
+                                    }}
+                                >
+                                    100%
+                                </Typography>
                             </Box>
 
                             <Slider
@@ -464,6 +486,11 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
     },
     '.MuiSlider-mark:nth-child(3)': {
         display: 'none',
+    },
+
+    '.MuiSlider-markLabel': {
+        transform: 'translateX(0)',
+        color: theme.palette.common.white,
     },
     '.MuiSlider-thumb': { display: 'none' },
     '.no-background-menu': {

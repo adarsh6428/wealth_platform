@@ -37,7 +37,7 @@ export const AgentManagerOtherBusiness = () => {
                 mutualFundData
                     ?.map(({ labelName }) => labelName)
                     .filter(Boolean) ?? [],
-            label: 'FNA Adoption',
+            label: 'MF Sold',
             graphYLabel: 'Number of MF sold',
             target: 30,
             data:
@@ -175,7 +175,7 @@ export const AgentManagerOtherBusiness = () => {
                                     ],
                                     datasets: [
                                         {
-                                            label: 'NAV',
+                                            label: item.label,
                                             data: item.data,
                                             fill: 'origin',
                                             borderColor: `${theme.palette.common.incomeLeft}`,

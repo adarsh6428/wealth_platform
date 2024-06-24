@@ -12,8 +12,10 @@ export const useLoadReverseCalc = ({
     DynamicKeywordList,
 }: IUseLoadReverseCalc) => {
     // TODO: need to filter fields from load dynamic fields which are present in load reverse calc
+
     const reverseCalcFields = useMemo(() => {
         // const ReverseCalcIO = mockData
+        console.log({ ReverseCalcIO })
 
         if (ReverseCalcIO.length) {
             const OutputKeys = ReverseCalcIO[0].Output.split(',')
@@ -54,6 +56,7 @@ export const useLoadReverseCalc = ({
             }
         }
     }, [DynamicKeywordList?.Keywords, ReverseCalcIO])
+    console.log({ reverseCalcFields })
 
     return reverseCalcFields
 }

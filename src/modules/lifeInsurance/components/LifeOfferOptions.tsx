@@ -22,8 +22,8 @@ export function LifeOfferOptions() {
     const { clientFnaData, getClientFna } = useFnaGoalContext()
 
     const annualIncome =
-        clientFnaData?.custFNAList?.[0]?.input?.formValues?.monthlyIncome ??
-        0 * 12
+        (clientFnaData?.custFNAList?.[0]?.input?.formValues?.monthlyIncome ??
+            0) * 12
 
     const incomeStability =
         clientFnaData?.custFNAList?.[0]?.input?.formValues?.incomeStability ?? 0

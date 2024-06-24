@@ -167,11 +167,39 @@ export const getProposalFormSchema = (
                 }
             }
 
-            const nonFreeTextSchema = yup.string().when({
-                is: () => field.RequiredFieldCondition,
-                then: (schema) => schema.required('Required field'),
-                otherwise: (schema) => schema.nullable(),
-            })
+            const nonFreeTextSchema = yup
+                .string()
+                .transform((value) => {
+                    if (field.Keyword === 'number') {
+                        // eslint-disable-next-line no-nested-ternary
+                        return value === PLACEHOLDER_VALUE
+                            ? ''
+                            : Number.isNaN(value)
+                              ? ''
+                              : value
+                    }
+                    if (
+                        !value ||
+                        value?.toString() === '-1' ||
+                        value === PLACEHOLDER_VALUE
+                    ) {
+                        return null
+                    }
+                    if (Array.isArray(value)) {
+                        return value?.join(',')
+                    }
+                    return value &&
+                        (field.ControlType?.toUpperCase() === 'DOB' ||
+                            field.ControlType?.toUpperCase() === 'DATE')
+                        ? format(new Date(value), 'dd-MM-yyyy')
+                        : value
+                })
+
+                .when({
+                    is: () => field.RequiredFieldCondition,
+                    then: (schema) => schema.required('Required field'),
+                    otherwise: (schema) => schema.nullable(),
+                })
 
             if (field.ControlType !== ControlTypeEnum.Text) {
                 return {

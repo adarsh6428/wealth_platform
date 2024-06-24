@@ -115,7 +115,7 @@ export const AgentManagerActivities = () => {
                                     >
                                         <Typography variant="h4" mb={1}>
                                             Todo Activities (
-                                            {todoActivities?.length})
+                                            {todoActivities?.length ?? '0'})
                                         </Typography>
                                         <IconButton
                                             sx={{
@@ -210,7 +210,7 @@ export const AgentManagerActivities = () => {
                                     >
                                         <Typography variant="h4" mb={1}>
                                             Pending Activities (
-                                            {pendingActivities?.length})
+                                            {pendingActivities?.length ?? '0'})
                                         </Typography>
                                         <IconButton
                                             sx={{

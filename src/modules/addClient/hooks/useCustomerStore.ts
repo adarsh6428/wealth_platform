@@ -9,10 +9,12 @@ interface ICustomerStore {
     addClientStepStore: Nullable<EAddClientSteps>
     quotationId: Nullable<string>
     setQuotationId: (quotationId: string) => void
+    paymentStatus: Nullable<string>
     setCustomerId: (updateCustomerId: Nullable<string>) => void
     resetStore: () => void
     setIsSkippingKyc: (setIsSkippingKyc: boolean) => void
     setAddClientStepStore: (step: Nullable<EAddClientSteps>) => void
+    setPaymentStatus: (paymentStatus: string) => void
 }
 export const useCustomerStore = create(
     persist<ICustomerStore>(
@@ -31,6 +33,8 @@ export const useCustomerStore = create(
             resetStore: () => set({ customerId: null, isSkippingKyc: false }),
             setIsSkippingKyc: (isSkippingKyc: boolean) =>
                 set({ isSkippingKyc }),
+            paymentStatus: null,
+            setPaymentStatus: (paymentStatus: string) => set({ paymentStatus }),
         }),
         {
             name: 'customer-storage',

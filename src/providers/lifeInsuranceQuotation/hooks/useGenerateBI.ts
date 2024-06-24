@@ -13,10 +13,10 @@ const formatValuesForRiders = (
 ): Record<string, string> => {
     const formattedValues = Object.entries(values).reduce(
         (acc, [key, value]) => {
-            if (key.startsWith('RD_ID_')) {
+            if (key.startsWith('@RD_ID_')) {
                 return {
                     ...acc,
-                    [key]: value ? Number(key?.replace('RD_ID_', '')) : 0,
+                    [key]: value ? Number(key?.replace('@RD_ID_', '')) : 0,
                 }
             }
             return { ...acc, [key]: value }
@@ -38,7 +38,6 @@ export const useGenerateBI = (form: UseFormReturn) => {
         const values = formatValuesForRiders(getValues())
 
         console.log({ BIformValues: values })
-
         let customerBIParams: Record<string, string> = {}
         if (customerData) {
             const ageOfCustomer = differenceInYears(
@@ -88,6 +87,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
 
             // DISPLAY_INPUT_MODE: values.dynInput_Mode || 'NA',
         }
+
         const requiredObj = {
             ...customerBIParams,
             ...values,
@@ -95,20 +95,23 @@ export const useGenerateBI = (form: UseFormReturn) => {
         }
         delete requiredObj['@PR_MODALPREM']
         // delete requiredObj['@PR_OPTION_0']
-        const requiredArray = Object.entries(requiredObj)?.map(
-            ([key, value]) => {
+        const requiredArray = Object.entries(requiredObj)
+            ?.map(([key, value]) => {
                 if (key === 'ddlFundStrategy') {
                     return {
                         key: '@FUNDSTRATEGYID',
                         value: value?.toString() ?? '',
                     }
                 }
+                if (key.startsWith('@RD_')) {
+                    if (!value) return null
+                }
                 return {
                     key,
                     value: value?.toString() ?? '',
                 }
-            }
-        )
+            })
+            .filter((item) => item !== null)
         return requiredArray ?? []
         const dynamicControlBIObj = Object.entries(values)
             .filter(

@@ -95,20 +95,23 @@ export const useGenerateBI = (form: UseFormReturn) => {
         }
         delete requiredObj['@PR_MODALPREM']
         // delete requiredObj['@PR_OPTION_0']
-        const requiredArray = Object.entries(requiredObj)?.map(
-            ([key, value]) => {
+        const requiredArray = Object.entries(requiredObj)
+            ?.map(([key, value]) => {
                 if (key === 'ddlFundStrategy') {
                     return {
                         key: '@FUNDSTRATEGYID',
                         value: value?.toString() ?? '',
                     }
                 }
+                if (key.startsWith('@RD_')) {
+                    if (value === '') return null
+                }
                 return {
                     key,
                     value: value?.toString() ?? '',
                 }
-            }
-        )
+            })
+            .filter((item) => item !== null)
         return requiredArray ?? []
         const dynamicControlBIObj = Object.entries(values)
             .filter(

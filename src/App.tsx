@@ -88,6 +88,7 @@ import {
     MotorInsurancePayment,
     MotorOffersList,
     NewVehicleDetails,
+    PlanDetails,
     VehicleDetails,
     VehicleFuel,
     VehicleMake,
@@ -405,6 +406,12 @@ function App() {
                                                             path="/:customerId/motor-insurance/offers-list"
                                                             element={
                                                                 <MotorOffersList />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/plan-details"
+                                                            element={
+                                                                <PlanDetails />
                                                             }
                                                         />
                                                         <Route

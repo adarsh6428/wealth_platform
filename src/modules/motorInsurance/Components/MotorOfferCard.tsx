@@ -1,11 +1,27 @@
 import { ExpandMoreOutlined } from '@mui/icons-material'
 import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
+import { UseMutationResult } from 'react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMotorInsuranceContext } from 'src/providers'
 import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
 
-export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
+export const MotorOfferCard = ({
+    offer,
+    getMotorPremiumMaster,
+}: {
+    offer: IOfferMotor
+    getMotorPremiumMaster: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        {
+            productid: string
+            isFinalQuoteProceed: boolean
+        },
+        unknown
+    >
+}) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
     const { vehicleData } = useMotorInsuranceContext()
@@ -15,9 +31,18 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     )
 
     const handleButtonClick = () => {
-        navigate(`/${customerId}/motor-insurance/plan-details`, {
-            state: { offer },
-        })
+        getMotorPremiumMaster.mutate(
+            {
+                productid: offer.productID,
+                isFinalQuoteProceed: true,
+            },
+            {
+                onSuccess: () =>
+                    navigate(`/${customerId}/motor-insurance/plan-details`, {
+                        state: { offer },
+                    }),
+            }
+        )
     }
 
     return (

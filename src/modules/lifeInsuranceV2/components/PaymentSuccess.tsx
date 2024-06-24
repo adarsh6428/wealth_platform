@@ -16,15 +16,16 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { useCustomerContext } from 'src/providers'
 
 export function PaymentSuccess() {
     const navigate = useNavigate()
     const theme = useTheme()
-    const [isPayment, setIsPayment] = useState(false)
+    const { paymentStatus } = useCustomerStore()
+    const isPayment = paymentStatus === 'paid'
     const { customerData } = useCustomerContext()
     const [searchParams] = useSearchParams()
     const onPayment = () => {
@@ -40,7 +41,7 @@ export function PaymentSuccess() {
                 options={{
                     text: {
                         title: 'Proposal Form',
-                        subtitle: '#XXXXXXX-xxx | Rohan Sharma',
+                        subtitle: `#${customerData?.mobileNo} | ${customerData?.fullName}`,
                     },
                     icon: {
                         secondary: <Close />,
@@ -78,7 +79,8 @@ export function PaymentSuccess() {
                             ? 'Payment Successful!'
                             : 'Proposal Submitted Successfully!'}
                     </Box>
-                    {isPayment && <Box>Rs.929 paid</Box>}
+                    {isPayment && <Box>amount paid</Box>}
+                    {/* {isPayment && <Box>Rs.929 paid</Box>} */}
                     <Box>
                         <Box
                             display="flex"
@@ -87,7 +89,7 @@ export function PaymentSuccess() {
                             justifySelf="center"
                             justifyContent="center"
                         >
-                            <Box>#XXXXXXX-xxx</Box>
+                            <Box>{`#${customerData?.mobileNo}`}</Box>
                             <Box pt={1}>
                                 <CopyAllOutlined />
                             </Box>
@@ -166,8 +168,8 @@ export function PaymentSuccess() {
                         textAlign: 'center',
                     }}
                 >
-                    Rohan will now receive further communication from HDFC
-                    within 2-3 business days
+                    {`${customerData?.firstName} will now receive further communication from HDFC
+                    within 2-3 business days`}
                 </Box>
                 {!isPayment ? (
                     <Box

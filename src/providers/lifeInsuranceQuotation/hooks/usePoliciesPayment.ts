@@ -3,6 +3,7 @@ import { useMutation, useQuery } from 'react-query'
 import useRazorpay from 'react-razorpay'
 import { useNavigate, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     IOptions,
     IQuotationDetailList,
@@ -13,6 +14,8 @@ import {
 export const usePoliciesPayment = () => {
     // const { quotationId } = useCustomerStore()
     const { quotationId } = useParams()
+    const { setPaymentStatus } = useCustomerStore()
+
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
@@ -53,6 +56,7 @@ export const usePoliciesPayment = () => {
             onSuccess: (result) => {
                 if (result.data.statusMsg === 'Success') {
                     setOpenPaymentDialog(true)
+                    setPaymentStatus('paid')
                 } else {
                     navigate(
                         `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`

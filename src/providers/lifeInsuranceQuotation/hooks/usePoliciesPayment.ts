@@ -72,7 +72,7 @@ export const usePoliciesPayment = () => {
             const options: IOptions = {
                 key: 'rzp_test_VQNG64JidAlK8G', // Enter the Key ID generated from the Dashboard
                 // key_secret: 'JuLQkhFfm6MTGpe2Cmee1ByX',
-                amount: amount?.toString(),
+                amount: Math.min(amount, 4980000)?.toString(),
                 // amount: '5000',
                 currency: 'INR',
                 name: 'Wealth Right',

@@ -262,13 +262,13 @@ export const performanceMarks = [
     },
 ]
 
-export const performanceMarksPercentage = [
-    { value: 0, label: '0%' },
-    { value: 40, label: '40%' },
-    { value: 60, label: '60%' },
-    { value: 80, label: '80%' },
-    { value: 100, label: '100%' },
-]
+// export const performanceMarksPercentage = [
+//     { value: 0, label: '0%' },
+//     { value: 40, label: '40%' },
+//     { value: 60, label: '60%' },
+//     { value: 80, label: '80%' },
+//     { value: 100, label: '100%' },
+// ]
 
 export const beltNameMap = {
     'White-Belt': {

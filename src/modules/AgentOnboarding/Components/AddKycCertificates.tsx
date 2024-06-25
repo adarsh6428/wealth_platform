@@ -80,10 +80,13 @@ export const AddKycCertiticates = () => {
 
                     <Typography variant="h3" className="dialog-title">
                         {`Congratulations on completing your onboarding, 
-                        ${AgentData?.firstName}!`}
+                        ${AgentData?.firstName ?? ''}!`}
                     </Typography>
 
-                    <Chip className="roles-chip" label={AgentData?.roleName} />
+                    <Chip
+                        className="roles-chip"
+                        label={AgentData?.roleName ?? ''}
+                    />
 
                     <List>
                         {rolesResponsibilities.map((role) => (
@@ -124,8 +127,8 @@ export const AddKycCertiticates = () => {
                                 variant="h5"
                                 sx={{ px: isDesktop ? '' : '10px' }}
                             >
-                                Hey {AgentData?.firstName}, let&apos;s complete
-                                some essentials...
+                                Hey {AgentData?.firstName ?? ''}, let&apos;s
+                                complete some essentials...
                             </Typography>
                             <Stack className="header-links">
                                 <Button

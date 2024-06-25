@@ -17,32 +17,7 @@ export const useAddCertificates = () => {
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
-    const [filesData, setFilesData] = useState<FileData[]>([
-        {
-            name: 'IRDAI Agent Pre-Licensing Certificate',
-            subtype: 'IGRP',
-            file: '',
-            fileName: '',
-            userDocId: 1,
-            isRequired: true,
-        },
-        {
-            name: 'IC-38 Certification',
-            subtype: 'IC',
-            file: '',
-            fileName: '',
-            userDocId: 0,
-            isRequired: true,
-        },
-        {
-            name: 'Motor Insurance Agent Exam (MIAE)',
-            subtype: 'MT',
-            file: '',
-            fileName: '',
-            userDocId: -1,
-            isRequired: true,
-        },
-    ])
+    const [filesData, setFilesData] = useState<FileData[]>([])
 
     const checkFilesValidity = (files: FileData[]): boolean =>
         files.every((file) => !file.isRequired || file.file !== '')
@@ -63,7 +38,7 @@ export const useAddCertificates = () => {
                                     ...fileData,
                                     file: '',
                                     fileName: '',
-                                    userDocId: 1,
+                                    userDocId: index,
                                 }
                             }
                             return fileData
@@ -213,6 +188,53 @@ export const useAddCertificates = () => {
     }
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+    useEffect(() => {
+        // only show the certificates when Agent data is loaded & prevent blank rerender with filesData length
+        if (AgentData && filesData.length === 0) {
+            const baseCertificates = [
+                {
+                    name: 'IC-38 Certification',
+                    subtype: 'IC',
+                    file: '',
+                    fileName: '',
+                    userDocId: 0,
+                    isRequired: true,
+                },
+                {
+                    name: 'Motor Insurance Agent Exam (MIAE)',
+                    subtype: 'MT',
+                    file: '',
+                    fileName: '',
+                    userDocId: -1,
+                    isRequired: true,
+                },
+            ]
+            const roleCertificates =
+                AgentData?.userRole === 'SUBR'
+                    ? [
+                          {
+                              name: 'EUIN Certificate',
+                              subtype: 'EUIN',
+                              file: '',
+                              fileName: '',
+                              userDocId: 1,
+                              isRequired: true,
+                          },
+                      ]
+                    : [
+                          {
+                              name: 'IRDAI Agent Pre-Licensing Certificate',
+                              subtype: 'IGRP',
+                              file: '',
+                              fileName: '',
+                              userDocId: 1,
+                              isRequired: true,
+                          },
+                      ]
+            setFilesData([...roleCertificates, ...baseCertificates])
+        }
+    }, [AgentData, filesData.length])
 
     useEffect(() => {
         if (AgentData?.stagecode === 'STCO') return

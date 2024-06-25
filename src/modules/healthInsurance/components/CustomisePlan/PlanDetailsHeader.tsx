@@ -75,7 +75,7 @@ export const PlanDetailsHeader = ({
                                 label={
                                     <RadioOptionLabel
                                         term={`${index + 1} Year`}
-                                        premium={prPt.toString()}
+                                        premium={prPt?.toString()}
                                         // discount="30"
                                     />
                                 }

@@ -12,6 +12,7 @@ export interface IProductSuggestionsData {
     companyName: string
     addOns: IKeyValue[]
     riders: IKeyValue[]
+    params: IHealthApiSetObjectState
     featuresToDisplay: string
     optionalPackage: string[]
     productFeatures: string | null

@@ -1,7 +1,7 @@
 import { Close } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     CircularProgress,
     Container,
@@ -42,6 +42,7 @@ export const PremiumBreakup = ({
         handleQuatation,
         quotationId,
         totalValue,
+        isQuotaionRedirectLoading,
     } = usePremiumBreakup({
         formData,
         quotationPremiumData,
@@ -207,13 +208,14 @@ export const PremiumBreakup = ({
                                 </Typography>
                             </Box>
                         </Stack>
-                        <Button
+                        <LoadingButton
+                            loading={isQuotaionRedirectLoading}
                             variant="contained"
                             onClick={() => handleQuatation()}
                             sx={{ width: '100%' }}
                         >
                             Buy Now
-                        </Button>
+                        </LoadingButton>
                     </Stack>
                 </PremiumBreakupStyle>
             )}

@@ -6,7 +6,6 @@ import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
-    ICurrentSelectedProduct,
     IFeatureList,
     IHealthApiSetObjectState,
     ISelectedCheckbox,
@@ -30,9 +29,6 @@ export const HealthProvider = () => {
     const [apiHealthData, setApiHealthData] = useState<
         Nullable<IHealthApiSetObjectState>
     >(healthInitialApiObject)
-
-    const [selectedProductData, setSelectedProductData] =
-        useState<Nullable<ICurrentSelectedProduct>>(null)
 
     // Get the Features List
     const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
@@ -210,8 +206,6 @@ export const HealthProvider = () => {
             handleFeaturePreferenceChange,
             apiHealthData,
             setApiHealthData,
-            selectedProductData,
-            setSelectedProductData,
             healthFeaturesPreferencesList,
             setHealthFeaturesPreferencesList,
         }),
@@ -220,7 +214,6 @@ export const HealthProvider = () => {
             selectedFeatures,
             handleFeaturePreferenceChange,
             apiHealthData,
-            selectedProductData,
             healthFeaturesPreferencesList,
         ]
     )

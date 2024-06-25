@@ -9,7 +9,6 @@ import {
 } from '@mui/material'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-    ICurrentSelectedProduct,
     IFeatureList,
     IFinalPremium,
     IProductSuggestionsData,
@@ -18,13 +17,9 @@ import {
 
 export const OffersCard = ({
     data,
-    setSelectedProductData,
     healthFeaturesPreferencesList,
 }: {
     data: IProductSuggestionsData
-    setSelectedProductData: React.Dispatch<
-        React.SetStateAction<Nullable<ICurrentSelectedProduct>>
-    >
     healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
     const navigate = useNavigate()
@@ -40,11 +35,6 @@ export const OffersCard = ({
     // console.log(premiumData)
 
     const handleProductSelection = () => {
-        setSelectedProductData({
-            productID: data.productID,
-            suggestionCode: data.suggestionCode,
-        })
-
         const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&insuranceType=${insuranceType}&serializeData=${currentInfo}`
 
         // handle the URL data to provider

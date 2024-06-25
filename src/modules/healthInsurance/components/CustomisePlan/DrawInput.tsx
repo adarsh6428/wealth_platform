@@ -22,7 +22,7 @@ export const DrawInput = ({
                 <DropDown
                     variant="dark"
                     options={options}
-                    // placeholder={label}
+                    placeholder={label}
                     // IsMandatory is not used
                     {...register(fieldName, {
                         required: {

@@ -5,11 +5,17 @@ import { DrawInput } from './DrawInput'
 
 export const CustomInputs = ({
     filteredInputFields,
+    FillKeywordAndParentKeywords,
+    FillDependentKeywordValuesAndParentKeywordValues,
 }: {
     filteredInputFields: IPolicyKeyword[] | undefined
+    FillKeywordAndParentKeywords: (field: IPolicyKeyword) => void
+    FillDependentKeywordValuesAndParentKeywordValues: (
+        field: IPolicyKeyword
+    ) => void
 }) => {
     const fields = filteredInputFields
-    console.log(fields)
+    // console.log(fields)
 
     return (
         <Card className="customise-plan-card">
@@ -18,7 +24,13 @@ export const CustomInputs = ({
             </Typography>
 
             <Stack gap={2}>
-                {fields?.map((field) => (
+                {fields?.map((field, index) => (
+                    // console.log(field)
+                    // console.log(FillKeywordAndParentKeywords(field))
+                    // console.log(
+                    //     FillDependentKeywordValuesAndParentKeywordValues(field)
+                    // )
+
                     <Fragment key={field.Keyword}>
                         <DrawInput
                             type={
@@ -33,6 +45,8 @@ export const CustomInputs = ({
                                 label: option.TextField,
                                 value: option.ValueField,
                             }))}
+                            required
+                            // disabled={}
                             fieldName={field.Keyword}
                         />
                     </Fragment>

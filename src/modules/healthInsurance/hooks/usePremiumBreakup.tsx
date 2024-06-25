@@ -1,12 +1,6 @@
 import { useMutation } from 'react-query'
-import {
-    createSearchParams,
-    useNavigate,
-    useParams,
-    useSearchParams,
-} from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLifeInsuranceQuotationContext } from 'src/providers'
 import {
     IFinalPremium,
     IHealthApiSetObjectState,
@@ -30,7 +24,7 @@ export const usePremiumBreakup = ({
             currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
         )
 
-    const quotationId = completeResp?.quotationId
+    const quotationId = currentQuotationId ?? completeResp?.quotationId
     interface ISaveApplication {
         id: number
         proposaluniqueid: Nullable<string>
@@ -58,9 +52,6 @@ export const usePremiumBreakup = ({
     const navigate = useNavigate()
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
-
-    const { productMaster } = useLifeInsuranceQuotationContext()
-    console.log(productMaster)
 
     const premiumData = currentQuotationId
         ? quotationPremiumData
@@ -107,9 +98,6 @@ export const usePremiumBreakup = ({
     )
 
     const handleQuatation = () => {
-        // TODO: Navigate?
-        console.log(quotationId)
-
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
@@ -117,20 +105,17 @@ export const usePremiumBreakup = ({
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
                 if (!proposalId) return
-                navigate({
-                    pathname: `/${customerId}/proposal-form/${proposalId}`,
-                    search: createSearchParams({
-                        productId: (
-                            searchParams.get('productID') ?? ''
-                        ).toString(),
-                    })?.toString(),
-                })
+                navigate(
+                    `/${customerId}/proposal-form/${proposalId}?productId=${searchParams.get('productID')}&quotationId=${quotationId}`
+                )
             },
         })
-        // navigate(`/${customerId}/proposal-form/${proposalId}`)
     }
 
+    const isQuotaionRedirectLoading = postSaveApplication.isLoading
+
     return {
+        isQuotaionRedirectLoading,
         premiumTableData,
         isApiLoading:
             customProductSuggestion.isFetching ||

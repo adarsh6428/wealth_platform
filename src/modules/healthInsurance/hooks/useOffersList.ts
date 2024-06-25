@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { SetStateAction, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { useHealthContext } from 'src/providers'
 import { IHealthApiSetObjectState, yup } from 'src/utilities'
 import { useHealthApiValues } from '.'
@@ -13,13 +14,13 @@ export const useOffersList = () => {
     const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
         useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
+    const [searchParams, setSearchParams] = useSearchParams()
     const [sortCriteria, setSortCriteria] = useState<
         'Sum Assured - High to Low' | 'Premium - Low to High'
     >('Premium - Low to High')
     const {
         apiHealthData,
         selectedFeatures,
-        setSelectedProductData,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
     } = useHealthContext()
@@ -29,8 +30,9 @@ export const useOffersList = () => {
 
     const healthFilterForm = useForm({
         defaultValues: {
-            sumAssured: 'Any',
-            sumAssuredInput: 1000000,
+            sumAssured: searchParams.get('sumAssured') ?? 'Any',
+            sumAssuredInput:
+                parseInt(searchParams.get('sumAssured') ?? '', 10) ?? 1000000,
             waitingPeriod: 'Any',
             insurer: [],
         },
@@ -54,78 +56,81 @@ export const useOffersList = () => {
         ),
     })
 
+    // console.log(apiHealthData)
+
     const handleResetValues = () => {
         healthFilterForm.reset()
+        searchParams.delete('sumAssured')
         const updatedPolicyDetails = apiHealthData?.PolicyDetails.filter(
             (item) => item.key !== '@PR_SA'
         )
         updateHealthObject('PolicyDetails', updatedPolicyDetails ?? [])
     }
 
-    const handleSaveFilters = () => {
-        healthFilterForm.handleSubmit((values) => {
-            const updatePolicyDetails = (
-                newPolicyDetails: IHealthApiSetObjectState['PolicyDetails']
-            ) => {
-                updateHealthObject('PolicyDetails', newPolicyDetails)
-            }
+    const handleSaveFilters = healthFilterForm.handleSubmit((values) => {
+        const updatePolicyDetails = (
+            newPolicyDetails: IHealthApiSetObjectState['PolicyDetails']
+        ) => {
+            updateHealthObject('PolicyDetails', newPolicyDetails)
+        }
+        // Sum Assured
+        let sumAssured = '0'
+        const PR_SA_KEY = '@PR_SA'
+        const isPRSAPresent = !!apiHealthData?.PolicyDetails.some(
+            (item) => item.key === PR_SA_KEY
+        )
 
-            // Sum Assured
-            let sumAssured = '0'
-            const PR_SA_KEY = '@PR_SA'
-            const isPRSAPresent = !!apiHealthData?.PolicyDetails.some(
-                (item) => item.key === PR_SA_KEY
-            )
-
-            if (values.sumAssured === 'Any') {
-                if (isPRSAPresent) {
-                    const updatedPolicyDetails =
-                        apiHealthData?.PolicyDetails.filter(
-                            (item) => item.key !== PR_SA_KEY
-                        ) ?? []
-                    updatePolicyDetails(updatedPolicyDetails)
-                }
-            } else {
-                sumAssured =
-                    values.sumAssured === 'Custom'
-                        ? values.sumAssuredInput?.toString() ?? ''
-                        : values.sumAssured ?? ''
-
-                const updateOrAddPolicyDetail = (
-                    details: IHealthApiSetObjectState['PolicyDetails'],
-                    key: string,
-                    value: string
-                ): IHealthApiSetObjectState['PolicyDetails'] => {
-                    const detailIndex = details.findIndex(
-                        (item) => item.key === key
-                    )
-                    if (detailIndex !== -1) {
-                        return details.map((item, index) =>
-                            index === detailIndex ? { ...item, value } : item
-                        )
-                    }
-                    return [...details, { key, value }]
-                }
-
-                const updatedPolicyDetails = updateOrAddPolicyDetail(
-                    apiHealthData?.PolicyDetails ?? [],
-                    PR_SA_KEY,
-                    sumAssured
-                )
-
+        if (values.sumAssured === 'Any') {
+            if (isPRSAPresent) {
+                const updatedPolicyDetails =
+                    apiHealthData?.PolicyDetails.filter(
+                        (item) => item.key !== PR_SA_KEY
+                    ) ?? []
                 updatePolicyDetails(updatedPolicyDetails)
             }
+        } else {
+            sumAssured =
+                values.sumAssured === 'Custom'
+                    ? values.sumAssuredInput?.toString() ?? ''
+                    : values.sumAssured ?? ''
 
-            // Waiting Period
-            // TODO: Add Waiting Period Filter
+            const updateOrAddPolicyDetail = (
+                details: IHealthApiSetObjectState['PolicyDetails'],
+                key: string,
+                value: string
+            ): IHealthApiSetObjectState['PolicyDetails'] => {
+                const detailIndex = details.findIndex(
+                    (item) => item.key === key
+                )
+                if (detailIndex !== -1) {
+                    return details.map((item, index) =>
+                        index === detailIndex ? { ...item, value } : item
+                    )
+                }
+                return [...details, { key, value }]
+            }
 
-            // Insurer
-            // Insurer filter is done -> filteredAndSortedData
+            searchParams.set('sumAssured', sumAssured)
+            setSearchParams(searchParams)
 
-            // onCloseDialog()
-            handleFilterDialog(false)
-        })()
-    }
+            const updatedPolicyDetails = updateOrAddPolicyDetail(
+                apiHealthData?.PolicyDetails ?? [],
+                PR_SA_KEY,
+                sumAssured
+            )
+
+            // console.log(updatedPolicyDetails)
+
+            updatePolicyDetails(updatedPolicyDetails)
+        }
+
+        // Waiting Period
+        // TODO: Add Waiting Period Filter
+
+        // Insurer
+        // Insurer filter is done on -> filteredAndSortedData
+        handleFilterDialog(false)
+    })
 
     // const customapiHealthData = apiHealthData
     const keysToHold = [
@@ -229,7 +234,7 @@ export const useOffersList = () => {
         })
 
     const insurerList = Array.from(
-        new Set(healthProductDataList?.map((item) => item.companyName))
+        new Set(filteredAndSortedData?.map((item) => item.companyName))
     )
 
     const handleSortCriteria = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -240,11 +245,12 @@ export const useOffersList = () => {
         )
     }
 
+    const isApiLoading =
+        customProductSuggestion.isLoading || customProductSuggestion.isFetching
+
     return {
-        isApiLoading:
-            customProductSuggestion.isLoading ||
-            customProductSuggestion.isFetching,
         insurerList,
+        isApiLoading,
         sortCriteria,
         apiHealthData,
         healthFilterForm,
@@ -260,7 +266,6 @@ export const useOffersList = () => {
         handleSortCriteria,
         handleSearchIconClick,
         filteredAndSortedData,
-        setSelectedProductData,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,

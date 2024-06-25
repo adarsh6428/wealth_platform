@@ -281,7 +281,7 @@ export const QuizQuestion = () => {
 export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
     const theme = useTheme()
     const { AgentData } = useAddAgentContext()
-    console.log(AgentData)
+
     return (
         <Dialog
             fullWidth

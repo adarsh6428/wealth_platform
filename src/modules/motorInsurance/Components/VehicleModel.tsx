@@ -43,7 +43,7 @@ export const VehicleModel = () => {
 
     const displayedVehicles = showAll
         ? filteredVehicles
-        : filteredVehicles?.slice(0, 3)
+        : filteredVehicles?.slice(0, 5)
 
     return (
         <>
@@ -106,8 +106,8 @@ export const VehicleModel = () => {
                                         : 'none',
                             }}
                         >
-                            <Stack flexDirection="row" gap={2} p={2.5}>
-                                <Typography variant="h5">
+                            <Stack flexDirection="row" gap={2} p={2}>
+                                <Typography variant="body1" fontWeight={700}>
                                     {ele?.modal}
                                 </Typography>
                             </Stack>
@@ -127,7 +127,9 @@ export const VehicleModel = () => {
                         }}
                         onClick={handleViewAllClick}
                     >
-                        <Typography variant="h5">VIEW ALL</Typography>
+                        <Typography variant="body1" fontWeight={700}>
+                            VIEW ALL
+                        </Typography>
                     </Box>
                 )}
 
@@ -145,6 +147,12 @@ export const VehicleModel = () => {
                         href={`/${customerId}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                         disabled={!vehicleData.model}
+                        sx={{
+                            backgroundColor: !vehicleData.model
+                                ? 'gray !important'
+                                : '',
+                            color: 'white !important',
+                        }}
                     >
                         NEXT
                     </Button>

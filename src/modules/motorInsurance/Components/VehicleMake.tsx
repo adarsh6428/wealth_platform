@@ -44,7 +44,7 @@ export const VehicleMake = () => {
 
     const displayedVehicles = showAll
         ? filteredVehicles
-        : filteredVehicles?.slice(0, 6)
+        : filteredVehicles?.slice(0, 5)
 
     return (
         <>

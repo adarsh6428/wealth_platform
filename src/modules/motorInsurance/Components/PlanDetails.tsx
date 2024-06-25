@@ -1,17 +1,15 @@
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { Box, Tab } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 import { CashlessGarages } from './CashlessGarages'
 import { PremiumBreakup } from './PremiumBreakup'
 
 export const PlanDetails = () => {
+    const location = useLocation()
+    const { offer } = location.state || {}
     const navigate = useNavigate()
-    const { insuranceType } = useMotorInsuranceContext()
-    const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
     const [tabValue, setTabValue] = useState('PB')
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) =>
         setTabValue(newValue)
@@ -20,11 +18,8 @@ export const PlanDetails = () => {
             <Header
                 options={{
                     text: {
-                        title:
-                            insuranceType.length > 0
-                                ? insuranceType
-                                : 'Plan Details',
-                        // subtitle: `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`,
+                        title: 'Plan Details',
+                        subtitle: `${offer?.companyName ?? ''}`,
                     },
                     iconAction: {
                         primary: () => navigate(-1),
@@ -76,7 +71,7 @@ export const PlanDetails = () => {
                         />
                     </TabList>
                 </Box>
-                <TabPanel value="PB">
+                <TabPanel value="PB" sx={{ p: 0 }}>
                     <PremiumBreakup />
                 </TabPanel>
                 <TabPanel value="CG">

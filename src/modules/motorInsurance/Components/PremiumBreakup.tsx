@@ -57,16 +57,20 @@ export const PremiumBreakup = () => {
 
     return (
         <>
-            <Card sx={{ p: 2, borderRadius: 4 }}>
+            <Card sx={{ p: 2.5 }}>
                 <Stack gap={1.5}>
-                    <Stack flexDirection="row" gap={2.5}>
+                    <Stack flexDirection="row" gap={2}>
                         <Box
                             component="img"
                             src={`/assets/images/MotorInsurance/${offer.productID}.jpg`}
-                            sx={{ width: '100px', borderRadius: 3 }}
+                            sx={{
+                                width: '100px',
+                                height: '60px',
+                                borderRadius: 3,
+                            }}
                         />
-                        <Typography variant="h6" sx={{ pt: 3 }}>
-                            Motor Insurance Policy
+                        <Typography variant="h6" sx={{ pt: 2.3 }}>
+                            {offer?.productName}
                         </Typography>
                     </Stack>
 
@@ -101,7 +105,7 @@ export const PremiumBreakup = () => {
                 </Stack>
             </Card>
 
-            <Stack gap={2.5} sx={{ mb: 12 }}>
+            <Stack gap={2.5} sx={{ mb: 12 }} px={2.5}>
                 <Typography variant="h5" mt={2}>
                     Basic Covers
                 </Typography>

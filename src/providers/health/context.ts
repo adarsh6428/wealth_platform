@@ -1,10 +1,5 @@
 import { createContext, useContext } from 'react'
-import {
-    ICurrentSelectedProduct,
-    IFeatureList,
-    IHealthApiSetObjectState,
-    Nullable,
-} from 'src/utilities'
+import { IFeatureList, IHealthApiSetObjectState, Nullable } from 'src/utilities'
 
 export enum EHealthInsuranceMemberSteps {
     insureMember = 'Member to Insure',
@@ -24,10 +19,6 @@ export interface IHealthContext {
     setHealthFeaturesPreferencesList: React.Dispatch<
         React.SetStateAction<Nullable<IFeatureList[]>>
     >
-    selectedProductData: Nullable<ICurrentSelectedProduct>
-    setSelectedProductData: React.Dispatch<
-        React.SetStateAction<Nullable<ICurrentSelectedProduct>>
-    >
 }
 
 const initialHealthContext: IHealthContext = {
@@ -37,8 +28,6 @@ const initialHealthContext: IHealthContext = {
     handleFeaturePreferenceChange: () => {},
     apiHealthData: null,
     setApiHealthData: () => {},
-    selectedProductData: null,
-    setSelectedProductData: () => {},
     healthFeaturesPreferencesList: null,
     setHealthFeaturesPreferencesList: () => {},
 }

@@ -30,7 +30,6 @@ const RadioOptionLabel = ({
             yearly
         </Typography>
         {discount ? (
-            // TODO: Confirm the discount is correct
             <Typography variant="body2" sx={{ fontSize: '11px' }}>
                 {`₹${parseInt(discount, 10).toLocaleString('en-IN')} OFF`}
             </Typography>
@@ -76,7 +75,7 @@ export const PlanDetailsHeader = ({
                                 label={
                                     <RadioOptionLabel
                                         term={`${index + 1} Year`}
-                                        premium={prPt.toString()}
+                                        premium={prPt?.toString()}
                                         // discount="30"
                                     />
                                 }

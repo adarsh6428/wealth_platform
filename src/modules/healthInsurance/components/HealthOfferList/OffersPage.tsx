@@ -43,7 +43,6 @@ export const HealthInsuranceOffers = () => {
         insurerList,
         isApiLoading,
         sortCriteria,
-        // apiHealthData,
         handleSortDialog,
         selectedFeatures,
         healthFilterForm,
@@ -57,12 +56,10 @@ export const HealthInsuranceOffers = () => {
         handleSortCriteria,
         handleSearchIconClick,
         filteredAndSortedData,
-        setSelectedProductData,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
-        // handleShowFeaturePreferencesTab,
     } = useOffersList()
 
     return (
@@ -149,9 +146,6 @@ export const HealthInsuranceOffers = () => {
                                 <OffersCard
                                     key={`${cardData.productName}${cardData.suggestionCode}${cardData.productID}`}
                                     data={cardData}
-                                    setSelectedProductData={
-                                        setSelectedProductData
-                                    }
                                     healthFeaturesPreferencesList={
                                         healthFeaturesPreferencesList
                                     }

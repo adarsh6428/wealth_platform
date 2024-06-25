@@ -35,6 +35,8 @@ export const CustomiseHealthPlan = () => {
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        FillKeywordAndParentKeywords,
+        FillDependentKeywordValuesAndParentKeywordValues,
     } = useCustomiseHealth()
 
     // TODO integrate the Addons & Optional Packages fields
@@ -81,11 +83,17 @@ export const CustomiseHealthPlan = () => {
                             {(filteredInputFields?.length ?? 0) > 0 ? (
                                 <CustomInputs
                                     filteredInputFields={filteredInputFields}
+                                    FillKeywordAndParentKeywords={
+                                        FillKeywordAndParentKeywords
+                                    }
+                                    FillDependentKeywordValuesAndParentKeywordValues={
+                                        FillDependentKeywordValuesAndParentKeywordValues
+                                    }
                                 />
                             ) : null}
 
                             {(uniqueRiderCover?.length ?? 0) > 0 &&
-                            (mainProduct?.riders.length ?? 0) > 0 ? (
+                            (mainProduct?.riders?.length ?? 0) > 0 ? (
                                 <Riders
                                     uniqueRiderCover={uniqueRiderCover}
                                     ridersInputs={ridersInputs}

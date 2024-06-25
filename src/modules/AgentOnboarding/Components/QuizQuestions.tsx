@@ -281,7 +281,7 @@ export const QuizQuestion = () => {
 export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
     const theme = useTheme()
     const { AgentData } = useAddAgentContext()
-
+    console.log(AgentData)
     return (
         <Dialog
             fullWidth
@@ -312,7 +312,9 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                 </Typography>
 
                 <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                    Manager: Vikram Sharma, Mumbai | +91 8343 31 3913
+                    Manager: {AgentData?.fullname},{' '}
+                    {AgentData?.userAddresses?.[0]?.cityname} |{' '}
+                    {AgentData?.mobileNumber}
                 </Typography>
 
                 <Divider className="dialog-divider" />

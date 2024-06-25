@@ -4,7 +4,6 @@ import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { UseMutationResult } from 'react-query'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useMotorInsuranceContext } from 'src/providers'
 import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
 
 export const MotorOfferCard = ({
@@ -24,7 +23,6 @@ export const MotorOfferCard = ({
 }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
-    const { vehicleData } = useMotorInsuranceContext()
     const navigate = useNavigate()
     const addonFields = offer?.additionalField.filter(
         (field) => field.keyCategory === 'ADDON'
@@ -37,10 +35,12 @@ export const MotorOfferCard = ({
                 isFinalQuoteProceed: true,
             },
             {
-                onSuccess: () =>
+                onSuccess: (res) => {
+                    const offer = res.data.response
                     navigate(`/${customerId}/motor-insurance/plan-details`, {
                         state: { offer },
-                    }),
+                    })
+                },
             }
         )
     }

@@ -595,7 +595,7 @@ function App() {
                                                                 }
                                                             />
                                                             <Route
-                                                                path="/:customerId/life-insurance/policies/:policyId/pay-premium/:quotationId"
+                                                                path="/:customerId/:insuranceType/policies/:policyId/pay-premium/:quotationId"
                                                                 element={
                                                                     <PoliciesPayment />
                                                                 }

@@ -1,6 +1,13 @@
 import { Box, Button, Card, Divider, Stack, Typography } from '@mui/material'
-import { useLocation } from 'react-router-dom'
+import {
+    createSearchParams,
+    useLocation,
+    useNavigate,
+    useParams,
+} from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
+import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
+import { ISaveApplication } from 'src/utilities'
 
 interface AddonField {
     keyName: string
@@ -24,6 +31,29 @@ export const PremiumBreakup = () => {
     const premiumCover = offer?.additionalField.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'PREMIUM'
     )
+    const { customerId } = useParams()
+    const navigate = useNavigate()
+    const { postSaveApplication } = useGenerateProposalForm()
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+
+                if (!proposalId) return
+                navigate({
+                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    search: createSearchParams({
+                        productId: (offer.productID ?? '').toString(),
+                        quotationId: (offer.quotationNo ?? '').toString(),
+                    })?.toString(),
+                })
+            },
+        })
+    }
 
     return (
         <>
@@ -158,19 +188,19 @@ export const PremiumBreakup = () => {
             >
                 <Button
                     variant="contained"
-                    // href={`/${customerId}/motor-insurance/offers-list`}
                     fullWidth
                     sx={{
                         background: 'none',
                         border: '2px solid #0E86A6',
                         color: '#0E86A6',
                     }}
+                    onClick={onProposalFill}
                 >
                     PAY LATER
                 </Button>
                 <Button
                     variant="contained"
-                    // href={`/${customerId}/motor-insurance/offers-list`}
+                    href={`/${customerId}/motor-insurance/policies/${offer.productID}/pay-premium/${offer.quotationNo}`}
                     fullWidth
                 >
                     PAY NOW

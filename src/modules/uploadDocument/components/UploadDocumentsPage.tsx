@@ -1,67 +1,61 @@
 import { Container, Stack, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
 import { FormCard } from 'src/modules/proposalForm/components'
-import { useCustomerContext } from 'src/providers'
 import { useProposalContext } from 'src/providers/proposal'
 import { ControlTypeEnum, IPForm } from 'src/providers/proposal/types'
 
 export const UploadDocumentsPage = () => {
-    const { customerData } = useCustomerContext()
-    const { proposalId } = useParams()
     const [expandedControls, setExpandedControls] = useState<string[]>([])
 
     const { allPFControls } = useProposalContext()
 
-    const {
-        documentUploadPages,
-        documentControlsByGroupId,
-        documentUploadGroupsByPageId,
-    } = useMemo(() => {
-        const documentUploadPages =
-            allPFControls?.filter(
-                (control) =>
-                    control.StepGroupName === 'DOCUMENT COLLECTION' &&
-                    control.ControlType === ControlTypeEnum.Page
-            ) ?? []
+    const { documentUploadPages, documentUploadGroupsByPageId } =
+        useMemo(() => {
+            const documentUploadPages = (
+                allPFControls?.filter(
+                    (control) =>
+                        control.StepGroupName === 'DOCUMENT COLLECTION' &&
+                        control.ControlType === ControlTypeEnum.Page
+                ) ?? []
+            ).sort((a, b) => a.Sequence - b.Sequence)
 
-        const documentUploadGroupsByPageId = documentUploadPages.reduce(
-            (acc, page) => {
-                const groups =
-                    allPFControls?.filter(
-                        (control) =>
-                            control.ParentId === page.ControlId &&
-                            control.ControlType !== ControlTypeEnum.Page
-                    ) ?? []
-                return { ...acc, [page.ControlId]: groups }
-            },
-            {} as Record<string, IPForm[]>
-        )
-
-        // console.log({ documentUploadGroupsByPageId })
-        const documentControlsByGroupId = Object.values(
-            documentUploadGroupsByPageId
-        )
-            ?.flat()
-            .reduce(
-                (acc, group) => {
-                    const controls =
+            const documentUploadGroupsByPageId = documentUploadPages.reduce(
+                (acc, page) => {
+                    const groups = (
                         allPFControls?.filter(
-                            (control) => control.ParentId === group.ControlId
+                            (control) =>
+                                control.ParentId === page.ControlId &&
+                                control.ControlType !== ControlTypeEnum.Page
                         ) ?? []
-
-                    return { ...acc, [group.ControlId]: controls }
+                    ).sort((a, b) => a.Sequence - b.Sequence)
+                    return { ...acc, [page.ControlId]: groups }
                 },
                 {} as Record<string, IPForm[]>
             )
-        // console.log({ documentControlsByGroupId })
 
-        return {
-            documentUploadPages,
-            documentControlsByGroupId,
-            documentUploadGroupsByPageId,
-        }
-    }, [allPFControls])
+            // * documentControlsByGroupId is of no use as of now
+            // const documentControlsByGroupId = Object.values(
+            //     documentUploadGroupsByPageId
+            // )
+            //     ?.flat()
+            //     .reduce(
+            //         (acc, group) => {
+            //             const controls =
+            //                 allPFControls?.filter(
+            //                     (control) =>
+            //                         control.ParentId === group.ControlId
+            //                 ) ?? []
+
+            //             return { ...acc, [group.ControlId]: controls }
+            //         },
+            //         {} as Record<string, IPForm[]>
+            //     )
+
+            return {
+                documentUploadPages,
+                documentUploadGroupsByPageId,
+            }
+        }, [allPFControls])
 
     const toggleExpandedControls = (ControlId: string) => {
         setExpandedControls((prev) =>

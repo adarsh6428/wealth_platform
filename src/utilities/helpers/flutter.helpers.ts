@@ -78,3 +78,6 @@ export const externalRedirect = (
     }
     window.open(link, target, features)
 }
+
+export const handleFetchFirebaseToken = () =>
+    window.flutter_inappwebview?.callHandler('getFirebaseToken')

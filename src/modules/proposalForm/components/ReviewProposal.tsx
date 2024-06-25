@@ -70,9 +70,7 @@ export function ReviewProposal() {
         expandedControlIds,
         redirectToGroup,
         pagesGroupedByStepId,
-        handleRedirectTOUploadDocuments,
     } = useReviewProposalForm()
-    const [searchParams] = useSearchParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
@@ -341,7 +339,7 @@ export function ReviewProposal() {
                     onClick={() =>
                         navigate({
                             pathname: '/life-insurance/payment-success',
-                            search: searchParams.toString(),
+                            // search: searchParams.toString(),
                         })
                     }
                 />

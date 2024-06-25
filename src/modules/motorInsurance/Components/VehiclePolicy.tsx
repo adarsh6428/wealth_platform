@@ -26,13 +26,16 @@ export const VehiclePolicy = () => {
 
     const form = useForm({
         defaultValues: {
-            policyExpireDate: '',
+            policyExpireDate: vehicleData?.policyExpireDate ?? '',
             previousPolicyExpired: vehicleData?.previousPolicyStatus ?? '',
             claiminPreviousPolicy: vehicleData?.claimsInPreviousPolicy ?? '',
         },
         resolver: yupResolver(
             yup.object().shape({
-                policyExpireDate: yup.string(),
+                policyExpireDate: yup.string().when('previousPolicyExpired', {
+                    is: (value: string) => value === 'No',
+                    then: (schema) => schema.required(),
+                }),
                 previousPolicyExpired: yup.string(),
                 claiminPreviousPolicy: yup.string(),
             })

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useMotorInsuranceContext } from 'src/providers'
+import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import {
     IAddOnMasterList,
@@ -137,6 +137,7 @@ export const useVehicleFilter = () => {
 export const useVehicle = () => {
     const [motorPremiumMasterList, setMotorPremiumMasterList] =
         useState<Nullable<IMotorPremiumMasterList[]>>(null)
+    const { customerData } = useCustomerContext()
 
     const [addOnDialogOpen, setAddOnDialogOpen] = useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
@@ -161,6 +162,7 @@ export const useVehicle = () => {
                         const response =
                             await getMotorPremiumMaster.mutateAsync({
                                 productid: item.productid,
+                                isFinalQuoteProceed: false,
                             })
                         return response.data.response
                     })
@@ -176,7 +178,7 @@ export const useVehicle = () => {
 
     const getMotorPremiumMaster = useMutation(
         ['getMotorPremium'],
-        (data: { productid: string }) => {
+        (data: { productid: string; isFinalQuoteProceed: boolean }) => {
             const addonInput = addOnsFeature.map((keyName) => ({
                 keyName,
                 keyInput: '',
@@ -191,6 +193,8 @@ export const useVehicle = () => {
 
             return authAxios.post(getApiUrl('getMotorPremium'), {
                 productID: data.productid,
+                vehicletypeid: 1,
+                vehiclesubtypeid: 1,
                 vehicleID: `${vehicleData.vehicleid}`,
                 policyType: filterCarInsurance?.type ?? '1',
                 registrationNo: 'string',
@@ -210,8 +214,10 @@ export const useVehicle = () => {
                 previousPolicyType: 'string',
                 tpStartDate: 'string',
                 tpEndDate: 'string',
-                vehicletypeid: 1,
-                vehiclesubtypeid: 1,
+                policyTerm: '1',
+                isFinalQuoteProceed: data.isFinalQuoteProceed ? '1' : '0',
+                customerId: customerData?.customerId,
+                addedBy: customerData?.assignedTo,
                 addonInput,
             })
         }
@@ -226,5 +232,6 @@ export const useVehicle = () => {
         isFilterDialogOpen,
         setIsFilterDialogOpen,
         filterCarInsurance,
+        getMotorPremiumMaster,
     }
 }

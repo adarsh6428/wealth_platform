@@ -26,13 +26,16 @@ export const VehiclePolicy = () => {
 
     const form = useForm({
         defaultValues: {
-            policyExpireDate: '',
-            previousPolicyExpired: '',
-            claiminPreviousPolicy: '',
+            policyExpireDate: vehicleData?.policyExpireDate ?? '',
+            previousPolicyExpired: vehicleData?.previousPolicyStatus ?? '',
+            claiminPreviousPolicy: vehicleData?.claimsInPreviousPolicy ?? '',
         },
         resolver: yupResolver(
             yup.object().shape({
-                policyExpireDate: yup.string(),
+                policyExpireDate: yup.string().when('previousPolicyExpired', {
+                    is: (value: string) => value === 'No',
+                    then: (schema) => schema.required(),
+                }),
                 previousPolicyExpired: yup.string(),
                 claiminPreviousPolicy: yup.string(),
             })
@@ -44,13 +47,12 @@ export const VehiclePolicy = () => {
     const onSubmit = (data: Data) => {
         setVehicleData((prev) => ({
             ...prev,
-            previousPolicyStatus:
-                data.previousPolicyExpired === 'no' ? 'Not Expired' : 'Expired',
+            previousPolicyStatus: data.previousPolicyExpired ?? '',
             claimsInPreviousPolicy: data.claiminPreviousPolicy ?? '',
             policyExpireDate: data.policyExpireDate ?? '',
         }))
         navigate(
-            `/${customerId}/motor-insurance/newvehicle-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`
+            `/${customerId}/motor-insurance/newvehicle-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${data.previousPolicyExpired}&policyClaim=${data.claiminPreviousPolicy}`
         )
     }
 
@@ -101,7 +103,10 @@ export const VehiclePolicy = () => {
                                             value: 'No',
                                         },
                                     ]}
-                                    sx={{ flexDirection: 'row' }}
+                                    sx={{
+                                        flexDirection: 'row',
+                                        borderRadius: 1.5,
+                                    }}
                                 />
                             </Stack>
                         </Box>
@@ -138,7 +143,10 @@ export const VehiclePolicy = () => {
                                             value: 'No',
                                         },
                                     ]}
-                                    sx={{ flexDirection: 'row' }}
+                                    sx={{
+                                        flexDirection: 'row',
+                                        borderRadius: 1.5,
+                                    }}
                                 />
                             </Stack>
                         </Box>

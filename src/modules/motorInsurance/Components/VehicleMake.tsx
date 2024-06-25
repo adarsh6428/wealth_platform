@@ -44,7 +44,7 @@ export const VehicleMake = () => {
 
     const displayedVehicles = showAll
         ? filteredVehicles
-        : filteredVehicles?.slice(0, 3)
+        : filteredVehicles?.slice(0, 5)
 
     return (
         <>
@@ -108,24 +108,28 @@ export const VehicleMake = () => {
                                             : 'none',
                                 }}
                             >
-                                <Stack flexDirection="row" gap={2} p={2.5}>
+                                <Stack flexDirection="row" gap={2} p={1.5}>
                                     <Box
                                         sx={{
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                             borderRadius: '50%',
-                                            width: '50px',
-                                            height: '50px',
+                                            width: '30px',
+                                            height: '30px',
                                             padding: '10px',
                                             backgroundColor: 'gray',
                                         }}
                                     >
-                                        <Typography variant="h5">
+                                        <Typography variant="h6">
                                             {ele?.make.charAt(0).toUpperCase()}
                                         </Typography>
                                     </Box>
-                                    <Typography variant="h5" pt={1.4}>
+                                    <Typography
+                                        variant="body1"
+                                        pt={0.5}
+                                        fontWeight={700}
+                                    >
                                         {ele?.make}
                                     </Typography>
                                 </Stack>
@@ -146,7 +150,9 @@ export const VehicleMake = () => {
                         }}
                         onClick={handleViewAllClick}
                     >
-                        <Typography variant="h5">VIEW ALL</Typography>
+                        <Typography variant="body1" fontWeight={700}>
+                            VIEW ALL
+                        </Typography>
                     </Box>
                 )}
 
@@ -164,6 +170,12 @@ export const VehicleMake = () => {
                         href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
                         fullWidth
                         disabled={!vehicleData.make}
+                        sx={{
+                            backgroundColor: !vehicleData.make
+                                ? 'gray !important'
+                                : '',
+                            color: 'white !important',
+                        }}
                     >
                         NEXT
                     </Button>

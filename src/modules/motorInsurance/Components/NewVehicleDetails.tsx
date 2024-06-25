@@ -45,7 +45,10 @@ export const NewVehicleDetails = () => {
             vehicleData.rtocode && vehicleData.rtoname
                 ? `${vehicleData.rtocode} ${vehicleData.rtoname}`
                 : '',
-        previousPolicyStatus: vehicleData.previousPolicyStatus ?? '',
+        previousPolicyStatus:
+            vehicleData.previousPolicyStatus === 'No'
+                ? 'Not Expired'
+                : 'Expired' ?? '',
         claimsInPreviousPolicy: vehicleData.claimsInPreviousPolicy ?? '',
     })
     // State to manage which field is being edited

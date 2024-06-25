@@ -46,8 +46,8 @@ export const VehicleFuel = () => {
                             border: `1px solid ${theme.palette.info.light}`,
                         }}
                     >
-                        <Stack flexDirection="row" gap={2} p={2.5}>
-                            <Typography variant="h5">
+                        <Stack flexDirection="row" gap={2} p={2}>
+                            <Typography variant="body1" fontWeight={700}>
                                 {vehicleData?.fueltype}
                             </Typography>
                         </Stack>
@@ -83,7 +83,6 @@ export const VehicleFuel = () => {
                 >
                     <Button
                         variant="contained"
-                        // href={`/${customerId}/motor-insurance/vehicle-variant`}
                         href={`/${customerId}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                     >

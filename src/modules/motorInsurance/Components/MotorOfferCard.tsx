@@ -1,18 +1,50 @@
 import { ExpandMoreOutlined } from '@mui/icons-material'
 import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { useMotorInsuranceContext } from 'src/providers'
+import { UseMutationResult } from 'react-query'
+import { useNavigate, useParams } from 'react-router-dom'
 import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
 
-export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
+export const MotorOfferCard = ({
+    offer,
+    getMotorPremiumMaster,
+}: {
+    offer: IOfferMotor
+    getMotorPremiumMaster: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        {
+            productid: string
+            isFinalQuoteProceed: boolean
+        },
+        unknown
+    >
+}) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
     const { customerId } = useParams()
-    const { vehicleData } = useMotorInsuranceContext()
-
+    const navigate = useNavigate()
     const addonFields = offer?.additionalField.filter(
         (field) => field.keyCategory === 'ADDON'
     )
+
+    const handleButtonClick = () => {
+        getMotorPremiumMaster.mutate(
+            {
+                productid: offer.productID,
+                isFinalQuoteProceed: true,
+            },
+            {
+                onSuccess: (res) => {
+                    const offer = res.data.response
+                    navigate(`/${customerId}/motor-insurance/plan-details`, {
+                        state: { offer },
+                    })
+                },
+            }
+        )
+    }
+
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>
@@ -97,35 +129,38 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                     ))}
                 </Stack>
             </Collapse>
-
-            <Button
-                variant="contained"
-                fullWidth
-                sx={{ mt: 2, backgroundColor: 'primary.dark' }}
-                href={`/${customerId}/motor-insurance/payment?productId=${offer?.productID}&idvAmout=${offer?.idvAmout}&make=${vehicleData.make}&model=${vehicleData.model}`}
-            >
-                <Stack
-                    gap={0.5}
-                    flexDirection="row"
-                    alignItems="center"
-                    justifyContent="space-between"
+            <Box>
+                <Button
+                    variant="contained"
+                    fullWidth
+                    sx={{ mt: 2, backgroundColor: 'primary.dark' }}
+                    // href={`/${customerId}/motor-insurance/payment?productId=${offer?.productID}&idvAmout=${offer?.idvAmout}&make=${vehicleData.make}&model=${vehicleData.model}`}
+                    // onClick={() => handleOfferList(offer)}
+                    onClick={handleButtonClick}
                 >
-                    <Typography variant="body1" fontWeight="700">
-                        {/* {`₹${offer.monthlyPremium.toLocaleString('en-IN')}`} */}
-                        {`₹${offer.finalPremium}`}
-                    </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{
-                            fontSize: '11px',
-                            fontWeight: 300,
-                            textTransform: 'initial',
-                        }}
+                    <Stack
+                        gap={0.5}
+                        flexDirection="row"
+                        alignItems="center"
+                        justifyContent="space-between"
                     >
-                        (Inc. GST)
-                    </Typography>
-                </Stack>
-            </Button>
+                        <Typography variant="body1" fontWeight="700">
+                            {/* {`₹${offer.monthlyPremium.toLocaleString('en-IN')}`} */}
+                            {`₹${offer.finalPremium}`}
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                fontSize: '11px',
+                                fontWeight: 300,
+                                textTransform: 'initial',
+                            }}
+                        >
+                            (Inc. GST)
+                        </Typography>
+                    </Stack>
+                </Button>
+            </Box>
         </Card>
     )
 }

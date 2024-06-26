@@ -27,6 +27,8 @@ interface AddAgentProviderProps extends PropsWithChildren {
 export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
     const [AgentData, setAgentData] =
         useState<IAddLeadContext['AgentData']>(null)
+    const [AgentManagerData, setAgentManagerData] =
+        useState<IAddLeadContext['AgentData']>(null)
     const [apiError, setApiError] = useState<IErrors>({
         isError: false,
         errorMessage: '',
@@ -83,6 +85,30 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
                 console.error(error)
             },
             enabled: !!userId && userId === agentLoggedInData?.userid,
+        }
+    )
+    console.log(AgentData, AgentManagerData)
+
+    const getAgentManagerDetails = useQuery(
+        ['getAgentUserManagerDetailContext'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAgentUserDetail', {
+                    searchText: AgentData?.assignedTo ?? '',
+                    searchType: 'USERID',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setAgentManagerData(res.data.response)
+            },
+            onError: (error) => {
+                console.error(error)
+            },
+            enabled:
+                !!userId &&
+                userId === agentLoggedInData?.userid &&
+                !!AgentData?.assignedTo,
         }
     )
     // console.log(AgentData)
@@ -145,6 +171,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
 
     const reset = useCallback(() => {
         setAgentData(null)
+        setAgentManagerData(null)
         setActiveStep(EAddAgentSteps.kyc)
         const urlParams = new URLSearchParams(searchParams)
         urlParams.delete('addAgentStep')
@@ -172,6 +199,8 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             updateFormStepState,
             AgentData,
             setAgentData,
+            AgentManagerData,
+            setAgentManagerData,
             setUploadedDocuments,
             documentUrl,
 
@@ -197,6 +226,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             formSteps,
             updateFormStepState,
             AgentData,
+            AgentManagerData,
             setUploadedDocuments,
             documentUrl,
             apiError,
@@ -207,7 +237,6 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             reset,
             forwardAction,
             uploadedDocs,
-            setUploadedDocs,
         ]
     )
 

@@ -7,7 +7,8 @@ export const panRegex = /^([A-Z]){3}[P]{1}([A-Z]){1}(?!0{4})\d{4}([A-Z]){1}?$/
 export const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/
 export const bankAccountRegex = /^(?!0+$)[0-9]{9,20}$/
 export const nameRegex = /^[A-Za-z\s]*$/
-export const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+export const emailRegex =
+    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)*\.[a-zA-Z]{2,}$/
 export const fullNameRegex = /^[a-zA-Z ]*$/
 export const childAgeRegex = /^([1-9][0-9]{0,1})$/
 export const positiveRegexNum = /^[1-9]+[0-9]*$/

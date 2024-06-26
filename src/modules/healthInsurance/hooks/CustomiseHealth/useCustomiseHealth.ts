@@ -72,7 +72,6 @@ export const useCustomiseHealth = () => {
 
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
-    // console.log(healthProductInput)
 
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
@@ -82,7 +81,6 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    // console.log(healthProductInput?.PolicyKeyword)
 
     const getDependencyValue = (item: string) =>
         healthProductInput?.InputKeywordDefaultValues.find(
@@ -305,7 +303,7 @@ export const useCustomiseHealth = () => {
         useHealthApiRequest(getDataCustomInput())
 
     const mainProduct = healthProductDataList?.[0]
-    // console.log(mainProduct)
+
     // Riders
     const ridersInputs: Nullable<IRiderInputs[]> =
         healthProductInput?.RiderInputs ?? null
@@ -371,44 +369,20 @@ export const useCustomiseHealth = () => {
         ) ?? []
 
     // Form Setup
-    // const convertedPolicyDetails = mainProduct?.params?.PolicyDetails?.reduce(
-    //     (acc, item) => {
-    //         acc[item.key] = item.value
-    //         return acc
-    //     },
-    //     {} as Record<string, string>
-    // )
-    // {
-    //     @PR_SA: 1000,
-
-    // }
-    // console.log(convertedPolicyDetails)
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {}
-        //     '@PR_SA': '',
-        //     '@PR_PT': prPt,
-        // TODO: prefill form
     })
 
-    // const { reset } = customInputsForm
-
-    // useEffect(() => {
-    //     if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
-    //         // reset(convertedPolicyDetails)
-    //         mainProduct?.params?.PolicyDetails?.forEach((item) => {
-    //             customInputsForm.setValue(item.key, item.value)
-    //             // console.log(item.key, item.value)
-    //         })
-    //     }
-    //     // eslint-disable-next-line react-hooks/exhaustive-deps
-    // }, [customInputsForm, prPt, quotationData, sumAssured])
-
-    // console.log(customInputsForm.watch())
-
     useEffect(() => {
-        // customInputsForm.setValue('@PR_SA', sumAssured)
-        // customInputsForm.setValue('@PR_PT', prPt)
-        // TODO: Update quotation data condition
+        // Fit the prefetch params Data
+        customInputsForm.setValue('@PR_PT', prPt)
+        if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
+            mainProduct?.params?.PolicyDetails?.forEach((item) => {
+                customInputsForm.setValue(item.key, item.value)
+            })
+        }
+
+        // Update data if Quotation is available
         if (quotationData?.PolicyDetails) {
             const policyDetailsValues = quotationData.PolicyDetails.reduce(
                 (acc, curr) => {
@@ -417,13 +391,19 @@ export const useCustomiseHealth = () => {
                 },
                 {} as { [key: string]: string }
             )
-            // console.log(policyDetailsValues)
+
             // Set the values for all keys in PolicyDetails
             Object.entries(policyDetailsValues).forEach(([key, value]) =>
                 customInputsForm.setValue(key, value)
             )
         }
-    }, [customInputsForm, prPt, quotationData, sumAssured])
+    }, [
+        customInputsForm,
+        mainProduct?.params?.PolicyDetails,
+        prPt,
+        quotationData,
+        sumAssured,
+    ])
 
     const getQuotationFormData = () => {
         const keysToHold: string[] = [

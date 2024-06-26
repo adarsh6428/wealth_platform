@@ -21,6 +21,10 @@ export interface Input {
     Value: InputValue
 }
 
+export interface IProdNeedDefaultValue {
+    PName: string
+    PValue: string
+}
 export interface InputValue {
     OptionLevel: OptionLevel[]
     OptionMaster: OptionMaster[]
@@ -32,7 +36,7 @@ export interface InputValue {
     Riders: Rider[]
     FreezeDate: string
     ProductMaster: ProductMaster
-    ProdNeedDefaultInputs: JSONValue[]
+    ProdNeedDefaultInputs: IProdNeedDefaultValue[]
     AgeMasters: AgeMaster[]
     PremiumMasters: { [key: string]: number | null }[]
     SAMasters: { [key: string]: number | null }[]

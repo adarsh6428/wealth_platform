@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
-import { Outlet, useParams } from 'react-router-dom'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { PLACEHOLDER_VALUE } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { Input, InputValue, LabelWithValue, Nullable } from 'src/utilities'
@@ -33,6 +33,8 @@ import { IGenericInsuranceField } from './types'
 
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const { policyId: productId } = useParams()
+    const [searchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const form = useForm<any>({
         defaultValues: {
@@ -70,6 +72,23 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             Value: planInitialValues,
         }
     }, [planInitialValues])
+
+    const { data: inputStringFromQuotationId } = useQuery(
+        ['getQuotationData', quotationId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId: quotationId ?? '',
+                })
+            ),
+        {
+            select: (data) =>
+                JSON.parse(
+                    data.data.response?.quotationdetailList?.[0]?.inputstring
+                ) as { key: string; value: string }[],
+            enabled: !!quotationId,
+        }
+    )
 
     const fetchRDInput = useCallback(
         async (
@@ -706,70 +725,81 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     const { LoadChannel } = useLoadChannel({ form })
     const reverseCalcFields = useLoadReverseCalc({
-        DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
+        DynamicKeywordList: masters[0].DynamicKeywordList,
     })
     const { setValue, getValues, getFieldState } = form
 
-    useEffect(() => {
-        const prefillFields = [
-            '@CUSTOMER_ID',
-            '@LI_FNAME',
-            '@LI_MNAME',
-            '@LI_LNAME',
-            '@LI_ENTRY_AGE',
-            '@LI_DOB',
-            '@LI_GENDER',
-            '@PROPOSER_AGE',
-            '@PROPOSER_GENDER',
-            '@SameProposer',
-            '@FREEZEDATE',
-        ]
-        sequencedFields.forEach((field) => {
-            prefillFields.push(field.id)
-        })
-        const reducedFields = mainProduct?.Value.ProdNeedDefaultInputs.reduce(
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (acc: Record<string, string>, item: any) => {
-                acc[item.PName] = item.PValue
-                return acc
-            },
-            {}
-        )
+    const prefillValuesInQuotationForm = useCallback(
+        (BIValues: Record<string, string>) => {
+            const values = getValues()
 
-        const values = getValues()
+            Object.keys(BIValues).forEach((field) => {
+                if (
+                    getFieldState(field) &&
+                    !getFieldState(field)?.isDirty &&
+                    (!values[field] || values[field] === PLACEHOLDER_VALUE)
+                ) {
+                    const value = BIValues?.[field]
+                    if (!value) return
+                    if ((Number(value) || 0) < 0) return
+                    if (field === '@PR_PT') {
+                        GetPPTList(Number(value))
+                        LoadOptionMaster()
+                        LoadDynamicField()
+                    } else if (field === '@PR_PPT') {
+                        GetModeOnPPT()
+                        LoadOptionMaster()
+                        LoadDynamicField()
+                    }
 
-        prefillFields.forEach((field) => {
-            if (
-                getFieldState(field) &&
-                !getFieldState(field)?.isDirty &&
-                (!values[field] || values[field] === PLACEHOLDER_VALUE)
-            ) {
-                const value = reducedFields?.[field]
-                if (!value) return
-                if ((Number(value) || 0) < 0) return
-                if (field === '@PR_PT') {
-                    GetPPTList(Number(value))
-                    LoadOptionMaster()
-                    LoadDynamicField()
-                } else if (field === '@PR_PPT') {
-                    GetModeOnPPT()
-                    LoadOptionMaster()
-                    LoadDynamicField()
+                    setValue(field, value)
                 }
-                setValue(field, value)
-            }
-        })
+            })
+        },
+        [
+            GetModeOnPPT,
+            GetPPTList,
+            LoadDynamicField,
+            LoadOptionMaster,
+            getFieldState,
+            getValues,
+            setValue,
+        ]
+    )
+
+    useEffect(() => {
+        let BIValues: Record<string, string> = {}
+        if (inputStringFromQuotationId) {
+            //* if user comes with quotationId
+
+            BIValues = inputStringFromQuotationId?.reduce(
+                (acc, { key, value }) => {
+                    acc[key] = value
+                    return acc
+                },
+                {} as Record<string, string>
+            )
+        } else {
+            //* if user comes through productRecommendation flow
+
+            BIValues =
+                mainProduct?.Value.ProdNeedDefaultInputs.reduce(
+                    (acc: Record<string, string>, item) => {
+                        acc[item.PName] = item.PValue
+                        return acc
+                    },
+                    {} as Record<string, string>
+                ) ?? {}
+        }
+
+        prefillValuesInQuotationForm(BIValues)
     }, [
-        GetModeOnPPT,
-        GetPPTList,
-        LoadDynamicField,
-        LoadOptionMaster,
-        getFieldState,
         getValues,
+        inputStringFromQuotationId,
         mainProduct?.Value.ProdNeedDefaultInputs,
+        prefillValuesInQuotationForm,
         sequencedFields,
-        setValue,
     ])
 
     // useEffect(() => {

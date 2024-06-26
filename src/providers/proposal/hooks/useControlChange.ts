@@ -351,20 +351,7 @@ export const useControlChange = ({
 
             // handling pageload query master list
             if (!fieldIds) {
-                const pageloadQueryMasterList =
-                    pQueryConditionMasterParam?.pageload
-                if (pageloadQueryMasterList) {
-                    try {
-                        pFormObj = queryMasterListExecution(
-                            'pageload',
-                            pFormObj,
-                            pageloadQueryMasterList,
-                            pFormDefaultValuesParam
-                        )
-                    } catch (error) {
-                        console.error('error in pageload query', error)
-                    }
-                }
+                handleControlChange('pageload')
             }
 
             const updatedFormData = pFormParam?.map((field) => {

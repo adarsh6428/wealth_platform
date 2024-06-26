@@ -45,7 +45,8 @@ export const getProposalFormSchema = (
                 // .trim() // TODO: trim DrdPState is not working as it's value is " "
                 .when({
                     is: () => field.RequiredFieldCondition,
-                    then: (schema) => schema.required('Required field'),
+                    then: (schema) =>
+                        schema.required(field.RequiredMessage || ''),
                     otherwise: (schema) => schema.nullable(),
                 })
                 .test((value, { createError, path }) => {
@@ -95,7 +96,8 @@ export const getProposalFormSchema = (
                 .typeError('')
                 .when({
                     is: () => field.RequiredFieldCondition,
-                    then: (schema) => schema.required('Required field'),
+                    then: (schema) =>
+                        schema.required(field.RequiredMessage || ''),
                     otherwise: (schema) => schema.nullable(),
                 })
                 .test((value, { createError, path }) => {
@@ -103,11 +105,13 @@ export const getProposalFormSchema = (
                     if (field.ControlType === ControlTypeEnum.Text) {
                         if (
                             field.MinLength &&
-                            field.MinLength > value.toString().length
+                            field.MinLength >= value.toString().length
                         ) {
                             return createError({
                                 path,
-                                message: `Minimum length can be ${field.MinLength}`,
+                                message:
+                                    field.MinValueMessage ||
+                                    `Minimum length can be ${field.MinLength}`,
                             })
                         }
                         if (
@@ -116,7 +120,9 @@ export const getProposalFormSchema = (
                         ) {
                             return createError({
                                 path,
-                                message: `Maximum length can be ${field.MaxLength}`,
+                                message:
+                                    field.MaxValueMessage ||
+                                    `Maximum length can be ${field.MaxLength}`,
                             })
                         }
                     }
@@ -197,7 +203,8 @@ export const getProposalFormSchema = (
 
                 .when({
                     is: () => field.RequiredFieldCondition,
-                    then: (schema) => schema.required('Required field'),
+                    then: (schema) =>
+                        schema.required(field.RequiredMessage || ''),
                     otherwise: (schema) => schema.nullable(),
                 })
 
@@ -205,10 +212,6 @@ export const getProposalFormSchema = (
                 return {
                     ...acc,
                     [field.ControlId]: nonFreeTextSchema,
-                    // [field.ControlId]:
-                    //     field.Keyword === 'number'
-                    //         ? numberSchema
-                    //         : stringSchema,
                 }
             }
             return {

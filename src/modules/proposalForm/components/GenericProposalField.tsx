@@ -1,4 +1,4 @@
-import { SelectChangeEvent } from '@mui/material'
+import { Grid, SelectChangeEvent } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
@@ -13,6 +13,25 @@ import { useProposalContext } from 'src/providers/proposal'
 import { ILocalPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
+
+const GET_FIELD_WIDTH_PARAMS = (FieldSize: ILocalPForm['FieldSize']) => {
+    switch (FieldSize) {
+        case 1:
+            return { xs: 12, md: 3, lg: 3 }
+        case 2:
+            return { xs: 12, md: 6, lg: 6 }
+        case 3:
+            return { xs: 12, md: 9, lg: 9 }
+        case 4:
+            return { xs: 12, md: 12, lg: 12 }
+        case 5:
+            return { xs: 12, md: 4, lg: 4 }
+        case 6:
+            return { xs: 12, md: 8, lg: 8 }
+        default:
+            return { xs: 12, md: 12, lg: 12 }
+    }
+}
 
 export const GenericProposalField = (props: ILocalPForm) => {
     const { pValueOptionsByControlId } = useProposalContext()
@@ -75,8 +94,16 @@ export const GenericProposalField = (props: ILocalPForm) => {
         !RequiredFieldCondition
     )
         return
+
+    const fieldWithParams = GET_FIELD_WIDTH_PARAMS(props.FieldSize)
     return (
-        <>
+        <Grid
+            container
+            item
+            xs={fieldWithParams.xs}
+            md={fieldWithParams.md}
+            lg={fieldWithParams.lg}
+        >
             {/* <Typography variant="body2">{`(${name} + ${ControlType})`}</Typography> */}
             {fieldType === 'dropdown' && (
                 <DropDown
@@ -193,7 +220,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                         type="number"
                     />
                 )} */}
-        </>
+        </Grid>
     )
 }
 

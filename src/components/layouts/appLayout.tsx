@@ -286,7 +286,7 @@ const modulesWithNoAppBarInMobile = [
     '/prospect-profile',
     '/productivity',
 ]
-const modulesWithNoAppBarInDesktop = ['/login', '/mutual-funds']
+const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
     const { pathname } = useLocation()
     const { isUserLearning } = useAgentContext()
@@ -348,8 +348,6 @@ export function AppLayout() {
             value: 'Add Client',
             icon: <AddCircleOutline />,
             onClick: () => {
-                // TODO: Confirm the flow
-                navigate('/')
                 setIsAddClientOpen(true)
             },
         },

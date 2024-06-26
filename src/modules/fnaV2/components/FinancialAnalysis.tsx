@@ -330,6 +330,10 @@ const FinancialAnalysisCard = ({
                                 navigate(
                                     `/${customerData?.customerId}/life-insurance`
                                 )
+                            } else if (id === 'medical') {
+                                navigate(
+                                    `/${customerData?.customerId}/health-insurance/INDM`
+                                )
                             } else onBtnClick()
                         }}
                     >

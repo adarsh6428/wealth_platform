@@ -674,7 +674,7 @@ function App() {
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/health-insurance/customise-health-plan/:quotationId?"
+                                                            path="/:customerId/health-insurance/customise-health-plan"
                                                             element={
                                                                 <CustomiseHealthPlan />
                                                             }

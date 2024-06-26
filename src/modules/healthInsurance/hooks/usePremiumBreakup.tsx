@@ -7,6 +7,7 @@ import {
     IFinalPremium,
     IHealthApiSetObjectState,
     IProductSuggestionsData,
+    ISaveApplication,
     Nullable,
 } from 'src/utilities'
 // import { useHealthApiRequest } from './useHealthData'
@@ -21,30 +22,33 @@ interface ICompleteResp {
 export const usePremiumBreakup = ({
     formData,
     quotationPremiumData,
-    // isSameQuotation,
     currentQuotationId,
 }: {
     formData: IHealthApiSetObjectState
     quotationPremiumData: Nullable<IFinalPremium[]>
-    // isSameQuotation: boolean
     currentQuotationId: Nullable<string>
 }) => {
-    // const { completeResp, healthProductDataList, customProductSuggestion } =
-    //     useHealthApiRequest(
-    //         currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
-    //     )
-
+    const navigate = useNavigate()
+    const { customerId } = useParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const [healthProductDataList, setHealthProductDataList] =
         useState<Nullable<IProductSuggestionsData[]>>(null)
     const [completeResp, setCompleteResp] =
         useState<Nullable<ICompleteResp>>(null)
 
+    console.log(currentQuotationId, formData)
+
+    const generateQuoteInitialData = currentQuotationId
+        ? ({} as IHealthApiSetObjectState)
+        : formData
+
+    // Generate the Quotation ID
     const customProductSuggestion = useQuery(
-        ['healthGetProductSuggestion1'], // keep unique key
+        ['healthGetProductSuggestion1'], // keep it unique
         (): Promise<AxiosResponse> =>
             authAxios.post(
                 getApiUrl('healthGetProductSuggestion'),
-                currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
+                generateQuoteInitialData
             ),
         {
             onSuccess: (res) => {
@@ -59,46 +63,24 @@ export const usePremiumBreakup = ({
 
                 setHealthProductDataList(parsedCardsData)
                 setCompleteResp(res.data.response)
+
+                setSearchParams()
+
+                searchParams.set('quotationId', res.data.response?.quotationId)
+                setSearchParams(searchParams)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
             },
             enabled:
-                !!formData &&
-                Object.keys(formData).length !== 0 &&
-                formData?.InsuredDetails?.length !== 0 &&
-                formData?.PolicyDetails?.length !== 0,
+                !!generateQuoteInitialData &&
+                Object.keys(generateQuoteInitialData).length !== 0 &&
+                generateQuoteInitialData?.InsuredDetails?.length !== 0 &&
+                generateQuoteInitialData?.PolicyDetails?.length !== 0,
         }
     )
 
     const quotationId = currentQuotationId ?? completeResp?.quotationId
-    interface ISaveApplication {
-        id: number
-        proposaluniqueid: Nullable<string>
-        quotationid: string
-        customerid: Nullable<string>
-        partnerappno: string
-        partnerstatus: string
-        ispaymentdone: number
-        ispivcdone: number
-        ispfsubmitted: number
-        isdocumentuploaded: number
-        isspapproved: number
-        isotpverified: number
-        ismedicalappt: number
-        isjourneycompleted: number
-        isonlinemandatedone: number
-        agentid: Nullable<string>
-        status: string
-        updatedate: null
-        createdby: null
-        createddate: string
-        updatedby: null
-        isdeleted: boolean
-    }
-    const navigate = useNavigate()
-    const { customerId } = useParams()
-    const [searchParams] = useSearchParams()
 
     const premiumData = currentQuotationId
         ? quotationPremiumData
@@ -130,12 +112,12 @@ export const usePremiumBreakup = ({
     // Get total value
     const totalValue = calculateTotal(filteredData)
 
+    // Get the proposalId
     const postSaveApplication = useMutation(
         ['postSaveApplication'],
         () =>
             authAxios.post(
                 getApiUrl('postSaveApplication', {
-                    // quotationId: generatedBI?.quotationId ?? '',
                     quotationId: quotationId ?? '',
                 })
             ),

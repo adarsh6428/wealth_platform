@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useHealthContext } from 'src/providers'
 import {
     IHealthApiSetObjectState,
@@ -18,14 +18,16 @@ import {
 } from '../useHealthData'
 
 export const useCustomiseHealth = () => {
-    const { quotationId } = useParams()
+    // const { quotationId } = useParams()
     const [searchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
     const { apiHealthData } = useHealthContext()
     const [showPremiumBreakup, setShowPremiumBreakup] =
         useState<boolean>(!!quotationId)
 
     const { quotationData, isQuotationApiLoading, quotationPremiumData } =
         useHealthQuotationData(quotationId ?? '')
+    // console.log(quotationData)
 
     // get the quotation data & store in variables
     const { productID, prVariant, prId, suggestionCode, sumAssured, prPt } =
@@ -70,7 +72,7 @@ export const useCustomiseHealth = () => {
 
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
-    console.log(healthProductInput)
+    // console.log(healthProductInput)
 
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
@@ -369,20 +371,20 @@ export const useCustomiseHealth = () => {
         ) ?? []
 
     // Form Setup
-    const convertedPolicyDetails = mainProduct?.params?.PolicyDetails?.reduce(
-        (acc, item) => {
-            acc[item.key] = item.value
-            return acc
-        },
-        {} as Record<string, string>
-    )
+    // const convertedPolicyDetails = mainProduct?.params?.PolicyDetails?.reduce(
+    //     (acc, item) => {
+    //         acc[item.key] = item.value
+    //         return acc
+    //     },
+    //     {} as Record<string, string>
+    // )
     // {
     //     @PR_SA: 1000,
 
     // }
-    console.log(convertedPolicyDetails)
+    // console.log(convertedPolicyDetails)
     const customInputsForm = useForm({
-        defaultValues: convertedPolicyDetails, // {}
+        // defaultValues: convertedPolicyDetails, // {}
         //     '@PR_SA': '',
         //     '@PR_PT': prPt,
         // TODO: prefill form
@@ -390,18 +392,18 @@ export const useCustomiseHealth = () => {
 
     // const { reset } = customInputsForm
 
-    useEffect(() => {
-        if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
-            // reset(convertedPolicyDetails)
-            mainProduct?.params?.PolicyDetails?.forEach((item) => {
-                customInputsForm.setValue(item.key, item.value)
-                console.log(item.key, item.value)
-            })
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [customInputsForm, prPt, quotationData, sumAssured])
+    // useEffect(() => {
+    //     if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
+    //         // reset(convertedPolicyDetails)
+    //         mainProduct?.params?.PolicyDetails?.forEach((item) => {
+    //             customInputsForm.setValue(item.key, item.value)
+    //             // console.log(item.key, item.value)
+    //         })
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [customInputsForm, prPt, quotationData, sumAssured])
 
-    console.log(customInputsForm.watch())
+    // console.log(customInputsForm.watch())
 
     useEffect(() => {
         // customInputsForm.setValue('@PR_SA', sumAssured)
@@ -425,13 +427,13 @@ export const useCustomiseHealth = () => {
 
     const getQuotationFormData = () => {
         const keysToHold: string[] = [
-            // '@INSURANCETYPE',
-            // '@AGENT_ID',
-            // '@CUSTOMER_ID',
-            // '@IS_INDIAN_NATIONAL',
-            // '@PED',
-            // '@COVERAGETYPE',
-            // '@PINCODE',
+            '@INSURANCETYPE',
+            '@AGENT_ID',
+            '@CUSTOMER_ID',
+            '@IS_INDIAN_NATIONAL',
+            '@PED',
+            '@COVERAGETYPE',
+            '@PINCODE',
         ]
 
         const healthAdditionalData =
@@ -466,15 +468,15 @@ export const useCustomiseHealth = () => {
             ...(quotationData
                 ? [...convertedFormArray]
                 : [
-                      //   { key: '@PR_ID', value: prId },
-                      //   ...(suggestionCode.length > 0
-                      //       ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
-                      //       : []),
-                      //   { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
-                      //   ...(prVariant.length > 0
-                      //       ? [{ key: '@PR_VARIANT', value: prVariant }]
-                      //       : []),
-                      //   ...healthAdditionalData,
+                      { key: '@PR_ID', value: prId },
+                      ...(suggestionCode.length > 0
+                          ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
+                          : []),
+                      { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
+                      ...(prVariant.length > 0
+                          ? [{ key: '@PR_VARIANT', value: prVariant }]
+                          : []),
+                      ...healthAdditionalData,
                       ...convertedFormArray,
                   ]),
         ]
@@ -485,6 +487,8 @@ export const useCustomiseHealth = () => {
             InsuredDetails:
                 quotationData?.InsuredDetails || apiHealthData?.InsuredDetails,
         } as IHealthApiSetObjectState
+
+        // console.log(apiObj)
 
         return apiObj
     }

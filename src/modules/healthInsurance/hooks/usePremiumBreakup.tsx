@@ -1,12 +1,22 @@
-import { useMutation } from 'react-query'
+import { AxiosError, AxiosResponse } from 'axios'
+import { useState } from 'react'
+import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     IFinalPremium,
     IHealthApiSetObjectState,
+    IProductSuggestionsData,
     Nullable,
 } from 'src/utilities'
-import { useHealthApiRequest } from './useHealthData'
+// import { useHealthApiRequest } from './useHealthData'
+
+interface ICompleteResp {
+    quotationId: string
+    statusCode: number
+    errorMessage: string
+    card: IProductSuggestionsData[]
+}
 
 export const usePremiumBreakup = ({
     formData,
@@ -19,10 +29,47 @@ export const usePremiumBreakup = ({
     // isSameQuotation: boolean
     currentQuotationId: Nullable<string>
 }) => {
-    const { completeResp, healthProductDataList, customProductSuggestion } =
-        useHealthApiRequest(
-            currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
-        )
+    // const { completeResp, healthProductDataList, customProductSuggestion } =
+    //     useHealthApiRequest(
+    //         currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
+    //     )
+
+    const [healthProductDataList, setHealthProductDataList] =
+        useState<Nullable<IProductSuggestionsData[]>>(null)
+    const [completeResp, setCompleteResp] =
+        useState<Nullable<ICompleteResp>>(null)
+
+    const customProductSuggestion = useQuery(
+        ['healthGetProductSuggestion1'], // keep unique key
+        (): Promise<AxiosResponse> =>
+            authAxios.post(
+                getApiUrl('healthGetProductSuggestion'),
+                currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
+            ),
+        {
+            onSuccess: (res) => {
+                const cardsData = res.data.response.card
+
+                const parsedCardsData = cardsData.map(
+                    (card: { finalPremiumTable: string }) => ({
+                        ...card,
+                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
+                    })
+                )
+
+                setHealthProductDataList(parsedCardsData)
+                setCompleteResp(res.data.response)
+            },
+            onError: (error: AxiosError) => {
+                console.error(error)
+            },
+            enabled:
+                !!formData &&
+                Object.keys(formData).length !== 0 &&
+                formData?.InsuredDetails?.length !== 0 &&
+                formData?.PolicyDetails?.length !== 0,
+        }
+    )
 
     const quotationId = currentQuotationId ?? completeResp?.quotationId
     interface ISaveApplication {

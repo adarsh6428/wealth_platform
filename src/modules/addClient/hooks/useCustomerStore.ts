@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
 interface ICustomerStore {
+    isAddClientOpen: boolean
     customerId: Nullable<string>
     isSkippingKyc: boolean
     addClientStepStore: Nullable<EAddClientSteps>
@@ -17,6 +18,7 @@ interface ICustomerStore {
 export const useCustomerStore = create(
     persist<ICustomerStore>(
         (set) => ({
+            isAddClientOpen: false,
             customerId: null,
             isSkippingKyc: false,
             quotationId: null,

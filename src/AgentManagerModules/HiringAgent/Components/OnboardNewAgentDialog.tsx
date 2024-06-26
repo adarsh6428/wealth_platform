@@ -151,7 +151,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </Box>
                                 ) : (
                                     <DropDown
-                                        placeholder="Select Role"
+                                        // placeholder="Select Role"
                                         options={roleMasterData.map(
                                             (roleItem) => ({
                                                 label: roleItem.roleName,

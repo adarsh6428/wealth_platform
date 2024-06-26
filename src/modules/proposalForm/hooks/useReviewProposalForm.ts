@@ -23,16 +23,6 @@ export const useReviewProposalForm = () => {
 
     const [expandedControlIds, setExpandedControlIds] = useState<string[]>([])
 
-    const handleRedirectTOUploadDocuments = () => {
-        const path = location.pathname.split('/')
-        path.push('upload-documents')
-        const np = new URLSearchParams(searchParams)
-        np.delete('review')
-        path.push(`?${np.toString()}`)
-
-        navigate(path.join('/'))
-    }
-
     const handleAccordionChange = (panel: string) => {
         setExpandedControlIds((prev) => {
             const isExpanded = prev.includes(panel)
@@ -121,6 +111,5 @@ export const useReviewProposalForm = () => {
         proposalForm,
         pagesGroupedByStepId,
         redirectToGroup,
-        handleRedirectTOUploadDocuments,
     }
 }

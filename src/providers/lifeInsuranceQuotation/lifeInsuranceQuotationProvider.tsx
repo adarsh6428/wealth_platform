@@ -391,11 +391,13 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     const GetModeOnPPT = useCallback(() => {
         const FieldsSequence = mainProduct?.Value.FieldsSequence
+        // eslint-disable-next-line no-nested-ternary
         const PT = !fields.txtPT
             ? !fields.ddlPT
                 ? 0
                 : form.getValues('@PR_PT')
             : form.getValues('txtPT')
+        // eslint-disable-next-line no-nested-ternary
         const PPT = !fields.txtPPT
             ? !fields.ddlPPT
                 ? 0

@@ -36,7 +36,6 @@ export const FormCard = ({
         <Card
             sx={{
                 p: 2,
-                pb: 3,
                 borderRadius: 4,
             }}
             key={group.ControlId}

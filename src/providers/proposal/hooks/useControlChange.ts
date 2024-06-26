@@ -101,7 +101,7 @@ export const useControlChange = ({
             let result = false
             try {
                 const formattedQuery = IOReplace(query, BIvaluePairs)
-                console.log({ formattedQuery })
+                // console.log({ formattedQuery })
                 result = !!eval(formattedQuery)
             } catch (error) {
                 console.log({ Id, error })
@@ -348,6 +348,12 @@ export const useControlChange = ({
                     }
                 }
             })
+
+            // handling pageload query master list
+            if (!fieldIds) {
+                handleControlChange('pageload')
+            }
+
             const updatedFormData = pFormParam?.map((field) => {
                 const key = field.ControlId
 

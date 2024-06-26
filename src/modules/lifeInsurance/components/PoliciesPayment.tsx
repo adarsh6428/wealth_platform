@@ -24,7 +24,6 @@ export const PoliciesPayment = () => {
         openPaymentDialog,
         setOpenPaymentDialog,
     } = usePoliciesPayment()
-    // console.log(quotationDetailsList)
 
     return (
         <Container sx={{ px: 0 }}>

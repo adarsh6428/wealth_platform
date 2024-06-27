@@ -1,7 +1,7 @@
 import { Card, Stack, Typography } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import { Fragment } from 'react/jsx-runtime'
-import { IPolicyKeyword } from 'src/utilities'
+import { IPolicyKeyword, IRiderInputsValue } from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
 export const CustomInputs = ({
@@ -20,7 +20,6 @@ export const CustomInputs = ({
 }) => {
     const { watch } = useFormContext()
     const fields = filteredInputFields
-    // console.log(fields)
 
     const handleFieldOnChange = (fieldName: string) => {
         const field = fields?.find((item) => item.Keyword === fieldName)
@@ -64,36 +63,59 @@ export const CustomInputs = ({
             </Typography>
 
             <Stack gap={2}>
-                {fields?.map((field, index) => (
-                    <Fragment key={field.Keyword}>
-                        <DrawInput
-                            type={
-                                field.ControlType as
-                                    | 'Dropdown'
-                                    | 'Number'
-                                    | 'DOB'
-                                    | 'Text'
+                {fields?.map((field) => {
+                    const options = field.KeywordValues?.reduce(
+                        (uniqueObjects, currentObject) => {
+                            const isDuplicate = uniqueObjects.some(
+                                (obj) =>
+                                    obj.ValueField === currentObject.ValueField
+                            )
+                            if (!isDuplicate) {
+                                uniqueObjects.push(currentObject)
                             }
-                            label={field.FieldCaption}
-                            options={field.KeywordValues?.filter((option) => {
-                                if (option.Dependencies === '') {
-                                    return true // include the field if Dependencies is empty
-                                }
-                                const dependenciesArr =
-                                    option.Dependencies?.split(',')
+                            return uniqueObjects
+                        },
+                        [] as IRiderInputsValue[]
+                    )
 
-                                return hasMatchingDependency(dependenciesArr)
-                            }).map((option) => ({
-                                label: option.TextField,
-                                value: option.ValueField,
-                            }))}
-                            required
-                            // disabled={}
-                            fieldName={field.Keyword}
-                            handleFieldOnChange={handleFieldOnChange}
-                        />
-                    </Fragment>
-                ))}
+                    return (
+                        <Fragment key={field.Keyword}>
+                            <DrawInput
+                                type={
+                                    field.ControlType as
+                                        | 'Dropdown'
+                                        | 'Number'
+                                        | 'DOB'
+                                        | 'Text'
+                                }
+                                label={field.FieldCaption}
+                                options={options
+                                    ?.filter((option) => {
+                                        if (
+                                            option.Dependencies === '' ||
+                                            option.Dependencies === null
+                                        ) {
+                                            return true // include the field if Dependencies is empty
+                                        }
+                                        const dependenciesArr =
+                                            option.Dependencies?.split(',')
+
+                                        return hasMatchingDependency(
+                                            dependenciesArr
+                                        )
+                                    })
+                                    .map((option) => ({
+                                        label: option.TextField,
+                                        value: option.ValueField,
+                                    }))}
+                                required
+                                // disabled={}
+                                fieldName={field.Keyword}
+                                handleFieldOnChange={handleFieldOnChange}
+                            />
+                        </Fragment>
+                    )
+                })}
             </Stack>
         </Card>
     )

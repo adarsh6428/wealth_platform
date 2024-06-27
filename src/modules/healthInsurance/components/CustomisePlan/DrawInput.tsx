@@ -21,25 +21,10 @@ export const DrawInput = ({
     const { register, watch } = useFormContext()
     // console.log(watch(fieldName))
     // console.log( fieldName)
+    // console.log(required, fieldName)
     return (
         <>
             {type === 'Dropdown' && (
-                // <AutoCompleteInput
-                //     variant="dark"
-                //     options={options}
-                //     placeholder={label}
-                //     label={label}
-                //     limitTags={1}
-                //     clearIcon
-                //     // {...register(fieldName, {
-                //     //     required: {
-                //     //         value: required ?? false,
-                //     //         message: `${label} is required`,
-                //     //     },
-                //     // })}
-                //     // onChange={}
-                //     name={fieldName}
-                // />
                 <DropDown
                     variant="dark"
                     options={options}
@@ -51,8 +36,8 @@ export const DrawInput = ({
                             message: `${label} is required`,
                         },
                     })}
-                    onChangeAction={(e) => handleFieldOnChange(fieldName)}
-                    name={fieldName}
+                    onChangeAction={() => handleFieldOnChange(fieldName)}
+                    // name={fieldName}
                     label={label}
                 />
             )}

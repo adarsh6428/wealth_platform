@@ -24,6 +24,7 @@ export const CustomiseHealthPlan = () => {
         quotationId,
         mainProduct,
         ridersInputs,
+        defaultValues,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
@@ -36,9 +37,8 @@ export const CustomiseHealthPlan = () => {
         handleCustomiseSubmit,
         setShowPremiumBreakup,
         currentSelectedOptionsKeywordId,
+        filterChildAddOnsDependencyFieldsOptions,
         handleUpdateCurrentSelectedOptionsKeywordId,
-        // FillKeywordAndParentKeywords,
-        // FillDependentKeywordValuesAndParentKeywordValues,
     } = useCustomiseHealth()
 
     // TODO integrate the Addons & Optional Packages fields
@@ -91,12 +91,6 @@ export const CustomiseHealthPlan = () => {
                                     handleUpdateCurrentSelectedOptionsKeywordId={
                                         handleUpdateCurrentSelectedOptionsKeywordId
                                     }
-                                    // FillKeywordAndParentKeywords={
-                                    //     FillKeywordAndParentKeywords
-                                    // }
-                                    // FillDependentKeywordValuesAndParentKeywordValues={
-                                    //     FillDependentKeywordValuesAndParentKeywordValues
-                                    // }
                                 />
                             ) : null}
 
@@ -112,16 +106,27 @@ export const CustomiseHealthPlan = () => {
                                     handleUpdateCurrentSelectedOptionsKeywordId={
                                         handleUpdateCurrentSelectedOptionsKeywordId
                                     }
+                                    defaultValues={defaultValues ?? null}
                                 />
                             ) : null}
 
-                            {/* // TODO: Addons selection */}
-                            {(filterAddonsFields?.length ?? 0) > 0 ? (
+                            {(filterAddonsFields?.length ?? 0) > 0 &&
+                            (mainProduct?.addOns?.length ?? 0) > 0 ? (
                                 <Addons
                                     filterAddonsFields={filterAddonsFields}
                                     addOnsData={mainProduct?.addOns ?? null}
+                                    filterChildAddOnsDependencyFieldsOptions={
+                                        filterChildAddOnsDependencyFieldsOptions
+                                    }
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
+                                    }
+                                    handleUpdateCurrentSelectedOptionsKeywordId={
+                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    }
                                 />
                             ) : null}
+
                             {/* // TODO: Optional Package */}
                             {/* Integrate the Optional Package */}
                         </Box>

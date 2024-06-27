@@ -81,7 +81,6 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    console.log(filteredInputFields)
 
     const getCurrentVariantId =
         healthProductInput?.InputKeywordDefaultValues.find(
@@ -93,13 +92,7 @@ export const useCustomiseHealth = () => {
     //     healthProductInput?.InputKeywordDefaultValues.find(
     //         (valueObj) => valueObj.Id === parseInt(item, 10)
     //     )?.Id
-    console.log(healthProductInput)
-
-    // console.log(getDependencyValue(prVariant.toLowerCase()))
-    // const [
-    //     currentSelectedOptionsKeywordId,
-    //     setCurrentSelectedOptionsKeywordId,
-    // ] = useState<number[]>([getCurrentVariantId])
+    // console.log(healthProductInput)
 
     let currentSelectedOptionsKeywordId: {
         field: string
@@ -120,18 +113,12 @@ export const useCustomiseHealth = () => {
         currentSelectedOptionsKeywordId = arr
     }
 
-    // TODO: Create a function to handle where data dependency is updated on API
-    // eg. [1221, 1443, 161]
-    // Add the selected option id to a arr...
-    // use that id of arr to match with the current field
-
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr?.some((item) =>
             currentSelectedOptionsKeywordId
                 .map((item) => item.id)
                 ?.includes(parseInt(item, 10))
         )
-    // console.log(filteredInputFields)
 
     const filterDependencyFields = filteredInputFields?.filter((field) => {
         if (field.Dependencies === '') {
@@ -141,7 +128,6 @@ export const useCustomiseHealth = () => {
         // console.log(dependenciesArr, field.Keyword)
         return hasMatchingDependency(dependenciesArr)
     })
-    // console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -171,130 +157,130 @@ export const useCustomiseHealth = () => {
     // console.log(filterDependencyFieldsOptions)
 
     // Custom Input dependency graphs
-    const KeywordAndParentKeywords: {
-        [key: string]: string[]
-    } = {}
-    const DependentKeywordAndParentKeywordValues: {
-        DependentKeywordName: string
-        KeywordName: string
-        Value: string
-    }[] = []
-    // console.log(KeywordAndParentKeywords)
-    // console.log(DependentKeywordAndParentKeywordValues)
-    const FillKeywordAndParentKeywords = (field: IPolicyKeyword) => {
-        if (!field.Dependencies) return
-        const dearr = field.Dependencies.split(',')
-        const filteredarr =
-            healthProductInput?.InputKeywordDefaultValues.filter((r) =>
-                dearr.includes(r.Id.toString())
-            ) ?? []
-        const tparent: string[] = []
-        const tdependent: {
-            DependentKeywordName: string
-            KeywordName: string
-            Value: string
-        }[] = []
+    // const KeywordAndParentKeywords: {
+    //     [key: string]: string[]
+    // } = {}
+    // const DependentKeywordAndParentKeywordValues: {
+    //     DependentKeywordName: string
+    //     KeywordName: string
+    //     Value: string
+    // }[] = []
+    // // console.log(KeywordAndParentKeywords)
+    // // console.log(DependentKeywordAndParentKeywordValues)
+    // const FillKeywordAndParentKeywords = (field: IPolicyKeyword) => {
+    //     if (!field.Dependencies) return
+    //     const dearr = field.Dependencies.split(',')
+    //     const filteredarr =
+    //         healthProductInput?.InputKeywordDefaultValues.filter((r) =>
+    //             dearr.includes(r.Id.toString())
+    //         ) ?? []
+    //     const tparent: string[] = []
+    //     const tdependent: {
+    //         DependentKeywordName: string
+    //         KeywordName: string
+    //         Value: string
+    //     }[] = []
 
-        filteredarr.forEach((a) => {
-            if (!tparent.includes(a.Keyword)) {
-                tparent.push(a.Keyword)
-            }
-            tdependent.push({
-                DependentKeywordName: field.Keyword,
-                KeywordName: a.Keyword,
-                Value: a.ValueField,
-            })
-        })
+    //     filteredarr.forEach((a) => {
+    //         if (!tparent.includes(a.Keyword)) {
+    //             tparent.push(a.Keyword)
+    //         }
+    //         tdependent.push({
+    //             DependentKeywordName: field.Keyword,
+    //             KeywordName: a.Keyword,
+    //             Value: a.ValueField,
+    //         })
+    //     })
 
-        KeywordAndParentKeywords[field.Keyword] = tparent
+    //     KeywordAndParentKeywords[field.Keyword] = tparent
 
-        tdependent.forEach((de) => {
-            const exists = DependentKeywordAndParentKeywordValues.some(
-                (x) =>
-                    x.DependentKeywordName === de.DependentKeywordName &&
-                    x.KeywordName === de.KeywordName &&
-                    x.Value === de.Value
-            )
+    //     tdependent.forEach((de) => {
+    //         const exists = DependentKeywordAndParentKeywordValues.some(
+    //             (x) =>
+    //                 x.DependentKeywordName === de.DependentKeywordName &&
+    //                 x.KeywordName === de.KeywordName &&
+    //                 x.Value === de.Value
+    //         )
 
-            if (!exists) {
-                DependentKeywordAndParentKeywordValues.push(de)
-            }
-        })
-    }
+    //         if (!exists) {
+    //             DependentKeywordAndParentKeywordValues.push(de)
+    //         }
+    //     })
+    // }
 
-    const KeywordValuesAndParentKeywords: {
-        [key: string]: { [key: string]: string[] }
-    } = {}
-    const DependentKeywordValuesAndParentKeywordValues: {
-        DependentKeywordName: string
-        KeywordName: string
-        Value: string
-        DependentValue: string
-    }[] = []
-    // console.log(KeywordValuesAndParentKeywords)
-    // console.log(DependentKeywordValuesAndParentKeywordValues)
-    const FillDependentKeywordValuesAndParentKeywordValues = (
-        field: IPolicyKeyword
-    ) => {
-        // console.log(field)
-        // fill KeywordValuesAndParentKeywords and DependentKeywordValuesAndParentKeywordValues
-        if (field.KeywordValues != null && field.KeywordValues.length > 0) {
-            const kvdict: {
-                [key: string]: string[]
-            } = {}
-            field.KeywordValues?.forEach((kv) => {
-                if (kv.Dependencies !== null && kv.Dependencies !== '') {
-                    const dearr = kv.Dependencies.split(',')
-                    const filteredarr =
-                        healthProductInput?.InputKeywordDefaultValues.filter(
-                            (r) => dearr.includes(r.Id.toString())
-                        ) ?? []
-                    const tparent: string[] = []
-                    const tdependent: {
-                        DependentKeywordName: string
-                        DependentValue: string
-                        KeywordName: string
-                        Value: string
-                    }[] = []
+    // const KeywordValuesAndParentKeywords: {
+    //     [key: string]: { [key: string]: string[] }
+    // } = {}
+    // const DependentKeywordValuesAndParentKeywordValues: {
+    //     DependentKeywordName: string
+    //     KeywordName: string
+    //     Value: string
+    //     DependentValue: string
+    // }[] = []
+    // // console.log(KeywordValuesAndParentKeywords)
+    // // console.log(DependentKeywordValuesAndParentKeywordValues)
+    // const FillDependentKeywordValuesAndParentKeywordValues = (
+    //     field: IPolicyKeyword
+    // ) => {
+    //     // console.log(field)
+    //     // fill KeywordValuesAndParentKeywords and DependentKeywordValuesAndParentKeywordValues
+    //     if (field.KeywordValues != null && field.KeywordValues.length > 0) {
+    //         const kvdict: {
+    //             [key: string]: string[]
+    //         } = {}
+    //         field.KeywordValues?.forEach((kv) => {
+    //             if (kv.Dependencies !== null && kv.Dependencies !== '') {
+    //                 const dearr = kv.Dependencies.split(',')
+    //                 const filteredarr =
+    //                     healthProductInput?.InputKeywordDefaultValues.filter(
+    //                         (r) => dearr.includes(r.Id.toString())
+    //                     ) ?? []
+    //                 const tparent: string[] = []
+    //                 const tdependent: {
+    //                     DependentKeywordName: string
+    //                     DependentValue: string
+    //                     KeywordName: string
+    //                     Value: string
+    //                 }[] = []
 
-                    filteredarr.forEach((de) => {
-                        if (tparent.indexOf(de.Keyword) < 0) {
-                            tparent.push(de.Keyword)
-                        }
-                        const obj = {
-                            DependentKeywordName: field.Keyword,
-                            DependentValue: kv.ValueField,
-                            KeywordName: de.Keyword,
-                            Value: de.ValueField,
-                        }
-                        tdependent.push(obj)
-                    })
+    //                 filteredarr.forEach((de) => {
+    //                     if (tparent.indexOf(de.Keyword) < 0) {
+    //                         tparent.push(de.Keyword)
+    //                     }
+    //                     const obj = {
+    //                         DependentKeywordName: field.Keyword,
+    //                         DependentValue: kv.ValueField,
+    //                         KeywordName: de.Keyword,
+    //                         Value: de.ValueField,
+    //                     }
+    //                     tdependent.push(obj)
+    //                 })
 
-                    kvdict[kv.ValueField] = tparent
+    //                 kvdict[kv.ValueField] = tparent
 
-                    tdependent.forEach((de) => {
-                        if (
-                            DependentKeywordValuesAndParentKeywordValues.filter(
-                                (x) =>
-                                    x.DependentKeywordName ===
-                                        de.DependentKeywordName &&
-                                    x.KeywordName === de.KeywordName &&
-                                    x.Value === de.Value &&
-                                    x.DependentValue === de.DependentValue
-                            ).length === 0
-                        ) {
-                            DependentKeywordValuesAndParentKeywordValues.push(
-                                de
-                            )
-                        }
-                    })
-                }
-            })
+    //                 tdependent.forEach((de) => {
+    //                     if (
+    //                         DependentKeywordValuesAndParentKeywordValues.filter(
+    //                             (x) =>
+    //                                 x.DependentKeywordName ===
+    //                                     de.DependentKeywordName &&
+    //                                 x.KeywordName === de.KeywordName &&
+    //                                 x.Value === de.Value &&
+    //                                 x.DependentValue === de.DependentValue
+    //                         ).length === 0
+    //                     ) {
+    //                         DependentKeywordValuesAndParentKeywordValues.push(
+    //                             de
+    //                         )
+    //                     }
+    //                 })
+    //             }
+    //         })
 
-            if (Object.keys(kvdict).length > 0)
-                KeywordValuesAndParentKeywords[field.Keyword] = kvdict
-        }
-    }
+    //         if (Object.keys(kvdict).length > 0)
+    //             KeywordValuesAndParentKeywords[field.Keyword] = kvdict
+    //     }
+    // }
 
     // const dependencyTable = []
     const getDataCustomInput = () => {
@@ -384,23 +370,41 @@ export const useCustomiseHealth = () => {
         (item) => item.AddOnsType === 'AddOns'
     )
 
-    const filterAddOnsFields =
-        addOnsInputs?.filter((addOns) => {
-            if (addOns.Dependencies === '') {
-                return true
-            }
-            const dependenciesArr = addOns.Dependencies.split(',')
-            return hasMatchingDependency(dependenciesArr)
-        }) ?? null
-    // console.log(filterAddOnsFields)
+    // Main Addons fields
+    const filterAddOnsFields = addOnsInputs?.filter((addOns) => {
+        if (addOns.Dependencies === '' && addOns.ParentControl === null) {
+            return true
+        }
+        const dependenciesArr = addOns.Dependencies.split(',')
+        return hasMatchingDependency(dependenciesArr)
+    })
 
     const filterAddOnsDependencyFieldsOptions = filterAddOnsFields?.map(
         (field) => ({
             ...field,
             KeywordValues: filterKeywordValues(field.KeywordValues),
         })
-    ) as IPolicyKeyword[]
-    // console.log(filterAddOnsDependencyFieldsOptions)
+    ) as Nullable<IPolicyKeyword[]>
+
+    // Child Addon Fields
+    const onlyParentControlAddons = addOnsInputs?.filter(
+        (addOns) => addOns.ParentControl !== null
+    )
+    const filterChildAddOnsFields =
+        onlyParentControlAddons?.filter((addOns) => {
+            if (addOns.ParentControl === '') {
+                return true
+            }
+            const dependenciesArr = addOns.Dependencies.split(',')
+            return hasMatchingDependency(dependenciesArr)
+        }) ?? null
+
+    const filterChildAddOnsDependencyFieldsOptions =
+        filterChildAddOnsFields?.map((field) => ({
+            ...field,
+            KeywordValues: filterKeywordValues(field.KeywordValues),
+        })) as Nullable<IPolicyKeyword[]>
+    // console.log(filterChildAddOnsDependencyFieldsOptions)
 
     // PR_PT values
     const modalValuesPrPt =
@@ -417,16 +421,26 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {}
     })
-    // console.log(customInputsForm.watch())
 
     useEffect(() => {
         // Prefill the params Data
         customInputsForm.setValue('@PR_PT', prPt)
         if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
-            // To not fit all the data in arr (not a good idea)
-            mainProduct?.params?.PolicyDetails?.forEach((item) => {
-                customInputsForm.setValue(item.key, item.value)
+            filterDependencyFieldsOptions.forEach((item) => {
+                const valueItem = mainProduct?.params?.PolicyDetails.find(
+                    (field) => field.key === item.Keyword
+                )?.value
+                customInputsForm.setValue(item.Keyword, valueItem)
             })
+
+            ridersInputs?.forEach((item) => {
+                const valueItem = mainProduct?.params?.PolicyDetails.find(
+                    (field) => field.key === item.Keyword
+                )?.value
+                customInputsForm.setValue(item.Keyword, valueItem)
+            })
+
+            // TODO: Addons prefill
         }
 
         // Update data if Quotation is available
@@ -444,13 +458,16 @@ export const useCustomiseHealth = () => {
                 customInputsForm.setValue(key, value)
             )
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
-        customInputsForm,
+        // customInputsForm,
+        // filterDependencyFieldsOptions,
         mainProduct?.params?.PolicyDetails,
         prPt,
         quotationData,
         sumAssured,
     ])
+    // console.log(mainProduct?.params?.PolicyDetails)
 
     const getQuotationFormData = () => {
         const keysToHold: string[] = [
@@ -523,9 +540,10 @@ export const useCustomiseHealth = () => {
     const handleCustomiseSubmit = async () => {
         const isValid = await customInputsForm.trigger()
         if (!isValid) {
+            console.log(customInputsForm.formState)
             return false
         }
-        setShowPremiumBreakup(true)
+        // setShowPremiumBreakup(true)
     }
 
     const isInputsApiLoading =
@@ -538,6 +556,7 @@ export const useCustomiseHealth = () => {
     return {
         filteredInputFields: filterDependencyFieldsOptions,
         filterAddonsFields: filterAddOnsDependencyFieldsOptions,
+        defaultValues: mainProduct?.params?.PolicyDetails,
         // addOnsData,
         // filterAddOnsFields
         quotationId,
@@ -553,8 +572,7 @@ export const useCustomiseHealth = () => {
         handleCustomiseSubmit,
         setShowPremiumBreakup,
         currentSelectedOptionsKeywordId,
+        filterChildAddOnsDependencyFieldsOptions,
         handleUpdateCurrentSelectedOptionsKeywordId,
-        FillKeywordAndParentKeywords,
-        FillDependentKeywordValuesAndParentKeywordValues,
     }
 }

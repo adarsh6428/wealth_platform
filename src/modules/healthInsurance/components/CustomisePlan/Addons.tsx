@@ -91,7 +91,7 @@ export const Addons = ({
     addOnsData: Nullable<IKeyValue[]>
 }) => {
     const theme = useTheme()
-    console.log(filterAddonsFields)
+    // console.log(filterAddonsFields)
     return (
         <AddonsStyle>
             <Card className="customise-plan-card">

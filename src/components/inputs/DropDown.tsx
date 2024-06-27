@@ -1,6 +1,11 @@
 import { MenuItem, Select, SelectProps, alpha, useTheme } from '@mui/material'
 import { FC } from 'react'
-import { useController, useFormContext } from 'react-hook-form'
+import {
+    ControllerRenderProps,
+    FieldValues,
+    useController,
+    useFormContext,
+} from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
 
@@ -10,6 +15,14 @@ type IDropDownProps = Omit<SelectProps, 'children' | 'variant'> & {
     hiddenOptions?: LabelWithValue[]
     variant?: 'light' | 'dark'
     fullwidth?: boolean
+    onChangeAction?: (
+        value: string | number,
+        {
+            onChange,
+        }: {
+            onChange: ControllerRenderProps<FieldValues, string>['onChange']
+        }
+    ) => void
 }
 export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     label,
@@ -18,6 +31,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     tooltip,
     placeholder,
     hiddenOptions,
+    onChangeAction,
     fullWidth,
     variant = 'light',
     sx,
@@ -52,6 +66,11 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             : 'common.white',
                     borderRadius: '8px',
                     ...sx,
+                }}
+                onChange={(e) => {
+                    const { value } = e.target
+                    field.onChange(value)
+                    onChangeAction?.(value, { onChange: field.onChange })
                 }}
                 {...props}
                 value={value}

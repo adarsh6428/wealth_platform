@@ -87,6 +87,7 @@ import {
     MotorInsurancePayment,
     MotorOffersList,
     NewVehicleDetails,
+    PlanDetails,
     VehicleDetails,
     VehicleFuel,
     VehicleMake,
@@ -405,6 +406,12 @@ function App() {
                                                             }
                                                         />
                                                         <Route
+                                                            path="/:customerId/motor-insurance/plan-details"
+                                                            element={
+                                                                <PlanDetails />
+                                                            }
+                                                        />
+                                                        <Route
                                                             path="/:customerId/motor-insurance/payment"
                                                             element={
                                                                 <MotorInsurancePayment />
@@ -584,7 +591,7 @@ function App() {
                                                                     }
                                                                 />
                                                                 <Route
-                                                                    path="/:customerId/life-insurance/policies/:policyId/pay-premium/:quotationId"
+                                                                    path="/:customerId/:insuranceType/policies/:policyId/pay-premium/:quotationId"
                                                                     element={
                                                                         <PoliciesPayment />
                                                                     }
@@ -673,7 +680,7 @@ function App() {
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/health-insurance/customise-health-plan/:quotationId?"
+                                                            path="/:customerId/health-insurance/customise-health-plan"
                                                             element={
                                                                 <CustomiseHealthPlan />
                                                             }

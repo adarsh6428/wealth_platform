@@ -35,6 +35,10 @@ export const CustomiseHealthPlan = () => {
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        currentSelectedOptionsKeywordId,
+        handleUpdateCurrentSelectedOptionsKeywordId,
+        // FillKeywordAndParentKeywords,
+        // FillDependentKeywordValuesAndParentKeywordValues,
     } = useCustomiseHealth()
 
     // TODO integrate the Addons & Optional Packages fields
@@ -81,15 +85,33 @@ export const CustomiseHealthPlan = () => {
                             {(filteredInputFields?.length ?? 0) > 0 ? (
                                 <CustomInputs
                                     filteredInputFields={filteredInputFields}
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
+                                    }
+                                    handleUpdateCurrentSelectedOptionsKeywordId={
+                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    }
+                                    // FillKeywordAndParentKeywords={
+                                    //     FillKeywordAndParentKeywords
+                                    // }
+                                    // FillDependentKeywordValuesAndParentKeywordValues={
+                                    //     FillDependentKeywordValuesAndParentKeywordValues
+                                    // }
                                 />
                             ) : null}
 
                             {(uniqueRiderCover?.length ?? 0) > 0 &&
-                            (mainProduct?.riders.length ?? 0) > 0 ? (
+                            (mainProduct?.riders?.length ?? 0) > 0 ? (
                                 <Riders
                                     uniqueRiderCover={uniqueRiderCover}
                                     ridersInputs={ridersInputs}
                                     ridersData={mainProduct?.riders ?? null}
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
+                                    }
+                                    handleUpdateCurrentSelectedOptionsKeywordId={
+                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    }
                                 />
                             ) : null}
 

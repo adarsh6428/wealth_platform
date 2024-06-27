@@ -250,6 +250,7 @@ export const AgentProfileBankDetails = () => {
                                                             placeholder="Enter IFSC Code"
                                                             uppercaseOnly
                                                             fullWidth
+                                                            maxLength={11}
                                                         />
                                                         <DropDown
                                                             placeholder="Select Account Type"

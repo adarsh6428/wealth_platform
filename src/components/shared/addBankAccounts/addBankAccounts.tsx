@@ -272,6 +272,7 @@ export const AddAccounts = ({
                                                             placeholder="Enter IFSC Code"
                                                             uppercaseOnly
                                                             fullWidth
+                                                            maxLength={11}
                                                         />
                                                         <DropDown
                                                             placeholder="Select Account Type"

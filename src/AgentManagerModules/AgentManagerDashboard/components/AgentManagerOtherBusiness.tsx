@@ -21,8 +21,8 @@ export const AgentManagerOtherBusiness = () => {
         {
             label: 'Mutual Funds',
             details: {
-                scoreLabel: 'Distinct Customers',
-                score: Number(totalMutualFundData?.distinctCustomerCount || 0),
+                scoreLabel: 'Products Sold',
+                score: Number(totalMutualFundData?.productsSold || 0),
                 total: totalMutualFundData?.sumOfCurrentValues ?? 0,
                 variant: 'high' as const,
                 // description: '21% higher than last 6 months',

@@ -1,66 +1,86 @@
-import { useMutation } from 'react-query'
-import {
-    createSearchParams,
-    useNavigate,
-    useParams,
-    useSearchParams,
-} from 'react-router-dom'
+import { AxiosError, AxiosResponse } from 'axios'
+import { useState } from 'react'
+import { useMutation, useQuery } from 'react-query'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLifeInsuranceQuotationContext } from 'src/providers'
 import {
     IFinalPremium,
     IHealthApiSetObjectState,
+    IProductSuggestionsData,
+    ISaveApplication,
     Nullable,
 } from 'src/utilities'
-import { useHealthApiRequest } from './useHealthData'
+// import { useHealthApiRequest } from './useHealthData'
+
+interface ICompleteResp {
+    quotationId: string
+    statusCode: number
+    errorMessage: string
+    card: IProductSuggestionsData[]
+}
 
 export const usePremiumBreakup = ({
     formData,
     quotationPremiumData,
-    // isSameQuotation,
     currentQuotationId,
 }: {
     formData: IHealthApiSetObjectState
     quotationPremiumData: Nullable<IFinalPremium[]>
-    // isSameQuotation: boolean
     currentQuotationId: Nullable<string>
 }) => {
-    const { completeResp, healthProductDataList, customProductSuggestion } =
-        useHealthApiRequest(
-            currentQuotationId ? ({} as IHealthApiSetObjectState) : formData
-        )
-
-    const quotationId = completeResp?.quotationId
-    interface ISaveApplication {
-        id: number
-        proposaluniqueid: Nullable<string>
-        quotationid: string
-        customerid: Nullable<string>
-        partnerappno: string
-        partnerstatus: string
-        ispaymentdone: number
-        ispivcdone: number
-        ispfsubmitted: number
-        isdocumentuploaded: number
-        isspapproved: number
-        isotpverified: number
-        ismedicalappt: number
-        isjourneycompleted: number
-        isonlinemandatedone: number
-        agentid: Nullable<string>
-        status: string
-        updatedate: null
-        createdby: null
-        createddate: string
-        updatedby: null
-        isdeleted: boolean
-    }
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [healthProductDataList, setHealthProductDataList] =
+        useState<Nullable<IProductSuggestionsData[]>>(null)
+    const [completeResp, setCompleteResp] =
+        useState<Nullable<ICompleteResp>>(null)
 
-    const { productMaster } = useLifeInsuranceQuotationContext()
-    console.log(productMaster)
+    // console.log(currentQuotationId, formData)
+
+    const generateQuoteInitialData = currentQuotationId
+        ? ({} as IHealthApiSetObjectState)
+        : formData
+
+    // Generate the Quotation ID
+    const customProductSuggestion = useQuery(
+        ['healthGetProductSuggestion1'], // keep it unique
+        (): Promise<AxiosResponse> =>
+            authAxios.post(
+                getApiUrl('healthGetProductSuggestion'),
+                generateQuoteInitialData
+            ),
+        {
+            onSuccess: (res) => {
+                const cardsData = res.data.response.card
+
+                const parsedCardsData = cardsData.map(
+                    (card: { finalPremiumTable: string }) => ({
+                        ...card,
+                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
+                    })
+                )
+
+                setHealthProductDataList(parsedCardsData)
+                setCompleteResp(res.data.response)
+
+                setSearchParams()
+
+                searchParams.set('quotationId', res.data.response?.quotationId)
+                setSearchParams(searchParams)
+            },
+            onError: (error: AxiosError) => {
+                console.error(error)
+            },
+            enabled:
+                !!generateQuoteInitialData &&
+                Object.keys(generateQuoteInitialData).length !== 0 &&
+                generateQuoteInitialData?.InsuredDetails?.length !== 0 &&
+                generateQuoteInitialData?.PolicyDetails?.length !== 0,
+        }
+    )
+
+    const quotationId = currentQuotationId ?? completeResp?.quotationId
 
     const premiumData = currentQuotationId
         ? quotationPremiumData
@@ -92,12 +112,12 @@ export const usePremiumBreakup = ({
     // Get total value
     const totalValue = calculateTotal(filteredData)
 
+    // Get the proposalId
     const postSaveApplication = useMutation(
         ['postSaveApplication'],
         () =>
             authAxios.post(
                 getApiUrl('postSaveApplication', {
-                    // quotationId: generatedBI?.quotationId ?? '',
                     quotationId: quotationId ?? '',
                 })
             ),
@@ -107,9 +127,6 @@ export const usePremiumBreakup = ({
     )
 
     const handleQuatation = () => {
-        // TODO: Navigate?
-        console.log(quotationId)
-
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
@@ -117,20 +134,17 @@ export const usePremiumBreakup = ({
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
                 if (!proposalId) return
-                navigate({
-                    pathname: `/${customerId}/proposal-form/${proposalId}`,
-                    search: createSearchParams({
-                        productId: (
-                            searchParams.get('productID') ?? ''
-                        ).toString(),
-                    })?.toString(),
-                })
+                navigate(
+                    `/${customerId}/proposal-form/${proposalId}?productId=${searchParams.get('productID')}&quotationId=${quotationId}`
+                )
             },
         })
-        // navigate(`/${customerId}/proposal-form/${proposalId}`)
     }
 
+    const isQuotaionRedirectLoading = postSaveApplication.isLoading
+
     return {
+        isQuotaionRedirectLoading,
         premiumTableData,
         isApiLoading:
             customProductSuggestion.isFetching ||

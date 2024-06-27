@@ -28,55 +28,122 @@ const getControlType = (field: IRiderInputs) => {
     return controlType
 }
 
-const RenderInputs = ({ fields }: { fields: IRiderInputs[] }) => (
-    // const sortedFieldsData = fields.sort((a, b) => a.Sequence - b.Sequence)
+const RenderInputs = ({
+    fields,
+    riderFieldName,
+    currentSelectedOptionsKeywordId,
+    handleUpdateCurrentSelectedOptionsKeywordId,
+}: {
+    fields: IRiderInputs[]
+    riderFieldName: string
+    currentSelectedOptionsKeywordId: {
+        field: string
+        id: number
+    }[]
+    handleUpdateCurrentSelectedOptionsKeywordId: (
+        arr: { field: string; id: number }[]
+    ) => void
+}) => {
+    const form = useFormContext()
+    const { watch } = useFormContext()
+    const handleFieldOnChange = (fieldName: string) => {
+        const field = fields?.find((item) => item.Keyword === fieldName)
+        const OptionValue = watch(fieldName)
+        const OptionId = field?.KeywordValues.find(
+            (item) => item.ValueField === OptionValue
+        )?.Id
 
-    <Stack gap={1}>
-        {fields.map((field) => {
-            // get the unique data of ValueField
-            const options = field.KeywordValues?.reduce(
-                (uniqueObjects, currentObject) => {
-                    const isDuplicate = uniqueObjects.some(
-                        (obj) => obj.ValueField === currentObject.ValueField
-                    )
-                    if (!isDuplicate) {
-                        uniqueObjects.push(currentObject)
-                    }
-                    return uniqueObjects
-                },
-                [] as IRiderInputsValue[]
-            )
+        const updatedArr = currentSelectedOptionsKeywordId.flatMap((option) => {
+            if (option.field === fieldName) {
+                let filteredArr = currentSelectedOptionsKeywordId.filter(
+                    (item) => item.field !== fieldName
+                )
+                filteredArr = [
+                    ...currentSelectedOptionsKeywordId,
+                    { field: fieldName, id: OptionId ?? 0 },
+                ]
+                return filteredArr
+            }
+            const updatedArr = [
+                ...currentSelectedOptionsKeywordId,
+                { field: fieldName, id: OptionId ?? 0 },
+            ]
+            return updatedArr
+        })
 
-            return (
-                <DrawInput
-                    key={field.Keyword}
-                    type={getControlType(field)}
-                    label={field.FieldCaption}
-                    options={options?.map(
-                        (option: {
-                            TextField: string
-                            ValueField: string
-                        }) => ({
-                            label: option.TextField,
-                            value: option.ValueField,
-                        })
-                    )}
-                    required
-                    fieldName={field.Keyword}
-                />
-            )
-        })}
-    </Stack>
-)
+        handleUpdateCurrentSelectedOptionsKeywordId(updatedArr)
+    }
+
+    const hasMatchingDependency = (dependenciesArr: string[]) =>
+        dependenciesArr?.some((item) =>
+            currentSelectedOptionsKeywordId
+                .map((item) => item.id)
+                ?.includes(parseInt(item, 10))
+        )
+
+    return (
+        // const sortedFieldsData = fields.sort((a, b) => a.Sequence - b.Sequence)
+
+        <Stack gap={1}>
+            {fields.map((field) => {
+                // get the unique data of ValueField
+                const options = field.KeywordValues?.reduce(
+                    (uniqueObjects, currentObject) => {
+                        const isDuplicate = uniqueObjects.some(
+                            (obj) => obj.ValueField === currentObject.ValueField
+                        )
+                        if (!isDuplicate) {
+                            uniqueObjects.push(currentObject)
+                        }
+                        return uniqueObjects
+                    },
+                    [] as IRiderInputsValue[]
+                )
+                console.log(form.watch(riderFieldName) === 'Y')
+                // console.log(form.watch())
+
+                return (
+                    <DrawInput
+                        key={field.Keyword}
+                        // type="Text"
+                        type={getControlType(field)}
+                        label={field.FieldCaption}
+                        options={options?.map(
+                            (option: {
+                                TextField: string
+                                ValueField: string
+                            }) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            })
+                        )}
+                        required={form.watch(riderFieldName) === 'Y'}
+                        fieldName={field.Keyword}
+                        handleFieldOnChange={handleFieldOnChange}
+                    />
+                )
+            })}
+        </Stack>
+    )
+}
 
 const InputFieldsSection = ({
     riderData,
     fields,
     riderDescription,
+    currentSelectedOptionsKeywordId,
+    handleUpdateCurrentSelectedOptionsKeywordId,
 }: {
     riderData: IProductRiderMap
     fields: IRiderInputs[]
     riderDescription: string
+    currentSelectedOptionsKeywordId: {
+        field: string
+        id: number
+    }[]
+    handleUpdateCurrentSelectedOptionsKeywordId: (
+        arr: { field: string; id: number }[]
+    ) => void
 }) => {
     const form = useFormContext()
     // const formData = form.watch()
@@ -89,7 +156,6 @@ const InputFieldsSection = ({
             form.setValue(riderFieldName, 'Y')
 
             // set the radiobuttons as false on inital rider select
-            // TODO: What about the default values on other fields
             fields.map(
                 (item) =>
                     getControlType(item) === 'YesNo' &&
@@ -145,7 +211,13 @@ const InputFieldsSection = ({
                     </Typography>
                 )}
             </label>
-            {form.watch(riderFieldName) === 'Y' && RenderInputs({ fields })}
+            {form.watch(riderFieldName) === 'Y' &&
+                RenderInputs({
+                    fields,
+                    riderFieldName,
+                    currentSelectedOptionsKeywordId,
+                    handleUpdateCurrentSelectedOptionsKeywordId,
+                })}
         </>
     )
 }
@@ -154,10 +226,19 @@ export const Riders = ({
     uniqueRiderCover,
     ridersInputs,
     ridersData,
+    currentSelectedOptionsKeywordId,
+    handleUpdateCurrentSelectedOptionsKeywordId,
 }: {
     uniqueRiderCover: Nullable<IProductRiderMap[]>
     ridersInputs: Nullable<IRiderInputs[]>
     ridersData: Nullable<IKeyValue[]>
+    currentSelectedOptionsKeywordId: {
+        field: string
+        id: number
+    }[]
+    handleUpdateCurrentSelectedOptionsKeywordId: (
+        arr: { field: string; id: number }[]
+    ) => void
 }) => (
     <Card className="customise-plan-card">
         <Typography variant="h4" className="customise-plan-card-title">
@@ -186,6 +267,12 @@ export const Riders = ({
                             riderData={rider}
                             riderDescription={currentRider}
                             fields={inputs}
+                            currentSelectedOptionsKeywordId={
+                                currentSelectedOptionsKeywordId
+                            }
+                            handleUpdateCurrentSelectedOptionsKeywordId={
+                                handleUpdateCurrentSelectedOptionsKeywordId
+                            }
                         />
                     </Box>
                 )

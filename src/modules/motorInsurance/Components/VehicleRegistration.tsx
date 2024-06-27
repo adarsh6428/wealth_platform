@@ -83,7 +83,9 @@ export const VehicleRegistration = () => {
                 </Stack>
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
-                    <Typography variant="h4">Nearby RTOs</Typography>
+                    <Typography variant="h4" pt={0.5}>
+                        Nearby RTOs
+                    </Typography>
                     {getRTOMasterFilters.isLoading ? (
                         <CircularProgress sx={{ alignSelf: 'center' }} />
                     ) : (
@@ -104,8 +106,11 @@ export const VehicleRegistration = () => {
                                             : 'none',
                                 }}
                             >
-                                <Stack flexDirection="row" gap={2} p={2.5}>
-                                    <Typography variant="h5">
+                                <Stack flexDirection="row" gap={2} p={2}>
+                                    <Typography
+                                        variant="body1"
+                                        fontWeight={700}
+                                    >
                                         {ele.rtocode} {ele.rtoname}
                                     </Typography>
                                 </Stack>
@@ -125,10 +130,15 @@ export const VehicleRegistration = () => {
                 >
                     <Button
                         variant="contained"
-                        // href={`/${customerId}/motor-insurance/vehicle-policy`}
                         href={`/${customerId}/motor-insurance/vehicle-policy?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}`}
                         fullWidth
                         disabled={!vehicleData.rtocode}
+                        sx={{
+                            backgroundColor: !vehicleData.rtocode
+                                ? 'gray !important'
+                                : '',
+                            color: 'white !important',
+                        }}
                     >
                         NEXT
                     </Button>

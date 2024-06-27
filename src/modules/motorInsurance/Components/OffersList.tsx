@@ -47,6 +47,7 @@ export const MotorOffersList = () => {
         filterCarInsurance,
         isFilterDialogOpen,
         setIsFilterDialogOpen,
+        getMotorPremiumMaster,
     } = useVehicle()
 
     const [sortValue, setSortValue] = useState<
@@ -268,7 +269,11 @@ export const MotorOffersList = () => {
                     )}
 
                     {sortedOffersList?.map((offer) => (
-                        <MotorOfferCard key={offer.productID} offer={offer} />
+                        <MotorOfferCard
+                            key={offer.productID}
+                            offer={offer}
+                            getMotorPremiumMaster={getMotorPremiumMaster}
+                        />
                     ))}
                 </Stack>
 

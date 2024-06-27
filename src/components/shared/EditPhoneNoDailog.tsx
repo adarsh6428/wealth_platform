@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import { CheckCircle, Close } from '@mui/icons-material'
 import {
     Box,
@@ -14,13 +15,33 @@ import {
     useTheme,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { SetStateAction, useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
+import { Nullable, indianPhoneNumberRegex, yup } from 'src/utilities'
 import { ButtonContainer, Header, PhoneInput, TextInput } from '..'
+import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
+export interface IPayloadType {
+    userId: string
+    email: string
+    ipAddress: string
+    mobileNumber: string
+}
+
+export interface IVarifyPayload {
+    messageId: string
+    otp: string
+}
+
+interface IUserDetails {
+    refId: string
+    mobileNumber: string
+    emailid: string
+    userid: string
+    expiryTimer: string
+}
 export const EditPhoneNo = ({
     isEditPhoneDialogOpen,
     setIsEditPhoneDialogOpen,
@@ -31,59 +52,119 @@ export const EditPhoneNo = ({
     contactDetails: string
 }) => {
     const { isMobile } = useViewPort()
-    const methods = useForm()
     const [otp, setOtp] = useState('')
     const [timeRemaining, setTimeRemaining] = useState(0)
-    const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
-    const onFormSubmit = () => {
-        // console.log('Form Data:', data)
-    }
-    const navigate = useNavigate()
+    const [isOtpSent, setIsOtpSent] = useState(false)
+    const { emailOrMobileNumberChange, emailOrMobileVarifyOtp } =
+        useUpdateCustomerDetails()
+    const [emailMobileChangeRes, setEmailMobileChangeRes] =
+        useState<Nullable<IUserDetails>>()
     const theme = useTheme()
     const { customerData } = useCustomerContext()
+    const [isEditSuccessDialogOpen, setIsEditSuccessDialogOpen] =
+        useState(false)
+
+    const editPhoneForm = useForm({
+        defaultValues: {
+            mobileNumber: '',
+        },
+        resolver: yupResolver(
+            yup.object({
+                mobileNumber: yup
+                    .string()
+                    .required('Phone number is required')
+                    .matches(
+                        indianPhoneNumberRegex,
+                        'Phone number is not valid'
+                    ),
+            })
+        ),
+    })
+
+    const handleOtp = editPhoneForm.handleSubmit((data) => {
+        setOtp('')
+        const payload: IPayloadType = {
+            ...data,
+            userId: `${customerData?.assignedTo}`,
+            email: 'string',
+            ipAddress: 'string',
+        }
+        emailOrMobileNumberChange.mutate(payload, {
+            onSuccess: (res) => {
+                setEmailMobileChangeRes(res.data.response)
+                setIsOtpSent(true)
+                setTimeRemaining(60)
+            },
+        })
+    })
+
+    useEffect(() => {
+        let timer: string | number | NodeJS.Timeout | undefined
+        if (isOtpSent && timeRemaining > 0) {
+            timer = setTimeout(() => {
+                setTimeRemaining(timeRemaining - 1)
+            }, 1000)
+        }
+        return () => clearTimeout(timer)
+    }, [isOtpSent, timeRemaining])
+
+    const handleVarifyOtp = () => {
+        const payload: IVarifyPayload = {
+            messageId: emailMobileChangeRes?.refId ?? '',
+            otp,
+        }
+        emailOrMobileVarifyOtp.mutate(payload, {
+            onSuccess: () => {
+                setIsEditSuccessDialogOpen(true)
+            },
+        })
+    }
+
     return (
-        <Dialog
-            open={isEditPhoneDialogOpen}
-            onClose={() => setIsEditPhoneDialogOpen(false)}
-            fullWidth
-            maxWidth="md"
-            fullScreen={isMobile}
-            PaperProps={{
-                sx: {
-                    backgroundColor: 'common.black',
-                },
-            }}
-        >
-            <Header
-                options={{
-                    text: {
-                        title: 'Change Phone Number',
-                        subtitle: customerData?.fullName ?? '',
-                    },
-                    // icon: {
-                    //     secondary: <MoreVert />,
-                    // },
-                    iconAction: {
-                        primary: () => setIsEditPhoneDialogOpen(false),
+        <>
+            <Dialog
+                open={isEditPhoneDialogOpen}
+                onClose={() => setIsEditPhoneDialogOpen(false)}
+                fullWidth
+                maxWidth="md"
+                fullScreen={isMobile}
+                PaperProps={{
+                    sx: {
+                        backgroundColor: 'common.black',
                     },
                 }}
-            />
+            >
+                <Header
+                    options={{
+                        text: {
+                            title: 'Change Phone Number',
+                            subtitle: customerData?.fullName ?? '',
+                        },
+                        iconAction: {
+                            primary: () => setIsEditPhoneDialogOpen(false),
+                        },
+                    }}
+                />
 
-            <EditPhoneNoStyles>
-                <Container>
-                    <Box py={3}>
-                        <Typography variant="body1" color="common.lightgrey">
-                            Current Phone Number
-                        </Typography>
-                        <Typography variant="h6">{contactDetails}</Typography>
-                    </Box>
-                    <Divider />
-                    <FormProvider {...methods}>
-                        <form onSubmit={methods.handleSubmit(onFormSubmit)}>
+                <EditPhoneNoStyles>
+                    <Container>
+                        <Box py={3}>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                Current Phone Number
+                            </Typography>
+                            <Typography variant="h6">
+                                {contactDetails}
+                            </Typography>
+                        </Box>
+                        <Divider />
+                        <FormProvider {...editPhoneForm}>
                             <Box py={3}>
                                 <PhoneInput
                                     label="New Phone Number"
-                                    name="mobileNo"
+                                    name="mobileNumber"
                                     placeholder="Enter phone number"
                                     variant="dark"
                                     numericOnly
@@ -92,95 +173,94 @@ export const EditPhoneNo = ({
                             </Box>
 
                             <Button
-                                type="submit"
                                 sx={{
                                     background: 'none',
                                     border: `1px solid ${theme.palette.info.light}`,
                                     color: theme.palette.info.light,
                                 }}
                                 fullWidth
+                                onClick={handleOtp}
                             >
                                 CONFIRM WITH OTP
                             </Button>
-
-                            <Card
-                                sx={{
-                                    px: 2,
-                                    py: 2.5,
-                                    mt: 3,
-                                    borderRadius: '18px',
-                                }}
-                            >
-                                <Stack
-                                    className="login-form-container"
-                                    spacing={2}
+                            {emailMobileChangeRes && (
+                                <Card
+                                    sx={{
+                                        px: 2,
+                                        py: 2.5,
+                                        mt: 3,
+                                        borderRadius: '18px',
+                                    }}
                                 >
-                                    <Typography variant="body1">
-                                        A 6-digit OTP has been sent across to
-                                        your login email address.
-                                    </Typography>
-                                    <MuiOtpInput
-                                        TextFieldsProps={{
-                                            type: 'number',
-                                            className: 'input-otp',
-                                        }}
-                                        length={6}
-                                        value={otp}
-                                        onChange={setOtp}
-                                        gap={1}
-                                    />
-                                    {isOtpSent && !!timeRemaining && (
-                                        <Typography
-                                            variant="body2"
-                                            align="center"
-                                        >
-                                            {`Resend available in ${timeRemaining} 
-                                        seconds`}
-                                        </Typography>
-                                    )}
-                                    {isOtpSent && timeRemaining === 0 && (
-                                        <Button
-                                            variant="text"
-                                            color="info"
-                                            type="submit"
-                                        >
-                                            Resend Otp
-                                        </Button>
-                                    )}
-                                    {/* <LoadingButton
-                                        loading={verifyAgentOtp?.isLoading}
-                                        variant="contained"
-                                        className="submit-btn"
-                                        onClick={handleVerifyOtp}
-                                        disabled={otp.length !== 6}
+                                    <Stack
+                                        className="login-form-container"
+                                        spacing={2}
                                     >
-                                        Login
-                                    </LoadingButton> */}
-                                </Stack>
-                            </Card>
-                        </form>
-                    </FormProvider>
-                    <ButtonContainer
-                        sx={{
-                            position: 'fixed',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            backgroundColor: 'primary.dark',
-                        }}
-                    >
-                        <Button
-                            variant="contained"
-                            // href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
-                            fullWidth
-                            // disabled={!vehicleData.make}
+                                        <Typography variant="body1">
+                                            OTP sent to the above phone (Just
+                                            now)
+                                        </Typography>
+                                        <MuiOtpInput
+                                            TextFieldsProps={{
+                                                type: 'number',
+                                                className: 'input-otp',
+                                            }}
+                                            length={6}
+                                            value={otp}
+                                            onChange={setOtp}
+                                            gap={1}
+                                        />
+                                        {isOtpSent && !!timeRemaining && (
+                                            <Typography
+                                                variant="body2"
+                                                align="center"
+                                            >
+                                                {`Resend available in ${timeRemaining} seconds`}
+                                            </Typography>
+                                        )}
+                                        {isOtpSent && timeRemaining === 0 && (
+                                            <Button
+                                                variant="text"
+                                                color="info"
+                                                type="button"
+                                                onClick={() => {
+                                                    setTimeRemaining(60)
+                                                    handleOtp()
+                                                }}
+                                            >
+                                                Resend OTP
+                                            </Button>
+                                        )}
+                                    </Stack>
+                                </Card>
+                            )}
+                        </FormProvider>
+                        <ButtonContainer
+                            sx={{
+                                position: 'fixed',
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                backgroundColor: 'primary.dark',
+                            }}
                         >
-                            CHANGE PHONE NUMBER
-                        </Button>
-                    </ButtonContainer>
-                </Container>
-            </EditPhoneNoStyles>
-        </Dialog>
+                            <Button
+                                variant="contained"
+                                fullWidth
+                                onClick={handleVarifyOtp}
+                                disabled={!emailMobileChangeRes}
+                            >
+                                CHANGE PHONE NUMBER
+                            </Button>
+                        </ButtonContainer>
+                    </Container>
+                </EditPhoneNoStyles>
+            </Dialog>
+            <EditSuccess
+                isEditSuccessDialogOpen={isEditSuccessDialogOpen}
+                setIsEditSuccessDialogOpen={setIsEditSuccessDialogOpen}
+            />
+        </>
     )
 }
 
@@ -194,19 +274,70 @@ export const EditEmailId = ({
     contactDetails: string
 }) => {
     const { isMobile } = useViewPort()
-    const methods = useForm()
     const [otp, setOtp] = useState('')
     const [timeRemaining, setTimeRemaining] = useState(0)
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
     const [isEditSuccessDialogOpen, setIsEditSuccessDialogOpen] =
         useState(false)
-
-    const onFormSubmit = () => {
-        // console.log('Form Data:', data)
-    }
     const theme = useTheme()
-    const navigate = useNavigate()
     const { customerData } = useCustomerContext()
+    const [emailMobileChangeRes, setEmailMobileChangeRes] =
+        useState<Nullable<IUserDetails>>()
+
+    const { emailOrMobileNumberChange, emailOrMobileVarifyOtp } =
+        useUpdateCustomerDetails()
+
+    const editEmailForm = useForm({
+        defaultValues: {
+            email: '',
+        },
+        resolver: yupResolver(
+            yup.object({
+                email: yup.string().required('Phone number is required'),
+            })
+        ),
+    })
+
+    const handleOtp = editEmailForm.handleSubmit((data) => {
+        setOtp('')
+        const payload: IPayloadType = {
+            ...data,
+            userId: `${customerData?.assignedTo}`,
+            ipAddress: 'string',
+            mobileNumber: 'string',
+        }
+
+        emailOrMobileNumberChange.mutate(payload, {
+            onSuccess: (res) => {
+                setEmailMobileChangeRes(res.data.response)
+                setIsOtpSent(true)
+                setTimeRemaining(60)
+            },
+        })
+    })
+
+    useEffect(() => {
+        let timer: string | number | NodeJS.Timeout | undefined
+        if (isOtpSent && timeRemaining > 0) {
+            timer = setTimeout(() => {
+                setTimeRemaining(timeRemaining - 1)
+            }, 1000)
+        }
+        return () => clearTimeout(timer)
+    }, [isOtpSent, timeRemaining])
+
+    const handleVarifyOtp = () => {
+        const payload: IVarifyPayload = {
+            messageId: emailMobileChangeRes?.refId ?? '',
+            otp,
+        }
+        emailOrMobileVarifyOtp.mutate(payload, {
+            onSuccess: () => {
+                setIsEditSuccessDialogOpen(true)
+            },
+        })
+    }
+
     return (
         <>
             <Dialog
@@ -244,32 +375,32 @@ export const EditEmailId = ({
                         <Typography variant="h6">{contactDetails}</Typography>
                     </Box>
                     <Divider />
-                    <FormProvider {...methods}>
-                        <form onSubmit={methods.handleSubmit(onFormSubmit)}>
-                            <Box py={3} width="100%">
-                                <TextInput
-                                    name="email"
-                                    label="New Email"
-                                    placeholder="Enter Email"
-                                    className="input-dark-bg"
-                                    maxLength={50}
-                                />
-                            </Box>
+                    <FormProvider {...editEmailForm}>
+                        <Box py={3} width="100%">
+                            <TextInput
+                                name="email"
+                                label="New Email"
+                                placeholder="Enter Email"
+                                className="input-dark-bg"
+                                maxLength={50}
+                            />
+                        </Box>
 
-                            <Button
-                                type="submit"
-                                // variant="contained"
-                                // color="primary"
-                                sx={{
-                                    background: 'none',
-                                    border: `1px solid ${theme.palette.info.light}`,
-                                    color: theme.palette.info.light,
-                                }}
-                                fullWidth
-                            >
-                                CONFIRM WITH OTP
-                            </Button>
-
+                        <Button
+                            type="submit"
+                            // variant="contained"
+                            // color="primary"
+                            sx={{
+                                background: 'none',
+                                border: `1px solid ${theme.palette.info.light}`,
+                                color: theme.palette.info.light,
+                            }}
+                            fullWidth
+                            onClick={handleOtp}
+                        >
+                            CONFIRM WITH OTP
+                        </Button>
+                        {emailMobileChangeRes && (
                             <Card
                                 sx={{
                                     px: 2,
@@ -283,8 +414,7 @@ export const EditEmailId = ({
                                     spacing={2}
                                 >
                                     <Typography variant="body1">
-                                        A 6-digit OTP has been sent across to
-                                        your login email address.
+                                        OTP sent to the above email (Just now)
                                     </Typography>
                                     <MuiOtpInput
                                         TextFieldsProps={{
@@ -310,22 +440,14 @@ export const EditEmailId = ({
                                             variant="text"
                                             color="info"
                                             type="submit"
+                                            onClick={handleOtp}
                                         >
                                             Resend Otp
                                         </Button>
                                     )}
-                                    {/* <LoadingButton
-                                        loading={verifyAgentOtp?.isLoading}
-                                        variant="contained"
-                                        className="submit-btn"
-                                        onClick={handleVerifyOtp}
-                                        disabled={otp.length !== 6}
-                                    >
-                                        Login
-                                    </LoadingButton> */}
                                 </Stack>
                             </Card>
-                        </form>
+                        )}
                     </FormProvider>
                     <ButtonContainer
                         sx={{
@@ -338,10 +460,9 @@ export const EditEmailId = ({
                     >
                         <Button
                             variant="contained"
-                            // href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
                             fullWidth
-                            // disabled={!vehicleData.make}
-                            onClick={() => setIsEditSuccessDialogOpen(true)}
+                            onClick={handleVarifyOtp}
+                            disabled={!emailMobileChangeRes}
                         >
                             CHANGE EMAIL
                         </Button>

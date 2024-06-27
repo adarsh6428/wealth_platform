@@ -328,7 +328,7 @@ export const PersonalInfo = ({
                                 justifyContent="space-between"
                                 key={label}
                             >
-                                <Box>
+                                <Stack direction="column" gap={0.5}>
                                     <Typography
                                         variant="body1"
                                         color="common.lightgrey"
@@ -338,7 +338,7 @@ export const PersonalInfo = ({
                                     <Typography variant="h6">
                                         {value}
                                     </Typography>
-                                </Box>
+                                </Stack>
                                 <IconButton
                                     onClick={() =>
                                         handleContactDetails(label, value)

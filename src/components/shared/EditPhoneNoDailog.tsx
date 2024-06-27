@@ -23,10 +23,13 @@ import { Nullable, indianPhoneNumberRegex, yup } from 'src/utilities'
 import { ButtonContainer, Header, PhoneInput, TextInput } from '..'
 import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
-export interface IPayloadType {
+export interface IEPayloadType {
     userId: string
     email: string
-    ipAddress: string
+}
+
+export interface IMPayloadType {
+    userId: string
     mobileNumber: string
 }
 
@@ -55,7 +58,7 @@ export const EditPhoneNo = ({
     const [otp, setOtp] = useState('')
     const [timeRemaining, setTimeRemaining] = useState(0)
     const [isOtpSent, setIsOtpSent] = useState(false)
-    const { emailOrMobileNumberChange, emailOrMobileVarifyOtp } =
+    const { mobileNumberChange, emailOrMobileVarifyOtp } =
         useUpdateCustomerDetails()
     const [emailMobileChangeRes, setEmailMobileChangeRes] =
         useState<Nullable<IUserDetails>>()
@@ -83,13 +86,11 @@ export const EditPhoneNo = ({
 
     const handleOtp = editPhoneForm.handleSubmit((data) => {
         setOtp('')
-        const payload: IPayloadType = {
+        const payload: IMPayloadType = {
             ...data,
             userId: `${customerData?.assignedTo}`,
-            email: 'string',
-            ipAddress: 'string',
         }
-        emailOrMobileNumberChange.mutate(payload, {
+        mobileNumberChange.mutate(payload, {
             onSuccess: (res) => {
                 setEmailMobileChangeRes(res.data.response)
                 setIsOtpSent(true)
@@ -116,6 +117,7 @@ export const EditPhoneNo = ({
         emailOrMobileVarifyOtp.mutate(payload, {
             onSuccess: () => {
                 setIsEditSuccessDialogOpen(true)
+                setIsEditPhoneDialogOpen(false)
             },
         })
     }
@@ -284,8 +286,7 @@ export const EditEmailId = ({
     const [emailMobileChangeRes, setEmailMobileChangeRes] =
         useState<Nullable<IUserDetails>>()
 
-    const { emailOrMobileNumberChange, emailOrMobileVarifyOtp } =
-        useUpdateCustomerDetails()
+    const { emailChange, emailOrMobileVarifyOtp } = useUpdateCustomerDetails()
 
     const editEmailForm = useForm({
         defaultValues: {
@@ -300,14 +301,12 @@ export const EditEmailId = ({
 
     const handleOtp = editEmailForm.handleSubmit((data) => {
         setOtp('')
-        const payload: IPayloadType = {
+        const payload: IEPayloadType = {
             ...data,
             userId: `${customerData?.assignedTo}`,
-            ipAddress: 'string',
-            mobileNumber: 'string',
         }
 
-        emailOrMobileNumberChange.mutate(payload, {
+        emailChange.mutate(payload, {
             onSuccess: (res) => {
                 setEmailMobileChangeRes(res.data.response)
                 setIsOtpSent(true)
@@ -334,6 +333,7 @@ export const EditEmailId = ({
         emailOrMobileVarifyOtp.mutate(payload, {
             onSuccess: () => {
                 setIsEditSuccessDialogOpen(true)
+                setIsEditEmailDialogOpen(false)
             },
         })
     }

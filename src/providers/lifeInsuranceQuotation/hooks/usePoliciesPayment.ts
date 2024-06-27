@@ -8,23 +8,28 @@ import {
     IOptions,
     IQuotationDetailList,
     IQuotationDetails,
+    ISaveApplication,
     ISavePayment,
+    Nullable,
 } from 'src/utilities'
+import { useLifeInsuranceQuotationContext } from '../context'
 
 export const usePoliciesPayment = () => {
     // const { quotationId } = useCustomerStore()
     const { quotationId } = useParams()
     const { setPaymentStatus } = useCustomerStore()
-
+    const { generatedBI } = useLifeInsuranceQuotationContext()
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
     // const amount = quotationDetailsList?.grosspremium ?? 1234 * 100
     const amount = Math.round(quotationDetailsList?.netpremium ?? 0) * 100
 
-    const UniqueID = quotationDetailsList?.productid ?? '123456789'
+    // const UniqueID = quotationDetailsList?.productid ?? '123456789'
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
-
+    const [proposalUniqueId, setproposalUniqueId] = useState<
+        Nullable<string> | undefined
+    >(null)
     const navigate = useNavigate()
     const { customerId, policyId } = useParams()
 
@@ -44,6 +49,25 @@ export const usePoliciesPayment = () => {
                 setQuotationDetailsList(formattedResult)
             },
             onError: (error) => console.error(error),
+            enabled: !!quotationId,
+        }
+    )
+    const getProposalUniqueId = useQuery(
+        ['postSaveApplication', quotationId],
+        () =>
+            authAxios.post(
+                getApiUrl('postSaveApplication', {
+                    quotationId: quotationId ?? generatedBI?.quotationId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+                setproposalUniqueId(proposalId)
+            },
             enabled: !!quotationId,
         }
     )
@@ -94,7 +118,7 @@ export const usePoliciesPayment = () => {
                         // razorpayPaymentId: response.razorpay_payment_id,
                         // razorpayOrderId: response.razorpay_orderId,
                         // razorpaySignature: response.razorpay_signature,
-                        proposaluniqueid: `${UniqueID}`,
+                        proposaluniqueid: proposalUniqueId ?? '0',
                         requesttranid: response.razorpay_payment_id,
                         requesttranamt: 0,
                         responcetranid: response.razorpay_payment_id,

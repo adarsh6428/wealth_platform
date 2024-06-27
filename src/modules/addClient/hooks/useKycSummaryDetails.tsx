@@ -260,6 +260,7 @@ export const useKycSummaryDetails = () => {
                     await Promise.all([updateAddressApi])
 
                     setActiveStep(EAddClientSteps.addDoc)
+                    return
                 }
                 // if (!!clientData && values.addresses) {
                 addCustomer.mutate(

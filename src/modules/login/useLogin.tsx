@@ -53,19 +53,27 @@ export const useLogin = () => {
 
     const handleVerifyOtp = () => {
         if (verifyAgentOtp?.isLoading || otp.length !== 6) return
-
-        window.flutter_inappwebview
-            ?.callHandler('getFirebaseToken')
-            .then((firebaseToken: string) => {
-                console.log({ firebaseToken })
-                verifyAgentOtp?.mutate({
-                    otp,
-                    refId: loginApiResp?.refId ?? '',
-                    otpScreen: 'APP',
-                    userId: loginApiResp?.userid ?? '',
-                    deviceId: firebaseToken,
+        if (window.flutter_inappwebview) {
+            window.flutter_inappwebview
+                ?.callHandler('getFirebaseToken')
+                .then((firebaseToken: string) => {
+                    console.log({ firebaseToken })
+                    verifyAgentOtp?.mutate({
+                        otp,
+                        refId: loginApiResp?.refId ?? '',
+                        otpScreen: 'APP',
+                        userId: loginApiResp?.userid ?? '',
+                        deviceId: firebaseToken,
+                    })
                 })
-            })
+            return
+        }
+        verifyAgentOtp?.mutate({
+            otp,
+            refId: loginApiResp?.refId ?? '',
+            otpScreen: 'APP',
+            userId: loginApiResp?.userid ?? '',
+        })
     }
     const otpSuccessCallback = (res: AxiosResponse) => {
         if (res.data.response?.userid) {

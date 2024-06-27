@@ -71,8 +71,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
 
     const placeholder = PlaceHolder ?? undefined
     const disabled = EnableCondition === 0
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handleChange = (e: any) => {
+    const handleChange = (e: SelectChangeEvent<unknown>) => {
         form.register(name).onChange(e)
         if (fieldType === 'radio') {
             form.setValue(name, e.target.value) // Radio buttons checked

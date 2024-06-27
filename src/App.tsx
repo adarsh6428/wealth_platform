@@ -74,12 +74,11 @@ import {
 import {
     CustomizePlanDialog,
     LifeInsuranceWrapper,
-    Policies,
     PoliciesPayment,
+    ProductsRecommendationPage,
 } from './modules/lifeInsurance'
 import {
     AdditionalDocument,
-    LifeInsuranceV2Stepper,
     PaymentFailed,
     PaymentSuccess,
 } from './modules/lifeInsuranceV2'
@@ -114,7 +113,6 @@ import {
 } from './modules/mutualFunds'
 import { Proposal } from './modules/proposalForm'
 
-import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
 import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
@@ -133,7 +131,6 @@ import {
     HealthProvider,
     HoldingsProvider,
     LifeInsurancePolicyProvider,
-    LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
     MotorInsuranceProvider,
     MutualFundsProvider,
@@ -570,9 +567,9 @@ function App() {
                                                                 }
                                                             />
                                                             <Route
-                                                                path="/:customerId/life-insurance/policies"
+                                                                path="/:customerId/life-insurance/products"
                                                                 element={
-                                                                    <Policies />
+                                                                    <ProductsRecommendationPage />
                                                                 }
                                                             />
                                                             <Route
@@ -581,7 +578,7 @@ function App() {
                                                                 }
                                                             >
                                                                 <Route
-                                                                    path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                                    path="/:customerId/life-insurance/products/:productId/quotation-form"
                                                                     element={
                                                                         <CustomizePlanDialog />
                                                                     }
@@ -619,7 +616,7 @@ function App() {
                                                             </Route>
                                                         </Route>
                                                     </Route>
-                                                    <Route
+                                                    {/* <Route
                                                         element={
                                                             <LifeInsuranceProvider />
                                                         }
@@ -637,6 +634,7 @@ function App() {
                                                             <ReviewProposal />
                                                         }
                                                     />
+                                                    */}
                                                     <Route
                                                         path="/life-insurance/additional-documents"
                                                         element={

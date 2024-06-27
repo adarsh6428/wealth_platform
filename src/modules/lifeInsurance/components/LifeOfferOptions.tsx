@@ -14,7 +14,7 @@ import { RadioButtonsWithDivider } from 'src/components'
 import { ButtonContainer } from 'src/components/inputs/buttonContainer'
 import { useFnaGoalContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
-import { OffersRecommendationSchema } from '../lifeInsurance.contants'
+import { OffersRecommendationSchema } from '../lifeInsurance.constants'
 
 export function LifeOfferOptions() {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -113,7 +113,7 @@ export function LifeOfferOptions() {
             </Container>
             <ButtonContainer>
                 <Button
-                    href={`policies?${searchParams.toString()}`}
+                    href={`products?${searchParams.toString()}`}
                     disabled={
                         !searchParams.get('financial-stability') ||
                         !searchParams.get('annual-income') ||

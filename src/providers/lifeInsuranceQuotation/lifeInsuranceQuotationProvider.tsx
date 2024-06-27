@@ -34,7 +34,7 @@ import { useLoadSequencingFields } from './hooks/useLoadSequencingFields'
 import { IGenericInsuranceField } from './types'
 
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
-    const { policyId: productId } = useParams()
+    const { productId } = useParams()
     const [searchParams] = useSearchParams()
     const quotationId = searchParams.get('quotationId')
     const { selectedProduct } = useLifePolicyContext()
@@ -56,17 +56,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     >([])
     const [showSummary, setShowSummary] = useState(false)
 
-    // const productId = searchParams.get('planId')
     const [planInitialValues, setPlanInitialValues] =
         useState<Nullable<InputValue>>(null)
 
-    // const mainProduct = useMemo(
-    //     () =>
-    //         productInputResponse?.ProductInputs?.Inputs?.find(
-    //             (item) => item.Key === Number(productId)
-    //         ),
-    //     [productId, productInputResponse?.ProductInputs?.Inputs]
-    // )
     const mainProduct: Input | undefined = useMemo(() => {
         if (!planInitialValues) return
         return {

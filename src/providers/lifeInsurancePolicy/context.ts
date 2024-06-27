@@ -12,7 +12,7 @@ export interface IOnChange {
     range?: number | number[] | undefined
 }
 export interface IPolicyProviderProps {
-    policyId: string | undefined | null
+    productId: string | undefined | null
     isDesktop: boolean
     handleApplyFilterOnChange: ({ event, value, range }: IOnChange) => void
     handleApplyFilters: () => void
@@ -54,7 +54,7 @@ export interface IPolicyProviderProps {
 }
 
 export const PolicyContext = createContext<IPolicyProviderProps>({
-    policyId: null,
+    productId: null,
     isDesktop: false,
     handleApplyFilterOnChange: () => {},
     handleApplyFilters: () => {},

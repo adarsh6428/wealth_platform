@@ -8,6 +8,7 @@ import { IUserLoginAPIData, useLoginAuth, useLoginStore } from 'src/providers'
 import {
     ITokenDetails,
     Nullable,
+    asyncHandleFetchFirebaseToken,
     handleFetchFirebaseToken,
     indianPhoneNumberRegex,
     yup,
@@ -54,7 +55,9 @@ export const useLogin = () => {
 
     const handleVerifyOtp = () => {
         if (verifyAgentOtp?.isLoading || otp.length !== 6) return
+        asyncHandleFetchFirebaseToken()
         const firebaseToken = handleFetchFirebaseToken()
+        console.log({ firebaseToken })
         verifyAgentOtp?.mutate({
             otp,
             refId: loginApiResp?.refId ?? '',

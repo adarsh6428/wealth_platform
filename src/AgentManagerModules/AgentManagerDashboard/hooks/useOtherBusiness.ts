@@ -8,7 +8,7 @@ import { useDashboardApi } from './useDashboardApi'
 
 export interface IMutualFundDashboard {
     sumOfCurrentValues: Nullable<number>
-    distinctCustomerCount: Nullable<string>
+    productsSold: Nullable<string>
     caption: Nullable<string>
     labelName: Nullable<string>
     numberOfMFSold: number

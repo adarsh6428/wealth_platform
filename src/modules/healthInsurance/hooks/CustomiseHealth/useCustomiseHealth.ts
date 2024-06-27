@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useHealthContext } from 'src/providers'
 import {
     IHealthApiSetObjectState,
@@ -18,14 +18,16 @@ import {
 } from '../useHealthData'
 
 export const useCustomiseHealth = () => {
-    const { quotationId } = useParams()
+    // const { quotationId } = useParams()
     const [searchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
     const { apiHealthData } = useHealthContext()
     const [showPremiumBreakup, setShowPremiumBreakup] =
         useState<boolean>(!!quotationId)
 
     const { quotationData, isQuotationApiLoading, quotationPremiumData } =
         useHealthQuotationData(quotationId ?? '')
+    // console.log(quotationData)
 
     // get the quotation data & store in variables
     const { productID, prVariant, prId, suggestionCode, sumAssured, prPt } =
@@ -70,7 +72,6 @@ export const useCustomiseHealth = () => {
 
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
-    console.log(healthProductInput)
 
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
@@ -80,26 +81,67 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    // console.log(healthProductInput?.PolicyKeyword)
+    console.log(filteredInputFields)
 
-    const getDependencyValue = (item: string) =>
+    const getCurrentVariantId =
         healthProductInput?.InputKeywordDefaultValues.find(
-            (valueObj) => valueObj.Id === parseInt(item, 10)
-        )?.ValueField
+            (valueObj) =>
+                valueObj.TextField?.toUpperCase() === prVariant.toUpperCase()
+        )?.Id ?? -1
+
+    // const getDependencyValue = (item: string) =>
+    //     healthProductInput?.InputKeywordDefaultValues.find(
+    //         (valueObj) => valueObj.Id === parseInt(item, 10)
+    //     )?.Id
+    console.log(healthProductInput)
+
+    // console.log(getDependencyValue(prVariant.toLowerCase()))
+    // const [
+    //     currentSelectedOptionsKeywordId,
+    //     setCurrentSelectedOptionsKeywordId,
+    // ] = useState<number[]>([getCurrentVariantId])
+
+    let currentSelectedOptionsKeywordId: {
+        field: string
+        id: number
+    }[] = [
+        {
+            field: '@PR_VARIANT',
+            id: getCurrentVariantId,
+        },
+    ]
+
+    const handleUpdateCurrentSelectedOptionsKeywordId = (
+        arr: {
+            field: string
+            id: number
+        }[]
+    ) => {
+        currentSelectedOptionsKeywordId = arr
+    }
+
+    // TODO: Create a function to handle where data dependency is updated on API
+    // eg. [1221, 1443, 161]
+    // Add the selected option id to a arr...
+    // use that id of arr to match with the current field
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr?.some((item) => {
-            const dependencyValue = getDependencyValue(item)
-            return dependencyValue?.toLowerCase() === prVariant.toLowerCase()
-        })
+        dependenciesArr?.some((item) =>
+            currentSelectedOptionsKeywordId
+                .map((item) => item.id)
+                ?.includes(parseInt(item, 10))
+        )
+    // console.log(filteredInputFields)
 
     const filterDependencyFields = filteredInputFields?.filter((field) => {
         if (field.Dependencies === '') {
             return true // include the field if Dependencies is empty
         }
         const dependenciesArr = field.Dependencies?.split(',')
+        // console.log(dependenciesArr, field.Keyword)
         return hasMatchingDependency(dependenciesArr)
     })
+    // console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -303,7 +345,7 @@ export const useCustomiseHealth = () => {
         useHealthApiRequest(getDataCustomInput())
 
     const mainProduct = healthProductDataList?.[0]
-    // console.log(mainProduct)
+
     // Riders
     const ridersInputs: Nullable<IRiderInputs[]> =
         healthProductInput?.RiderInputs ?? null
@@ -362,51 +404,32 @@ export const useCustomiseHealth = () => {
 
     // PR_PT values
     const modalValuesPrPt =
-        healthProductDataList?.flatMap((card) =>
-            card.finalPremiumTable
-                ?.filter((item) => item.Keyword === 'MODAL_PREM')
-                ?.map((item) => item.Value)
-        ) ?? []
+        healthProductDataList?.flatMap((card) => ({
+            value:
+                card.finalPremiumTable?.filter(
+                    (item) => item.Keyword === 'MODAL_PREM'
+                )?.[0]?.Value ?? 0,
+            // ?.map((item) => item.Value),
+            year: card.policyTerm,
+        })) ?? []
 
     // Form Setup
-    const convertedPolicyDetails = mainProduct?.params?.PolicyDetails?.reduce(
-        (acc, item) => {
-            acc[item.key] = item.value
-            return acc
-        },
-        {} as Record<string, string>
-    )
-    // {
-    //     @PR_SA: 1000,
-
-    // }
-    console.log(convertedPolicyDetails)
     const customInputsForm = useForm({
-        defaultValues: convertedPolicyDetails, // {}
-        //     '@PR_SA': '',
-        //     '@PR_PT': prPt,
-        // TODO: prefill form
+        // defaultValues: convertedPolicyDetails, // {}
     })
-
-    // const { reset } = customInputsForm
+    // console.log(customInputsForm.watch())
 
     useEffect(() => {
+        // Prefill the params Data
+        customInputsForm.setValue('@PR_PT', prPt)
         if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
-            // reset(convertedPolicyDetails)
+            // To not fit all the data in arr (not a good idea)
             mainProduct?.params?.PolicyDetails?.forEach((item) => {
                 customInputsForm.setValue(item.key, item.value)
-                console.log(item.key, item.value)
             })
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [customInputsForm, prPt, quotationData, sumAssured])
 
-    console.log(customInputsForm.watch())
-
-    useEffect(() => {
-        // customInputsForm.setValue('@PR_SA', sumAssured)
-        // customInputsForm.setValue('@PR_PT', prPt)
-        // TODO: Update quotation data condition
+        // Update data if Quotation is available
         if (quotationData?.PolicyDetails) {
             const policyDetailsValues = quotationData.PolicyDetails.reduce(
                 (acc, curr) => {
@@ -415,23 +438,29 @@ export const useCustomiseHealth = () => {
                 },
                 {} as { [key: string]: string }
             )
-            // console.log(policyDetailsValues)
+
             // Set the values for all keys in PolicyDetails
             Object.entries(policyDetailsValues).forEach(([key, value]) =>
                 customInputsForm.setValue(key, value)
             )
         }
-    }, [customInputsForm, prPt, quotationData, sumAssured])
+    }, [
+        customInputsForm,
+        mainProduct?.params?.PolicyDetails,
+        prPt,
+        quotationData,
+        sumAssured,
+    ])
 
     const getQuotationFormData = () => {
         const keysToHold: string[] = [
-            // '@INSURANCETYPE',
-            // '@AGENT_ID',
-            // '@CUSTOMER_ID',
-            // '@IS_INDIAN_NATIONAL',
-            // '@PED',
-            // '@COVERAGETYPE',
-            // '@PINCODE',
+            '@INSURANCETYPE',
+            '@AGENT_ID',
+            '@CUSTOMER_ID',
+            '@IS_INDIAN_NATIONAL',
+            '@PED',
+            '@COVERAGETYPE',
+            '@PINCODE',
         ]
 
         const healthAdditionalData =
@@ -466,15 +495,15 @@ export const useCustomiseHealth = () => {
             ...(quotationData
                 ? [...convertedFormArray]
                 : [
-                      //   { key: '@PR_ID', value: prId },
-                      //   ...(suggestionCode.length > 0
-                      //       ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
-                      //       : []),
-                      //   { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
-                      //   ...(prVariant.length > 0
-                      //       ? [{ key: '@PR_VARIANT', value: prVariant }]
-                      //       : []),
-                      //   ...healthAdditionalData,
+                      { key: '@PR_ID', value: prId },
+                      ...(suggestionCode.length > 0
+                          ? [{ key: '@SUGGESTION_CODE', value: suggestionCode }]
+                          : []),
+                      { key: '@IS_SINGLE_PRODUCT', value: 'Y' },
+                      ...(prVariant.length > 0
+                          ? [{ key: '@PR_VARIANT', value: prVariant }]
+                          : []),
+                      ...healthAdditionalData,
                       ...convertedFormArray,
                   ]),
         ]
@@ -485,6 +514,8 @@ export const useCustomiseHealth = () => {
             InsuredDetails:
                 quotationData?.InsuredDetails || apiHealthData?.InsuredDetails,
         } as IHealthApiSetObjectState
+
+        // console.log(apiObj)
 
         return apiObj
     }
@@ -521,6 +552,8 @@ export const useCustomiseHealth = () => {
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        currentSelectedOptionsKeywordId,
+        handleUpdateCurrentSelectedOptionsKeywordId,
         FillKeywordAndParentKeywords,
         FillDependentKeywordValuesAndParentKeywordValues,
     }

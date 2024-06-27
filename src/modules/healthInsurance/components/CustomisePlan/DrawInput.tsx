@@ -8,17 +8,38 @@ export const DrawInput = ({
     options,
     fieldName,
     required,
+    handleFieldOnChange,
 }: {
     type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'YesNo'
     label: string
     options?: LabelWithValue<string>[]
     fieldName: string
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    handleFieldOnChange: (selectedOptionId: any) => void
     required?: boolean
 }) => {
-    const { register } = useFormContext()
+    const { register, watch } = useFormContext()
+    // console.log(watch(fieldName))
+    // console.log( fieldName)
     return (
         <>
             {type === 'Dropdown' && (
+                // <AutoCompleteInput
+                //     variant="dark"
+                //     options={options}
+                //     placeholder={label}
+                //     label={label}
+                //     limitTags={1}
+                //     clearIcon
+                //     // {...register(fieldName, {
+                //     //     required: {
+                //     //         value: required ?? false,
+                //     //         message: `${label} is required`,
+                //     //     },
+                //     // })}
+                //     // onChange={}
+                //     name={fieldName}
+                // />
                 <DropDown
                     variant="dark"
                     options={options}
@@ -30,7 +51,8 @@ export const DrawInput = ({
                             message: `${label} is required`,
                         },
                     })}
-                    // name={fieldName}
+                    onChangeAction={(e) => handleFieldOnChange(fieldName)}
+                    name={fieldName}
                     label={label}
                 />
             )}

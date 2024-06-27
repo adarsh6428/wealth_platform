@@ -8,8 +8,6 @@ import { IUserLoginAPIData, useLoginAuth, useLoginStore } from 'src/providers'
 import {
     ITokenDetails,
     Nullable,
-    asyncHandleFetchFirebaseToken,
-    handleFetchFirebaseToken,
     indianPhoneNumberRegex,
     yup,
 } from 'src/utilities'
@@ -55,16 +53,19 @@ export const useLogin = () => {
 
     const handleVerifyOtp = () => {
         if (verifyAgentOtp?.isLoading || otp.length !== 6) return
-        asyncHandleFetchFirebaseToken()
-        const firebaseToken = handleFetchFirebaseToken()
-        console.log({ firebaseToken })
-        verifyAgentOtp?.mutate({
-            otp,
-            refId: loginApiResp?.refId ?? '',
-            otpScreen: 'APP',
-            userId: loginApiResp?.userid ?? '',
-            deviceId: firebaseToken,
-        })
+
+        window.flutter_inappwebview
+            ?.callHandler('getFirebaseToken')
+            .then((firebaseToken: string) => {
+                console.log({ firebaseToken })
+                verifyAgentOtp?.mutate({
+                    otp,
+                    refId: loginApiResp?.refId ?? '',
+                    otpScreen: 'APP',
+                    userId: loginApiResp?.userid ?? '',
+                    deviceId: firebaseToken,
+                })
+            })
     }
     const otpSuccessCallback = (res: AxiosResponse) => {
         if (res.data.response?.userid) {

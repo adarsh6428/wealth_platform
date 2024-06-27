@@ -1,21 +1,61 @@
 import { Card, Stack, Typography } from '@mui/material'
+import { useFormContext } from 'react-hook-form'
 import { Fragment } from 'react/jsx-runtime'
 import { IPolicyKeyword } from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
 export const CustomInputs = ({
     filteredInputFields,
-    FillKeywordAndParentKeywords,
-    FillDependentKeywordValuesAndParentKeywordValues,
+    currentSelectedOptionsKeywordId,
+    handleUpdateCurrentSelectedOptionsKeywordId,
 }: {
     filteredInputFields: IPolicyKeyword[] | undefined
-    FillKeywordAndParentKeywords: (field: IPolicyKeyword) => void
-    FillDependentKeywordValuesAndParentKeywordValues: (
-        field: IPolicyKeyword
+    currentSelectedOptionsKeywordId: {
+        field: string
+        id: number
+    }[]
+    handleUpdateCurrentSelectedOptionsKeywordId: (
+        arr: { field: string; id: number }[]
     ) => void
 }) => {
+    const { watch } = useFormContext()
     const fields = filteredInputFields
     // console.log(fields)
+
+    const handleFieldOnChange = (fieldName: string) => {
+        const field = fields?.find((item) => item.Keyword === fieldName)
+        const OptionValue = watch(fieldName)
+        const OptionId = field?.KeywordValues.find(
+            (item) => item.ValueField === OptionValue
+        )?.Id
+
+        const updatedArr = currentSelectedOptionsKeywordId.flatMap((option) => {
+            if (option.field === fieldName) {
+                let filteredArr = currentSelectedOptionsKeywordId.filter(
+                    (item) => item.field !== fieldName
+                )
+                filteredArr = [
+                    ...currentSelectedOptionsKeywordId,
+                    { field: fieldName, id: OptionId ?? 0 },
+                ]
+                return filteredArr
+            }
+            const updatedArr = [
+                ...currentSelectedOptionsKeywordId,
+                { field: fieldName, id: OptionId ?? 0 },
+            ]
+            return updatedArr
+        })
+
+        handleUpdateCurrentSelectedOptionsKeywordId(updatedArr)
+    }
+
+    const hasMatchingDependency = (dependenciesArr: string[]) =>
+        dependenciesArr?.some((item) =>
+            currentSelectedOptionsKeywordId
+                .map((item) => item.id)
+                ?.includes(parseInt(item, 10))
+        )
 
     return (
         <Card className="customise-plan-card">
@@ -25,12 +65,6 @@ export const CustomInputs = ({
 
             <Stack gap={2}>
                 {fields?.map((field, index) => (
-                    // console.log(field)
-                    // console.log(FillKeywordAndParentKeywords(field))
-                    // console.log(
-                    //     FillDependentKeywordValuesAndParentKeywordValues(field)
-                    // )
-
                     <Fragment key={field.Keyword}>
                         <DrawInput
                             type={
@@ -41,13 +75,22 @@ export const CustomInputs = ({
                                     | 'Text'
                             }
                             label={field.FieldCaption}
-                            options={field.KeywordValues?.map((option) => ({
+                            options={field.KeywordValues?.filter((option) => {
+                                if (option.Dependencies === '') {
+                                    return true // include the field if Dependencies is empty
+                                }
+                                const dependenciesArr =
+                                    option.Dependencies?.split(',')
+
+                                return hasMatchingDependency(dependenciesArr)
+                            }).map((option) => ({
                                 label: option.TextField,
                                 value: option.ValueField,
                             }))}
                             required
                             // disabled={}
                             fieldName={field.Keyword}
+                            handleFieldOnChange={handleFieldOnChange}
                         />
                     </Fragment>
                 ))}

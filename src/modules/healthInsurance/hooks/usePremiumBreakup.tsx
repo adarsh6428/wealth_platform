@@ -36,7 +36,7 @@ export const usePremiumBreakup = ({
     const [completeResp, setCompleteResp] =
         useState<Nullable<ICompleteResp>>(null)
 
-    console.log(currentQuotationId, formData)
+    // console.log(currentQuotationId, formData)
 
     const generateQuoteInitialData = currentQuotationId
         ? ({} as IHealthApiSetObjectState)

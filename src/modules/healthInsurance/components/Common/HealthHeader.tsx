@@ -22,9 +22,9 @@ export const HealthHeader = ({
         insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']
     const { customerData } = useCustomerContext()
 
-    const customSubHeaderText = `${customerData?.firstName} ${customerData?.lastName} - ${calculateAge(
-        customerData?.dob ?? ''
-    )}${customerData?.gender.split('')[0].toUpperCase()} - ${customerData?.customerAddresses.find((item) => item.addressType === 'Permanent')?.cityName}`
+    const customSubHeaderText = `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''} - ${
+        calculateAge(customerData?.dob ?? '') ?? ''
+    }${customerData?.gender.split('')[0].toUpperCase() ?? ''} - ${customerData?.customerAddresses.find((item) => item.addressType === 'Permanent')?.cityName ?? ''}`
 
     return (
         <Header

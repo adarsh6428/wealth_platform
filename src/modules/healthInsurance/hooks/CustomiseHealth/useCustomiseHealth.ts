@@ -81,25 +81,67 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
+    console.log(filteredInputFields)
 
-    const getDependencyValue = (item: string) =>
+    const getCurrentVariantId =
         healthProductInput?.InputKeywordDefaultValues.find(
-            (valueObj) => valueObj.Id === parseInt(item, 10)
-        )?.ValueField
+            (valueObj) =>
+                valueObj.TextField?.toUpperCase() === prVariant.toUpperCase()
+        )?.Id ?? -1
+
+    // const getDependencyValue = (item: string) =>
+    //     healthProductInput?.InputKeywordDefaultValues.find(
+    //         (valueObj) => valueObj.Id === parseInt(item, 10)
+    //     )?.Id
+    console.log(healthProductInput)
+
+    // console.log(getDependencyValue(prVariant.toLowerCase()))
+    // const [
+    //     currentSelectedOptionsKeywordId,
+    //     setCurrentSelectedOptionsKeywordId,
+    // ] = useState<number[]>([getCurrentVariantId])
+
+    let currentSelectedOptionsKeywordId: {
+        field: string
+        id: number
+    }[] = [
+        {
+            field: '@PR_VARIANT',
+            id: getCurrentVariantId,
+        },
+    ]
+
+    const handleUpdateCurrentSelectedOptionsKeywordId = (
+        arr: {
+            field: string
+            id: number
+        }[]
+    ) => {
+        currentSelectedOptionsKeywordId = arr
+    }
+
+    // TODO: Create a function to handle where data dependency is updated on API
+    // eg. [1221, 1443, 161]
+    // Add the selected option id to a arr...
+    // use that id of arr to match with the current field
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr?.some((item) => {
-            const dependencyValue = getDependencyValue(item)
-            return dependencyValue?.toLowerCase() === prVariant.toLowerCase()
-        })
+        dependenciesArr?.some((item) =>
+            currentSelectedOptionsKeywordId
+                .map((item) => item.id)
+                ?.includes(parseInt(item, 10))
+        )
+    // console.log(filteredInputFields)
 
     const filterDependencyFields = filteredInputFields?.filter((field) => {
         if (field.Dependencies === '') {
             return true // include the field if Dependencies is empty
         }
         const dependenciesArr = field.Dependencies?.split(',')
+        // console.log(dependenciesArr, field.Keyword)
         return hasMatchingDependency(dependenciesArr)
     })
+    // console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -362,21 +404,26 @@ export const useCustomiseHealth = () => {
 
     // PR_PT values
     const modalValuesPrPt =
-        healthProductDataList?.flatMap((card) =>
-            card.finalPremiumTable
-                ?.filter((item) => item.Keyword === 'MODAL_PREM')
-                ?.map((item) => item.Value)
-        ) ?? []
+        healthProductDataList?.flatMap((card) => ({
+            value:
+                card.finalPremiumTable?.filter(
+                    (item) => item.Keyword === 'MODAL_PREM'
+                )?.[0]?.Value ?? 0,
+            // ?.map((item) => item.Value),
+            year: card.policyTerm,
+        })) ?? []
 
     // Form Setup
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {}
     })
+    // console.log(customInputsForm.watch())
 
     useEffect(() => {
-        // Fit the prefetch params Data
+        // Prefill the params Data
         customInputsForm.setValue('@PR_PT', prPt)
         if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
+            // To not fit all the data in arr (not a good idea)
             mainProduct?.params?.PolicyDetails?.forEach((item) => {
                 customInputsForm.setValue(item.key, item.value)
             })
@@ -505,6 +552,8 @@ export const useCustomiseHealth = () => {
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        currentSelectedOptionsKeywordId,
+        handleUpdateCurrentSelectedOptionsKeywordId,
         FillKeywordAndParentKeywords,
         FillDependentKeywordValuesAndParentKeywordValues,
     }

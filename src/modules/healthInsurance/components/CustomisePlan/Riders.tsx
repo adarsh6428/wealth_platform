@@ -55,7 +55,7 @@ const RenderInputs = ({
                     },
                     [] as IRiderInputsValue[]
                 )
-                // console.log(form.watch(riderFieldName) === 'Y')
+                console.log(form.watch(riderFieldName) === 'Y')
                 // console.log(form.watch())
 
                 return (

@@ -106,6 +106,12 @@ export const CustomiseHealthPlan = () => {
                                     uniqueRiderCover={uniqueRiderCover}
                                     ridersInputs={ridersInputs}
                                     ridersData={mainProduct?.riders ?? null}
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
+                                    }
+                                    handleUpdateCurrentSelectedOptionsKeywordId={
+                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    }
                                 />
                             ) : null}
 

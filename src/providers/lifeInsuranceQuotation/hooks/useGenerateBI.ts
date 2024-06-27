@@ -103,6 +103,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                         value: value?.toString() ?? '',
                     }
                 }
+                if (key.startsWith('RD_ID_')) return null
                 if (key.startsWith('@RD_')) {
                     if (!value) return null
                 }

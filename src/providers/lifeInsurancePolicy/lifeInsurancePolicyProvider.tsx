@@ -19,8 +19,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
         useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
-    const policyId = searchParams.get('policyId')
-    const { customerId } = useParams()
+    // const policyId = searchParams.get('policyId')
+    const { customerId, policyId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
@@ -299,6 +299,15 @@ export const LifeInsurancePolicyProvider: FC = () => {
         ]
     )
 
+    const selectedProduct = useMemo(() => {
+        const productId = Number(policyId)
+        return (
+            lifeInsuranceOffers.find(
+                (product) => product.productId === productId
+            ) ?? null
+        )
+    }, [lifeInsuranceOffers, policyId])
+
     const value: IPolicyProviderProps = useMemo(
         () => ({
             policyId,
@@ -321,6 +330,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             openPremiumBreakDialog,
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
+            selectedProduct,
         }),
         [
             policyId,
@@ -339,6 +349,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             openPremiumBreakDialog,
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
+            selectedProduct,
         ]
     )
 

@@ -291,12 +291,11 @@ export const ClientDocs = ({
                 <Container>
                     <Box py={3}>
                         <Typography variant="h4" fontWeight={800}>
-                            {/* Aadhaar Card Versions */}
                             {filtereAddDocs?.[0]?.subTypeDisplay ?? ''} Versions
                         </Typography>
                     </Box>
 
-                    {filtereAddDocs?.map((doc) => (
+                    {filtereAddDocs?.map((doc, index) => (
                         <Stack direction="column" key={doc.custDocId}>
                             <Card sx={{ p: 2, borderRadius: '8px', my: 1 }}>
                                 <Stack
@@ -304,7 +303,8 @@ export const ClientDocs = ({
                                     justifyContent="space-between"
                                 >
                                     <Typography variant="h6">
-                                        {doc.subTypeDisplay}
+                                        {/* {doc.subTypeDisplay}  */}
+                                        Version {filtereAddDocs.length - index}
                                     </Typography>
                                     <Stack direction="row" gap={1}>
                                         <IconButton
@@ -371,7 +371,8 @@ export const ClientDocs = ({
                 <Container>
                     <Box py={3}>
                         <Typography variant="h4" fontWeight={800}>
-                            {filtereAddDocs?.[0]?.subTypeDisplay ?? ''} Versions
+                            Upload New{' '}
+                            {filtereAddDocs?.[0]?.subTypeDisplay ?? ''}
                         </Typography>
                     </Box>
 
@@ -402,7 +403,10 @@ export const ClientDocs = ({
                         <Button
                             variant="contained"
                             fullWidth
-                            onClick={() => setIsDialogVersionOpen(false)}
+                            onClick={() => {
+                                handleUploadedDocs()
+                                setIsDialogVersionOpen(false)
+                            }}
                         >
                             SAVE DOCUMENT
                         </Button>

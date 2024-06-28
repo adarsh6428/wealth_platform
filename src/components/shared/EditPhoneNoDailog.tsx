@@ -261,6 +261,7 @@ export const EditPhoneNo = ({
             <EditSuccess
                 isEditSuccessDialogOpen={isEditSuccessDialogOpen}
                 setIsEditSuccessDialogOpen={setIsEditSuccessDialogOpen}
+                updatedEmailOrNumber="mobile"
             />
         </>
     )
@@ -472,6 +473,7 @@ export const EditEmailId = ({
             <EditSuccess
                 isEditSuccessDialogOpen={isEditSuccessDialogOpen}
                 setIsEditSuccessDialogOpen={setIsEditSuccessDialogOpen}
+                updatedEmailOrNumber="email"
             />
         </>
     )
@@ -480,9 +482,11 @@ export const EditEmailId = ({
 export const EditSuccess = ({
     isEditSuccessDialogOpen,
     setIsEditSuccessDialogOpen,
+    updatedEmailOrNumber,
 }: {
     isEditSuccessDialogOpen: boolean
     setIsEditSuccessDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    updatedEmailOrNumber: string
 }) => {
     const { isMobile } = useViewPort()
     return (
@@ -533,7 +537,9 @@ export const EditSuccess = ({
                         />
                         <Box textAlign="center">
                             <Typography variant="h6">
-                                Email Address updated successfully!
+                                {updatedEmailOrNumber === 'email'
+                                    ? 'Email Address updated successfully!'
+                                    : 'Mobile Number updated successfully!'}
                             </Typography>
 
                             <Typography fontSize={14}>

@@ -12,7 +12,12 @@ import {
 import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import { DateInput, DropDown, TextInput } from 'src/components'
+import {
+    DateInput,
+    DropDown,
+    PLACEHOLDER_VALUE,
+    TextInput,
+} from 'src/components'
 import { useClientFamily } from 'src/modules/clientProfile'
 import { useCustomerContext } from 'src/providers'
 import { diseases } from '../../health.constants'
@@ -210,7 +215,7 @@ export function HealthCoverage() {
                         color="info"
                         disabled={
                             form.watch('proposerInsured') ===
-                                'supersecretdefaultvalue' ||
+                                PLACEHOLDER_VALUE ||
                             !(form.watch('insuredMembersDiseases')?.length > 0)
                         }
                         onClick={() =>

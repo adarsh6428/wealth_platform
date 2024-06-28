@@ -27,8 +27,10 @@ const onError = (error: AxiosError) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const errorMsg = (error?.response?.data as any)?.errorMsg
     if (errorMsg && typeof errorMsg === 'string') {
+        console.log(error)
         toast(errorMsg)
     } else if (error.message !== 'canceled') {
+        console.log(error)
         toast(error.message)
     }
     return Promise.reject(error)

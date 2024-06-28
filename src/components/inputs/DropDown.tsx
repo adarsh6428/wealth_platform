@@ -67,12 +67,12 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                     borderRadius: '8px',
                     ...sx,
                 }}
+                {...props}
                 onChange={(e) => {
                     const { value } = e.target
                     field.onChange(value)
                     onChangeAction?.(value, { onChange: field.onChange })
                 }}
-                {...props}
                 value={value}
             >
                 {placeholder ? (

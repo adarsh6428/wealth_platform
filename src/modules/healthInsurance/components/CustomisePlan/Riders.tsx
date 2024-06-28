@@ -9,6 +9,8 @@ import {
 } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import {
+    ICurrentSelectedOptionsWithId,
+    IInputKeywordDefaultValues,
     IKeyValue,
     IProductRiderMap,
     IRiderInputs,
@@ -23,7 +25,12 @@ const getControlType = (field: IRiderInputs) => {
             option.ValueField === 'Y' || option.ValueField === 'N'
     )
         ? 'YesNo'
-        : (field.ControlType as 'Dropdown' | 'Number' | 'DOB' | 'Text')
+        : (field.ControlType as
+              | 'Dropdown'
+              | 'Number'
+              | 'DOB'
+              | 'Text'
+              | 'Radio')
 
     return controlType
 }
@@ -32,56 +39,78 @@ const RenderInputs = ({
     fields,
     riderFieldName,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     fields: IRiderInputs[]
     riderFieldName: string
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
     const form = useFormContext()
-    const { watch } = useFormContext()
-    const sortedField = fields?.sort((a, b) => a.Sequence - b.Sequence)
+    const { watch, resetField } = useFormContext()
 
     const handleFieldOnChange = (fieldName: string) => {
-        const field = fields?.find((item) => item.Keyword === fieldName)
         const OptionValue = watch(fieldName)
-        const OptionId = field?.KeywordValues.find(
-            (item) => item.ValueField === OptionValue
-        )?.Id
+        const OptionId =
+            InputKeywordDefaultValues?.find(
+                (item) =>
+                    item.Keyword === fieldName &&
+                    item.ValueField === OptionValue
+            )?.Id ?? -1
 
-        const updatedArr = currentSelectedOptionsKeywordId.flatMap((option) => {
-            if (option.field === fieldName) {
-                let filteredArr = currentSelectedOptionsKeywordId.filter(
+        const updateDependencyArr = (fieldName: string) => {
+            const currentFieldsArr = currentSelectedOptionsKeywordId?.map(
+                (item) => item.field
+            )
+            if (currentFieldsArr?.includes(fieldName)) {
+                const filteredArr = currentSelectedOptionsKeywordId?.filter(
                     (item) => item.field !== fieldName
                 )
-                filteredArr = [
-                    ...currentSelectedOptionsKeywordId,
-                    { field: fieldName, id: OptionId ?? 0 },
+                const updatedArr = [
+                    ...(filteredArr ?? []),
+                    { field: fieldName, id: OptionId },
                 ]
-                return filteredArr
+                return updatedArr
             }
+            const filteredArr = currentSelectedOptionsKeywordId?.filter(
+                (item) => item.field !== fieldName
+            )
             const updatedArr = [
-                ...currentSelectedOptionsKeywordId,
-                { field: fieldName, id: OptionId ?? 0 },
+                ...(filteredArr ?? []),
+                { field: fieldName, id: OptionId },
             ]
             return updatedArr
-        })
+        }
 
-        handleUpdateCurrentSelectedOptionsKeywordId(updatedArr)
+        const arr = updateDependencyArr(fieldName) ?? []
+
+        // Reset the sub dependent fields
+        const currentSelectedObj = arr.find((item) => item.field === fieldName)
+        const childDependentFields = fields?.filter((field) =>
+            field.KeywordValues?.some((option) =>
+                option.Dependencies?.split(',').includes(
+                    currentSelectedObj?.id.toString() ?? 'fallback'
+                )
+            )
+        )
+        childDependentFields?.forEach((field) => resetField(field.Keyword))
+
+        // Update the arr with InputKeywordDefaultValues
+        setCurrentSelectedOptionsKeywordId(arr)
     }
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr?.some((item) =>
             currentSelectedOptionsKeywordId
-                .map((item) => item.id)
+                ?.map((item) => item.id)
                 ?.includes(parseInt(item, 10))
         )
+
+    const sortedField = fields?.sort((a, b) => a.Sequence - b.Sequence)
 
     return (
         <Stack gap={1}>
@@ -105,7 +134,6 @@ const RenderInputs = ({
                         key={field.Keyword}
                         // type="Text"
                         type={getControlType(field)}
-                        // label={field.Keyword}
                         label={field.FieldCaption}
                         options={options
                             ?.filter((option) => {
@@ -139,31 +167,20 @@ const InputFieldsSection = ({
     fields,
     riderDescription,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
-    defaultValues,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     riderData: IProductRiderMap
     fields: IRiderInputs[]
     riderDescription: string
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
-    defaultValues: Nullable<IKeyValue[]>
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
     const form = useFormContext()
-    // console.log(fields)
-    // const formData = form.watch()
-    // console.log(formData)
-
     const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
-    // const defaultValue = defaultValues?.find(
-    //     (field) => field.key === riderFieldName
-    // )?.value
-    // form.setValue(riderFieldName, defaultValue)
 
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
@@ -230,7 +247,8 @@ const InputFieldsSection = ({
                     fields,
                     riderFieldName,
                     currentSelectedOptionsKeywordId,
-                    handleUpdateCurrentSelectedOptionsKeywordId,
+                    setCurrentSelectedOptionsKeywordId,
+                    InputKeywordDefaultValues,
                 })}
         </>
     )
@@ -241,74 +259,68 @@ export const Riders = ({
     ridersInputs,
     ridersData,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
-    defaultValues,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     uniqueRiderCover: Nullable<IProductRiderMap[]>
     ridersInputs: Nullable<IRiderInputs[]>
     ridersData: Nullable<IKeyValue[]>
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
-    defaultValues: Nullable<IKeyValue[]>
-}) => {
-    const form = useFormContext()
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
+}) => (
+    // const form = useFormContext()
+    <Card className="customise-plan-card">
+        <Typography variant="h4" className="customise-plan-card-title">
+            Riders
+        </Typography>
 
-    return (
-        <Card className="customise-plan-card">
-            <Typography variant="h4" className="customise-plan-card-title">
-                Riders
-            </Typography>
+        <Stack gap={2}>
+            {uniqueRiderCover?.map((rider, index) => {
+                const inputs =
+                    ridersInputs?.filter(
+                        (input) => input.ProductId === rider.RiderId
+                    ) ?? []
 
-            <Stack gap={2}>
-                {uniqueRiderCover?.map((rider, index) => {
-                    const inputs =
-                        ridersInputs?.filter(
-                            (input) => input.ProductId === rider.RiderId
-                        ) ?? []
+                if (!ridersData?.some((item) => item.key === rider.ProductName))
+                    return null
 
-                    if (
-                        !ridersData?.some(
-                            (item) => item.key === rider.ProductName
-                        )
-                    )
-                        return null
+                const currentRider =
+                    ridersData?.find((item) => item.key === rider.ProductName)
+                        ?.value ?? ''
 
-                    const currentRider =
-                        ridersData?.find(
-                            (item) => item.key === rider.ProductName
-                        )?.value ?? ''
+                // const riderFieldName = `@RD_${rider.ShortForm}_FLAG`
+                // const defaultValue = defaultValues?.find(
+                //     (field) => field.key === riderFieldName
+                // )?.value
+                // form.setValue(riderFieldName, defaultValue)
 
-                    // const riderFieldName = `@RD_${rider.ShortForm}_FLAG`
-                    // const defaultValue = defaultValues?.find(
-                    //     (field) => field.key === riderFieldName
-                    // )?.value
-                    // form.setValue(riderFieldName, defaultValue)
+                return (
+                    <Box key={rider.RiderId}>
+                        {index !== 0 ? <Divider sx={{ mt: 2 }} /> : null}
 
-                    return (
-                        <Box key={rider.RiderId}>
-                            {index !== 0 ? <Divider sx={{ mt: 2 }} /> : null}
-
-                            <InputFieldsSection
-                                riderData={rider}
-                                riderDescription={currentRider}
-                                fields={inputs}
-                                currentSelectedOptionsKeywordId={
-                                    currentSelectedOptionsKeywordId
-                                }
-                                handleUpdateCurrentSelectedOptionsKeywordId={
-                                    handleUpdateCurrentSelectedOptionsKeywordId
-                                }
-                                defaultValues={defaultValues}
-                            />
-                        </Box>
-                    )
-                })}
-            </Stack>
-        </Card>
-    )
-}
+                        <InputFieldsSection
+                            riderData={rider}
+                            riderDescription={currentRider}
+                            fields={inputs}
+                            currentSelectedOptionsKeywordId={
+                                currentSelectedOptionsKeywordId
+                            }
+                            setCurrentSelectedOptionsKeywordId={
+                                setCurrentSelectedOptionsKeywordId
+                            }
+                            InputKeywordDefaultValues={
+                                InputKeywordDefaultValues
+                            }
+                            // handleUpdateCurrentSelectedOptionsKeywordId={
+                            //     handleUpdateCurrentSelectedOptionsKeywordId
+                            // }
+                        />
+                    </Box>
+                )
+            })}
+        </Stack>
+    </Card>
+)

@@ -1,58 +1,84 @@
 import { Card, Stack, Typography } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import { Fragment } from 'react/jsx-runtime'
-import { IPolicyKeyword, IRiderInputsValue } from 'src/utilities'
+import {
+    ICurrentSelectedOptionsWithId,
+    IInputKeywordDefaultValues,
+    IPolicyKeyword,
+    IRiderInputsValue,
+    Nullable,
+} from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
 export const CustomInputs = ({
     filteredInputFields,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     filteredInputFields: IPolicyKeyword[] | undefined
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
-    const { watch } = useFormContext()
+    const { watch, resetField } = useFormContext()
     const fields = filteredInputFields
 
     const handleFieldOnChange = (fieldName: string) => {
-        const field = fields?.find((item) => item.Keyword === fieldName)
         const OptionValue = watch(fieldName)
-        const OptionId = field?.KeywordValues.find(
-            (item) => item.ValueField === OptionValue
-        )?.Id
+        const OptionId =
+            InputKeywordDefaultValues?.find(
+                (item) =>
+                    item.Keyword === fieldName &&
+                    item.ValueField === OptionValue
+            )?.Id ?? -1
 
-        const updatedArr = currentSelectedOptionsKeywordId.flatMap((option) => {
-            if (option.field === fieldName) {
-                let filteredArr = currentSelectedOptionsKeywordId.filter(
+        const updateDependencyArr = (fieldName: string) => {
+            const currentFieldsArr = currentSelectedOptionsKeywordId?.map(
+                (item) => item.field
+            )
+            if (currentFieldsArr?.includes(fieldName)) {
+                const filteredArr = currentSelectedOptionsKeywordId?.filter(
                     (item) => item.field !== fieldName
                 )
-                filteredArr = [
-                    ...currentSelectedOptionsKeywordId,
-                    { field: fieldName, id: OptionId ?? 0 },
+                const updatedArr = [
+                    ...(filteredArr ?? []),
+                    { field: fieldName, id: OptionId },
                 ]
-                return filteredArr
+                return updatedArr
             }
+            const filteredArr = currentSelectedOptionsKeywordId?.filter(
+                (item) => item.field !== fieldName
+            )
             const updatedArr = [
-                ...currentSelectedOptionsKeywordId,
-                { field: fieldName, id: OptionId ?? 0 },
+                ...(filteredArr ?? []),
+                { field: fieldName, id: OptionId },
             ]
             return updatedArr
-        })
+        }
+        const arr = updateDependencyArr(fieldName) ?? []
 
-        handleUpdateCurrentSelectedOptionsKeywordId(updatedArr)
+        // Reset the sub dependent fields
+        const currentSelectedObj = arr.find((item) => item.field === fieldName)
+        const childDependentFields = fields?.filter((field) =>
+            field.KeywordValues?.some((option) =>
+                option.Dependencies?.split(',').includes(
+                    currentSelectedObj?.id.toString() ?? 'fallback'
+                )
+            )
+        )
+        childDependentFields?.forEach((field) => resetField(field.Keyword))
+
+        // Update the arr with InputKeywordDefaultValues
+        setCurrentSelectedOptionsKeywordId(arr)
     }
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr?.some((item) =>
             currentSelectedOptionsKeywordId
-                .map((item) => item.id)
+                ?.map((item) => item.id)
                 ?.includes(parseInt(item, 10))
         )
 
@@ -87,6 +113,7 @@ export const CustomInputs = ({
                                         | 'Number'
                                         | 'DOB'
                                         | 'Text'
+                                        | 'Radio'
                                 }
                                 label={field.FieldCaption}
                                 options={options
@@ -104,7 +131,7 @@ export const CustomInputs = ({
                                             dependenciesArr
                                         )
                                     })
-                                    .map((option) => ({
+                                    ?.map((option) => ({
                                         label: option.TextField,
                                         value: option.ValueField,
                                     }))}

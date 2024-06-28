@@ -10,7 +10,13 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { useViewPort } from 'src/hooks'
-import { Addons, CustomInputs, PlanDetailsHeader, Riders } from '.'
+import {
+    Addons,
+    CustomInputs,
+    OptionalPackage,
+    PlanDetailsHeader,
+    Riders,
+} from '.'
 import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
 import { PremiumBreakup } from '../PremiumBreakup'
@@ -19,12 +25,9 @@ export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
 
     const {
-        // addOnsData,
-        // filterAddOnsFields,
         quotationId,
         mainProduct,
         ridersInputs,
-        defaultValues,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
@@ -36,12 +39,15 @@ export const CustomiseHealthPlan = () => {
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        filterChildAddOnsFields,
+        InputKeywordDefaultValues,
         currentSelectedOptionsKeywordId,
-        filterChildAddOnsDependencyFieldsOptions,
-        handleUpdateCurrentSelectedOptionsKeywordId,
+        setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
 
-    // TODO integrate the Addons & Optional Packages fields
+    // console.log(filteredInputFields)
+
+    // TODO integrate the Optional Packages fields
 
     return (
         <HealthCashlessHospitalStyle>
@@ -88,8 +94,11 @@ export const CustomiseHealthPlan = () => {
                                     currentSelectedOptionsKeywordId={
                                         currentSelectedOptionsKeywordId
                                     }
-                                    handleUpdateCurrentSelectedOptionsKeywordId={
-                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    setCurrentSelectedOptionsKeywordId={
+                                        setCurrentSelectedOptionsKeywordId
+                                    }
+                                    InputKeywordDefaultValues={
+                                        InputKeywordDefaultValues
                                     }
                                 />
                             ) : null}
@@ -103,29 +112,38 @@ export const CustomiseHealthPlan = () => {
                                     currentSelectedOptionsKeywordId={
                                         currentSelectedOptionsKeywordId
                                     }
-                                    handleUpdateCurrentSelectedOptionsKeywordId={
-                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    setCurrentSelectedOptionsKeywordId={
+                                        setCurrentSelectedOptionsKeywordId
                                     }
-                                    defaultValues={defaultValues ?? null}
+                                    InputKeywordDefaultValues={
+                                        InputKeywordDefaultValues
+                                    }
                                 />
                             ) : null}
 
                             {(filterAddonsFields?.length ?? 0) > 0 &&
                             (mainProduct?.addOns?.length ?? 0) > 0 ? (
                                 <Addons
-                                    filterAddonsFields={filterAddonsFields}
+                                    filterAddonsFields={
+                                        filterAddonsFields ?? null
+                                    }
                                     addOnsData={mainProduct?.addOns ?? null}
-                                    filterChildAddOnsDependencyFieldsOptions={
-                                        filterChildAddOnsDependencyFieldsOptions
+                                    filterChildAddOnsFields={
+                                        filterChildAddOnsFields
                                     }
                                     currentSelectedOptionsKeywordId={
                                         currentSelectedOptionsKeywordId
                                     }
-                                    handleUpdateCurrentSelectedOptionsKeywordId={
-                                        handleUpdateCurrentSelectedOptionsKeywordId
+                                    setCurrentSelectedOptionsKeywordId={
+                                        setCurrentSelectedOptionsKeywordId
+                                    }
+                                    InputKeywordDefaultValues={
+                                        InputKeywordDefaultValues
                                     }
                                 />
                             ) : null}
+
+                            <OptionalPackage />
 
                             {/* // TODO: Optional Package */}
                             {/* Integrate the Optional Package */}

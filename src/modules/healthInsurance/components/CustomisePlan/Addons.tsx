@@ -10,6 +10,8 @@ import {
 } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import {
+    ICurrentSelectedOptionsWithId,
+    IInputKeywordDefaultValues,
     IKeyValue,
     IPolicyKeyword,
     IPolicyKeywordValue,
@@ -23,7 +25,12 @@ const getControlType = (field: IPolicyKeyword) => {
             option.ValueField === 'Y' || option.ValueField === 'N'
     )
         ? 'YesNo'
-        : (field.ControlType as 'Dropdown' | 'Number' | 'DOB' | 'Text')
+        : (field.ControlType as
+              | 'Dropdown'
+              | 'Number'
+              | 'DOB'
+              | 'Text'
+              | 'Radio')
 
     return controlType
 }
@@ -32,54 +39,73 @@ const RenderInputs = ({
     addOnName,
     subChildAddonFields,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     addOnName: string
     subChildAddonFields: Nullable<IPolicyKeyword[]>
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
     const form = useFormContext()
-    const { watch } = useFormContext()
+    const { watch, resetField } = useFormContext()
     const handleFieldOnChange = (fieldName: string) => {
-        const field = subChildAddonFields?.find(
-            (item) => item.Keyword === fieldName
-        )
         const OptionValue = watch(fieldName)
-        const OptionId = field?.KeywordValues.find(
-            (item) => item.ValueField === OptionValue
-        )?.Id
+        const OptionId =
+            InputKeywordDefaultValues?.find(
+                (item) =>
+                    item.Keyword === fieldName &&
+                    item.ValueField === OptionValue
+            )?.Id ?? -1
 
-        const updatedArr = currentSelectedOptionsKeywordId.flatMap((option) => {
-            if (option.field === fieldName) {
-                let filteredArr = currentSelectedOptionsKeywordId.filter(
+        const updateDependencyArr = (fieldName: string) => {
+            const currentFieldsArr = currentSelectedOptionsKeywordId?.map(
+                (item) => item.field
+            )
+            if (currentFieldsArr?.includes(fieldName)) {
+                const filteredArr = currentSelectedOptionsKeywordId?.filter(
                     (item) => item.field !== fieldName
                 )
-                filteredArr = [
-                    ...currentSelectedOptionsKeywordId,
-                    { field: fieldName, id: OptionId ?? 0 },
+                const updatedArr = [
+                    ...(filteredArr ?? []),
+                    { field: fieldName, id: OptionId },
                 ]
-                return filteredArr
+                return updatedArr
             }
+            const filteredArr = currentSelectedOptionsKeywordId?.filter(
+                (item) => item.field !== fieldName
+            )
             const updatedArr = [
-                ...currentSelectedOptionsKeywordId,
-                { field: fieldName, id: OptionId ?? 0 },
+                ...(filteredArr ?? []),
+                { field: fieldName, id: OptionId },
             ]
             return updatedArr
-        })
+        }
 
-        handleUpdateCurrentSelectedOptionsKeywordId(updatedArr)
+        const arr = updateDependencyArr(fieldName) ?? []
+
+        // Reset the sub dependent fields
+        const currentSelectedObj = arr.find((item) => item.field === fieldName)
+        const childDependentFields = subChildAddonFields?.filter((field) =>
+            field.KeywordValues?.some((option) =>
+                option.Dependencies?.split(',').includes(
+                    currentSelectedObj?.id.toString() ?? 'fallback'
+                )
+            )
+        )
+        childDependentFields?.forEach((field) => resetField(field.Keyword))
+
+        // Update the arr with InputKeywordDefaultValues
+        setCurrentSelectedOptionsKeywordId(arr)
     }
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr?.some((item) =>
             currentSelectedOptionsKeywordId
-                .map((item) => item.id)
+                ?.map((item) => item.id)
                 ?.includes(parseInt(item, 10))
         )
 
@@ -140,32 +166,25 @@ const RenderInputs = ({
 const InputFieldsSection = ({
     field,
     currentAddon,
-    // childFields,
-    filterChildAddOnsDependencyFieldsOptions,
+    filterChildAddOnsFields,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     field: IPolicyKeyword
     currentAddon: Nullable<IKeyValue>
-    // childFields: Nullable<IPolicyKeyword[]>
-    filterChildAddOnsDependencyFieldsOptions: Nullable<IPolicyKeyword[]>
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
+    filterChildAddOnsFields: Nullable<IPolicyKeyword[]>
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
     const form = useFormContext()
     const addOnFieldName = field.Keyword
-    const subChildAddonFields =
-        filterChildAddOnsDependencyFieldsOptions?.filter(
-            (field) => field.Keyword === addOnFieldName
-        )
-
-    // const isCheckBoxOnly = getControlType(field) === 'YesNo'
-    // const [checked, setChecked] = useState<boolean>(false)
+    const subChildAddonFields = filterChildAddOnsFields?.filter(
+        (field) => field.Keyword === addOnFieldName
+    )
 
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
@@ -203,7 +222,7 @@ const InputFieldsSection = ({
                             }}
                         />
                     }
-                    // checked={form.watch(addOnFieldName) === 'Y'}
+                    checked={form.watch(addOnFieldName) === 'Y'}
                     sx={{
                         '& .MuiButtonBase-root': {
                             color: 'common.white',
@@ -224,18 +243,15 @@ const InputFieldsSection = ({
                 </Typography>
             </label>
             {(subChildAddonFields?.length ?? 0) > 0 &&
-                form.watch(addOnFieldName) === 'Y' && (
-                    <RenderInputs
-                        addOnName={addOnFieldName}
-                        subChildAddonFields={subChildAddonFields ?? null}
-                        currentSelectedOptionsKeywordId={
-                            currentSelectedOptionsKeywordId ?? null
-                        }
-                        handleUpdateCurrentSelectedOptionsKeywordId={
-                            handleUpdateCurrentSelectedOptionsKeywordId ?? null
-                        }
-                    />
-                )}
+                form.watch(addOnFieldName) === 'Y' &&
+                RenderInputs({
+                    addOnName: addOnFieldName,
+                    subChildAddonFields: subChildAddonFields ?? null,
+                    currentSelectedOptionsKeywordId:
+                        currentSelectedOptionsKeywordId ?? null,
+                    setCurrentSelectedOptionsKeywordId,
+                    InputKeywordDefaultValues,
+                })}
         </>
     )
 }
@@ -243,24 +259,20 @@ const InputFieldsSection = ({
 export const Addons = ({
     filterAddonsFields,
     addOnsData,
-    filterChildAddOnsDependencyFieldsOptions,
+    filterChildAddOnsFields,
     currentSelectedOptionsKeywordId,
-    handleUpdateCurrentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
 }: {
     filterAddonsFields: Nullable<IPolicyKeyword[]>
     addOnsData: Nullable<IKeyValue[]>
-    filterChildAddOnsDependencyFieldsOptions: Nullable<IPolicyKeyword[]>
-    currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[]
-    handleUpdateCurrentSelectedOptionsKeywordId: (
-        arr: { field: string; id: number }[]
-    ) => void
+    filterChildAddOnsFields: Nullable<IPolicyKeyword[]>
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => (
-    // Can the addons have seperate field than yes/no?
-    // const theme = useTheme()
-    // console.log(filterAddonsFields, filterChildAddOnsDependencyFieldsOptions)
     <AddonsStyle>
         <Card className="customise-plan-card">
             <Stack gap={2}>
@@ -268,17 +280,11 @@ export const Addons = ({
                     Add-ons
                 </Typography>
 
-                {/* {console.log(filterAddonsFields)} */}
-
                 {filterAddonsFields?.map((addOn, index) => {
                     const currentAddon =
                         addOnsData?.find(
                             (item) => item.key === addOn.FieldCaption
                         ) ?? null
-
-                    // const childFields = filterAddonsFields?.filter(
-                    //     (field) => field.ParentControl === addOn.Keyword
-                    // )
 
                     return (
                         <Box key={addOn.Keyword}>
@@ -288,84 +294,22 @@ export const Addons = ({
                                 key={addOn.Keyword}
                                 field={addOn}
                                 currentAddon={currentAddon}
-                                filterChildAddOnsDependencyFieldsOptions={
-                                    filterChildAddOnsDependencyFieldsOptions
+                                filterChildAddOnsFields={
+                                    filterChildAddOnsFields
                                 }
                                 currentSelectedOptionsKeywordId={
                                     currentSelectedOptionsKeywordId
                                 }
-                                handleUpdateCurrentSelectedOptionsKeywordId={
-                                    handleUpdateCurrentSelectedOptionsKeywordId
+                                setCurrentSelectedOptionsKeywordId={
+                                    setCurrentSelectedOptionsKeywordId
+                                }
+                                InputKeywordDefaultValues={
+                                    InputKeywordDefaultValues
                                 }
                             />
                         </Box>
                     )
                 })}
-
-                {/* <Stack className="button-grid">
-                        {addOnsList?.map((item, index) => (
-                            <Chip
-                                label={item.key}
-                                key={item.key}
-                                sx={{
-                                    backgroundColor:
-                                        index % 2 === 0
-                                            ? 'info.main'
-                                            : 'primary.main',
-                                }}
-                            />
-                        ))}
-                    </Stack> */}
-
-                {/* <Divider /> */}
-
-                <Stack gap={2}>
-                    {/* {addOnsList?.map((addOns, index) => (
-                            <Box key={addOns.key}>
-                                <Stack
-                                    className="card-checkbox-grid"
-                                    alignItems="flex-start"
-                                >
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                color="secondary"
-                                                id={`addons-${addOns.key.replace(/\s+/g, '')}`}
-                                            />
-                                        }
-                                        label={undefined}
-                                    />
-                                    <Typography
-                                        variant="body2"
-                                        className="price-text"
-                                    >
-                                        TO BE CALCULATED
-                                    </Typography>
-                                </Stack>
-                                <label
-                                    htmlFor={`addons-${addOns.key.replace(/\s+/g, '')}`}
-                                >
-                                    <Typography
-                                        variant="body1"
-                                        fontWeight={700}
-                                    >
-                                        {addOns.key}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        fontWeight={400}
-                                        mt={0.5}
-                                    >
-                                        {addOns.value}
-                                    </Typography>
-                                </label>
-
-                                {index !== addOnsList.length - 1 ? (
-                                    <Divider sx={{ mt: 2 }} />
-                                ) : null}
-                            </Box>
-                        ))} */}
-                </Stack>
             </Stack>
         </Card>
     </AddonsStyle>

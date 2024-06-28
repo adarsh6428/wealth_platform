@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { useHealthContext } from 'src/providers'
 import {
+    ICurrentSelectedOptionsWithId,
     IHealthApiSetObjectState,
     IPolicyKeyword,
     IPolicyKeywordValue,
@@ -24,6 +25,10 @@ export const useCustomiseHealth = () => {
     const { apiHealthData } = useHealthContext()
     const [showPremiumBreakup, setShowPremiumBreakup] =
         useState<boolean>(!!quotationId)
+    const [
+        currentSelectedOptionsKeywordId,
+        setCurrentSelectedOptionsKeywordId,
+    ] = useState<Nullable<ICurrentSelectedOptionsWithId[]>>(null)
 
     const { quotationData, isQuotationApiLoading, quotationPremiumData } =
         useHealthQuotationData(quotationId ?? '')
@@ -73,6 +78,8 @@ export const useCustomiseHealth = () => {
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
 
+    console.log(healthProductInput)
+
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
         (keyword) =>
@@ -81,6 +88,7 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
+    // console.log(filteredInputFields)
 
     const getCurrentVariantId =
         healthProductInput?.InputKeywordDefaultValues.find(
@@ -88,40 +96,30 @@ export const useCustomiseHealth = () => {
                 valueObj.TextField?.toUpperCase() === prVariant.toUpperCase()
         )?.Id ?? -1
 
+    // TODO: fix the condition (getting -1)
+    const getCurrentPrPtId =
+        healthProductInput?.InputKeywordDefaultValues.find(
+            (valueObj) => valueObj.TextField === prPt
+        )?.Id ?? -1
+    console.log(getCurrentVariantId)
+
     // const getDependencyValue = (item: string) =>
     //     healthProductInput?.InputKeywordDefaultValues.find(
     //         (valueObj) => valueObj.Id === parseInt(item, 10)
     //     )?.Id
     // console.log(healthProductInput)
 
-    let currentSelectedOptionsKeywordId: {
-        field: string
-        id: number
-    }[] = [
-        {
-            field: '@PR_VARIANT',
-            id: getCurrentVariantId,
-        },
-    ]
-
-    const handleUpdateCurrentSelectedOptionsKeywordId = (
-        arr: {
-            field: string
-            id: number
-        }[]
-    ) => {
-        currentSelectedOptionsKeywordId = arr
-    }
+    // console.log(currentSelectedOptionsKeywordId)
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr?.some((item) =>
             currentSelectedOptionsKeywordId
-                .map((item) => item.id)
+                ?.map((item) => item.id)
                 ?.includes(parseInt(item, 10))
         )
 
     const filterDependencyFields = filteredInputFields?.filter((field) => {
-        if (field.Dependencies === '') {
+        if (field.Dependencies === '' || field.Dependencies === null) {
             return true // include the field if Dependencies is empty
         }
         const dependenciesArr = field.Dependencies?.split(',')
@@ -131,14 +129,15 @@ export const useCustomiseHealth = () => {
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
-            .filter((value) => {
-                if (value.Dependencies === '' || value.Dependencies === null) {
-                    return true
-                }
-                const dependenciesArr = value.Dependencies?.split(',')
-                return hasMatchingDependency(dependenciesArr)
-            })
-            .sort((a, b) => {
+            // filtering the options in their respective component
+            // .filter((value) => {
+            //     if (value.Dependencies === '' || value.Dependencies === null) {
+            //         return true
+            //     }
+            //     const dependenciesArr = value.Dependencies?.split(',')
+            //     return hasMatchingDependency(dependenciesArr)
+            // })
+            ?.sort((a, b) => {
                 const numA = parseFloat(a.ValueField)
                 const numB = parseFloat(b.ValueField)
 
@@ -154,7 +153,8 @@ export const useCustomiseHealth = () => {
             KeywordValues: filterKeywordValues(field.KeywordValues),
         }))
         ?.sort((a, b) => a.Sequence - b.Sequence)
-    // console.log(filterDependencyFieldsOptions)
+
+    // console.log(filterDependencyFields)
 
     // Custom Input dependency graphs
     // const KeywordAndParentKeywords: {
@@ -283,6 +283,7 @@ export const useCustomiseHealth = () => {
     // }
 
     // const dependencyTable = []
+
     const getDataCustomInput = () => {
         const requiredPolicyDetails = [
             // '@PR_SA',
@@ -421,23 +422,36 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {}
     })
+    console.log(customInputsForm.watch())
 
     useEffect(() => {
         // Prefill the params Data
         customInputsForm.setValue('@PR_PT', prPt)
+        setCurrentSelectedOptionsKeywordId([
+            {
+                field: '@PR_VARIANT',
+                id: getCurrentVariantId,
+            },
+            {
+                field: '@PR_PT',
+                id: getCurrentPrPtId,
+            },
+        ])
         if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
-            filterDependencyFieldsOptions.forEach((item) => {
+            filterDependencyFieldsOptions?.map((item) => {
                 const valueItem = mainProduct?.params?.PolicyDetails.find(
                     (field) => field.key === item.Keyword
                 )?.value
                 customInputsForm.setValue(item.Keyword, valueItem)
+                return true
             })
 
-            ridersInputs?.forEach((item) => {
+            ridersInputs?.map((item) => {
                 const valueItem = mainProduct?.params?.PolicyDetails.find(
                     (field) => field.key === item.Keyword
                 )?.value
                 customInputsForm.setValue(item.Keyword, valueItem)
+                return true
             })
 
             // TODO: Addons prefill
@@ -462,12 +476,12 @@ export const useCustomiseHealth = () => {
     }, [
         // customInputsForm,
         // filterDependencyFieldsOptions,
+        getCurrentVariantId,
         mainProduct?.params?.PolicyDetails,
         prPt,
         quotationData,
         sumAssured,
     ])
-    // console.log(mainProduct?.params?.PolicyDetails)
 
     const getQuotationFormData = () => {
         const keysToHold: string[] = [
@@ -532,17 +546,15 @@ export const useCustomiseHealth = () => {
                 quotationData?.InsuredDetails || apiHealthData?.InsuredDetails,
         } as IHealthApiSetObjectState
 
-        // console.log(apiObj)
-
         return apiObj
     }
 
     const handleCustomiseSubmit = async () => {
         const isValid = await customInputsForm.trigger()
         if (!isValid) {
-            console.log(customInputsForm.formState)
             return false
         }
+        // TODO: enable when conditon fixes
         // setShowPremiumBreakup(true)
     }
 
@@ -554,11 +566,12 @@ export const useCustomiseHealth = () => {
         isQuotationApiLoading
 
     return {
+        InputKeywordDefaultValues:
+            healthProductInput?.InputKeywordDefaultValues ?? null,
         filteredInputFields: filterDependencyFieldsOptions,
         filterAddonsFields: filterAddOnsDependencyFieldsOptions,
-        defaultValues: mainProduct?.params?.PolicyDetails,
-        // addOnsData,
-        // filterAddOnsFields
+        filterChildAddOnsFields: filterChildAddOnsDependencyFieldsOptions,
+
         quotationId,
         mainProduct,
         ridersInputs,
@@ -572,7 +585,6 @@ export const useCustomiseHealth = () => {
         handleCustomiseSubmit,
         setShowPremiumBreakup,
         currentSelectedOptionsKeywordId,
-        filterChildAddOnsDependencyFieldsOptions,
-        handleUpdateCurrentSelectedOptionsKeywordId,
+        setCurrentSelectedOptionsKeywordId,
     }
 }

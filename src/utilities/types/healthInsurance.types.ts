@@ -3,6 +3,11 @@ export interface IKeyValue {
     value: string
 }
 
+export interface ICurrentSelectedOptionsWithId {
+    field: string
+    id: number
+}
+
 export interface IProductSuggestionsData {
     status: string
     productID: number
@@ -242,7 +247,7 @@ export interface IPolicyKeyword {
     ConditionJS: string
     FieldCaption: string
     CategoryId: string
-    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | null
+    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | null
     ColWidth: number | null
     ParentControl: string | null
     Dependencies: string
@@ -253,7 +258,7 @@ export interface IPolicyKeyword {
     KeywordValues: IPolicyKeywordValue[]
 }
 
-interface IInputKeywordDefaultValues {
+export interface IInputKeywordDefaultValues {
     Id: number
     Keyword: string
     ValueField: string

@@ -53,6 +53,7 @@ export const useLogin = () => {
 
     const handleVerifyOtp = () => {
         if (verifyAgentOtp?.isLoading || otp.length !== 6) return
+
         if (window.flutter_inappwebview) {
             window.flutter_inappwebview
                 ?.callHandler('getFirebaseToken')

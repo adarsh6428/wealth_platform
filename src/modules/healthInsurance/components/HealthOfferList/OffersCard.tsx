@@ -33,7 +33,7 @@ export const OffersCard = ({
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
-        premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value ?? 0
+        premiumData.find((item) => item.keyword === 'BASE_PREM')?.value ?? 0
 
     const handleProductSelection = () => {
         const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&insuranceType=${insuranceType}&serializeData=${currentInfo}`

@@ -16,6 +16,8 @@ import {
     IPolicyKeyword,
     IPolicyKeywordValue,
     Nullable,
+    decodeUnicode,
+    updateDependencyArr,
 } from 'src/utilities'
 import { DrawInput } from '.'
 
@@ -54,6 +56,8 @@ const RenderInputs = ({
     const { watch, resetField } = useFormContext()
     const handleFieldOnChange = (fieldName: string) => {
         const OptionValue = watch(fieldName)
+
+        // make helper function
         const OptionId =
             InputKeywordDefaultValues?.find(
                 (item) =>
@@ -61,34 +65,17 @@ const RenderInputs = ({
                     item.ValueField === OptionValue
             )?.Id ?? -1
 
-        const updateDependencyArr = (fieldName: string) => {
-            const currentFieldsArr = currentSelectedOptionsKeywordId?.map(
-                (item) => item.field
-            )
-            if (currentFieldsArr?.includes(fieldName)) {
-                const filteredArr = currentSelectedOptionsKeywordId?.filter(
-                    (item) => item.field !== fieldName
-                )
-                const updatedArr = [
-                    ...(filteredArr ?? []),
-                    { field: fieldName, id: OptionId },
-                ]
-                return updatedArr
-            }
-            const filteredArr = currentSelectedOptionsKeywordId?.filter(
-                (item) => item.field !== fieldName
-            )
-            const updatedArr = [
-                ...(filteredArr ?? []),
-                { field: fieldName, id: OptionId },
-            ]
-            return updatedArr
-        }
-
-        const arr = updateDependencyArr(fieldName) ?? []
+        const updatedArr =
+            updateDependencyArr(
+                fieldName,
+                currentSelectedOptionsKeywordId,
+                OptionId
+            ) ?? []
 
         // Reset the sub dependent fields
-        const currentSelectedObj = arr.find((item) => item.field === fieldName)
+        const currentSelectedObj = updatedArr.find(
+            (item) => item.field === fieldName
+        )
         const childDependentFields = subChildAddonFields?.filter((field) =>
             field.KeywordValues?.some((option) =>
                 option.Dependencies?.split(',').includes(
@@ -99,7 +86,7 @@ const RenderInputs = ({
         childDependentFields?.forEach((field) => resetField(field.Keyword))
 
         // Update the arr with InputKeywordDefaultValues
-        setCurrentSelectedOptionsKeywordId(arr)
+        setCurrentSelectedOptionsKeywordId(updatedArr)
     }
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
@@ -236,10 +223,10 @@ const InputFieldsSection = ({
             </Stack>
             <label htmlFor={`addOn-${currentAddon?.key.replace(/\s+/g, '')}`}>
                 <Typography variant="body1" fontWeight={700}>
-                    {currentAddon?.key} - {field.Keyword}
+                    {decodeUnicode(currentAddon?.key ?? '')}
                 </Typography>
                 <Typography variant="body2" fontWeight={400} mt={0.5}>
-                    {currentAddon?.value}
+                    {decodeUnicode(currentAddon?.value ?? '')}
                 </Typography>
             </label>
             {(subChildAddonFields?.length ?? 0) > 0 &&

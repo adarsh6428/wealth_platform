@@ -5,12 +5,14 @@ import { useHealthContext } from 'src/providers'
 import {
     ICurrentSelectedOptionsWithId,
     IHealthApiSetObjectState,
+    IKeyValue,
     IPolicyKeyword,
     IPolicyKeywordValue,
     IProductRiderMap,
     IRiderInputs,
     Nullable,
     getKeyValue,
+    updateDependencyArr,
 } from 'src/utilities'
 import {
     useCustomHealthProductRequest,
@@ -29,6 +31,7 @@ export const useCustomiseHealth = () => {
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
     ] = useState<Nullable<ICurrentSelectedOptionsWithId[]>>(null)
+    // console.log(currentSelectedOptionsKeywordId)
 
     const { quotationData, isQuotationApiLoading, quotationPremiumData } =
         useHealthQuotationData(quotationId ?? '')
@@ -269,8 +272,8 @@ export const useCustomiseHealth = () => {
         healthProductDataList?.flatMap((card) => ({
             value:
                 card.finalPremiumTable?.filter(
-                    (item) => item.Keyword === 'MODAL_PREM'
-                )?.[0]?.Value ?? 0,
+                    (item) => item.keyword === 'MODAL_PREM'
+                )?.[0]?.value ?? 0,
             // ?.map((item) => item.Value),
             year: card.policyTerm,
         })) ?? []
@@ -282,98 +285,121 @@ export const useCustomiseHealth = () => {
     // console.log(customInputsForm.watch())
 
     useEffect(() => {
-        // Prefill the params Data
         customInputsForm.setValue('@PR_PT', prPt)
-        setCurrentSelectedOptionsKeywordId([
-            {
-                field: '@PR_VARIANT',
-                id: getCurrentVariantId,
-            },
-            {
-                field: '@PR_PT',
-                id: getCurrentPrPtId,
-            },
-        ])
-        if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
+    }, [customInputsForm, prPt])
+
+    useEffect(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const getOptionId = (fieldName: string, OptionValue: any) =>
+            healthProductInput?.InputKeywordDefaultValues?.find(
+                (item) =>
+                    item.Keyword === fieldName &&
+                    item.ValueField === OptionValue
+            )?.Id ?? -1
+
+        const updateFormValues = (keyWordsList: IKeyValue[]) => {
             filterDependencyFieldsOptions?.map((item) => {
-                const valueItem = mainProduct?.params?.PolicyDetails.find(
-                    (field) => field.key === item.Keyword
-                )?.value
+                const valueItem =
+                    keyWordsList.find((field) => field.key === item.Keyword)
+                        ?.value ?? 0
                 customInputsForm.setValue(item.Keyword, valueItem)
+                currentDependencyArr = updateDependencyArr(
+                    item.Keyword,
+                    currentDependencyArr,
+                    getOptionId(item.Keyword, valueItem)
+                )
                 return true
             })
-
+            // riders
             ridersInputs?.map((item) => {
-                const valueItem = mainProduct?.params?.PolicyDetails.find(
+                const valueItem = keyWordsList.find(
                     (field) => field.key === item.Keyword
                 )?.value
                 customInputsForm.setValue(item.Keyword, valueItem)
+                currentDependencyArr = updateDependencyArr(
+                    item.Keyword,
+                    currentDependencyArr,
+                    getOptionId(item.Keyword, valueItem)
+                )
                 return true
             })
 
-            // TODO: Addons prefill
-
-            // fill the optionalpackage
-            customInputsForm.setValue(
-                '@OPTIONALPACKAGE',
-                mainProduct?.params?.PolicyDetails.find(
-                    (field) => field.key === '@OPTIONALPACKAGE'
+            // addons
+            filterAddOnsDependencyFieldsOptions?.map((item) => {
+                const valueItem = keyWordsList.find(
+                    (field) => field.key === item.Keyword
                 )?.value
-            )
+                customInputsForm.setValue(item.Keyword, valueItem)
+                currentDependencyArr = updateDependencyArr(
+                    item.Keyword,
+                    currentDependencyArr,
+                    getOptionId(item.Keyword, valueItem)
+                )
+                return true
+            })
+            filterChildAddOnsDependencyFieldsOptions?.map((item) => {
+                const valueItem = keyWordsList.find(
+                    (field) => field.key === item.Keyword
+                )?.value
+                customInputsForm.setValue(item.Keyword, valueItem)
+                currentDependencyArr = updateDependencyArr(
+                    item.Keyword,
+                    currentDependencyArr,
+                    getOptionId(item.Keyword, valueItem)
+                )
+                return true
+            })
+
+            //  optionalpackage
+            const optionalpackage = mainProduct?.params?.PolicyDetails.find(
+                (field) => field.key === '@OPTIONALPACKAGE'
+            )?.value
+            if (optionalpackage) {
+                customInputsForm.setValue('@OPTIONALPACKAGE', optionalpackage)
+            }
+        }
+
+        // ...(activeComment && { id: activeComment }),
+        let currentDependencyArr: ICurrentSelectedOptionsWithId[] = [
+            ...(getCurrentVariantId === -1
+                ? [
+                      {
+                          field: '@PR_VARIANT',
+                          id: getCurrentVariantId,
+                      },
+                  ]
+                : []),
+            ...(getCurrentPrPtId === -1
+                ? [
+                      {
+                          field: '@PR_PT',
+                          id: getCurrentPrPtId,
+                      },
+                  ]
+                : []),
+        ]
+        // Update data if PolicyDetails is loaded
+        if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
+            updateFormValues(mainProduct?.params?.PolicyDetails ?? [])
         }
 
         // Update data if Quotation is available
-        if (quotationData?.PolicyDetails) {
-            // only add the required fields in the form data.. rather than adding all data
-            filterDependencyFieldsOptions?.map((item) => {
-                // const data =
-                const valueItem = quotationData?.PolicyDetails.find(
-                    (field) => field.key === item.Keyword
-                )?.value
-                customInputsForm.setValue(item.Keyword, valueItem)
-                return true
-            })
-
-            ridersInputs?.map((item) => {
-                const valueItem = quotationData?.PolicyDetails.find(
-                    (field) => field.key === item.Keyword
-                )?.value
-                customInputsForm.setValue(item.Keyword, valueItem)
-                return true
-            })
-
-            // TODO: add prefill for addons quotation
-
-            customInputsForm.setValue(
-                '@OPTIONALPACKAGE',
-                quotationData?.PolicyDetails.find(
-                    (field) => field.key === '@OPTIONALPACKAGE'
-                )?.value
-            )
-
-            // const policyDetailsValues = quotationData.PolicyDetails.reduce(
-            // const policyDetailsValues = quotationData.PolicyDetails.reduce(
-            //     (acc, curr) => {
-            //         acc[curr.key] = curr.value
-            //         return acc
-            //     },
-            //     {} as { [key: string]: string }
-            // )
-
-            // Set the values for all keys in PolicyDetails
-            // Object.entries(policyDetailsValues).forEach(([key, value]) =>
-            //     customInputsForm.setValue(key, value)
-            // )
+        if (
+            quotationData?.PolicyDetails &&
+            (mainProduct?.params?.PolicyDetails?.length ?? 0) > 0
+        ) {
+            updateFormValues(quotationData?.PolicyDetails)
         }
+
+        setCurrentSelectedOptionsKeywordId(currentDependencyArr)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
-        // customInputsForm,
-        // filterDependencyFieldsOptions,
+        healthProductDataList,
+        getCurrentPrPtId,
         getCurrentVariantId,
+        healthProductInput?.InputKeywordDefaultValues,
         mainProduct?.params?.PolicyDetails,
-        prPt,
-        quotationData,
-        sumAssured,
+        quotationData?.PolicyDetails,
     ])
 
     const getQuotationFormData = () => {
@@ -444,7 +470,7 @@ export const useCustomiseHealth = () => {
 
     const handleCustomiseSubmit = async () => {
         const isValid = await customInputsForm.trigger()
-        console.log(customInputsForm.watch())
+        // console.log(customInputsForm.watch())
         if (!isValid) {
             return false
         }

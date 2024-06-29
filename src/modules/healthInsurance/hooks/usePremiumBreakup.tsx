@@ -87,7 +87,7 @@ export const usePremiumBreakup = ({
         : healthProductDataList?.[0].finalPremiumTable
     const filteredData =
         premiumData
-            ?.filter((item) => item.Value !== 0)
+            ?.filter((item) => item.value !== 0)
             ?.filter((item) => item.Section !== 'NotToDisplay') ?? []
 
     // Product
@@ -101,10 +101,10 @@ export const usePremiumBreakup = ({
             filteredData.filter((item) => item.Section === 'AddOns') ?? [],
     }
 
-    const calculateTotal = (filteredData: { Value: number }[]) => {
+    const calculateTotal = (filteredData: { value: number }[]) => {
         let total = 0
         filteredData.forEach((item) => {
-            total += item.Value
+            total += item.value
         })
         return total
     }

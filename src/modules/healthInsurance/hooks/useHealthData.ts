@@ -106,7 +106,7 @@ export const useCustomHealthProductRequest = (productID: string) => {
             onError: (err: AxiosError) => {
                 console.log(err)
             },
-            enabled: !!productID,
+            enabled: !!productID && productID.length > 0,
         }
     )
 

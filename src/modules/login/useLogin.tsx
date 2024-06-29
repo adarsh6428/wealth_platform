@@ -3,6 +3,7 @@ import { AxiosResponse } from 'axios'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
+import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { IUserLoginAPIData, useLoginAuth, useLoginStore } from 'src/providers'
 import {
@@ -31,6 +32,7 @@ export const useLogin = () => {
 
     const { sendAgentOTP, verifyAgentOtp } = useLoginAuth()
     const { loggedInData: userLoggedInData, setLoggedInData } = useLoginStore()
+    const { updateAgentDetail } = useUpdateAgent()
 
     const loginForm = useForm({
         defaultValues: {
@@ -57,14 +59,24 @@ export const useLogin = () => {
             window.flutter_inappwebview
                 ?.callHandler('getFirebaseToken')
                 .then((firebaseToken: string) => {
-                    console.log({ firebaseToken })
-                    verifyAgentOtp?.mutate({
-                        otp,
-                        refId: loginApiResp?.refId ?? '',
-                        otpScreen: 'APP',
-                        userId: loginApiResp?.userid ?? '',
-                        deviceId: firebaseToken,
-                    })
+                    verifyAgentOtp?.mutate(
+                        {
+                            otp,
+                            refId: loginApiResp?.refId ?? '',
+                            otpScreen: 'APP',
+                            userId: loginApiResp?.userid ?? '',
+                            deviceid: firebaseToken,
+                        },
+                        {
+                            onSuccess: () => {
+                                updateAgentDetail.mutate({
+                                    userId: loginApiResp?.userid ?? '',
+                                    loggedUserID: loginApiResp?.userid ?? '',
+                                    deviceid: firebaseToken,
+                                })
+                            },
+                        }
+                    )
                 })
             return
         }

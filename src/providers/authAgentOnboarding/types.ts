@@ -23,7 +23,7 @@ export interface IVerifyAgentOTP {
     refId: string
     otpScreen: string
     userId: string
-    deviceId?: string
+    deviceid?: string
 }
 
 export interface IVerifyAgentOTPv2 {

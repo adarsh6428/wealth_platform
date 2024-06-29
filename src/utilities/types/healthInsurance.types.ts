@@ -1,8 +1,11 @@
 export interface IKeyValue {
     key: string
     value: string
-    Key?: string // For Quotation API
-    Value?: string // For Quotation API
+}
+
+export interface ICurrentSelectedOptionsWithId {
+    field: string
+    id: number
 }
 
 export interface IProductSuggestionsData {
@@ -244,7 +247,7 @@ export interface IPolicyKeyword {
     ConditionJS: string
     FieldCaption: string
     CategoryId: string
-    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | null
+    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | null
     ColWidth: number | null
     ParentControl: string | null
     Dependencies: string
@@ -255,7 +258,7 @@ export interface IPolicyKeyword {
     KeywordValues: IPolicyKeywordValue[]
 }
 
-interface IInputKeywordDefaultValues {
+export interface IInputKeywordDefaultValues {
     Id: number
     Keyword: string
     ValueField: string

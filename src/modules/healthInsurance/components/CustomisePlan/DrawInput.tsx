@@ -10,40 +10,24 @@ export const DrawInput = ({
     required,
     handleFieldOnChange,
 }: {
-    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'YesNo'
+    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | 'YesNo'
     label: string
     options?: LabelWithValue<string>[]
     fieldName: string
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    handleFieldOnChange: (selectedOptionId: any) => void
+    handleFieldOnChange: (selectedOptionId: string) => void
     required?: boolean
 }) => {
-    const { register, watch } = useFormContext()
-    // console.log(watch(fieldName))
-    // console.log( fieldName)
+    const { register } = useFormContext()
     return (
         <>
             {type === 'Dropdown' && (
-                // <AutoCompleteInput
-                //     variant="dark"
-                //     options={options}
-                //     placeholder={label}
-                //     label={label}
-                //     limitTags={1}
-                //     clearIcon
-                //     // {...register(fieldName, {
-                //     //     required: {
-                //     //         value: required ?? false,
-                //     //         message: `${label} is required`,
-                //     //     },
-                //     // })}
-                //     // onChange={}
-                //     name={fieldName}
-                // />
                 <DropDown
                     variant="dark"
                     options={options}
-                    placeholder={label}
+                    placeholder=""
+                    // mandatory works on not using placeholder with length
+                    // default value shows when use placeholder
+
                     // IsMandatory is not used
                     {...register(fieldName, {
                         required: {
@@ -51,8 +35,11 @@ export const DrawInput = ({
                             message: `${label} is required`,
                         },
                     })}
-                    onChangeAction={(e) => handleFieldOnChange(fieldName)}
-                    name={fieldName}
+                    onChange={(e) => {
+                        register(fieldName).onChange(e)
+                        handleFieldOnChange(fieldName)
+                    }}
+                    // name={fieldName}
                     label={label}
                 />
             )}
@@ -70,6 +57,9 @@ export const DrawInput = ({
                     variant="dark"
                     label={label}
                     placeholder={label}
+                    onChangeAction={() => {
+                        handleFieldOnChange(fieldName)
+                    }}
                 />
             )}
 
@@ -81,10 +71,13 @@ export const DrawInput = ({
                     //         message: `${label} is required`,
                     //     },
                     // })}
-                    // name={fieldName}
+                    name={fieldName}
                     variant="dark"
                     label={label}
                     placeholder={label}
+                    onChange={() => {
+                        handleFieldOnChange(fieldName)
+                    }}
                 />
             )}
 
@@ -100,20 +93,42 @@ export const DrawInput = ({
                     variant="dark"
                     label={label}
                     placeholder={label}
+                    onChangeAction={() => {
+                        handleFieldOnChange(fieldName)
+                    }}
                 />
             )}
 
-            {/* // TODO: Radio Type */}
+            {type === 'Radio' && (
+                <RadioButtons
+                    {...register(fieldName, {
+                        required: {
+                            value: required ?? false,
+                            message: `${label} is required`,
+                        },
+                    })}
+                    label={label}
+                    variant="dark"
+                    options={options}
+                    sx={{
+                        flexDirection: 'row',
+                        gap: 2,
+                        '& .radio-button': {
+                            borderRadius: 2,
+                        },
+                    }}
+                />
+            )}
 
             {type === 'YesNo' && (
                 <RadioButtons
-                    // {...register(fieldName, {
-                    //     required: {
-                    //         value: required ?? false,
-                    //         message: `${label} is required`,
-                    //     },
-                    // })}
-                    name={fieldName}
+                    {...register(fieldName, {
+                        required: {
+                            value: required ?? false,
+                            message: `${label} is required`,
+                        },
+                    })}
+                    // name={fieldName}
                     label={label}
                     variant="dark"
                     options={[
@@ -126,13 +141,15 @@ export const DrawInput = ({
                             value: 'N',
                         },
                     ]}
+                    // onChangeAction={() => {
+                    //     handleFieldOnChange(fieldName)
+                    // }}
                     sx={{
                         flexDirection: 'row',
                         gap: 2,
                         '& .radio-button': {
                             borderRadius: 2,
                         },
-                        // p: 1,
                     }}
                 />
             )}

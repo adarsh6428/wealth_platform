@@ -9,7 +9,7 @@ export enum EHealthInsuranceMemberSteps {
 export interface IHealthContext {
     activeStep: EHealthInsuranceMemberSteps
     setActiveStep: (step: EHealthInsuranceMemberSteps) => void
-    selectedFeatures: string[]
+    selectedFeatures: Nullable<string[]>
     handleFeaturePreferenceChange: (title: string) => void
     apiHealthData: Nullable<IHealthApiSetObjectState>
     setApiHealthData: React.Dispatch<
@@ -24,7 +24,7 @@ export interface IHealthContext {
 const initialHealthContext: IHealthContext = {
     activeStep: EHealthInsuranceMemberSteps.insureMember,
     setActiveStep: () => {},
-    selectedFeatures: [],
+    selectedFeatures: null,
     handleFeaturePreferenceChange: () => {},
     apiHealthData: null,
     setApiHealthData: () => {},

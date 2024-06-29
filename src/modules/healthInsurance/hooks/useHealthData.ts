@@ -27,7 +27,7 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
         useState<Nullable<ICompleteResp>>(null)
 
     const customProductSuggestion = useQuery(
-        ['healthGetProductSuggestion'],
+        ['healthGetProductSuggestion', apiHealthData],
         (): Promise<AxiosResponse> =>
             authAxios.post(getApiUrl('healthGetProductSuggestion'), apiObj),
         {

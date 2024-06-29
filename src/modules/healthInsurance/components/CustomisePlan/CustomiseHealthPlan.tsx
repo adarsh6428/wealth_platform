@@ -143,10 +143,9 @@ export const CustomiseHealthPlan = () => {
                                 />
                             ) : null}
 
-                            <OptionalPackage />
-
                             {/* // TODO: Optional Package */}
                             {/* Integrate the Optional Package */}
+                            <OptionalPackage />
                         </Box>
 
                         <Stack className="footer-container">

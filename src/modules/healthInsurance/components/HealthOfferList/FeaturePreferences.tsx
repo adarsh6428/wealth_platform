@@ -26,7 +26,7 @@ export const HealthFeaturePreferences = ({
 }: {
     isDialogOpen: boolean
     onCloseDialog: () => void
-    selectedFeatures: string[]
+    selectedFeatures: Nullable<string[]>
     handleFeaturePreferenceChange: (title: string) => void
     healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
@@ -86,7 +86,7 @@ export const HealthFeaturePreferences = ({
                                 <Checkbox
                                     id={`checkbox-${feature.featureName}`}
                                     color="secondary"
-                                    checked={selectedFeatures.includes(
+                                    checked={selectedFeatures?.includes(
                                         feature.featureCode
                                     )}
                                 />

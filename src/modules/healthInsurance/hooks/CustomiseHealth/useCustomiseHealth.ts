@@ -78,8 +78,6 @@ export const useCustomiseHealth = () => {
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
 
-    console.log(healthProductInput)
-
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
         (keyword) =>
@@ -96,20 +94,10 @@ export const useCustomiseHealth = () => {
                 valueObj.TextField?.toUpperCase() === prVariant.toUpperCase()
         )?.Id ?? -1
 
-    // TODO: fix the condition (getting -1)
     const getCurrentPrPtId =
-        healthProductInput?.InputKeywordDefaultValues.find(
-            (valueObj) => valueObj.TextField === prPt
-        )?.Id ?? -1
-    console.log(getCurrentVariantId)
-
-    // const getDependencyValue = (item: string) =>
-    //     healthProductInput?.InputKeywordDefaultValues.find(
-    //         (valueObj) => valueObj.Id === parseInt(item, 10)
-    //     )?.Id
-    // console.log(healthProductInput)
-
-    // console.log(currentSelectedOptionsKeywordId)
+        healthProductInput?.InputKeywordDefaultValues.filter(
+            (valueObj) => valueObj.Keyword === '@PR_PT'
+        )?.find((item) => item.ValueField === prPt)?.Id ?? -1
 
     const hasMatchingDependency = (dependenciesArr: string[]) =>
         dependenciesArr?.some((item) =>
@@ -123,7 +111,6 @@ export const useCustomiseHealth = () => {
             return true // include the field if Dependencies is empty
         }
         const dependenciesArr = field.Dependencies?.split(',')
-        // console.log(dependenciesArr, field.Keyword)
         return hasMatchingDependency(dependenciesArr)
     })
 
@@ -154,136 +141,7 @@ export const useCustomiseHealth = () => {
         }))
         ?.sort((a, b) => a.Sequence - b.Sequence)
 
-    // console.log(filterDependencyFields)
-
-    // Custom Input dependency graphs
-    // const KeywordAndParentKeywords: {
-    //     [key: string]: string[]
-    // } = {}
-    // const DependentKeywordAndParentKeywordValues: {
-    //     DependentKeywordName: string
-    //     KeywordName: string
-    //     Value: string
-    // }[] = []
-    // // console.log(KeywordAndParentKeywords)
-    // // console.log(DependentKeywordAndParentKeywordValues)
-    // const FillKeywordAndParentKeywords = (field: IPolicyKeyword) => {
-    //     if (!field.Dependencies) return
-    //     const dearr = field.Dependencies.split(',')
-    //     const filteredarr =
-    //         healthProductInput?.InputKeywordDefaultValues.filter((r) =>
-    //             dearr.includes(r.Id.toString())
-    //         ) ?? []
-    //     const tparent: string[] = []
-    //     const tdependent: {
-    //         DependentKeywordName: string
-    //         KeywordName: string
-    //         Value: string
-    //     }[] = []
-
-    //     filteredarr.forEach((a) => {
-    //         if (!tparent.includes(a.Keyword)) {
-    //             tparent.push(a.Keyword)
-    //         }
-    //         tdependent.push({
-    //             DependentKeywordName: field.Keyword,
-    //             KeywordName: a.Keyword,
-    //             Value: a.ValueField,
-    //         })
-    //     })
-
-    //     KeywordAndParentKeywords[field.Keyword] = tparent
-
-    //     tdependent.forEach((de) => {
-    //         const exists = DependentKeywordAndParentKeywordValues.some(
-    //             (x) =>
-    //                 x.DependentKeywordName === de.DependentKeywordName &&
-    //                 x.KeywordName === de.KeywordName &&
-    //                 x.Value === de.Value
-    //         )
-
-    //         if (!exists) {
-    //             DependentKeywordAndParentKeywordValues.push(de)
-    //         }
-    //     })
-    // }
-
-    // const KeywordValuesAndParentKeywords: {
-    //     [key: string]: { [key: string]: string[] }
-    // } = {}
-    // const DependentKeywordValuesAndParentKeywordValues: {
-    //     DependentKeywordName: string
-    //     KeywordName: string
-    //     Value: string
-    //     DependentValue: string
-    // }[] = []
-    // // console.log(KeywordValuesAndParentKeywords)
-    // // console.log(DependentKeywordValuesAndParentKeywordValues)
-    // const FillDependentKeywordValuesAndParentKeywordValues = (
-    //     field: IPolicyKeyword
-    // ) => {
-    //     // console.log(field)
-    //     // fill KeywordValuesAndParentKeywords and DependentKeywordValuesAndParentKeywordValues
-    //     if (field.KeywordValues != null && field.KeywordValues.length > 0) {
-    //         const kvdict: {
-    //             [key: string]: string[]
-    //         } = {}
-    //         field.KeywordValues?.forEach((kv) => {
-    //             if (kv.Dependencies !== null && kv.Dependencies !== '') {
-    //                 const dearr = kv.Dependencies.split(',')
-    //                 const filteredarr =
-    //                     healthProductInput?.InputKeywordDefaultValues.filter(
-    //                         (r) => dearr.includes(r.Id.toString())
-    //                     ) ?? []
-    //                 const tparent: string[] = []
-    //                 const tdependent: {
-    //                     DependentKeywordName: string
-    //                     DependentValue: string
-    //                     KeywordName: string
-    //                     Value: string
-    //                 }[] = []
-
-    //                 filteredarr.forEach((de) => {
-    //                     if (tparent.indexOf(de.Keyword) < 0) {
-    //                         tparent.push(de.Keyword)
-    //                     }
-    //                     const obj = {
-    //                         DependentKeywordName: field.Keyword,
-    //                         DependentValue: kv.ValueField,
-    //                         KeywordName: de.Keyword,
-    //                         Value: de.ValueField,
-    //                     }
-    //                     tdependent.push(obj)
-    //                 })
-
-    //                 kvdict[kv.ValueField] = tparent
-
-    //                 tdependent.forEach((de) => {
-    //                     if (
-    //                         DependentKeywordValuesAndParentKeywordValues.filter(
-    //                             (x) =>
-    //                                 x.DependentKeywordName ===
-    //                                     de.DependentKeywordName &&
-    //                                 x.KeywordName === de.KeywordName &&
-    //                                 x.Value === de.Value &&
-    //                                 x.DependentValue === de.DependentValue
-    //                         ).length === 0
-    //                     ) {
-    //                         DependentKeywordValuesAndParentKeywordValues.push(
-    //                             de
-    //                         )
-    //                     }
-    //                 })
-    //             }
-    //         })
-
-    //         if (Object.keys(kvdict).length > 0)
-    //             KeywordValuesAndParentKeywords[field.Keyword] = kvdict
-    //     }
-    // }
-
-    // const dependencyTable = []
-
+    // Product Data
     const getDataCustomInput = () => {
         const requiredPolicyDetails = [
             // '@PR_SA',
@@ -361,7 +219,7 @@ export const useCustomiseHealth = () => {
         )
     }
 
-    // TODO: Addons
+    // Addons
     // console.log(
     //     healthProductInput?.PolicyKeyword.filter(
     //         (item) => item.AddOnsType === 'AddOns'
@@ -405,7 +263,6 @@ export const useCustomiseHealth = () => {
             ...field,
             KeywordValues: filterKeywordValues(field.KeywordValues),
         })) as Nullable<IPolicyKeyword[]>
-    // console.log(filterChildAddOnsDependencyFieldsOptions)
 
     // PR_PT values
     const modalValuesPrPt =
@@ -420,9 +277,9 @@ export const useCustomiseHealth = () => {
 
     // Form Setup
     const customInputsForm = useForm({
-        // defaultValues: convertedPolicyDetails, // {}
+        // defaultValues: convertedPolicyDetails, // {} - Empty Initial State
     })
-    console.log(customInputsForm.watch())
+    // console.log(customInputsForm.watch())
 
     useEffect(() => {
         // Prefill the params Data

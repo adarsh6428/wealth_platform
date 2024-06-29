@@ -81,7 +81,7 @@ export const HealthInsuranceOffers = () => {
                                 Feature Preferences
                             </Typography>
                             <Typography variant="body2" fontSize={11}>
-                                {selectedFeatures.length} Selected
+                                {selectedFeatures?.length ?? 0} Selected
                             </Typography>
                         </Stack>
                         <IconButton
@@ -161,17 +161,12 @@ export const HealthInsuranceOffers = () => {
 
                 <Stack className="filter-buttons-container">
                     <Button
-                        sx={{ color: 'common.white', flex: 1 }}
                         variant="text"
                         onClick={() => handleFilterDialog(true)}
                     >
                         Filter
                     </Button>
-                    <Button
-                        sx={{ color: 'common.white', flex: 1 }}
-                        variant="text"
-                        onClick={handleSortDialog}
-                    >
+                    <Button variant="text" onClick={handleSortDialog}>
                         Sort
                     </Button>
                 </Stack>
@@ -263,6 +258,10 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
             background: 'none',
             justifyContent: 'flex-end',
             marginTop: theme.spacing(2),
+        },
+        '& button': {
+            color: theme.palette.common.white,
+            flex: 1,
         },
     },
     '.button-grid': {

@@ -31,8 +31,9 @@ export const useOffersList = () => {
     const healthFilterForm = useForm({
         defaultValues: {
             sumAssured: searchParams.get('sumAssured') ?? 'Any',
-            sumAssuredInput:
-                parseInt(searchParams.get('sumAssured') ?? '', 10) ?? 1000000,
+            sumAssuredInput: searchParams.get('sumAssured')
+                ? parseInt(searchParams.get('sumAssured') ?? '', 10)
+                : 1000000,
             waitingPeriod: 'Any',
             insurer: [],
         },
@@ -73,7 +74,8 @@ export const useOffersList = () => {
         ) => {
             updateHealthObject('PolicyDetails', newPolicyDetails)
         }
-        // Sum Assured
+
+        // Sum Assured - start
         let sumAssured = '0'
         const PR_SA_KEY = '@PR_SA'
         const isPRSAPresent = !!apiHealthData?.PolicyDetails.some(
@@ -119,10 +121,9 @@ export const useOffersList = () => {
                 sumAssured
             )
 
-            // console.log(updatedPolicyDetails)
-
             updatePolicyDetails(updatedPolicyDetails)
         }
+        // Sum Assured - end
 
         // Waiting Period
         // TODO: Add Waiting Period Filter
@@ -139,7 +140,7 @@ export const useOffersList = () => {
         '@PED',
         '@IS_INDIAN_NATIONAL',
         // '@FREEZEDATE',
-        // '@PINCODE',
+        '@PINCODE',
         '@INSURANCETYPE',
         '@AGENT_ID',
         '@CUSTOMER_ID',
@@ -196,7 +197,7 @@ export const useOffersList = () => {
                 .includes(searchValue.toLowerCase())
 
             // Check if the offer's features include all selected features
-            const matchesSelectedFeatures = selectedFeatures.every((feature) =>
+            const matchesSelectedFeatures = selectedFeatures?.every((feature) =>
                 offer.features.includes(feature)
             )
 

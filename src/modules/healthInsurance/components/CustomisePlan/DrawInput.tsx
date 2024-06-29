@@ -28,21 +28,17 @@ export const DrawInput = ({
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder
 
+                    // IsMandatory is not used
                     {...register(fieldName, {
                         required: {
                             value: required ?? false,
                             message: `${label} is required`,
                         },
                     })}
-                    onChangeAction={() => {
-                        // console.log('test')
+                    onChange={(e) => {
+                        register(fieldName).onChange(e)
                         handleFieldOnChange(fieldName)
                     }}
-                    // onChange={
-                    //     handleFieldOnChange(fieldName) ??
-                    //     register(fieldName).onChange
-                    // }
-                    // IsMandatory is not used
                     // name={fieldName}
                     label={label}
                 />

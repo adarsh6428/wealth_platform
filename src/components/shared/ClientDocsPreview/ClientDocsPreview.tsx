@@ -21,7 +21,7 @@ import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, DropDown, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
-import { IArtifacts, ICustomerAllDetails, Nullable } from 'src/utilities'
+import { IArtifacts, ICustomerAllDetails } from 'src/utilities'
 import { useDocsUpload } from '.'
 import { DocUploadCard, DocumentUploadCard } from '..'
 
@@ -73,17 +73,42 @@ export const ClientDocs = ({
         handleUploadDialogOpen,
         isOpen,
         requireDoc,
+        isDialogVersionOpen,
+        setIsDialogVersionOpen,
     } = useDocsUpload({ customerId, uniqueDocs })
-    const [isDialogVersionOpen, setIsDialogVersionOpen] = useState(false)
     const handleOpenPreview = (doc: IUniqueDocs) => {
         const filteredDoc = customerData?.docDetails
-            .filter(({ shortname }) => doc.shortname === shortname)
+            .filter(
+                ({ shortname, custDocId }) =>
+                    doc.shortname === shortname && doc.custDocId === custDocId
+            )
             .filter(
                 ({ label }, index, array) =>
                     array.findIndex((item) => item.label === label) === index
             )
-            .map(({ docpath, custDocId }, index) => ({
-                id: custDocId + index ?? '',
+            .reduce((acc, item) => {
+                acc.push(item)
+                if (item.label === 'back') {
+                    const correspondingFront = customerData?.docDetails.find(
+                        (doc) => doc.custDocId === item.custDocId - 1
+                    )
+                    if (correspondingFront) {
+                        const newItem = {
+                            ...correspondingFront,
+                            label: 'front',
+                            custDocId: item.custDocId - 1,
+                            docpath: correspondingFront.docpath.replace(
+                                'back',
+                                'front'
+                            ),
+                        }
+                        acc.push(newItem)
+                    }
+                }
+                return acc
+            }, [] as IClientAdditionDocsProps[])
+            ?.map(({ custDocId, docpath }) => ({
+                id: custDocId,
                 path: docpath,
             }))
         openFilePreview({
@@ -91,15 +116,10 @@ export const ClientDocs = ({
         })
     }
 
-    const [filtereAddDocs, setFiltereAddDocs] =
-        useState<Nullable<IClientAdditionDocsProps[]>>()
-
-    const handleAdditionalDocs = (doc: IUniqueDocs) => {
-        const filteredDoc = customerData?.docDetails.filter(
-            ({ shortname }) => doc.shortname === shortname
-        )
-        setFiltereAddDocs(filteredDoc)
-    }
+    const [selectDocType, setSelectDocType] = useState('')
+    const filtereAddDocs = customerData?.docDetails.filter(
+        ({ shortname }) => selectDocType === shortname
+    )
 
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const { isMobile } = useViewPort()
@@ -145,7 +165,11 @@ export const ClientDocs = ({
                                             sx={{ color: 'info.light' }}
                                             onClick={() => {
                                                 setIsDialogOpen(true)
-                                                handleAdditionalDocs(doc)
+                                                setSelectDocType(doc?.shortname)
+                                                documentForm.setValue(
+                                                    'document',
+                                                    doc.shortname
+                                                )
                                             }}
                                         >
                                             <AddCircleOutlineOutlined />
@@ -295,40 +319,47 @@ export const ClientDocs = ({
                         </Typography>
                     </Box>
 
-                    {filtereAddDocs?.map((doc, index) => (
-                        <Stack direction="column" key={doc.custDocId}>
-                            <Card sx={{ p: 2, borderRadius: '8px', my: 1 }}>
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Typography variant="h6">
-                                        {/* {doc.subTypeDisplay}  */}
-                                        Version {filtereAddDocs.length - index}
-                                    </Typography>
-                                    <Stack direction="row" gap={1}>
-                                        <IconButton
-                                            onClick={() => {
-                                                handleOpenPreview(
-                                                    doc as unknown as IUniqueDocs
-                                                )
-                                            }}
-                                            sx={{ color: 'info.light' }}
-                                        >
-                                            <OpenInFull />
-                                        </IconButton>
+                    {filtereAddDocs
+                        ?.filter((doc, index) => {
+                            if (doc?.subTypeDisplay === 'Aadhaar Card') {
+                                return index % 2 === 0
+                            }
+                            return true
+                        })
+                        .map((doc, index) => (
+                            <Stack direction="column" key={doc.custDocId}>
+                                <Card sx={{ p: 2, borderRadius: '8px', my: 1 }}>
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography variant="h6">
+                                            {/* {doc.subTypeDisplay}  */}
+                                            Version {index + 1}
+                                        </Typography>
+                                        <Stack direction="row" gap={1}>
+                                            <IconButton
+                                                onClick={() => {
+                                                    handleOpenPreview(
+                                                        doc as unknown as IUniqueDocs
+                                                    )
+                                                }}
+                                                sx={{ color: 'info.light' }}
+                                            >
+                                                <OpenInFull />
+                                            </IconButton>
+                                        </Stack>
                                     </Stack>
-                                </Stack>
-                                <Typography variant="body2">
-                                    Fetched on{' '}
-                                    {format(
-                                        new Date(doc?.addeddate),
-                                        'dd/MM/yyyy'
-                                    )}
-                                </Typography>
-                            </Card>
-                        </Stack>
-                    ))}
+                                    <Typography variant="body2">
+                                        Fetched on{' '}
+                                        {format(
+                                            new Date(doc?.addeddate),
+                                            'dd/MM/yyyy'
+                                        )}
+                                    </Typography>
+                                </Card>
+                            </Stack>
+                        ))}
 
                     <Box
                         onClick={() => setIsDialogVersionOpen(true)}
@@ -405,7 +436,6 @@ export const ClientDocs = ({
                             fullWidth
                             onClick={() => {
                                 handleUploadedDocs()
-                                setIsDialogVersionOpen(false)
                             }}
                         >
                             SAVE DOCUMENT

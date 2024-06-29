@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { useUpdateAgent } from 'src/AgentManagerModules'
+import { useLoginStore } from 'src/providers'
 
 export const useFlutterLoopBack = (
     onLoopBack?: ({ url }: { url?: string }) => void
@@ -10,6 +12,9 @@ export const useFlutterLoopBack = (
                 console.log('Successfully Opened URL')
             })
     }
+    const { updateAgentDetail } = useUpdateAgent()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+
     useEffect(() => {
         window.onBackToApp = (res: string) => {
             try {
@@ -24,5 +29,18 @@ export const useFlutterLoopBack = (
             window.onBackToApp = () => {}
         }
     }, [onLoopBack])
+    window.updateLastestFirebaseToken = (FirebaseToken: string) => {
+        try {
+            console.log('FirebaseToken->', FirebaseToken)
+            updateAgentDetail.mutate({
+                userId: userLoggedInData?.userid ?? '',
+                loggedUserID: userLoggedInData?.userid ?? '',
+                deviceid: FirebaseToken,
+            })
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
     return { handleExternalSiteRedirect: handleExternalSiteOpen }
 }

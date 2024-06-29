@@ -45,10 +45,6 @@ export const CustomiseHealthPlan = () => {
         setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
 
-    // console.log(filteredInputFields)
-
-    // TODO integrate the Optional Packages fields
-
     return (
         <HealthCashlessHospitalStyle>
             <HealthHeader customTitle="Customise Plan" />
@@ -143,9 +139,14 @@ export const CustomiseHealthPlan = () => {
                                 />
                             ) : null}
 
-                            {/* // TODO: Optional Package */}
-                            {/* Integrate the Optional Package */}
-                            <OptionalPackage />
+                            {(mainProduct?.optionalPackage?.length ?? 0) >
+                                0 && (
+                                <OptionalPackage
+                                    packages={
+                                        mainProduct?.optionalPackage ?? null
+                                    }
+                                />
+                            )}
                         </Box>
 
                         <Stack className="footer-container">

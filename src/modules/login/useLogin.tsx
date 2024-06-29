@@ -57,13 +57,12 @@ export const useLogin = () => {
             window.flutter_inappwebview
                 ?.callHandler('getFirebaseToken')
                 .then((firebaseToken: string) => {
-                    console.log({ firebaseToken })
                     verifyAgentOtp?.mutate({
                         otp,
                         refId: loginApiResp?.refId ?? '',
                         otpScreen: 'APP',
                         userId: loginApiResp?.userid ?? '',
-                        deviceId: firebaseToken,
+                        deviceid: firebaseToken,
                     })
                 })
             return

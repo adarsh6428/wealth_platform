@@ -101,12 +101,12 @@ export const DrawInput = ({
 
             {type === 'Radio' && (
                 <RadioButtons
-                    {...register(fieldName, {
-                        required: {
-                            value: required ?? false,
-                            message: `${label} is required`,
-                        },
-                    })}
+                    // {...register(fieldName, {
+                    //     required: {
+                    //         value: required ?? false,
+                    //         message: `${label} is required`,
+                    //     },
+                    // })}
                     label={label}
                     variant="dark"
                     options={options}
@@ -120,15 +120,16 @@ export const DrawInput = ({
                 />
             )}
 
+            {/* // TODO: Radios required */}
             {type === 'YesNo' && (
                 <RadioButtons
-                    {...register(fieldName, {
-                        required: {
-                            value: required ?? false,
-                            message: `${label} is required`,
-                        },
-                    })}
-                    // name={fieldName}
+                    // {...register(fieldName, {
+                    //     required: {
+                    //         value: required ?? false,
+                    //         message: `${label} is required`,
+                    //     },
+                    // })}
+                    name={fieldName}
                     label={label}
                     variant="dark"
                     options={[

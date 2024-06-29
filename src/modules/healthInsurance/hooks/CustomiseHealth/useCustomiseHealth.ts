@@ -80,6 +80,7 @@ export const useCustomiseHealth = () => {
 
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
+    // console.log(healthProductInput)
 
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
@@ -223,11 +224,6 @@ export const useCustomiseHealth = () => {
     }
 
     // Addons
-    // console.log(
-    //     healthProductInput?.PolicyKeyword.filter(
-    //         (item) => item.AddOnsType === 'AddOns'
-    //     )
-    // )
     const addOnsInputs = healthProductInput?.PolicyKeyword.filter(
         (item) => item.AddOnsType === 'AddOns'
     )
@@ -284,6 +280,8 @@ export const useCustomiseHealth = () => {
     })
     // console.log(customInputsForm.watch())
 
+    // TODO: Show a field which is dependent on a single option
+    console.log(ridersInputs)
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
     }, [customInputsForm, prPt])
@@ -361,7 +359,7 @@ export const useCustomiseHealth = () => {
 
         // ...(activeComment && { id: activeComment }),
         let currentDependencyArr: ICurrentSelectedOptionsWithId[] = [
-            ...(getCurrentVariantId === -1
+            ...(getCurrentVariantId !== -1
                 ? [
                       {
                           field: '@PR_VARIANT',
@@ -369,7 +367,7 @@ export const useCustomiseHealth = () => {
                       },
                   ]
                 : []),
-            ...(getCurrentPrPtId === -1
+            ...(getCurrentPrPtId !== -1
                 ? [
                       {
                           field: '@PR_PT',
@@ -378,6 +376,7 @@ export const useCustomiseHealth = () => {
                   ]
                 : []),
         ]
+
         // Update data if PolicyDetails is loaded
         if ((mainProduct?.params?.PolicyDetails?.length ?? 0) > 0) {
             updateFormValues(mainProduct?.params?.PolicyDetails ?? [])
@@ -470,10 +469,11 @@ export const useCustomiseHealth = () => {
 
     const handleCustomiseSubmit = async () => {
         const isValid = await customInputsForm.trigger()
-        // console.log(customInputsForm.watch())
+        console.log(customInputsForm.formState)
         if (!isValid) {
             return false
         }
+        console.log('ho gaya')
         // TODO: enable when conditon fixes
         // setShowPremiumBreakup(true)
     }
@@ -485,6 +485,8 @@ export const useCustomiseHealth = () => {
         customProductSuggestion.isFetching ||
         isQuotationApiLoading
 
+    const defaultValues = healthProductDataList?.[0].params.PolicyDetails
+
     return {
         InputKeywordDefaultValues:
             healthProductInput?.InputKeywordDefaultValues ?? null,
@@ -495,6 +497,8 @@ export const useCustomiseHealth = () => {
         quotationId,
         mainProduct,
         ridersInputs,
+
+        defaultValues,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,

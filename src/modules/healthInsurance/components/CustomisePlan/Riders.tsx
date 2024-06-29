@@ -119,6 +119,7 @@ const RenderInputs = ({
                         key={field.Keyword}
                         // type="Text"
                         type={getControlType(field)}
+                        // label={field.Keyword}
                         label={field.FieldCaption}
                         options={options
                             ?.filter((option) => {
@@ -154,6 +155,7 @@ const InputFieldsSection = ({
     currentSelectedOptionsKeywordId,
     setCurrentSelectedOptionsKeywordId,
     InputKeywordDefaultValues,
+    defaultValues,
 }: {
     riderData: IProductRiderMap
     fields: IRiderInputs[]
@@ -163,6 +165,7 @@ const InputFieldsSection = ({
         React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
     >
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
+    defaultValues: Nullable<IKeyValue[]>
 }) => {
     const form = useFormContext()
     const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
@@ -170,14 +173,15 @@ const InputFieldsSection = ({
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
             form.setValue(riderFieldName, 'Y')
+            console.log(defaultValues)
 
-            // set the radiobuttons as false on inital rider select
-            // fields.forEach((item) => {
-            //     const defaultValue = defaultValues?.find(
-            //         (field) => field.key === riderFieldName
-            //     )?.value
-            //     form.setValue(item.Keyword, defaultValue)
-            // })
+            // set the radiobuttons as default values from param
+            fields.forEach((item) => {
+                const defaultValue = defaultValues?.find(
+                    (field) => field.key === riderFieldName
+                )?.value
+                form.setValue(item.Keyword, defaultValue)
+            })
         } else {
             form.setValue(riderFieldName, 'N')
 
@@ -246,6 +250,7 @@ export const Riders = ({
     currentSelectedOptionsKeywordId,
     setCurrentSelectedOptionsKeywordId,
     InputKeywordDefaultValues,
+    defaultValues,
 }: {
     uniqueRiderCover: Nullable<IProductRiderMap[]>
     ridersInputs: Nullable<IRiderInputs[]>
@@ -255,6 +260,7 @@ export const Riders = ({
         React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
     >
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
+    defaultValues: Nullable<IKeyValue[]>
 }) => (
     // const form = useFormContext()
     <Card className="customise-plan-card">
@@ -299,6 +305,7 @@ export const Riders = ({
                             InputKeywordDefaultValues={
                                 InputKeywordDefaultValues
                             }
+                            defaultValues={defaultValues}
                             // handleUpdateCurrentSelectedOptionsKeywordId={
                             //     handleUpdateCurrentSelectedOptionsKeywordId
                             // }

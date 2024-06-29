@@ -56,6 +56,7 @@ export const OptionalPackage = ({
                                     control={
                                         <Radio
                                             id={`optional-${pack.key.replace(/\s+/g, '')}`}
+                                            color="secondary"
                                         />
                                     }
                                 />

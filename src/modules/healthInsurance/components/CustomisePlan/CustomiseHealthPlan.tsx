@@ -28,6 +28,7 @@ export const CustomiseHealthPlan = () => {
         quotationId,
         mainProduct,
         ridersInputs,
+        defaultValues,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
@@ -114,6 +115,7 @@ export const CustomiseHealthPlan = () => {
                                     InputKeywordDefaultValues={
                                         InputKeywordDefaultValues
                                     }
+                                    defaultValues={defaultValues ?? null}
                                 />
                             ) : null}
 

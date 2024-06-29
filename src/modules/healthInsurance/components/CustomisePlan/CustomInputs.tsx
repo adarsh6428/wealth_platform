@@ -82,6 +82,8 @@ export const CustomInputs = ({
                 ?.includes(parseInt(item, 10))
         )
 
+    // console.log(currentSelectedOptionsKeywordId)
+
     return (
         <Card className="customise-plan-card">
             <Typography variant="h4" className="customise-plan-card-title">
@@ -115,6 +117,7 @@ export const CustomInputs = ({
                                         | 'Text'
                                         | 'Radio'
                                 }
+                                // label={field.Keyword}
                                 label={field.FieldCaption}
                                 options={options
                                     ?.filter((option) => {

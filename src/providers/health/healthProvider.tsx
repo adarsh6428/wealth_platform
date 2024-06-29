@@ -64,8 +64,7 @@ export const HealthProvider = () => {
     )
 
     // Handle the selected features preference List
-    const [selectedFeatures, setSelectedFeatures] =
-        useState<Nullable<string[]>>(null)
+    const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const handleFeaturePreferenceChange = useCallback(
         (title: string) => {
             if (selectedFeatures?.includes(title)) {

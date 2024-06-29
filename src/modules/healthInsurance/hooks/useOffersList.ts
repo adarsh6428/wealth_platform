@@ -127,6 +127,7 @@ export const useOffersList = () => {
 
         // Waiting Period
         // TODO: Add Waiting Period Filter
+        // logic is on Frontend & we will get a waiting period in months & filter the data which has waiting period less than selected option
 
         // Insurer
         // Insurer filter is done on -> filteredAndSortedData

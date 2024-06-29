@@ -312,22 +312,58 @@ export const useCustomiseHealth = () => {
             })
 
             // TODO: Addons prefill
+
+            // fill the optionalpackage
+            customInputsForm.setValue(
+                '@OPTIONALPACKAGE',
+                mainProduct?.params?.PolicyDetails.find(
+                    (field) => field.key === '@OPTIONALPACKAGE'
+                )?.value
+            )
         }
 
         // Update data if Quotation is available
         if (quotationData?.PolicyDetails) {
-            const policyDetailsValues = quotationData.PolicyDetails.reduce(
-                (acc, curr) => {
-                    acc[curr.key] = curr.value
-                    return acc
-                },
-                {} as { [key: string]: string }
+            // only add the required fields in the form data.. rather than adding all data
+            filterDependencyFieldsOptions?.map((item) => {
+                // const data =
+                const valueItem = quotationData?.PolicyDetails.find(
+                    (field) => field.key === item.Keyword
+                )?.value
+                customInputsForm.setValue(item.Keyword, valueItem)
+                return true
+            })
+
+            ridersInputs?.map((item) => {
+                const valueItem = quotationData?.PolicyDetails.find(
+                    (field) => field.key === item.Keyword
+                )?.value
+                customInputsForm.setValue(item.Keyword, valueItem)
+                return true
+            })
+
+            // TODO: add prefill for addons quotation
+
+            customInputsForm.setValue(
+                '@OPTIONALPACKAGE',
+                quotationData?.PolicyDetails.find(
+                    (field) => field.key === '@OPTIONALPACKAGE'
+                )?.value
             )
 
+            // const policyDetailsValues = quotationData.PolicyDetails.reduce(
+            // const policyDetailsValues = quotationData.PolicyDetails.reduce(
+            //     (acc, curr) => {
+            //         acc[curr.key] = curr.value
+            //         return acc
+            //     },
+            //     {} as { [key: string]: string }
+            // )
+
             // Set the values for all keys in PolicyDetails
-            Object.entries(policyDetailsValues).forEach(([key, value]) =>
-                customInputsForm.setValue(key, value)
-            )
+            // Object.entries(policyDetailsValues).forEach(([key, value]) =>
+            //     customInputsForm.setValue(key, value)
+            // )
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
@@ -408,6 +444,7 @@ export const useCustomiseHealth = () => {
 
     const handleCustomiseSubmit = async () => {
         const isValid = await customInputsForm.trigger()
+        console.log(customInputsForm.watch())
         if (!isValid) {
             return false
         }

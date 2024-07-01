@@ -8,7 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { IFeaturestoDisplay, Nullable } from 'src/utilities'
+import { IFeaturestoDisplay, Nullable, decodeUnicode } from 'src/utilities'
 
 export const CoverageList = ({
     coveredFeatureList,
@@ -69,13 +69,17 @@ export const CoverageList = ({
                                             variant="body1"
                                             className="product-feature-subtitle"
                                         >
-                                            {coverFeat.FeaturesName}
+                                            {decodeUnicode(
+                                                coverFeat.FeaturesName
+                                            )}
                                         </Typography>
                                         <Typography
                                             variant="body1"
                                             className="product-feature-description"
                                         >
-                                            {coverFeat.Description}
+                                            {decodeUnicode(
+                                                coverFeat.Description
+                                            )}
                                         </Typography>
                                     </Box>
                                 </Stack>

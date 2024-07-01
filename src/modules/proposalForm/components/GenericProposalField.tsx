@@ -1,5 +1,10 @@
-import { Grid, SelectChangeEvent } from '@mui/material'
-import { useFormContext } from 'react-hook-form'
+import { Grid, SelectChangeEvent, Typography } from '@mui/material'
+import { useCallback } from 'react'
+import {
+    ControllerRenderProps,
+    FieldValues,
+    useFormContext,
+} from 'react-hook-form'
 import {
     DateInput,
     DropDown,
@@ -11,7 +16,7 @@ import { CheckboxInput } from 'src/components/inputs/checkboxInput'
 import { DocumentCard } from 'src/modules/uploadDocument/components/DocumentCard'
 import { useProposalContext } from 'src/providers/proposal'
 import { ILocalPForm } from 'src/providers/proposal/types'
-import { ArrayElement } from 'src/utilities'
+import { ArrayElement, Nullable } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
 
 const GET_FIELD_WIDTH_PARAMS = (FieldSize: ILocalPForm['FieldSize']) => {
@@ -34,7 +39,7 @@ const GET_FIELD_WIDTH_PARAMS = (FieldSize: ILocalPForm['FieldSize']) => {
 }
 
 export const GenericProposalField = (props: ILocalPForm) => {
-    const { pValueOptionsByControlId } = useProposalContext()
+    const { pValueOptionsByControlId, allPFControls } = useProposalContext()
     const {
         ControlType,
         VisibleCondition,
@@ -86,6 +91,48 @@ export const GenericProposalField = (props: ILocalPForm) => {
         form.setValue(name, value)
         onChange(e)
     }
+
+    const eventHandlers = useCallback(
+        (keyword: Nullable<string>): Record<string, boolean> => {
+            // this eventHandlers function is used to return the flag which handles some kind of validation checks on the textInput based on the keyword
+            switch (keyword) {
+                case 'number':
+                    return {
+                        isNumber: true,
+                    }
+                case 'pincode':
+                    return { isPinCode: true }
+                case 'mobileno':
+                    return {
+                        isPhone: true,
+                    }
+                case 'DOB':
+                    return {
+                        isDate: true,
+                    }
+                case 'DATE':
+                    return {
+                        isDate: true,
+                    }
+                case 'string':
+                    return {
+                        alphabetsOnly: true,
+                    }
+                case 'Aadhar':
+                    return {
+                        isAadhaar: true,
+                    }
+                case 'PAN':
+                    return {
+                        isPAN: true,
+                    }
+                default:
+                    return {}
+            }
+        },
+        []
+    )
+
     if (!ControlType || VisibleCondition === 0) return
     if (
         ['dropdown', 'multiseldropdown', 'radio'].includes(fieldType) &&
@@ -174,11 +221,11 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="number"
-                    // onChange={handleChange}
                     onBlur={(e) => {
                         form.register(name).onBlur?.(e)
                         onChange()
                     }}
+                    {...eventHandlers(Keyword)}
                 />
             )}
             {fieldType === 'mobile' && (
@@ -188,11 +235,11 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="number"
-                    // onChange={handleChange}
                     onBlur={(e) => {
                         form.register(name).onBlur?.(e)
                         onChange()
                     }}
+                    {...eventHandlers(Keyword)}
                 />
             )}
             {fieldType === 'text' && Keyword !== 'number' && (
@@ -202,34 +249,14 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="text"
-                    // onChange={handleChange}
                     onBlur={(e) => {
                         form.register(name).onBlur?.(e)
                         onChange()
                     }}
+                    {...eventHandlers(Keyword)}
                 />
             )}
             {fieldType === 'fileupload' && <DocumentCard field={props} />}
-            {/* {fieldType === 'repeater' && <Repeater {...props} />} */}
-            {/* {fieldType === 'number' && (
-                    <TextInput
-                        disabled={!!disabled}
-                        label={label}
-                        name={name}
-                        type="number"
-                    />
-                )} */}
         </Grid>
     )
 }
-
-// const dummyOptions = [
-//     {
-//         label: 'Yes',
-//         value: 'Y',
-//     },
-//     {
-//         label: 'No',
-//         value: 'N',
-//     },
-// ]

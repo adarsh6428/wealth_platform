@@ -44,7 +44,6 @@ export const useFlutterLoopBack = (
             console.log(error)
         }
     }
-      
-    
+
     return { handleExternalSiteRedirect: handleExternalSiteOpen }
 }

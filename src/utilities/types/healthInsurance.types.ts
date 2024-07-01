@@ -1,3 +1,5 @@
+import { Nullable } from './generic.types'
+
 export interface IKeyValue {
     key: string
     value: string
@@ -17,7 +19,7 @@ export interface IProductSuggestionsData {
     riders: IKeyValue[]
     params: IHealthApiSetObjectState
     featuresToDisplay: string
-    optionalPackage: string[]
+    optionalPackage: Nullable<IKeyValue[]>
     productFeatures: string | null
     features: string[]
     errorMessage: string[]

@@ -32,12 +32,12 @@ export const OffersCard = ({
     )
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
-    // console.log(premiumData)
+    const basePrem =
+        premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value ?? 0
 
     const handleProductSelection = () => {
         const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&insuranceType=${insuranceType}&serializeData=${currentInfo}`
 
-        // handle the URL data to provider
         navigate(
             `/${customerId}/health-insurance/health-plan-details?${params}`
         )
@@ -101,7 +101,7 @@ export const OffersCard = ({
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            {`₹${premiumData.find((item) => item.Keyword === 'BASE_PREM')?.Value.toLocaleString()}`}
+                            {`₹${basePrem.toLocaleString()}`}
                         </Typography>
                         {/* <Typography
                             variant="body2"

@@ -3,6 +3,8 @@ import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { PaymentSuccess } from 'src/modules/lifeInsuranceV2'
+import { MotorInsurancePayment } from 'src/modules/motorInsurance'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
@@ -23,6 +25,10 @@ export const PoliciesPayment = () => {
         displayRazorpay,
         openPaymentDialog,
         setOpenPaymentDialog,
+        openPaymenSuccessDialog,
+        setOpenPaymenSuccessDialog,
+        openMotorPaymenSuccessDialog,
+        setOpenMotorPaymenSuccessDialog,
     } = usePoliciesPayment()
     // console.log(quotationDetailsList)
 
@@ -79,6 +85,18 @@ export const PoliciesPayment = () => {
                 openDialog={openPaymentDialog}
                 onClose={() => {
                     setOpenPaymentDialog(false)
+                }}
+            />
+            <PaymentSuccess
+                openDialog={openPaymenSuccessDialog}
+                onClose={() => {
+                    setOpenPaymenSuccessDialog(false)
+                }}
+            />
+            <MotorInsurancePayment
+                openDialog={openMotorPaymenSuccessDialog}
+                onClose={() => {
+                    setOpenMotorPaymenSuccessDialog(false)
                 }}
             />
         </Container>

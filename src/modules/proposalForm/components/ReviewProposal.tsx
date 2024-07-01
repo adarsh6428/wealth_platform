@@ -14,7 +14,7 @@ import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import * as React from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
 import { UploadDocumentsPage } from 'src/modules/uploadDocument'
 import { useCountryContext, useCustomerContext } from 'src/providers'
@@ -72,7 +72,10 @@ export function ReviewProposal() {
         pagesGroupedByStepId,
         handleRedirectTOUploadDocuments,
     } = useReviewProposalForm()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const policyId = searchParams.get('productId') ?? ''
+    const quotationId = searchParams.get('quotationId') ?? ''
+    const { customerId } = useParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
@@ -339,10 +342,9 @@ export function ReviewProposal() {
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
                     onClick={() =>
-                        navigate({
-                            pathname: '/life-insurance/payment-success',
-                            search: searchParams.toString(),
-                        })
+                        navigate(
+                            `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`
+                        )
                     }
                 />
             </Stack>

@@ -9,6 +9,7 @@ import {
     Box,
     Card,
     Container,
+    Dialog,
     Divider,
     IconButton,
     Stack,
@@ -16,14 +17,29 @@ import {
 } from '@mui/material'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 
-export const MotorInsurancePayment = () => {
+interface IPaymentDialogProps {
+    openDialog: boolean
+    onClose: () => void
+}
+
+export const MotorInsurancePayment = ({
+    openDialog,
+    onClose,
+}: IPaymentDialogProps) => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
     const [searchParams] = useSearchParams()
+    const { isMobile } = useViewPort()
+
     return (
-        <>
+        <Dialog
+            open={openDialog}
+            fullScreen={isMobile}
+            PaperProps={{ sx: { bgcolor: 'background.default' } }}
+        >
             <Header
                 disableBack
                 options={{
@@ -150,6 +166,6 @@ export const MotorInsurancePayment = () => {
                     </Card>
                 </Stack>
             </Container>
-        </>
+        </Dialog>
     )
 }

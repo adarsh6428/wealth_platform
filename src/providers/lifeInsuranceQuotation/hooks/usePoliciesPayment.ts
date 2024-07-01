@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import useRazorpay from 'react-razorpay'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
@@ -13,10 +13,11 @@ import {
     Nullable,
 } from 'src/utilities'
 import { useLifeInsuranceQuotationContext } from '../context'
+import { IBIValuesByQuotaionId } from '../generateBI.type'
 
 export const usePoliciesPayment = () => {
     // const { quotationId } = useCustomerStore()
-    const { quotationId } = useParams()
+    const { insuranceType, quotationId } = useParams()
     const { setPaymentStatus } = useCustomerStore()
     const { generatedBI } = useLifeInsuranceQuotationContext()
     const [quotationDetailsList, setQuotationDetailsList] =
@@ -27,6 +28,15 @@ export const usePoliciesPayment = () => {
 
     // const UniqueID = quotationDetailsList?.productid ?? '123456789'
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
+    const [openPaymenSuccessDialog, setOpenPaymenSuccessDialog] =
+        useState(false)
+    const [openMotorPaymenSuccessDialog, setOpenMotorPaymenSuccessDialog] =
+        useState(false)
+    const [openHealthPaymenSuccessDialog, setOpenHealthPaymenSuccessDialog] =
+        useState(false)
+    const [productValuePairs, setProductValuePairs] = useState()
+    const [searchParams] = useSearchParams()
+    const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
     const [proposalUniqueId, setproposalUniqueId] = useState<
         Nullable<string> | undefined
     >(null)
@@ -72,6 +82,38 @@ export const usePoliciesPayment = () => {
         }
     )
 
+    const getAllProductValuesByProposalUniqueid = useQuery(
+        ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllProductValuesByProposalUniqueid', {
+                    Proposaluniqueid: proposalUniqueId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const response = res.data.response as IBIValuesByQuotaionId
+                console.log(response)
+
+                // const formattedResult = JSON.parse(
+                //     response?.quotationdetailList?.[0]?.inputstring
+                // ).reduce(
+                //     (
+                //         acc: Record<string, string>,
+                //         { key, value }: { key: string; value: string }
+                //     ) => {
+                //         acc[key] = value
+                //         return acc
+                //     },
+                //     {} as Record<string, string>
+                // )
+                // setProductValuePairs(formattedResult)
+            },
+            onError: (error) => console.error(error),
+            enabled: !!proposalUniqueId,
+        }
+    )
+
     const savePaymentDetails = useMutation(
         ['savePaymentDetails'],
         (data: ISavePayment) =>
@@ -79,11 +121,25 @@ export const usePoliciesPayment = () => {
         {
             onSuccess: (result) => {
                 if (result.data.statusMsg === 'Success') {
-                    setOpenPaymentDialog(true)
+                    if (insuranceType === 'life-insurance') {
+                        if (isProposalFormSubmitted === 'true') {
+                            setOpenPaymenSuccessDialog(true)
+                        } else {
+                            setOpenPaymentDialog(true)
+                        }
+                    }
+                    if (insuranceType === 'motor-insurance') {
+                        if (isProposalFormSubmitted === 'true') {
+                            setOpenMotorPaymenSuccessDialog(true)
+                        }
+                    }
+                    if (insuranceType === 'health-insurance') {
+                        setOpenHealthPaymenSuccessDialog(true)
+                    }
                     setPaymentStatus('paid')
                 } else {
                     navigate(
-                        `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+                        `/${customerId}/${insuranceType}/${policyId}/${quotationId}/payment-fail`
                     )
                 }
             },
@@ -176,5 +232,9 @@ export const usePoliciesPayment = () => {
         displayRazorpay,
         openPaymentDialog,
         setOpenPaymentDialog,
+        openPaymenSuccessDialog,
+        setOpenPaymenSuccessDialog,
+        openMotorPaymenSuccessDialog,
+        setOpenMotorPaymenSuccessDialog,
     }
 }

@@ -8,8 +8,8 @@ import {
     Fab,
     IconButton,
     Stack,
-    styled,
     Typography,
+    styled,
 } from '@mui/material'
 import { Fragment } from 'react'
 import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
@@ -24,7 +24,7 @@ import {
 import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
 import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGeneratedBIData, useGenerateProposalForm } from '../hooks'
+import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
 
 const paymentId = '#249829-39401'
 const claimSettlment = 99.3
@@ -38,7 +38,7 @@ export function QuotationPaymentSuccess({
     onClose,
     openDialog,
 }: IPaymentDialogProps) {
-    const { customerId } = useParams()
+    const { customerId, insuranceType } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
@@ -48,7 +48,7 @@ export function QuotationPaymentSuccess({
     const { quotationId } = useCustomerStore()
     const navigate = useNavigate()
     const { quotationDetailsList } = usePoliciesPayment()
-    console.log(planData)
+    console.log(insuranceType)
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {

@@ -81,11 +81,9 @@ import {
     AdditionalDocument,
     LifeInsuranceV2Stepper,
     PaymentFailed,
-    PaymentSuccess,
 } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
-    MotorInsurancePayment,
     MotorOffersList,
     NewVehicleDetails,
     PlanDetails,
@@ -414,12 +412,12 @@ function App() {
                                                                 <PlanDetails />
                                                             }
                                                         />
-                                                        <Route
+                                                        {/* <Route
                                                             path="/:customerId/motor-insurance/payment"
                                                             element={
                                                                 <MotorInsurancePayment />
                                                             }
-                                                        />
+                                                        /> */}
                                                     </Route>
 
                                                     <Route
@@ -600,13 +598,7 @@ function App() {
                                                                     }
                                                                 />
                                                                 <Route
-                                                                    path="/life-insurance/payment-success"
-                                                                    element={
-                                                                        <PaymentSuccess />
-                                                                    }
-                                                                />
-                                                                <Route
-                                                                    path="/:customerId/life-insurance/:policyId/:quotationId/payment-fail"
+                                                                    path="/:customerId/:insuranceType/:policyId/:quotationId/payment-fail"
                                                                     element={
                                                                         <PaymentFailed />
                                                                     }

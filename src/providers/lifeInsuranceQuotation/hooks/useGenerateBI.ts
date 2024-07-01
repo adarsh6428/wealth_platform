@@ -5,7 +5,8 @@ import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
-import { useCustomerContext } from 'src/providers'
+import { useCustomerContext, useLoginStore } from 'src/providers'
+import { Nullable } from 'src/utilities'
 import { IGenerateBI } from '../generateBI.type'
 
 const formatValuesForRiders = (
@@ -31,6 +32,8 @@ export const useGenerateBI = (form: UseFormReturn) => {
     const [generateBIError, setGenerateBIError] = useState<string[]>([])
     const { customerData } = useCustomerContext()
     const { setQuotationId } = useCustomerStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+
     const { productId } = useParams()
 
     const GetBIParams = () => {
@@ -87,7 +90,12 @@ export const useGenerateBI = (form: UseFormReturn) => {
             // DISPLAY_INPUT_MODE: values.dynInput_Mode || 'NA',
         }
 
+        const agentParamsRecord: Record<string, Nullable<string>> = {
+            '@AGENT_ID': userLoggedInData?.userid ?? null,
+        }
+
         const requiredObj = {
+            ...agentParamsRecord,
             ...customerBIParams,
             ...values,
             ...staticFieldsBIParams,

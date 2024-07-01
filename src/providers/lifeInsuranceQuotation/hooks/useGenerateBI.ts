@@ -31,13 +31,12 @@ export const useGenerateBI = (form: UseFormReturn) => {
     const [generateBIError, setGenerateBIError] = useState<string[]>([])
     const { customerData } = useCustomerContext()
     const { setQuotationId } = useCustomerStore()
-    const { policyId } = useParams()
+    const { productId } = useParams()
 
     const GetBIParams = () => {
         const { getValues } = form
         const values = formatValuesForRiders(getValues())
 
-        console.log({ BIformValues: values })
         let customerBIParams: Record<string, string> = {}
         if (customerData) {
             const ageOfCustomer = differenceInYears(
@@ -72,7 +71,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
         }
 
         const staticFieldsBIParams: Record<string, string> = {
-            '@PR_ID': policyId ?? '',
+            '@PR_ID': productId ?? '',
             '@PR_PT': values['@PR_PT'] || '0',
             '@PR_PPT': values['@PR_PPT'] || '0',
             '@INPUT_MODE': values['@INPUT_MODE'] || '0',

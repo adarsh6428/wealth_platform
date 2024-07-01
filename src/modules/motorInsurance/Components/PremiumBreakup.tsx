@@ -45,7 +45,7 @@ export const PremiumBreakup = () => {
 
                 if (!proposalId) return
                 navigate({
-                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
                         productId: (offer.productID ?? '').toString(),
                         quotationId: (offer.quotationNo ?? '').toString(),

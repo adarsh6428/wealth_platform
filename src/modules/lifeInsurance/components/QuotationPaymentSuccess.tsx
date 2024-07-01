@@ -59,7 +59,7 @@ export function QuotationPaymentSuccess({
                 )?.proposaluniqueid
                 if (!proposalId) return
                 navigate({
-                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    pathname: `/${customerId}/life-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
                         productId: (productMaster?.ProductId ?? '').toString(),
                         quotationId: (quotationId ?? '').toString(),

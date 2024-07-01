@@ -13,7 +13,6 @@ import {
     Nullable,
 } from 'src/utilities'
 import { useLifeInsuranceQuotationContext } from '../context'
-import { IBIValuesByQuotaionId } from '../generateBI.type'
 
 export const usePoliciesPayment = () => {
     // const { quotationId } = useCustomerStore()
@@ -82,37 +81,37 @@ export const usePoliciesPayment = () => {
         }
     )
 
-    const getAllProductValuesByProposalUniqueid = useQuery(
-        ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
-        () =>
-            authAxios.get(
-                getApiUrl('getAllProductValuesByProposalUniqueid', {
-                    Proposaluniqueid: proposalUniqueId ?? '',
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                const response = res.data.response as IBIValuesByQuotaionId
-                console.log(response)
+    // const getAllProductValuesByProposalUniqueid = useQuery(
+    //     ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
+    //     () =>
+    //         authAxios.post(
+    //             getApiUrl('getAllProductValuesByProposalUniqueid', {
+    //                 Proposaluniqueid: proposalUniqueId ?? '',
+    //             })
+    //         ),
+    //     {
+    //         onSuccess: (res) => {
+    //             const response = res.data.response as IBIValuesByQuotaionId
+    //             console.log(response)
 
-                // const formattedResult = JSON.parse(
-                //     response?.quotationdetailList?.[0]?.inputstring
-                // ).reduce(
-                //     (
-                //         acc: Record<string, string>,
-                //         { key, value }: { key: string; value: string }
-                //     ) => {
-                //         acc[key] = value
-                //         return acc
-                //     },
-                //     {} as Record<string, string>
-                // )
-                // setProductValuePairs(formattedResult)
-            },
-            onError: (error) => console.error(error),
-            enabled: !!proposalUniqueId,
-        }
-    )
+    //             // const formattedResult = JSON.parse(
+    //             //     response?.quotationdetailList?.[0]?.inputstring
+    //             // ).reduce(
+    //             //     (
+    //             //         acc: Record<string, string>,
+    //             //         { key, value }: { key: string; value: string }
+    //             //     ) => {
+    //             //         acc[key] = value
+    //             //         return acc
+    //             //     },
+    //             //     {} as Record<string, string>
+    //             // )
+    //             // setProductValuePairs(formattedResult)
+    //         },
+    //         onError: (error) => console.error(error),
+    //         enabled: !!proposalUniqueId,
+    //     }
+    // )
 
     const savePaymentDetails = useMutation(
         ['savePaymentDetails'],
@@ -132,6 +131,7 @@ export const usePoliciesPayment = () => {
                         if (isProposalFormSubmitted === 'true') {
                             setOpenMotorPaymenSuccessDialog(true)
                         }
+                        setOpenMotorPaymenSuccessDialog(true)
                     }
                     if (insuranceType === 'health-insurance') {
                         setOpenHealthPaymenSuccessDialog(true)

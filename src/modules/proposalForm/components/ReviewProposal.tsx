@@ -74,7 +74,7 @@ export function ReviewProposal() {
     const [searchParams, setSearchParams] = useSearchParams()
     const policyId = searchParams.get('productId') ?? ''
     const quotationId = searchParams.get('quotationId') ?? ''
-    const { customerId } = useParams()
+    const { customerId, insuranceType } = useParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
@@ -342,7 +342,7 @@ export function ReviewProposal() {
                     subtitle="Payable Premium"
                     onClick={() =>
                         navigate(
-                            `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`
+                            `/${customerId}/${insuranceType}/policies/${policyId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`
                         )
                     }
                 />

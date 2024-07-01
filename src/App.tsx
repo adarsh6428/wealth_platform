@@ -77,10 +77,7 @@ import {
     PoliciesPayment,
     ProductsRecommendationPage,
 } from './modules/lifeInsurance'
-import {
-    AdditionalDocument,
-    PaymentFailed,
-} from './modules/lifeInsuranceV2'
+import { AdditionalDocument, PaymentFailed } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
     MotorOffersList,
@@ -606,7 +603,7 @@ function App() {
                                                                     }
                                                                 >
                                                                     <Route
-                                                                        path="/:customerId/proposal-form/:proposalId"
+                                                                        path="/:customerId/:insuranceType/proposal-form/:proposalId"
                                                                         element={
                                                                             <Proposal />
                                                                         }

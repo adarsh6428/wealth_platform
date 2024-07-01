@@ -10,6 +10,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Container,
     Divider,
     IconButton,
@@ -268,13 +269,17 @@ export const MotorOffersList = () => {
                         </InputWrapper>
                     )}
 
-                    {sortedOffersList?.map((offer) => (
-                        <MotorOfferCard
-                            key={offer.productID}
-                            offer={offer}
-                            getMotorPremiumMaster={getMotorPremiumMaster}
-                        />
-                    ))}
+                    {sortedOffersList.length !== 0 ? (
+                        sortedOffersList?.map((offer) => (
+                            <MotorOfferCard
+                                key={offer.productID}
+                                offer={offer}
+                                getMotorPremiumMaster={getMotorPremiumMaster}
+                            />
+                        ))
+                    ) : (
+                        <CircularProgress sx={{ alignSelf: 'center' }} />
+                    )}
                 </Stack>
 
                 <ButtonContainer

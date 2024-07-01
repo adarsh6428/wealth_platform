@@ -31,19 +31,16 @@ export const useFlutterLoopBack = (
     }, [onLoopBack])
     window.updateLastestFirebaseToken = (FirebaseToken: string) => {
         try {
-            console.log("FirebaseToken->", FirebaseToken)
-                updateAgentDetail.mutate(
-                    {
-                        userId: userLoggedInData?.userid ?? '',
-                        loggedUserID: userLoggedInData?.userid ?? '',
-                        deviceid: FirebaseToken,
-                    }
-                )
+            console.log('FirebaseToken->', FirebaseToken)
+            updateAgentDetail.mutate({
+                userId: userLoggedInData?.userid ?? '',
+                loggedUserID: userLoggedInData?.userid ?? '',
+                deviceid: FirebaseToken,
+            })
         } catch (error) {
             console.log(error)
         }
     }
-      
-    
+
     return { handleExternalSiteRedirect: handleExternalSiteOpen }
 }

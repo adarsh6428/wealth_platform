@@ -27,7 +27,7 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
         useState<Nullable<ICompleteResp>>(null)
 
     const customProductSuggestion = useQuery(
-        ['healthGetProductSuggestion'],
+        ['healthGetProductSuggestion', apiHealthData],
         (): Promise<AxiosResponse> =>
             authAxios.post(getApiUrl('healthGetProductSuggestion'), apiObj),
         {
@@ -143,8 +143,8 @@ export const useHealthQuotationData = (quotationId: string) => {
 
                 const updatedPolicyData = inputData.PolicyDetails.map(
                     (item) => ({
-                        key: item.Key,
-                        value: item.Value,
+                        key: item.key,
+                        value: item.value,
                     })
                 )
 
@@ -159,7 +159,7 @@ export const useHealthQuotationData = (quotationId: string) => {
                     inputData.InsuredDetails.map((insuredDetail) => ({
                         InsuredInputs: insuredDetail.InsuredInputs.filter(
                             (item) =>
-                                insuredInputsToHold.includes(item.Key ?? '')
+                                insuredInputsToHold.includes(item.key ?? '')
                         ),
                     }))
 

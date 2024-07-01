@@ -7,6 +7,7 @@ export interface IAgentInfo {
     customerId?: string
     fullname: string
     title: string
+    assignedTo: string
     aadharNo: string
     panNumber: string
     firstName: string
@@ -106,6 +107,10 @@ export interface IAddLeadContext {
     ) => void
     AgentData: Nullable<IAgentInfo>
     setAgentData: React.Dispatch<React.SetStateAction<Nullable<IAgentInfo>>>
+    AgentManagerData: Nullable<IAgentInfo>
+    setAgentManagerData: React.Dispatch<
+        React.SetStateAction<Nullable<IAgentInfo>>
+    >
     updateFormStepState: (
         step: EAddAgentSteps,
         state: IFormStepperProps<EAddAgentSteps>['steps'][number]['state']
@@ -141,6 +146,8 @@ export const AddAgentContext = createContext<IAddLeadContext>({
     formSteps: [],
     AgentData: null,
     setAgentData: () => {},
+    AgentManagerData: null,
+    setAgentManagerData: () => {},
     setUploadedDocuments: () => {},
     documentUrl: [{}],
 

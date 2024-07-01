@@ -70,7 +70,6 @@ export function ReviewProposal() {
         expandedControlIds,
         redirectToGroup,
         pagesGroupedByStepId,
-        handleRedirectTOUploadDocuments,
     } = useReviewProposalForm()
     const [searchParams, setSearchParams] = useSearchParams()
     const policyId = searchParams.get('productId') ?? ''

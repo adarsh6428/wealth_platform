@@ -40,7 +40,10 @@ const RadioOptionLabel = ({
 export const PlanDetailsHeader = ({
     modalValuesPrPt,
 }: {
-    modalValuesPrPt: number[]
+    modalValuesPrPt: {
+        value: number
+        year: string
+    }[]
 }) => {
     const theme = useTheme()
     const form = useFormContext()
@@ -68,14 +71,14 @@ export const PlanDetailsHeader = ({
                     onChange={handlePrPtChange}
                 >
                     {modalValuesPrPt?.map((prPt, index) => (
-                        <Fragment key={prPt}>
+                        <Fragment key={prPt?.value}>
                             <FormControlLabel
                                 control={<Radio color="secondary" />}
-                                value={(index + 1).toString()}
+                                value={prPt?.year}
                                 label={
                                     <RadioOptionLabel
-                                        term={`${index + 1} Year`}
-                                        premium={prPt?.toString()}
+                                        term={`${prPt?.year} Year`}
+                                        premium={prPt?.value?.toString()}
                                         // discount="30"
                                     />
                                 }

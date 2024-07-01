@@ -30,7 +30,6 @@ export const PoliciesPayment = () => {
         openMotorPaymenSuccessDialog,
         setOpenMotorPaymenSuccessDialog,
     } = usePoliciesPayment()
-    // console.log(quotationDetailsList)
 
     return (
         <Container sx={{ px: 0 }}>

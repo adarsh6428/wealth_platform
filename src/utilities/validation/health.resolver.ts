@@ -52,7 +52,6 @@ export const healthFormSetup = yup.object().shape({
             'atLeastOneActiveCheckbox',
             'At least 1 Member needs to be Selected',
             (value) => {
-                // TODO: test the functionality
                 if (!value || value.length === 0) {
                     return false
                 }

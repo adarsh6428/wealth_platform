@@ -1,8 +1,13 @@
+import { Nullable } from './generic.types'
+
 export interface IKeyValue {
     key: string
     value: string
-    Key?: string // For Quotation API
-    Value?: string // For Quotation API
+}
+
+export interface ICurrentSelectedOptionsWithId {
+    field: string
+    id: number
 }
 
 export interface IProductSuggestionsData {
@@ -14,7 +19,7 @@ export interface IProductSuggestionsData {
     riders: IKeyValue[]
     params: IHealthApiSetObjectState
     featuresToDisplay: string
-    optionalPackage: string[]
+    optionalPackage: Nullable<IKeyValue[]>
     productFeatures: string | null
     features: string[]
     errorMessage: string[]
@@ -244,7 +249,7 @@ export interface IPolicyKeyword {
     ConditionJS: string
     FieldCaption: string
     CategoryId: string
-    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | null
+    ControlType: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | null
     ColWidth: number | null
     ParentControl: string | null
     Dependencies: string
@@ -255,7 +260,7 @@ export interface IPolicyKeyword {
     KeywordValues: IPolicyKeywordValue[]
 }
 
-interface IInputKeywordDefaultValues {
+export interface IInputKeywordDefaultValues {
     Id: number
     Keyword: string
     ValueField: string

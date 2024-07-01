@@ -67,12 +67,17 @@ export const HealthProvider = () => {
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const handleFeaturePreferenceChange = useCallback(
         (title: string) => {
-            if (selectedFeatures.includes(title)) {
-                setSelectedFeatures((prevSelected) =>
-                    prevSelected.filter((feature) => feature !== title)
+            if (selectedFeatures?.includes(title)) {
+                setSelectedFeatures(
+                    (prevSelected) =>
+                        prevSelected?.filter((feature) => feature !== title) ??
+                        []
                 )
             } else {
-                setSelectedFeatures((prevSelected) => [...prevSelected, title])
+                setSelectedFeatures((prevSelected) => [
+                    ...(prevSelected ?? []),
+                    title,
+                ])
             }
         },
         [selectedFeatures]

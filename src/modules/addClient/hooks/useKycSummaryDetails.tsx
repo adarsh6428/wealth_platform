@@ -232,6 +232,7 @@ export const useKycSummaryDetails = () => {
                     nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : ''
                 const lastName =
                     nameParts.length > 1 ? nameParts[nameParts.length - 1] : ''
+
                 if (customerId) {
                     const updateAddressApi = values.addresses?.map(
                         (address, index) =>

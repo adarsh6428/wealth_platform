@@ -12,7 +12,7 @@ export interface IOnChange {
     range?: number | number[] | undefined
 }
 export interface IPolicyProviderProps {
-    policyId: string | null
+    productId: string | undefined | null
     isDesktop: boolean
     handleApplyFilterOnChange: ({ event, value, range }: IOnChange) => void
     handleApplyFilters: () => void
@@ -50,10 +50,11 @@ export interface IPolicyProviderProps {
     filteredLifeOffers: ILifeInsuranceOffer[]
     lifeCoverValueOptions: LabelWithValue<number>[]
     coverageYearsOptionsValues: LabelWithValue<string>[]
+    selectedProduct: null | ILifeInsuranceOffer
 }
 
 export const PolicyContext = createContext<IPolicyProviderProps>({
-    policyId: null,
+    productId: null,
     isDesktop: false,
     handleApplyFilterOnChange: () => {},
     handleApplyFilters: () => {},
@@ -80,5 +81,6 @@ export const PolicyContext = createContext<IPolicyProviderProps>({
     openPremiumBreakDialog: false,
     lifeCoverValueOptions: [],
     coverageYearsOptionsValues: [],
+    selectedProduct: null,
 })
 export const useLifePolicyContext = () => useContext(PolicyContext)

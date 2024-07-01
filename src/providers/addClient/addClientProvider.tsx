@@ -39,6 +39,14 @@ export const AddClientProvider = () => {
         errorMessage: '',
         errors: [],
     })
+    useEffect(() => {
+        if (isAddClientOpen) {
+            useCustomerStore.setState({ isAddClientOpen: true })
+        } else {
+            useCustomerStore.setState({ isAddClientOpen: false })
+        }
+    }, [isAddClientOpen])
+
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
     const [isStepperNextDisable, setIsStepperNextDisable] =
         useState<boolean>(false)

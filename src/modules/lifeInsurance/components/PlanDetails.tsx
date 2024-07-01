@@ -33,13 +33,13 @@ export function PlanDetails() {
     const { lifeInsuranceOffers } = useLifePolicyContext()
     const { customerId } = useParams()
     const [searchParams, setSearchParams] = useSearchParams()
-    const policyId = searchParams.get('policyId')
-    const selectedPolicy = useMemo(
+    const productId = searchParams.get('productId')
+    const selectedProduct = useMemo(
         () =>
             lifeInsuranceOffers.find(
-                (policy) => policy.productId.toString() === policyId
+                (product) => product.productId.toString() === productId
             ),
-        [lifeInsuranceOffers, policyId]
+        [lifeInsuranceOffers, productId]
     )
 
     const [tabValue, setTabValue] = useState(0)
@@ -55,7 +55,7 @@ export function PlanDetails() {
     }
     const OnCloseClick = useCallback(() => {
         const np = new URLSearchParams(searchParams)
-        np.delete('policyId')
+        np.delete('productId')
         setSearchParams(np, {
             replace: true,
         })
@@ -70,7 +70,7 @@ export function PlanDetails() {
         </DetailsHeaderStyled>
     )
 
-    if (!selectedPolicy) return
+    if (!selectedProduct) return
 
     return (
         <Stack gap={3} flex={1}>
@@ -94,7 +94,7 @@ export function PlanDetails() {
                                     borderRadius={3}
                                 />
                                 <Typography variant="h6">
-                                    {selectedPolicy?.productName}
+                                    {selectedProduct?.productName}
                                 </Typography>
                             </Box>
                             <Typography variant="body2">
@@ -144,7 +144,7 @@ export function PlanDetails() {
                                         fontWeight={700}
                                     >
                                         {formatCurrency(
-                                            selectedPolicy.sumAssured,
+                                            selectedProduct.sumAssured,
                                             {
                                                 style: 'currency',
                                                 currency: 'INR',
@@ -166,7 +166,7 @@ export function PlanDetails() {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        {selectedPolicy.premiumPaymentTerm}{' '}
+                                        {selectedProduct.premiumPaymentTerm}{' '}
                                         Years
                                     </Typography>
                                 </Stack>
@@ -183,7 +183,7 @@ export function PlanDetails() {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        {selectedPolicy.claimSettlment}%
+                                        {selectedProduct.claimSettlment}%
                                     </Typography>
                                 </Stack>
                                 <Stack gap={0.5}>
@@ -198,7 +198,7 @@ export function PlanDetails() {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        {selectedPolicy.premiumPaymentTerm}{' '}
+                                        {selectedProduct.premiumPaymentTerm}{' '}
                                         Years
                                     </Typography>
                                 </Stack>
@@ -214,7 +214,7 @@ export function PlanDetails() {
                                         variant="body2"
                                         fontWeight={700}
                                     >
-                                        {selectedPolicy.policyTerm} Years
+                                        {selectedProduct.policyTerm} Years
                                     </Typography>
                                 </Stack>
                             </CustomGrid>
@@ -279,7 +279,7 @@ export function PlanDetails() {
                                     </Typography>
                                     <PlanBenefits
                                         benefits={(
-                                            selectedPolicy.productContent ?? []
+                                            selectedProduct.productContent ?? []
                                         )?.filter(
                                             (item) =>
                                                 item.type === 'Benefits' &&
@@ -294,7 +294,7 @@ export function PlanDetails() {
                                     </Typography>
                                     <PlanBenefits
                                         benefits={(
-                                            selectedPolicy.productContent ?? []
+                                            selectedProduct.productContent ?? []
                                         )?.filter(
                                             (item) =>
                                                 item.type === 'Benefits' &&
@@ -308,7 +308,7 @@ export function PlanDetails() {
                         <CustomTabPanel value={tabValue} index={1}>
                             <Stack mx={2} gap={1}>
                                 <PlanBenefits
-                                    benefits={selectedPolicy.productContent?.filter(
+                                    benefits={selectedProduct.productContent?.filter(
                                         (item) => item.type === 'Coverages'
                                     )}
                                 />
@@ -342,11 +342,10 @@ export function PlanDetails() {
                     sx={{ flex: { xs: 1, md: 'none' } }}
                     variant="contained"
                     color="info"
-                    // href={`/${customerId}/life-insurance/policies/${QUOTATION_FORM_PRODUCT_ID}/quotation-form?${searchParams}`}
-                    href={`/${customerId}/life-insurance/policies/${policyId}/quotation-form?${searchParams}`}
+                    href={`/${customerId}/life-insurance/products/${productId}/quotation-form?${searchParams}`}
                 >
                     CUSTOMISE PLAN ({symbol}
-                    {Math.ceil((selectedPolicy.modalPremium ?? 0) / 12)})
+                    {Math.ceil((selectedProduct.modalPremium ?? 0) / 12)})
                 </Button>
             </ButtonContainer>
         </Stack>

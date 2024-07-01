@@ -1,5 +1,7 @@
-import { Container, Stack, Typography } from '@mui/material'
+import { Share } from '@mui/icons-material'
+import { Container, IconButton, Stack, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
+import { toast } from 'react-toastify'
 import { FormCard } from 'src/modules/proposalForm/components'
 import { useProposalContext } from 'src/providers/proposal'
 import { ControlTypeEnum, IPForm } from 'src/providers/proposal/types'
@@ -65,14 +67,25 @@ export const UploadDocumentsPage = () => {
         )
     }
 
+    const handleCopyUrl = () => {
+        const url = window.location.href
+        navigator.clipboard.writeText(url)
+        toast.success('URL copied to clipboard')
+    }
+
     return (
         <Container
             sx={{
                 height: '100%',
                 p: 0,
+                display: 'flex',
+                flexDirection: 'column',
             }}
         >
-            <Stack p={2} gap={2}>
+            <IconButton sx={{ alignSelf: 'end' }} onClick={handleCopyUrl}>
+                <Share />
+            </IconButton>
+            <Stack gap={2}>
                 {documentUploadPages.map((page) => {
                     const groups = documentUploadGroupsByPageId[page.ControlId]
                     return (

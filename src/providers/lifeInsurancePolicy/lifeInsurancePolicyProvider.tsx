@@ -19,8 +19,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
         useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
-    const policyId = searchParams.get('policyId')
-    const { customerId } = useParams()
+    // const policyId = searchParams.get('policyId')
+    const { customerId, productId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
@@ -105,7 +105,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                     case 'single':
                         return 5
                     default:
-                        return 1
+                        return undefined
                 }
             }
             return authAxios.post(
@@ -299,9 +299,17 @@ export const LifeInsurancePolicyProvider: FC = () => {
         ]
     )
 
+    const selectedProduct = useMemo(
+        () =>
+            lifeInsuranceOffers.find(
+                (product) => product.productId === Number(productId)
+            ) ?? null,
+        [lifeInsuranceOffers, productId]
+    )
+
     const value: IPolicyProviderProps = useMemo(
         () => ({
-            policyId,
+            productId,
             isDesktop,
             handleApplyFilterOnChange,
             handleApplyFilters,
@@ -321,9 +329,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
             openPremiumBreakDialog,
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
+            selectedProduct,
         }),
         [
-            policyId,
+            productId,
             isDesktop,
             handleApplyFilterOnChange,
             handleApplyFilters,
@@ -339,6 +348,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             openPremiumBreakDialog,
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
+            selectedProduct,
         ]
     )
 

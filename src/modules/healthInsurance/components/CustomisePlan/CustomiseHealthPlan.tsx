@@ -10,7 +10,13 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { useViewPort } from 'src/hooks'
-import { Addons, CustomInputs, PlanDetailsHeader, Riders } from '.'
+import {
+    Addons,
+    CustomInputs,
+    OptionalPackage,
+    PlanDetailsHeader,
+    Riders,
+} from '.'
 import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
 import { PremiumBreakup } from '../PremiumBreakup'
@@ -19,8 +25,6 @@ export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
 
     const {
-        // addOnsData,
-        // filterAddOnsFields,
         quotationId,
         mainProduct,
         ridersInputs,
@@ -35,11 +39,11 @@ export const CustomiseHealthPlan = () => {
         getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
-        FillKeywordAndParentKeywords,
-        FillDependentKeywordValuesAndParentKeywordValues,
+        filterChildAddOnsFields,
+        InputKeywordDefaultValues,
+        currentSelectedOptionsKeywordId,
+        setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
-
-    // TODO integrate the Addons & Optional Packages fields
 
     return (
         <HealthCashlessHospitalStyle>
@@ -83,11 +87,14 @@ export const CustomiseHealthPlan = () => {
                             {(filteredInputFields?.length ?? 0) > 0 ? (
                                 <CustomInputs
                                     filteredInputFields={filteredInputFields}
-                                    FillKeywordAndParentKeywords={
-                                        FillKeywordAndParentKeywords
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
                                     }
-                                    FillDependentKeywordValuesAndParentKeywordValues={
-                                        FillDependentKeywordValuesAndParentKeywordValues
+                                    setCurrentSelectedOptionsKeywordId={
+                                        setCurrentSelectedOptionsKeywordId
+                                    }
+                                    InputKeywordDefaultValues={
+                                        InputKeywordDefaultValues
                                     }
                                 />
                             ) : null}
@@ -98,18 +105,48 @@ export const CustomiseHealthPlan = () => {
                                     uniqueRiderCover={uniqueRiderCover}
                                     ridersInputs={ridersInputs}
                                     ridersData={mainProduct?.riders ?? null}
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
+                                    }
+                                    setCurrentSelectedOptionsKeywordId={
+                                        setCurrentSelectedOptionsKeywordId
+                                    }
+                                    InputKeywordDefaultValues={
+                                        InputKeywordDefaultValues
+                                    }
                                 />
                             ) : null}
 
-                            {/* // TODO: Addons selection */}
-                            {(filterAddonsFields?.length ?? 0) > 0 ? (
+                            {(filterAddonsFields?.length ?? 0) > 0 &&
+                            (mainProduct?.addOns?.length ?? 0) > 0 ? (
                                 <Addons
-                                    filterAddonsFields={filterAddonsFields}
+                                    filterAddonsFields={
+                                        filterAddonsFields ?? null
+                                    }
                                     addOnsData={mainProduct?.addOns ?? null}
+                                    filterChildAddOnsFields={
+                                        filterChildAddOnsFields
+                                    }
+                                    currentSelectedOptionsKeywordId={
+                                        currentSelectedOptionsKeywordId
+                                    }
+                                    setCurrentSelectedOptionsKeywordId={
+                                        setCurrentSelectedOptionsKeywordId
+                                    }
+                                    InputKeywordDefaultValues={
+                                        InputKeywordDefaultValues
+                                    }
                                 />
                             ) : null}
-                            {/* // TODO: Optional Package */}
-                            {/* Integrate the Optional Package */}
+
+                            {(mainProduct?.optionalPackage?.length ?? 0) >
+                                0 && (
+                                <OptionalPackage
+                                    packages={
+                                        mainProduct?.optionalPackage ?? null
+                                    }
+                                />
+                            )}
                         </Box>
 
                         <Stack className="footer-container">

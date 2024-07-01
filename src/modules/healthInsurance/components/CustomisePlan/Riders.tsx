@@ -189,7 +189,7 @@ const InputFieldsSection = ({
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
             form.setValue(riderFieldName, 'Y')
-            console.log(defaultValues)
+            // console.log(defaultValues)
 
             // set the radiobuttons as default values from param
             fields.forEach((item) => {

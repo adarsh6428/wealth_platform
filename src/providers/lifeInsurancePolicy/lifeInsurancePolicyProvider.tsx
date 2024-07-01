@@ -105,7 +105,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                     case 'single':
                         return 5
                     default:
-                        return 1
+                        return undefined
                 }
             }
             return authAxios.post(

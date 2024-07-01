@@ -32,7 +32,7 @@ export const RadioButtons: FC<Props> = ({
     disabled = false,
     ...rest
 }) => {
-    const { control, register, setValue } = useFormContext()
+    const { control } = useFormContext()
     const {
         field,
         fieldState: { error },
@@ -52,7 +52,6 @@ export const RadioButtons: FC<Props> = ({
                 onChange={(e, v) => {
                     if (disabled) return
                     field.onChange(v)
-                    // setValue(name, v)
                 }}
                 {...rest}
             >
@@ -78,7 +77,6 @@ export const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(
     ({ theme }) => ({
         gap: theme.spacing(2),
         backgroundColor: theme.palette.background.paper,
-        // padding: theme.spacing(1, 1.5),
         borderRadius: theme.spacing(3),
         '.radio-button': {
             flex: 1,

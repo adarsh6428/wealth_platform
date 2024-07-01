@@ -14,6 +14,7 @@ import { UseMutationResult } from 'react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMotorInsuranceContext } from 'src/providers'
 import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
+import { useVehicleAddOn } from '../hooks'
 
 export const MotorOfferCard = ({
     offer,
@@ -38,6 +39,8 @@ export const MotorOfferCard = ({
     )
     const { vehicleData } = useMotorInsuranceContext()
     const [isApiFetching, setIsApiFetching] = useState(false)
+    const { addOnMasterList } = useVehicleAddOn()
+
     const handleButtonClick = () => {
         setIsApiFetching(true)
         getMotorPremiumMaster.mutate(
@@ -100,7 +103,7 @@ export const MotorOfferCard = ({
                                 (cost) => cost.isApplicable !== '0'
                             ).length
                         }
-                        {`/${addonFields.length} Add-ons Added `}
+                        {`/${addOnMasterList?.length} Add-ons Added `}
                     </Typography>
                     <ExpandMoreOutlined
                         sx={{

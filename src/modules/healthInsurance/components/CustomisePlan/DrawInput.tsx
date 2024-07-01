@@ -24,7 +24,8 @@ export const DrawInput = ({
                 <DropDown
                     variant="dark"
                     options={options}
-                    placeholder=""
+                    placeholder={fieldName}
+                    // name={fieldName}
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder
 
@@ -39,7 +40,6 @@ export const DrawInput = ({
                         register(fieldName).onChange(e)
                         handleFieldOnChange(fieldName)
                     }}
-                    // name={fieldName}
                     label={label}
                 />
             )}

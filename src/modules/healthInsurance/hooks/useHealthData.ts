@@ -174,10 +174,10 @@ export const useHealthQuotationData = (quotationId: string) => {
                     InsuredDetails: filteredInsuredInputDetails,
                 } as IHealthApiSetObjectState
 
-                console.log(apiObj) // Need API key here on the response
+                // console.log(apiObj) // Need API key here on the response
                 setQuotationData(apiObj)
             },
-            enabled: !!quotationId,
+            enabled: !!quotationId && quotationId !== 'null',
         }
     )
 

@@ -91,61 +91,74 @@ export const CustomInputs = ({
             </Typography>
 
             <Stack gap={2}>
-                {fields?.map((field) => {
-                    const options = field.KeywordValues?.reduce(
-                        (uniqueObjects, currentObject) => {
-                            const isDuplicate = uniqueObjects.some(
-                                (obj) =>
-                                    obj.ValueField === currentObject.ValueField
-                            )
-                            if (!isDuplicate) {
-                                uniqueObjects.push(currentObject)
-                            }
-                            return uniqueObjects
-                        },
-                        [] as IRiderInputsValue[]
-                    )
+                {fields
+                    ?.filter((field) => {
+                        if (
+                            field.Dependencies === '' ||
+                            field.Dependencies === null
+                        ) {
+                            return true // include the field if Dependencies is empty
+                        }
+                        const dependenciesArr = field.Dependencies?.split(',')
 
-                    return (
-                        <Fragment key={field.Keyword}>
-                            <DrawInput
-                                type={
-                                    field.ControlType as
-                                        | 'Dropdown'
-                                        | 'Number'
-                                        | 'DOB'
-                                        | 'Text'
-                                        | 'Radio'
+                        return hasMatchingDependency(dependenciesArr)
+                    })
+                    .map((field) => {
+                        const options = field.KeywordValues?.reduce(
+                            (uniqueObjects, currentObject) => {
+                                const isDuplicate = uniqueObjects.some(
+                                    (obj) =>
+                                        obj.ValueField ===
+                                        currentObject.ValueField
+                                )
+                                if (!isDuplicate) {
+                                    uniqueObjects.push(currentObject)
                                 }
-                                // label={field.Keyword}
-                                label={field.FieldCaption}
-                                options={options
-                                    ?.filter((option) => {
-                                        if (
-                                            option.Dependencies === '' ||
-                                            option.Dependencies === null
-                                        ) {
-                                            return true // include the field if Dependencies is empty
-                                        }
-                                        const dependenciesArr =
-                                            option.Dependencies?.split(',')
+                                return uniqueObjects
+                            },
+                            [] as IRiderInputsValue[]
+                        )
 
-                                        return hasMatchingDependency(
-                                            dependenciesArr
-                                        )
-                                    })
-                                    ?.map((option) => ({
-                                        label: option.TextField,
-                                        value: option.ValueField,
-                                    }))}
-                                required
-                                // disabled={}
-                                fieldName={field.Keyword}
-                                handleFieldOnChange={handleFieldOnChange}
-                            />
-                        </Fragment>
-                    )
-                })}
+                        return (
+                            <Fragment key={field.Keyword}>
+                                <DrawInput
+                                    type={
+                                        field.ControlType as
+                                            | 'Dropdown'
+                                            | 'Number'
+                                            | 'DOB'
+                                            | 'Text'
+                                            | 'Radio'
+                                    }
+                                    // label={field.Keyword}
+                                    label={field.FieldCaption}
+                                    options={options
+                                        ?.filter((option) => {
+                                            if (
+                                                option.Dependencies === '' ||
+                                                option.Dependencies === null
+                                            ) {
+                                                return true // include the field if Dependencies is empty
+                                            }
+                                            const dependenciesArr =
+                                                option.Dependencies?.split(',')
+
+                                            return hasMatchingDependency(
+                                                dependenciesArr
+                                            )
+                                        })
+                                        ?.map((option) => ({
+                                            label: option.TextField,
+                                            value: option.ValueField,
+                                        }))}
+                                    required
+                                    // disabled={}
+                                    fieldName={field.Keyword}
+                                    handleFieldOnChange={handleFieldOnChange}
+                                />
+                            </Fragment>
+                        )
+                    })}
             </Stack>
         </Card>
     )

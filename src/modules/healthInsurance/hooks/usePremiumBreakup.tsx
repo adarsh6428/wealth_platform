@@ -64,7 +64,8 @@ export const usePremiumBreakup = ({
                 setHealthProductDataList(parsedCardsData)
                 setCompleteResp(res.data.response)
 
-                setSearchParams()
+                // setSearchParams({)
+                searchParams.delete('suggestionCode')
 
                 searchParams.set('quotationId', res.data.response?.quotationId)
                 setSearchParams(searchParams)

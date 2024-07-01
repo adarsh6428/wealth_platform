@@ -99,51 +99,67 @@ const RenderInputs = ({
 
     return (
         <Stack gap={1}>
-            {sortedField?.map((field) => {
-                // get the unique data of ValueField
-                const options = field.KeywordValues?.reduce(
-                    (uniqueObjects, currentObject) => {
-                        const isDuplicate = uniqueObjects.some(
-                            (obj) => obj.ValueField === currentObject.ValueField
-                        )
-                        if (!isDuplicate) {
-                            uniqueObjects.push(currentObject)
-                        }
-                        return uniqueObjects
-                    },
-                    [] as IRiderInputsValue[]
-                )
+            {sortedField
+                ?.filter((field) => {
+                    if (
+                        field.Dependencies === '' ||
+                        field.Dependencies === null
+                    ) {
+                        return true // include the field if Dependencies is empty
+                    }
+                    const dependenciesArr = field.Dependencies?.split(',')
 
-                return (
-                    <DrawInput
-                        key={field.Keyword}
-                        // type="Text"
-                        type={getControlType(field)}
-                        // label={field.Keyword}
-                        label={field.FieldCaption}
-                        options={options
-                            ?.filter((option) => {
-                                if (
-                                    option.Dependencies === '' ||
-                                    option.Dependencies === null
-                                ) {
-                                    return true // include the field if Dependencies is empty
-                                }
-                                const dependenciesArr =
-                                    option.Dependencies?.split(',')
+                    return hasMatchingDependency(dependenciesArr)
+                })
 
-                                return hasMatchingDependency(dependenciesArr)
-                            })
-                            .map((option) => ({
-                                label: option.TextField,
-                                value: option.ValueField,
-                            }))}
-                        required={form.watch(riderFieldName) === 'Y'}
-                        fieldName={field.Keyword}
-                        handleFieldOnChange={handleFieldOnChange}
-                    />
-                )
-            })}
+                ?.map((field) => {
+                    // get the unique data of ValueField
+                    const options = field.KeywordValues?.reduce(
+                        (uniqueObjects, currentObject) => {
+                            const isDuplicate = uniqueObjects.some(
+                                (obj) =>
+                                    obj.ValueField === currentObject.ValueField
+                            )
+                            if (!isDuplicate) {
+                                uniqueObjects.push(currentObject)
+                            }
+                            return uniqueObjects
+                        },
+                        [] as IRiderInputsValue[]
+                    )
+
+                    return (
+                        <DrawInput
+                            key={field.Keyword}
+                            // type="Text"
+                            type={getControlType(field)}
+                            // label={field.Keyword}
+                            label={field.FieldCaption}
+                            options={options
+                                ?.filter((option) => {
+                                    if (
+                                        option.Dependencies === '' ||
+                                        option.Dependencies === null
+                                    ) {
+                                        return true // include the field if Dependencies is empty
+                                    }
+                                    const dependenciesArr =
+                                        option.Dependencies?.split(',')
+
+                                    return hasMatchingDependency(
+                                        dependenciesArr
+                                    )
+                                })
+                                .map((option) => ({
+                                    label: option.TextField,
+                                    value: option.ValueField,
+                                }))}
+                            required={form.watch(riderFieldName) === 'Y'}
+                            fieldName={field.Keyword}
+                            handleFieldOnChange={handleFieldOnChange}
+                        />
+                    )
+                })}
         </Stack>
     )
 }

@@ -22,7 +22,7 @@ import {
 
 export const useCustomiseHealth = () => {
     // const { quotationId } = useParams()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const quotationId = searchParams.get('quotationId')
     const { apiHealthData } = useHealthContext()
     const [showPremiumBreakup, setShowPremiumBreakup] =
@@ -80,7 +80,6 @@ export const useCustomiseHealth = () => {
 
     const { healthProductInput, customHealthProductRequest } =
         useCustomHealthProductRequest(productID)
-    // console.log(healthProductInput)
 
     // Custom Inputs
     const filteredInputFields = healthProductInput?.PolicyKeyword.filter(
@@ -103,20 +102,21 @@ export const useCustomiseHealth = () => {
             (valueObj) => valueObj.Keyword === '@PR_PT'
         )?.find((item) => item.ValueField === prPt)?.Id ?? -1
 
-    const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr?.some((item) =>
-            currentSelectedOptionsKeywordId
-                ?.map((item) => item.id)
-                ?.includes(parseInt(item, 10))
-        )
+    // const hasMatchingDependency = (dependenciesArr: string[]) =>
+    //     dependenciesArr?.some((item) =>
+    //         currentSelectedOptionsKeywordId
+    //             ?.map((item) => item.id)
+    //             ?.includes(parseInt(item, 10))
+    //     )
 
-    const filterDependencyFields = filteredInputFields?.filter((field) => {
-        if (field.Dependencies === '' || field.Dependencies === null) {
-            return true // include the field if Dependencies is empty
-        }
-        const dependenciesArr = field.Dependencies?.split(',')
-        return hasMatchingDependency(dependenciesArr)
-    })
+    const filterDependencyFields = filteredInputFields
+    // const filterDependencyFields = filteredInputFields?.filter((field) => {
+    //     if (field.Dependencies === '' || field.Dependencies === null) {
+    //         return true // include the field if Dependencies is empty
+    //     }
+    //     const dependenciesArr = field.Dependencies?.split(',')
+    //     return hasMatchingDependency(dependenciesArr)
+    // })
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -229,13 +229,14 @@ export const useCustomiseHealth = () => {
     )
 
     // Main Addons fields
-    const filterAddOnsFields = addOnsInputs?.filter((addOns) => {
-        if (addOns.Dependencies === '' && addOns.ParentControl === null) {
-            return true
-        }
-        const dependenciesArr = addOns.Dependencies.split(',')
-        return hasMatchingDependency(dependenciesArr)
-    })
+    const filterAddOnsFields = addOnsInputs
+    // ?.filter((addOns) => {
+    //     if (addOns.Dependencies === '' && addOns.ParentControl === null) {
+    //         return true
+    //     }
+    //     const dependenciesArr = addOns.Dependencies.split(',')
+    //     return hasMatchingDependency(dependenciesArr)
+    // })
 
     const filterAddOnsDependencyFieldsOptions = filterAddOnsFields?.map(
         (field) => ({
@@ -248,14 +249,14 @@ export const useCustomiseHealth = () => {
     const onlyParentControlAddons = addOnsInputs?.filter(
         (addOns) => addOns.ParentControl !== null
     )
-    const filterChildAddOnsFields =
-        onlyParentControlAddons?.filter((addOns) => {
-            if (addOns.ParentControl === '') {
-                return true
-            }
-            const dependenciesArr = addOns.Dependencies.split(',')
-            return hasMatchingDependency(dependenciesArr)
-        }) ?? null
+    const filterChildAddOnsFields = onlyParentControlAddons
+    // ?.filter((addOns) => {
+    //     if (addOns.ParentControl === '') {
+    //         return true
+    //     }
+    //     const dependenciesArr = addOns.Dependencies.split(',')
+    //     return hasMatchingDependency(dependenciesArr)
+    // }) ?? null
 
     const filterChildAddOnsDependencyFieldsOptions =
         filterChildAddOnsFields?.map((field) => ({
@@ -280,13 +281,9 @@ export const useCustomiseHealth = () => {
     })
     // console.log(customInputsForm.watch())
 
-    // TODO: Show a field which is dependent on a single option
-    console.log(ridersInputs)
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
-    }, [customInputsForm, prPt])
 
-    useEffect(() => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const getOptionId = (fieldName: string, OptionValue: any) =>
             healthProductInput?.InputKeywordDefaultValues?.find(
@@ -469,12 +466,18 @@ export const useCustomiseHealth = () => {
 
     const handleCustomiseSubmit = async () => {
         const isValid = await customInputsForm.trigger()
-        console.log(customInputsForm.formState)
+        const isHavingQuotationIDUpdate =
+            !!quotationId &&
+            Object.keys(customInputsForm.formState?.dirtyFields).length === 0
+        if (isHavingQuotationIDUpdate) {
+            console.log('test')
+            searchParams.delete('quotationId')
+            setSearchParams(searchParams)
+        }
+        // console.log(customInputsForm.formState)
         if (!isValid) {
             return false
         }
-        console.log('ho gaya')
-        // TODO: enable when conditon fixes
         // setShowPremiumBreakup(true)
     }
 
@@ -485,8 +488,7 @@ export const useCustomiseHealth = () => {
         customProductSuggestion.isFetching ||
         isQuotationApiLoading
 
-    const defaultValues = healthProductDataList?.[0].params.PolicyDetails
-
+    const defaultValues = healthProductDataList?.[0]?.params?.PolicyDetails
     return {
         InputKeywordDefaultValues:
             healthProductInput?.InputKeywordDefaultValues ?? null,

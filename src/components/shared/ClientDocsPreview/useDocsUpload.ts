@@ -35,11 +35,13 @@ export const useDocsUpload = ({
         useState<Nullable<IDocDetail>>(null)
     const [backDocDetail, setBackDocDetail] =
         useState<Nullable<IDocDetail>>(null)
-
+    const [isDialogVersionOpen, setIsDialogVersionOpen] = useState(false)
     const { data } = useRequiredDocs({ customerId, JourneyType: 'KYC' })
+    const additionData = data?.mandatory?.concat(data?.notMandatory)
+
     const documentOption = useMemo(
         () =>
-            data?.notMandatory?.map(
+            additionData?.map(
                 ({ subtypedisplay, subtypevalue }: IArtifacts) => ({
                     label: subtypedisplay,
                     value: subtypevalue,
@@ -48,7 +50,7 @@ export const useDocsUpload = ({
                     ),
                 })
             ),
-        [data?.notMandatory, uniqueDocs]
+        [additionData, uniqueDocs]
     )
     const documentForm = useForm<{ document: string }>()
     const selectedDoc = useWatch({
@@ -57,12 +59,11 @@ export const useDocsUpload = ({
     })
     const documentType = useMemo(
         () =>
-            data?.notMandatory?.find(
+            additionData?.find(
                 ({ subtypevalue }: IArtifacts) => subtypevalue === selectedDoc
             ),
-        [selectedDoc, data?.notMandatory]
+        [selectedDoc, additionData]
     )
-
     const isDisabled = useMemo(() => {
         if (documentType?.doclabel === 'both')
             return !frontDocDetail?.url || !backDocDetail?.url
@@ -98,6 +99,7 @@ export const useDocsUpload = ({
                     customerId,
                 ])
                 toast.success('Documents uploaded successfully')
+                setIsDialogVersionOpen(false)
             },
             onError: (err) => console.log(err),
         }
@@ -183,5 +185,7 @@ export const useDocsUpload = ({
         isOpen,
         handleUploadDialogOpen,
         requireDoc: data,
+        isDialogVersionOpen,
+        setIsDialogVersionOpen,
     }
 }

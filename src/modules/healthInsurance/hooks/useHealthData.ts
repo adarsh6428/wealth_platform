@@ -106,7 +106,7 @@ export const useCustomHealthProductRequest = (productID: string) => {
             onError: (err: AxiosError) => {
                 console.log(err)
             },
-            enabled: !!productID,
+            enabled: !!productID && productID.length > 0,
         }
     )
 
@@ -174,10 +174,10 @@ export const useHealthQuotationData = (quotationId: string) => {
                     InsuredDetails: filteredInsuredInputDetails,
                 } as IHealthApiSetObjectState
 
-                console.log(apiObj) // Need API key here on the response
+                // console.log(apiObj) // Need API key here on the response
                 setQuotationData(apiObj)
             },
-            enabled: !!quotationId,
+            enabled: !!quotationId && quotationId !== 'null',
         }
     )
 

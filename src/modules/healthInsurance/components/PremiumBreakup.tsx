@@ -91,7 +91,7 @@ export const PremiumBreakup = ({
                                 <Typography variant="body2">
                                     {productName}
                                 </Typography>
-                                <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.Keyword === 'MODAL_PREM')?.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.keyword === 'MODAL_PREM')?.value ?? 0).toLocaleString('en-IN')}`}</Typography>
                             </Stack>
                         </>
                     ) : null}
@@ -104,15 +104,15 @@ export const PremiumBreakup = ({
                             </Typography>
                             {premiumTableData?.riderData?.map(
                                 (rider, index) => (
-                                    <Fragment key={rider.Keyword}>
+                                    <Fragment key={rider.keyword}>
                                         <Stack
-                                            key={rider.Keyword}
+                                            key={rider.keyword}
                                             className="breakup-price-detail"
                                         >
                                             <Typography variant="body2">
                                                 {rider.Name}
                                             </Typography>
-                                            <Typography variant="h6">{`₹${(rider.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                            <Typography variant="h6">{`₹${(rider.value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                         </Stack>
 
                                         {index !==
@@ -135,15 +135,15 @@ export const PremiumBreakup = ({
                             </Typography>
                             {premiumTableData?.addonsData?.map(
                                 (addOn, index) => (
-                                    <Fragment key={addOn.Keyword}>
+                                    <Fragment key={addOn.keyword}>
                                         <Stack
-                                            key={addOn.Keyword}
+                                            key={addOn.keyword}
                                             className="breakup-price-detail"
                                         >
                                             <Typography variant="body2">
                                                 {addOn.Name}
                                             </Typography>
-                                            <Typography variant="h6">{`₹${(addOn.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                            <Typography variant="h6">{`₹${(addOn.value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                         </Stack>
 
                                         {index !==
@@ -165,15 +165,15 @@ export const PremiumBreakup = ({
                                 Taxes
                             </Typography>
                             {premiumTableData?.taxData?.map((tax, index) => (
-                                <Fragment key={tax.Keyword}>
+                                <Fragment key={tax.keyword}>
                                     <Stack
-                                        key={tax.Keyword}
+                                        key={tax.keyword}
                                         className="breakup-price-detail"
                                     >
                                         <Typography variant="body2">
                                             GST
                                         </Typography>
-                                        <Typography variant="h6">{`₹${(tax.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                        <Typography variant="h6">{`₹${(tax.value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                     </Stack>
 
                                     {index !==

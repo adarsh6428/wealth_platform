@@ -31,10 +31,10 @@ export interface IProductSuggestionsData {
 }
 
 export interface IFinalPremium {
-    Keyword: string
+    keyword: string
     Name: string
     Section: string
-    Value: number
+    value: number
 }
 
 export interface IInsuredInput {

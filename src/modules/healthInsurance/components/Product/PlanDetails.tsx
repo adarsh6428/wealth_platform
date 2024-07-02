@@ -31,9 +31,8 @@ export const HealthPlanDetails = () => {
     const suggestionCode = searchParams.get('suggestionCode') ?? ''
     const prVariant = searchParams.get('prVariant') ?? ''
     const sumAssured = searchParams.get('sumAssured') ?? ''
-    const serializeData = encodeURIComponent(
-        searchParams.get('serializeData') ?? ''
-    )
+    const serializeData = searchParams.get('serializeData') ?? ''
+
     const insuranceType = searchParams.get('insuranceType') ?? ''
 
     const {
@@ -219,9 +218,17 @@ export const HealthPlanDetails = () => {
                             variant="contained"
                             color="info"
                             onClick={() => {
-                                const params = `productID=${productId}&suggestionCode=${suggestionCode}&prVariant=${prVariant}&sumAssured=${sumAssured}&insuranceType=${insuranceType}&serializeData=${serializeData}`
+                                const params = new URLSearchParams({
+                                    productID: productId.toString(),
+                                    suggestionCode,
+                                    prVariant,
+                                    sumAssured,
+                                    insuranceType,
+                                    serializeData,
+                                })
+
                                 navigate(
-                                    `/${customerId}/health-insurance/customise-health-plan?${params}`
+                                    `/${customerId}/health-insurance/customise-health-plan?${params.toString()}`
                                 )
                             }}
                         >

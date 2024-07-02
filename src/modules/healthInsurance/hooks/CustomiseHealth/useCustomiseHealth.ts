@@ -240,7 +240,7 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {} - Empty Initial State
     })
-    console.log(customInputsForm.watch())
+    // console.log(customInputsForm.watch())
 
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
@@ -431,7 +431,6 @@ export const useCustomiseHealth = () => {
         // if (isHavingQuotationIDUpdate) {
         //     searchParams.delete('quotationId')
         // }
-        // console.log(customInputsForm.formState)
         if (!isValid) {
             return false
         }

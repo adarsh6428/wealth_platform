@@ -97,7 +97,7 @@ const RenderInputs = ({
 
     const sortedField = fields?.sort((a, b) => a.Sequence - b.Sequence)
 
-    console.log(sortedField)
+    // console.log(sortedField)
 
     return (
         <Stack gap={1}>
@@ -152,7 +152,7 @@ const RenderInputs = ({
                                         dependenciesArr
                                     )
                                 })
-                                .map((option) => ({
+                                ?.map((option) => ({
                                     label: option.TextField,
                                     value: option.ValueField,
                                 }))}

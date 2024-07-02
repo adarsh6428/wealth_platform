@@ -67,9 +67,12 @@ export const useCoverageOtherDetails = () => {
             updateHealthObject('PolicyDetails', updatedPolicyDetails)
 
             // Store data in URL
-            const urlData = encodeURIComponent(JSON.stringify(values))
+            const params = new URLSearchParams({
+                serializeData: encodeURIComponent(JSON.stringify(values)),
+            })
+
             navigate(
-                `/${customerId}/health-insurance/${insuranceType}/plans?serializeData=${urlData}`
+                `/${customerId}/health-insurance/${insuranceType}/plans?${params.toString()}`
             )
         })()
     }

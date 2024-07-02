@@ -24,18 +24,18 @@ export const DrawInput = ({
                 <DropDown
                     variant="dark"
                     options={options}
+                    name={fieldName}
                     placeholder={label}
-                    // name={fieldName}
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder
 
                     // IsMandatory is not used
-                    {...register(fieldName, {
-                        required: {
-                            value: required ?? false,
-                            message: `${label} is required`,
-                        },
-                    })}
+                    // {...register(fieldName, {
+                    //     required: {
+                    //         value: required ?? false,
+                    //         message: `${label} is required`,
+                    //     },
+                    // })}
                     onChange={(e) => {
                         register(fieldName).onChange(e)
                         handleFieldOnChange(fieldName)

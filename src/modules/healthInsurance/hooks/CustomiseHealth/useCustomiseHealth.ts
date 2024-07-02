@@ -434,7 +434,7 @@ export const useCustomiseHealth = () => {
         if (!isValid) {
             return false
         }
-        // setShowPremiumBreakup(true)
+        setShowPremiumBreakup(true)
     }
 
     // console.log(filterChildAddOnsDependencyFieldsOptions)

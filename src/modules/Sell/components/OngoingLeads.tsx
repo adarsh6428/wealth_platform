@@ -29,13 +29,13 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
         console.log(lead)
         switch (lead.tag) {
             case 'Quotation Prepared':
-                redirectUrl = `/${lead.customerId}/life-insurance/products/:productId/quotation-form?quotationId=${lead.quotationId}`
+                redirectUrl = `/${lead.customerId}/life-insurance/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}`
                 break
             case 'Application Form':
-                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&quotationId=${lead.quotationId}`
+                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
                 break
             case 'DOCUMENTS PENDING':
-                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}&tab=1`
+                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
                 break
             // case 'Payment Pending':
             //     redirectUrl = `/paymentRoute`

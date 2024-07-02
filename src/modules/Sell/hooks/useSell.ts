@@ -30,6 +30,7 @@ export interface ILead {
     statuscode: string
     quotationId: Nullable<string>
     proposalUniqueId: Nullable<string>
+    productId: Nullable<string>
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>

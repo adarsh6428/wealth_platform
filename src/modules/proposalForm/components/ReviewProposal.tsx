@@ -14,8 +14,9 @@ import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import * as React from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import { UploadDocumentsPage } from 'src/modules/uploadDocument'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import { ControlTypeEnum } from 'src/providers/proposal/types'
@@ -71,9 +72,11 @@ export function ReviewProposal() {
         redirectToGroup,
         pagesGroupedByStepId,
     } = useReviewProposalForm()
+    const { proposalId } = useParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
 
     const { customerData } = useCustomerContext()
 
@@ -336,12 +339,28 @@ export function ReviewProposal() {
                     title={`${symbol + (6504).toLocaleString()} /M`}
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
-                    onClick={() =>
-                        navigate({
-                            pathname: '/life-insurance/payment-success',
-                            // search: searchParams.toString(),
-                        })
-                    }
+                    onClick={() => {
+                        if (currentTab !== 1) {
+                            return handleTabChange(null, 1)
+                        }
+                        if (!proposalId) return
+                        updateJourneyStatusMutation.mutate(
+                            {
+                                proposalUniqueId: proposalId,
+                                stage: 'DOC',
+                                status: 'CMPL',
+                            },
+                            {
+                                onSuccess: () =>
+                                    navigate({
+                                        // TODO: need to change the payment route as per Adarsh's code
+                                        pathname:
+                                            '/life-insurance/payment-success',
+                                        // search: searchParams.toString(),
+                                    }),
+                            }
+                        )
+                    }}
                 />
             </Stack>
         </Container>

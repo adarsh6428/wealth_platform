@@ -24,7 +24,8 @@ export const DrawInput = ({
                 <DropDown
                     variant="dark"
                     options={options}
-                    placeholder=""
+                    placeholder={fieldName}
+                    // name={fieldName}
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder
 
@@ -39,7 +40,6 @@ export const DrawInput = ({
                         register(fieldName).onChange(e)
                         handleFieldOnChange(fieldName)
                     }}
-                    // name={fieldName}
                     label={label}
                 />
             )}
@@ -101,12 +101,12 @@ export const DrawInput = ({
 
             {type === 'Radio' && (
                 <RadioButtons
-                    {...register(fieldName, {
-                        required: {
-                            value: required ?? false,
-                            message: `${label} is required`,
-                        },
-                    })}
+                    // {...register(fieldName, {
+                    //     required: {
+                    //         value: required ?? false,
+                    //         message: `${label} is required`,
+                    //     },
+                    // })}
                     label={label}
                     variant="dark"
                     options={options}
@@ -120,15 +120,16 @@ export const DrawInput = ({
                 />
             )}
 
+            {/* // TODO: Radios required */}
             {type === 'YesNo' && (
                 <RadioButtons
-                    {...register(fieldName, {
-                        required: {
-                            value: required ?? false,
-                            message: `${label} is required`,
-                        },
-                    })}
-                    // name={fieldName}
+                    // {...register(fieldName, {
+                    //     required: {
+                    //         value: required ?? false,
+                    //         message: `${label} is required`,
+                    //     },
+                    // })}
+                    name={fieldName}
                     label={label}
                     variant="dark"
                     options={[

@@ -163,11 +163,11 @@ export function HealthMemberCover() {
                                         {group.insurerCategory && (
                                             <DateInput
                                                 name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
-                                                disabled={!member.isActive}
-                                                // disabled={
-                                                //     !member.isActive ||
-                                                //     member.label === 'You'
-                                                // }
+                                                // disabled={!member.isActive}
+                                                disabled={
+                                                    !member.isActive ||
+                                                    member.label === 'You'
+                                                }
                                                 value={
                                                     member.dob
                                                         ? new Date(member.dob)

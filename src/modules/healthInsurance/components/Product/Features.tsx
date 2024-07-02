@@ -8,7 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { IFeaturestoDisplay, Nullable } from 'src/utilities'
+import { IFeaturestoDisplay, Nullable, decodeUnicode } from 'src/utilities'
 
 export const TopFeatures = ({
     topFeaturesList,
@@ -70,13 +70,15 @@ export const TopFeatures = ({
                                             variant="body1"
                                             className="product-feature-subtitle"
                                         >
-                                            {topfeat.FeaturesName}
+                                            {decodeUnicode(
+                                                topfeat.FeaturesName
+                                            )}
                                         </Typography>
                                         <Typography
                                             variant="body1"
                                             className="product-feature-description"
                                         >
-                                            {topfeat.Description}
+                                            {decodeUnicode(topfeat.Description)}
                                         </Typography>
                                     </Box>
                                 </Stack>

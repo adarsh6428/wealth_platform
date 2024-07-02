@@ -163,7 +163,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
     getTopPerformingAgents: `${AGENT_MANAGER_BASE_URL}TopPerformingAgent/${apiArgs?.userId}/${apiArgs?.month}`,
     getAgentPerformance: `${AGENT_MANAGER_BASE_URL}/GetAgentPerformanceByUserId/${apiArgs?.userId}/${apiArgs?.month}`,
-
+    updateEmailOrMobileNumber: `${AGENT_MANAGER_BASE_URL}/EmailOrMobileNumberChange`,
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,
     getEducationDropdownOptions: `${COMMON_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
@@ -179,6 +179,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
+    emailOrMobileVarifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
 
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/SaveApplication?QuotationID=${apiArgs?.quotationId}`,

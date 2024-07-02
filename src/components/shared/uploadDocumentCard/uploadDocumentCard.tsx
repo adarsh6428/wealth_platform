@@ -88,7 +88,7 @@ interface IDocUploadCard {
     setDocDetail: React.Dispatch<SetStateAction<IDocDetail | null>>
 }
 
-const DocUploadCard: React.FC<IDocUploadCard> = ({
+export const DocUploadCard: React.FC<IDocUploadCard> = ({
     title,
     docDetail,
     setDocDetail,

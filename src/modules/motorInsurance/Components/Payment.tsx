@@ -25,7 +25,7 @@ import {
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
-import { useCustomerContext } from 'src/providers'
+import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 import { ISaveApplication } from 'src/utilities'
 
 interface IPaymentDialogProps {
@@ -39,12 +39,13 @@ export const MotorInsurancePayment = ({
 }: IPaymentDialogProps) => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
-    const { customerId, policyId, quotationId } = useParams()
+    const { customerId, productId, quotationId } = useParams()
     const [searchParams] = useSearchParams()
     const { postSaveApplication } = useGenerateProposalForm()
     const { isMobile } = useViewPort()
     const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
-    console.log(policyId, quotationId)
+    const { vehicleData } = useMotorInsuranceContext()
+    console.log(vehicleData)
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -57,7 +58,7 @@ export const MotorInsurancePayment = ({
                 navigate({
                     pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
-                        productId: (policyId ?? '').toString(),
+                        productId: (productId ?? '').toString(),
                         quotationId: (quotationId ?? '').toString(),
                     })?.toString(),
                 })
@@ -118,7 +119,8 @@ export const MotorInsurancePayment = ({
                         <Stack gap={1.5}>
                             <Box
                                 component="img"
-                                src={`/assets/images/MotorInsurance/${searchParams.get('productId')}.jpg`}
+                                // src={`/assets/images/MotorInsurance/${searchParams.get('productId')}.jpg`}
+                                src={`/assets/images/MotorInsurance/${productId}.jpg`}
                                 sx={{ width: '100px', borderRadius: 3 }}
                             />
                             <Stack direction="row" gap={0.5}>

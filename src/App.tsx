@@ -586,13 +586,13 @@ function App() {
                                                                     }
                                                                 />
                                                                 <Route
-                                                                    path="/:customerId/:insuranceType/policies/:policyId/pay-premium/:quotationId"
+                                                                    path="/:customerId/:insuranceType/products/:productId/pay-premium/:quotationId"
                                                                     element={
                                                                         <PoliciesPayment />
                                                                     }
                                                                 />
                                                                 <Route
-                                                                    path="/:customerId/:insuranceType/:policyId/:quotationId/payment-fail"
+                                                                    path="/:customerId/:insuranceType/:productId/:quotationId/payment-fail"
                                                                     element={
                                                                         <PaymentFailed />
                                                                     }

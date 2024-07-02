@@ -39,7 +39,7 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
 
     const onPayment = () => {
         navigate(
-            `/${customerData?.customerId}/life-insurance/policies/${searchParams.get('productId')}/pay-premium/${searchParams.get('quotationId')}`
+            `/${customerData?.customerId}/life-insurance/products/${searchParams.get('productId')}/pay-premium/${searchParams.get('quotationId')}`
         )
         // setIsPayment(true)
     }

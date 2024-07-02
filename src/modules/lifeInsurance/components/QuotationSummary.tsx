@@ -491,7 +491,7 @@ const PayOptionsDialog = ({
         })
     }
     const navigate = useNavigate()
-    const { customerId, policyId } = useParams()
+    const { customerId, productId } = useParams()
     const { quotationId } = useCustomerStore()
     return (
         <Dialog
@@ -524,7 +524,7 @@ const PayOptionsDialog = ({
                     variant="contained"
                     onClick={() => {
                         navigate(
-                            `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
+                            `/${customerId}/life-insurance/products/${productId}/pay-premium/${quotationId}`
                         )
                         setOpenPayOptionsDialog(false)
                     }}

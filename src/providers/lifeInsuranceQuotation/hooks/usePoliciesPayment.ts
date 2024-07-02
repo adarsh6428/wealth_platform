@@ -16,14 +16,14 @@ import { useLifeInsuranceQuotationContext } from '../context'
 
 export const usePoliciesPayment = () => {
     // const { quotationId } = useCustomerStore()
-    const { insuranceType, quotationId } = useParams()
+    const { customerId, productId, insuranceType, quotationId } = useParams()
     const { setPaymentStatus } = useCustomerStore()
     const { generatedBI } = useLifeInsuranceQuotationContext()
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
     // const amount = quotationDetailsList?.grosspremium ?? 1234 * 100
-    const amount = Math.round(quotationDetailsList?.netpremium ?? 0) * 100
+    const amount = Math.round(quotationDetailsList?.grosspremium ?? 0) * 100
 
     // const UniqueID = quotationDetailsList?.productid ?? '123456789'
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
@@ -40,7 +40,6 @@ export const usePoliciesPayment = () => {
         Nullable<string> | undefined
     >(null)
     const navigate = useNavigate()
-    const { customerId, policyId } = useParams()
 
     const getQuotationDetails = useQuery(
         ['quotationdetails', quotationId],
@@ -128,9 +127,6 @@ export const usePoliciesPayment = () => {
                         }
                     }
                     if (insuranceType === 'motor-insurance') {
-                        if (isProposalFormSubmitted === 'true') {
-                            setOpenMotorPaymenSuccessDialog(true)
-                        }
                         setOpenMotorPaymenSuccessDialog(true)
                     }
                     if (insuranceType === 'health-insurance') {
@@ -139,7 +135,7 @@ export const usePoliciesPayment = () => {
                     setPaymentStatus('paid')
                 } else {
                     navigate(
-                        `/${customerId}/${insuranceType}/${policyId}/${quotationId}/payment-fail`
+                        `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
                     )
                 }
             },
@@ -190,7 +186,7 @@ export const usePoliciesPayment = () => {
                     ondismiss: () => {
                         // If the payment is dismissed or fails, navigate to failure screen
                         navigate(
-                            `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+                            `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
                         )
                     },
                 },
@@ -216,7 +212,7 @@ export const usePoliciesPayment = () => {
 
             paymentObject.on('payment.failed', () => {
                 navigate(
-                    `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+                    `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
                 )
             })
 

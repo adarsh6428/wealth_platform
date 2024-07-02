@@ -72,7 +72,7 @@ export function ReviewProposal() {
         pagesGroupedByStepId,
     } = useReviewProposalForm()
     const [searchParams, setSearchParams] = useSearchParams()
-    const policyId = searchParams.get('productId') ?? ''
+    const productId = searchParams.get('productId') ?? ''
     const quotationId = searchParams.get('quotationId') ?? ''
     const { customerId, insuranceType } = useParams()
     const { symbol } = useCountryContext()
@@ -342,7 +342,7 @@ export function ReviewProposal() {
                     subtitle="Payable Premium"
                     onClick={() =>
                         navigate(
-                            `/${customerId}/${insuranceType}/policies/${policyId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`
+                            `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`
                         )
                     }
                 />

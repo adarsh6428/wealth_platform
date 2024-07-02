@@ -1,10 +1,20 @@
 import { ExpandMoreOutlined } from '@mui/icons-material'
-import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
+import {
+    Box,
+    Button,
+    Card,
+    CircularProgress,
+    Collapse,
+    Stack,
+    Typography,
+} from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { UseMutationResult } from 'react-query'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useMotorInsuranceContext } from 'src/providers'
 import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
+import { useVehicleAddOn } from '../hooks'
 
 export const MotorOfferCard = ({
     offer,
@@ -27,8 +37,12 @@ export const MotorOfferCard = ({
     const addonFields = offer?.additionalField.filter(
         (field) => field.keyCategory === 'ADDON'
     )
+    const { vehicleData } = useMotorInsuranceContext()
+    const [isApiFetching, setIsApiFetching] = useState(false)
+    const { addOnMasterList } = useVehicleAddOn()
 
     const handleButtonClick = () => {
+        setIsApiFetching(true)
         getMotorPremiumMaster.mutate(
             {
                 productid: offer.productID,
@@ -36,10 +50,14 @@ export const MotorOfferCard = ({
             },
             {
                 onSuccess: (res) => {
+                    setIsApiFetching(false)
                     const offer = res.data.response
-                    navigate(`/${customerId}/motor-insurance/plan-details`, {
-                        state: { offer },
-                    })
+                    navigate(
+                        `/${customerId}/motor-insurance/plan-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`,
+                        {
+                            state: { offer },
+                        }
+                    )
                 },
             }
         )
@@ -85,7 +103,7 @@ export const MotorOfferCard = ({
                                 (cost) => cost.isApplicable !== '0'
                             ).length
                         }
-                        {`/${addonFields.length} Add-ons Added `}
+                        {`/${addOnMasterList?.length} Add-ons Added `}
                     </Typography>
                     <ExpandMoreOutlined
                         sx={{
@@ -134,9 +152,8 @@ export const MotorOfferCard = ({
                     variant="contained"
                     fullWidth
                     sx={{ mt: 2, backgroundColor: 'primary.dark' }}
-                    // href={`/${customerId}/motor-insurance/payment?productId=${offer?.productID}&idvAmout=${offer?.idvAmout}&make=${vehicleData.make}&model=${vehicleData.model}`}
-                    // onClick={() => handleOfferList(offer)}
                     onClick={handleButtonClick}
+                    disabled={isApiFetching}
                 >
                     <Stack
                         gap={0.5}
@@ -159,6 +176,9 @@ export const MotorOfferCard = ({
                             (Inc. GST)
                         </Typography>
                     </Stack>
+                    {isApiFetching && (
+                        <CircularProgress color="secondary" size="20px" />
+                    )}
                 </Button>
             </Box>
         </Card>

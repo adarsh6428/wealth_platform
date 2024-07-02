@@ -781,25 +781,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         selectedProduct,
     ])
 
-    // useEffect(() => {
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
-    //         if ((Number(item.PValue) || 0) < 0) {
-    //             return
-    //         }
-    //         form.setValue(item.PName, item.PValue)
-    //         if (item.PName === '@PR_PT') {
-    //             GetPPTList(item.PValue)
-    //         } else if (item.PName === '@PR_PPT') {
-    //             GetModeOnPPT()
-    //         }
-    //     })
-    // }, [
-    //     GetModeOnPPT,
-    //     GetPPTList,
-    //     form,
-    //     mainProduct?.Value.ProdNeedDefaultInputs,
-    // ])
     const staticFields: IGenericInsuranceField[] = useMemo(() => {
         const annualPremium = {
             ...ANNUAL_PREMIUM,

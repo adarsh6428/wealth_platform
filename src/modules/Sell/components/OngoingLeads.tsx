@@ -24,6 +24,31 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
     const navigate = useNavigate()
     const [detailView, setDetailView] = useState({ isOpen: false, index: 0 })
 
+    const handleOngoingLeadNavigate = (lead: ILead) => {
+        let redirectUrl = ''
+        console.log(lead)
+        switch (lead.tag) {
+            case 'Quotation Prepared':
+                redirectUrl = `/${lead.customerId}/life-insurance/products/:productId/quotation-form?quotationId=${lead.quotationId}`
+                break
+            case 'Application Form':
+                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&quotationId=${lead.quotationId}`
+                break
+            case 'DOCUMENTS PENDING':
+                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}&tab=1`
+                break
+            // case 'Payment Pending':
+            //     redirectUrl = `/paymentRoute`
+            //     break
+            // case 'In Submission':
+            //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`
+            //     break
+            default:
+                redirectUrl = `/${lead.customerId}/profile/?type=lead`
+        }
+        navigate(redirectUrl)
+    }
+
     return (
         <Stack direction="column" gap={2} p={2}>
             <TextInput
@@ -108,21 +133,23 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                 )}
                                 pl={2}
                             >
-                                {item?.lead?.map(
-                                    ({
+                                {item?.lead?.map((currLead, index) => {
+                                    const {
                                         category,
                                         createdOn,
+                                        customerId,
                                         fullName,
                                         planName,
-                                        customerId,
-                                    }) => (
+                                    } = currLead
+                                    return (
                                         <Stack
                                             key={
                                                 (category ?? '') +
                                                 (createdOn ?? '') +
                                                 fullName +
                                                 planName +
-                                                customerId
+                                                customerId +
+                                                String(index)
                                             }
                                             p={2}
                                             borderRadius={5}
@@ -132,8 +159,8 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                             width="100%"
                                             mb={2}
                                             onClick={() =>
-                                                navigate(
-                                                    `/${customerId}/profile/?type=lead`
+                                                handleOngoingLeadNavigate(
+                                                    currLead
                                                 )
                                             }
                                         >
@@ -181,7 +208,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                             </Typography> */}
                                         </Stack>
                                     )
-                                )}
+                                })}
                             </Stack>
                         </Collapse>
                     </Stack>

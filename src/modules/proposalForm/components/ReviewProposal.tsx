@@ -14,7 +14,7 @@ import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import * as React from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
 import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import { UploadDocumentsPage } from 'src/modules/uploadDocument'
@@ -73,6 +73,10 @@ export function ReviewProposal() {
         pagesGroupedByStepId,
     } = useReviewProposalForm()
     const { proposalId } = useParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const productId = searchParams.get('productId') ?? ''
+    const quotationId = searchParams.get('quotationId') ?? ''
+    const { customerId, insuranceType } = useParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
@@ -353,10 +357,7 @@ export function ReviewProposal() {
                             {
                                 onSuccess: () =>
                                     navigate({
-                                        // TODO: need to change the payment route as per Adarsh's code
-                                        pathname:
-                                            '/life-insurance/payment-success',
-                                        // search: searchParams.toString(),
+                                        pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`,
                                     }),
                             }
                         )

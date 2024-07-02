@@ -1,8 +1,10 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { PaymentSuccess } from 'src/modules/lifeInsuranceV2'
+import { MotorInsurancePayment } from 'src/modules/motorInsurance'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
@@ -18,11 +20,24 @@ export const PoliciesPayment = () => {
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
+    const { insuranceType } = useParams()
+    let title
+    if (insuranceType === 'motor-insurance') {
+        title = 'Motor Insurance'
+    } else if (insuranceType === 'life-insurance') {
+        title = 'Life Insurance'
+    } else {
+        title = 'Health Insurance'
+    }
     const {
         quotationDetailsList,
         displayRazorpay,
         openPaymentDialog,
         setOpenPaymentDialog,
+        openPaymenSuccessDialog,
+        setOpenPaymenSuccessDialog,
+        openMotorPaymenSuccessDialog,
+        setOpenMotorPaymenSuccessDialog,
     } = usePoliciesPayment()
 
     return (
@@ -30,8 +45,7 @@ export const PoliciesPayment = () => {
             <Header
                 options={{
                     text: {
-                        title:
-                            productMaster?.ProductName ?? 'Life insurance Plan',
+                        title: productMaster?.ProductName ?? title,
                         subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
                     },
                     icon: {
@@ -56,7 +70,7 @@ export const PoliciesPayment = () => {
                     }}
                 >
                     Payment Amount: ₹{' '}
-                    {Math.ceil(quotationDetailsList?.netpremium ?? 0)}
+                    {Math.ceil(quotationDetailsList?.grosspremium ?? 0)}
                 </Typography>
                 <LoadingButton
                     sx={{
@@ -78,6 +92,18 @@ export const PoliciesPayment = () => {
                 openDialog={openPaymentDialog}
                 onClose={() => {
                     setOpenPaymentDialog(false)
+                }}
+            />
+            <PaymentSuccess
+                openDialog={openPaymenSuccessDialog}
+                onClose={() => {
+                    setOpenPaymenSuccessDialog(false)
+                }}
+            />
+            <MotorInsurancePayment
+                openDialog={openMotorPaymenSuccessDialog}
+                onClose={() => {
+                    setOpenMotorPaymenSuccessDialog(false)
                 }}
             />
         </Container>

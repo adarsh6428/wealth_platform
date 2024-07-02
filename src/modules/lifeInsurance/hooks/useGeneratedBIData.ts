@@ -4,7 +4,7 @@ import { useLifeInsuranceQuotationContext } from 'src/providers'
 
 export const useGeneratedBIData = () => {
     const { generatedBI } = useLifeInsuranceQuotationContext()
-    const { policyId: productId } = useParams()
+    const { productId } = useParams()
 
     const {
         planData,

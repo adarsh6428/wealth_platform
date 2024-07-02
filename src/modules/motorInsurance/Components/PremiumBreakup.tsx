@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
+import { useMotorInsuranceContext } from 'src/providers'
 import { ISaveApplication } from 'src/utilities'
 
 interface AddonField {
@@ -34,6 +35,7 @@ export const PremiumBreakup = () => {
     const { customerId } = useParams()
     const navigate = useNavigate()
     const { postSaveApplication } = useGenerateProposalForm()
+    const { vehicleData } = useMotorInsuranceContext()
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -45,7 +47,7 @@ export const PremiumBreakup = () => {
 
                 if (!proposalId) return
                 navigate({
-                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
                         productId: (offer.productID ?? '').toString(),
                         quotationId: (offer.quotationNo ?? '').toString(),
@@ -204,7 +206,7 @@ export const PremiumBreakup = () => {
                 </Button>
                 <Button
                     variant="contained"
-                    href={`/${customerId}/motor-insurance/policies/${offer.productID}/pay-premium/${offer.quotationNo}`}
+                    href={`/${customerId}/motor-insurance/products/${offer.productID}/pay-premium/${offer.quotationNo}?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
                     fullWidth
                 >
                     PAY NOW

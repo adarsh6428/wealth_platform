@@ -24,13 +24,13 @@ export const ProductInformation = () => {
         handleShowSummary,
     } = useLifeInsuranceQuotationContext()
     const { lifeInsuranceOffers } = useLifePolicyContext()
-    const { policyId } = useParams()
+    const { productId } = useParams()
     const selectedPolicy = useMemo(
         () =>
             lifeInsuranceOffers.find(
-                (policy) => policy.productId.toString() === policyId
+                (policy) => policy.productId.toString() === productId
             ),
-        [lifeInsuranceOffers, policyId]
+        [lifeInsuranceOffers, productId]
     )
     const handleNext = () => {
         postGenerateBI?.mutate(undefined, {

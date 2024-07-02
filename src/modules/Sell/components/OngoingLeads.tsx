@@ -37,9 +37,9 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
             case 'Document Pending':
                 redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
                 break
-            // case 'Payment Pending':
-            //     redirectUrl = `/paymentRoute`
-            //     break
+            case 'Payment Pending':
+                redirectUrl = `/${lead.customerId}/${lead.category}/products/${lead.productId}/pay-premium/${lead.quotationId}?isProposalFormSubmitted=true`
+                break
             // case 'In Submission':
             //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`
             //     break

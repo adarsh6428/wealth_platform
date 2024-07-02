@@ -355,10 +355,16 @@ export function ReviewProposal() {
                                 status: 'CMPL',
                             },
                             {
-                                onSuccess: () =>
+                                onSuccess: () => {
+                                    searchParams.set(
+                                        'isProposalFormSubmitted',
+                                        'true'
+                                    )
                                     navigate({
-                                        pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`,
-                                    }),
+                                        pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`,
+                                        search: searchParams.toString(),
+                                    })
+                                },
                             }
                         )
                     }}

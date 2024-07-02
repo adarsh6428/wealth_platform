@@ -259,7 +259,7 @@ const PlanDetail = ({
                     </Typography>
                 </Stack>
                 <Grid container>
-                    <Grid item xs={4} direction="column">
+                    <Grid item container xs={4} direction="column">
                         <Typography
                             mb={0.5}
                             variant="body2"
@@ -272,7 +272,7 @@ const PlanDetail = ({
                             {getValueToDisplay(policyTerm)} Years
                         </Typography>
                     </Grid>
-                    <Grid item xs={4} direction="column">
+                    <Grid item container xs={4} direction="column">
                         <Typography
                             mb={0.5}
                             variant="body2"
@@ -285,7 +285,7 @@ const PlanDetail = ({
                             {getValueToDisplay(premiumPaymentTerm)} Years
                         </Typography>
                     </Grid>
-                    <Grid item xs={4} direction="column">
+                    <Grid item container xs={4} direction="column">
                         <Typography
                             mb={0.5}
                             variant="body2"

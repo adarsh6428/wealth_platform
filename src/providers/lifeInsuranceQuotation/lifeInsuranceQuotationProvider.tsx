@@ -35,7 +35,7 @@ import { IGenericInsuranceField } from './types'
 
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const { productId } = useParams()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const quotationId = searchParams.get('quotationId')
     const { selectedProduct } = useLifePolicyContext()
     const form = useForm<Record<string, string | number>>({
@@ -54,7 +54,15 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const [modeListOptions, setModeListOptions] = useState<
         LabelWithValue<number>[]
     >([])
-    const [showSummary, setShowSummary] = useState(false)
+
+    const showSummary = searchParams.get('showSummary') === 'true'
+    const handleShowSummary = useCallback(
+        (val: boolean) => {
+            searchParams.set('showSummary', val.toString())
+            setSearchParams(searchParams)
+        },
+        [searchParams, setSearchParams]
+    )
 
     const [planInitialValues, setPlanInitialValues] =
         useState<Nullable<InputValue>>(null)
@@ -867,7 +875,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             generatedBI,
             productMaster: mainProduct?.Value?.ProductMaster,
             showSummary,
-            setShowSummary,
+            handleShowSummary,
             GetModeOnPPT,
             GetPPTList,
             inputFieldsMaster: mainProduct?.Value?.InputOutputFields,
@@ -891,6 +899,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             mainProduct?.Value?.ProductMaster,
             mainProduct?.Value?.InputOutputFields,
             showSummary,
+            handleShowSummary,
             GetModeOnPPT,
             GetPPTList,
         ]

@@ -21,7 +21,7 @@ export const ProductInformation = () => {
         staticFields,
         postGenerateBI,
         generateBIError,
-        setShowSummary,
+        handleShowSummary,
     } = useLifeInsuranceQuotationContext()
     const { lifeInsuranceOffers } = useLifePolicyContext()
     const { policyId } = useParams()
@@ -37,7 +37,7 @@ export const ProductInformation = () => {
             onSuccess: (res) => {
                 const { response }: { response: IGenerateBI } = res.data
                 if (response?.status === 'Success') {
-                    setShowSummary(true)
+                    handleShowSummary(true)
                 }
             },
         })

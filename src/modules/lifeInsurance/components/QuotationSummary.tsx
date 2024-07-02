@@ -15,7 +15,7 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { PropsWithChildren, useMemo, useRef, useState } from 'react'
+import { PropsWithChildren, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
 import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
@@ -38,7 +38,6 @@ import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
     const [openPayOptionsDialog, setOpenPayOptionsDialog] = useState(false)
-    const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
     const {
         planData,
@@ -48,13 +47,12 @@ export const QuotationSummary = () => {
         amountIncludingTaxes,
     } = useGeneratedBIData()
     const { quotationId } = useCustomerStore()
-    const { setShowSummary } = useLifeInsuranceQuotationContext()
+    const { handleShowSummary } = useLifeInsuranceQuotationContext()
 
     const handleCloseSummary = () => {
-        setShowSummary(false)
+        handleShowSummary(false)
     }
     const { customerData } = useCustomerContext()
-    const linkRef = useRef<HTMLAnchorElement>(null)
     const { mutate: generateQuotationPDF } = useMutation(
         ['generateQuotationPDF'],
         (quotationId: string) =>

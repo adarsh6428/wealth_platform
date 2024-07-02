@@ -129,9 +129,9 @@ export const useSell = () => {
             'IN FINANCIAL ASSESSMENT': 'FinancialAssessment',
             'PRODUCT CHOSEN': 'ProductChosen',
             'QUOTATION PREPARED': 'Quotation Prepared',
-            'PAYMENT PENDING': 'PAYMENT PENDING',
-            'APPLICATION FORM': 'APPLICATION FORM',
-            'DOCUMENTS PENDING': 'DOCUMENTS PENDING',
+            'PAYMENT PENDING': 'Payment Pending',
+            'APPLICATION FORM': 'Application Form',
+            'DOCUMENTS PENDING': 'Document Pending',
             'IN SUBMISSION': 'In Submission',
         }
 

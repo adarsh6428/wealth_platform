@@ -37,7 +37,7 @@ export interface ILifeInsuranceContext {
     generateBIError: string[]
     productMaster?: ProductMaster
     generatedBI?: IGenerateBI
-    setShowSummary: React.Dispatch<React.SetStateAction<boolean>>
+    handleShowSummary: (val: boolean) => void
     showSummary: boolean
     GetPPTList: (id: number) => void
     GetModeOnPPT: () => void
@@ -59,7 +59,7 @@ export const LifeInsuranceQuotationContext =
         openPremiumBreakDialog: false,
         onQuotationFormSubmit: () => {},
         generateBIError: [],
-        setShowSummary: () => {},
+        handleShowSummary: () => {},
         showSummary: false,
         GetPPTList: () => {},
         GetModeOnPPT: () => {},

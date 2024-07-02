@@ -33,6 +33,8 @@ export const usePoliciesPayment = () => {
         useState(false)
     const [openHealthPaymenSuccessDialog, setOpenHealthPaymenSuccessDialog] =
         useState(false)
+    // const [LifeProductValuePairs, setLifeProductValuePairs] =
+    //     useState<Nullable<{ Key: string; Value: string }[]>>(null)
     const [productValuePairs, setProductValuePairs] = useState()
     const [searchParams] = useSearchParams()
     const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
@@ -40,6 +42,11 @@ export const usePoliciesPayment = () => {
         Nullable<string> | undefined
     >(null)
     const navigate = useNavigate()
+
+    // const idvField = productValuePairs?.AdditionalField.find(
+    //     (field) => field.KeyName === 'IDV'
+    // )
+    // const idvKeyOutput = idvField ? idvField.KeyOutput : null
 
     const getQuotationDetails = useQuery(
         ['quotationdetails', quotationId],
@@ -80,37 +87,23 @@ export const usePoliciesPayment = () => {
         }
     )
 
-    // const getAllProductValuesByProposalUniqueid = useQuery(
-    //     ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
-    //     () =>
-    //         authAxios.post(
-    //             getApiUrl('getAllProductValuesByProposalUniqueid', {
-    //                 Proposaluniqueid: proposalUniqueId ?? '',
-    //             })
-    //         ),
-    //     {
-    //         onSuccess: (res) => {
-    //             const response = res.data.response as IBIValuesByQuotaionId
-    //             console.log(response)
-
-    //             // const formattedResult = JSON.parse(
-    //             //     response?.quotationdetailList?.[0]?.inputstring
-    //             // ).reduce(
-    //             //     (
-    //             //         acc: Record<string, string>,
-    //             //         { key, value }: { key: string; value: string }
-    //             //     ) => {
-    //             //         acc[key] = value
-    //             //         return acc
-    //             //     },
-    //             //     {} as Record<string, string>
-    //             // )
-    //             // setProductValuePairs(formattedResult)
-    //         },
-    //         onError: (error) => console.error(error),
-    //         enabled: !!proposalUniqueId,
-    //     }
-    // )
+    const getAllProductValuesByProposalUniqueid = useMutation(
+        ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllProductValuesByProposalUniqueid', {
+                    Proposaluniqueid: proposalUniqueId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const outputString: string = res.data.response?.outputstring
+                const outputData = JSON.parse(outputString)
+                setProductValuePairs(outputData)
+            },
+            onError: (error) => console.error(error),
+        }
+    )
 
     const savePaymentDetails = useMutation(
         ['savePaymentDetails'],
@@ -119,6 +112,8 @@ export const usePoliciesPayment = () => {
         {
             onSuccess: (result) => {
                 if (result.data.statusMsg === 'Success') {
+                    getAllProductValuesByProposalUniqueid.mutate(undefined)
+
                     if (insuranceType === 'life-insurance') {
                         if (isProposalFormSubmitted === 'true') {
                             setOpenPaymenSuccessDialog(true)

@@ -34,8 +34,6 @@ interface Fields {
 export const NewVehicleDetails = () => {
     const navigate = useNavigate()
     const { vehicleData } = useMotorInsuranceContext()
-    console.log(vehicleData)
-
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
     const [fields, setFields] = useState<Fields>({
@@ -64,8 +62,6 @@ export const NewVehicleDetails = () => {
             [name]: value,
         })
     }
-
-    console.log(fields)
 
     // Function to start editing a field
     const handleEditClick = (fieldKey: FieldKeys) => {

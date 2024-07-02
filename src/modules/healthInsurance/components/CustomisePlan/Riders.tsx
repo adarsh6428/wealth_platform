@@ -97,6 +97,8 @@ const RenderInputs = ({
 
     const sortedField = fields?.sort((a, b) => a.Sequence - b.Sequence)
 
+    console.log(sortedField)
+
     return (
         <Stack gap={1}>
             {sortedField
@@ -154,7 +156,7 @@ const RenderInputs = ({
                                     label: option.TextField,
                                     value: option.ValueField,
                                 }))}
-                            required={form.watch(riderFieldName) === 'Y'}
+                            required={form.watch(riderFieldName) === 'Y'} // TODO: test required condition
                             fieldName={field.Keyword}
                             handleFieldOnChange={handleFieldOnChange}
                         />
@@ -193,10 +195,21 @@ const InputFieldsSection = ({
 
             // set the radiobuttons as default values from param
             fields.forEach((item) => {
-                const defaultValue = defaultValues?.find(
-                    (field) => field.key === riderFieldName
-                )?.value
-                form.setValue(item.Keyword, defaultValue)
+                const options = item.KeywordValues?.map(
+                    (options) => options.ValueField
+                )
+                const defaultValue =
+                    defaultValues?.find((field) => field.key === riderFieldName)
+                        ?.value ?? ''
+
+                const isIncluded = options?.includes(defaultValue)
+
+                if (isIncluded) {
+                    form.setValue(item.Keyword, defaultValue)
+                } else {
+                    const values = form.getValues()
+                    form.resetField(item.Keyword as keyof typeof values)
+                }
             })
         } else {
             form.setValue(riderFieldName, 'N')
@@ -248,6 +261,7 @@ const InputFieldsSection = ({
                 )}
             </label>
             {form.watch(riderFieldName) === 'Y' &&
+                fields.length > 0 &&
                 RenderInputs({
                     fields,
                     riderFieldName,

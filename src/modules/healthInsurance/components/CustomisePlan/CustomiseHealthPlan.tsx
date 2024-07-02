@@ -32,7 +32,7 @@ export const CustomiseHealthPlan = () => {
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
-        filterAddonsFields,
+        filterAddOnsFields,
         showPremiumBreakup,
         isInputsApiLoading,
         filteredInputFields,
@@ -85,6 +85,7 @@ export const CustomiseHealthPlan = () => {
                             <PlanDetailsHeader
                                 modalValuesPrPt={modalValuesPrPt}
                             />
+
                             {(filteredInputFields?.length ?? 0) > 0 ? (
                                 <CustomInputs
                                     filteredInputFields={filteredInputFields}
@@ -97,6 +98,7 @@ export const CustomiseHealthPlan = () => {
                                     InputKeywordDefaultValues={
                                         InputKeywordDefaultValues
                                     }
+                                    defaultValues={defaultValues ?? null}
                                 />
                             ) : null}
 
@@ -119,15 +121,15 @@ export const CustomiseHealthPlan = () => {
                                 />
                             ) : null}
 
-                            {(filterAddonsFields?.length ?? 0) > 0 &&
+                            {(filterAddOnsFields?.length ?? 0) > 0 &&
                             (mainProduct?.addOns?.length ?? 0) > 0 ? (
                                 <Addons
                                     filterAddonsFields={
-                                        filterAddonsFields ?? null
+                                        filterAddOnsFields ?? null
                                     }
                                     addOnsData={mainProduct?.addOns ?? null}
                                     filterChildAddOnsFields={
-                                        filterChildAddOnsFields
+                                        filterChildAddOnsFields ?? null
                                     }
                                     currentSelectedOptionsKeywordId={
                                         currentSelectedOptionsKeywordId
@@ -138,6 +140,7 @@ export const CustomiseHealthPlan = () => {
                                     InputKeywordDefaultValues={
                                         InputKeywordDefaultValues
                                     }
+                                    defaultValues={defaultValues ?? null}
                                 />
                             ) : null}
 

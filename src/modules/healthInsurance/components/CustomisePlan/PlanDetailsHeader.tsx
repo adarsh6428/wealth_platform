@@ -48,7 +48,7 @@ export const PlanDetailsHeader = ({
     const theme = useTheme()
     const form = useFormContext()
 
-    const [currenPR, setCurrentPr] = useState<string>(form.getValues('@PR_PT'))
+    const [currenPR, setCurrentPr] = useState<string>(form.watch('@PR_PT'))
 
     const handlePrPtChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const { value } = event.target as HTMLInputElement

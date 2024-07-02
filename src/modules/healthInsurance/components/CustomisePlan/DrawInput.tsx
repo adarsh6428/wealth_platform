@@ -24,7 +24,7 @@ export const DrawInput = ({
                 <DropDown
                     variant="dark"
                     options={options}
-                    placeholder={fieldName}
+                    placeholder={label}
                     // name={fieldName}
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder

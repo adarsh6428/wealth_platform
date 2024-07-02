@@ -19,7 +19,7 @@ export const OptionalPackage = ({
 }) => {
     const form = useFormContext()
     const [currentPackage, setCurrentPackage] = useState<string>(
-        form.getValues('@OPTIONALPACKAGE')
+        form.watch('@OPTIONALPACKAGE')
     )
 
     const handlePackageChange = (
@@ -64,18 +64,31 @@ export const OptionalPackage = ({
                             <label
                                 htmlFor={`optional-${pack.key.replace(/\s+/g, '')}`}
                             >
-                                {/* <Typography variant="body1" fontWeight={700}>
-                                {pack.key}
-                            </Typography> */}
-                                {pack.value.length > 0 && (
+                                {
+                                    // For parsing the html received from backend
+                                    pack.value.length > 0 && (
+                                        <div
+                                            style={{
+                                                fontSize: '14px',
+                                                marginTop: '4px',
+                                                fontWeight: 400,
+                                            }}
+                                            dangerouslySetInnerHTML={{
+                                                __html: pack.value,
+                                            }}
+                                        />
+                                    )
+                                }
+                                {/* 
                                     <Typography
                                         variant="body2"
                                         fontWeight={400}
                                         mt={0.5}
+                                        // dangerouslySetInnerHTML={{}}
                                     >
                                         {pack.value}
                                     </Typography>
-                                )}
+                                */}
                             </label>
                         </Box>
                     ))}

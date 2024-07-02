@@ -61,12 +61,12 @@ export const OptionalPackage = ({
                                     }
                                 />
                             </Stack>
-                            <label
-                                htmlFor={`optional-${pack.key.replace(/\s+/g, '')}`}
-                            >
-                                {
-                                    // For parsing the html received from backend
-                                    pack.value.length > 0 && (
+                            {pack.value.length > 0 && (
+                                <label
+                                    htmlFor={`optional-${pack.key.replace(/\s+/g, '')}`}
+                                >
+                                    {
+                                        // For parsing the html received from backend
                                         <div
                                             style={{
                                                 fontSize: '14px',
@@ -77,9 +77,8 @@ export const OptionalPackage = ({
                                                 __html: pack.value,
                                             }}
                                         />
-                                    )
-                                }
-                                {/* 
+                                    }
+                                    {/* 
                                     <Typography
                                         variant="body2"
                                         fontWeight={400}
@@ -89,7 +88,8 @@ export const OptionalPackage = ({
                                         {pack.value}
                                     </Typography>
                                 */}
-                            </label>
+                                </label>
+                            )}
                         </Box>
                     ))}
                 </Stack>

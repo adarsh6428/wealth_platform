@@ -98,7 +98,6 @@ export const CustomiseHealthPlan = () => {
                                     InputKeywordDefaultValues={
                                         InputKeywordDefaultValues
                                     }
-                                    defaultValues={defaultValues ?? null}
                                 />
                             ) : null}
 

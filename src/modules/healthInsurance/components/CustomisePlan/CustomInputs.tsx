@@ -5,7 +5,6 @@ import { Fragment } from 'react/jsx-runtime'
 import {
     ICurrentSelectedOptionsWithId,
     IInputKeywordDefaultValues,
-    IKeyValue,
     IPolicyKeyword,
     IRiderInputsValue,
     Nullable,
@@ -17,7 +16,6 @@ export const CustomInputs = ({
     currentSelectedOptionsKeywordId,
     setCurrentSelectedOptionsKeywordId,
     InputKeywordDefaultValues,
-    defaultValues,
 }: {
     filteredInputFields: IPolicyKeyword[] | undefined
     currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
@@ -25,7 +23,6 @@ export const CustomInputs = ({
         React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
     >
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
-    defaultValues: Nullable<IKeyValue[]>
 }) => {
     const { watch, unregister } = useFormContext()
     const fields = filteredInputFields

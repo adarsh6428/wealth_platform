@@ -103,7 +103,7 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    console.log(filterDependencyFields)
+    // console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -199,9 +199,7 @@ export const useCustomiseHealth = () => {
     const ridersInputs: Nullable<IRiderInputs[]> =
         healthProductInput?.RiderInputs ?? null
     const coverageType =
-        apiHealthData?.PolicyDetails.find(
-            (item) => item.key === '@COVERAGETYPE'
-        )?.value ?? ''
+        getKeyValue(apiHealthData?.PolicyDetails ?? [], '@COVERAGETYPE') ?? ''
 
     const getUniqueRiderIds = (
         data: IProductRiderMap[],
@@ -222,6 +220,7 @@ export const useCustomiseHealth = () => {
             coverageType
         )
     }
+    // console.log(uniqueRiderCover)
 
     // Addons
     const addOnsInputs = healthProductInput?.PolicyKeyword.filter(
@@ -256,7 +255,7 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {} - Empty Initial State
     })
-    console.log(customInputsForm.watch())
+    // console.log(customInputsForm.watch())
 
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
@@ -274,9 +273,7 @@ export const useCustomiseHealth = () => {
 
         const updateFormValues = (keyWordsList: IKeyValue[]) => {
             filterDependencyFieldsOptions?.map((item) => {
-                const valueItem =
-                    keyWordsList.find((field) => field.key === item.Keyword)
-                        ?.value ?? 0
+                const valueItem = getKeyValue(keyWordsList, item.Keyword) ?? 0
                 customInputsForm.setValue(item.Keyword, valueItem)
                 currentDependencyArr = updateDependencyArr(
                     item.Keyword,
@@ -285,25 +282,35 @@ export const useCustomiseHealth = () => {
                 )
                 return true
             })
-            // riders, depends if we need this on page load?
-            // ridersInputs?.map((item) => {
-            //     const valueItem = keyWordsList.find(
-            //         (field) => field.key === item.Keyword
-            //     )?.value
-            //     customInputsForm.setValue(item.Keyword, valueItem)
-            //     currentDependencyArr = updateDependencyArr(
-            //         item.Keyword,
-            //         currentDependencyArr,
-            //         getOptionId(item.Keyword, valueItem)
-            //     )
-            //     return true
-            // })
+            // Set the flag values
+            uniqueRiderCover?.forEach((rider) => {
+                if (
+                    !mainProduct?.riders.some(
+                        (item) => item.key === rider.ProductName
+                    )
+                )
+                    return null
+
+                const riderFlag = `@RD_${rider.ShortForm}_FLAG`
+                const valueItem = getKeyValue(keyWordsList, riderFlag)
+                customInputsForm.setValue(riderFlag, valueItem)
+            })
+
+            ridersInputs?.map((item) => {
+                const valueItem = getKeyValue(keyWordsList, item.Keyword)
+                customInputsForm.setValue(item.Keyword, valueItem)
+                currentDependencyArr = updateDependencyArr(
+                    item.Keyword,
+                    currentDependencyArr,
+                    getOptionId(item.Keyword, valueItem)
+                )
+                return true
+            })
 
             // addons
             filterAddOnsFields?.map((item) => {
-                const valueItem = keyWordsList.find(
-                    (field) => field.key === item.Keyword
-                )?.value
+                const valueItem = getKeyValue(keyWordsList, item.Keyword)
+
                 customInputsForm.setValue(item.Keyword, valueItem)
                 currentDependencyArr = updateDependencyArr(
                     item.Keyword,
@@ -315,7 +322,8 @@ export const useCustomiseHealth = () => {
 
             // redudant-- prefilling the data in from addons file on checkbox select, depends if we need this on page load?
             // filterChildAddOnsFields?.map((item) => {
-            //     const valueItem = keyWordsList.find(
+            //     const valueItem = getKeyValue(keyWordsList, item.Keyword)
+            //      keyWordsList.find(
             //         (field) => field.key === item.Keyword
             //     )?.value
             //     customInputsForm.setValue(item.Keyword, valueItem)
@@ -480,7 +488,10 @@ export const useCustomiseHealth = () => {
         customProductSuggestion.isFetching ||
         isQuotationApiLoading
 
-    const defaultValues = healthProductDataList?.[0]?.params?.PolicyDetails
+    const defaultValues =
+        quotationData?.PolicyDetails ??
+        healthProductDataList?.[0]?.params?.PolicyDetails
+
     return {
         InputKeywordDefaultValues:
             healthProductInput?.InputKeywordDefaultValues ?? null,

@@ -9,6 +9,7 @@ import {
     styled,
 } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import {
     ICurrentSelectedOptionsWithId,
     IInputKeywordDefaultValues,
@@ -17,6 +18,7 @@ import {
     IPolicyKeywordValue,
     Nullable,
     decodeUnicode,
+    getKeyValue,
     updateDependencyArr,
 } from 'src/utilities'
 import { DrawInput } from '.'
@@ -201,8 +203,8 @@ const InputFieldsSection = ({
                     (options) => options.ValueField
                 )
                 const defaultValue =
-                    defaultValues?.find((field) => field.key === item.Keyword)
-                        ?.value ?? ''
+                    getKeyValue(defaultValues ?? [], item.Keyword) ??
+                    PLACEHOLDER_VALUE
 
                 const isIncluded = options?.includes(defaultValue)
 

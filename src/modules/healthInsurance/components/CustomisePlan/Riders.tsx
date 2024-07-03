@@ -8,6 +8,7 @@ import {
     Typography,
 } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import {
     ICurrentSelectedOptionsWithId,
     IInputKeywordDefaultValues,
@@ -17,6 +18,7 @@ import {
     IRiderInputsValue,
     Nullable,
     decodeUnicode,
+    getKeyValue,
     updateDependencyArr,
 } from 'src/utilities'
 import { DrawInput } from './DrawInput'
@@ -186,6 +188,8 @@ const InputFieldsSection = ({
     const form = useFormContext()
     const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
 
+    // console.log(form.watch())
+
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
             form.setValue(riderFieldName, 'Y')
@@ -196,13 +200,16 @@ const InputFieldsSection = ({
                     (options) => options.ValueField
                 )
                 const defaultValue =
-                    defaultValues?.find((field) => field.key === riderFieldName)
-                        ?.value ?? ''
+                    getKeyValue(defaultValues ?? [], item.Keyword) ??
+                    PLACEHOLDER_VALUE
 
                 const isIncluded = options?.includes(defaultValue)
 
                 if (isIncluded) {
                     form.setValue(item.Keyword, defaultValue)
+                } else {
+                    const values = form.getValues()
+                    form.unregister(item.Keyword as keyof typeof values)
                 }
             })
         } else {
@@ -219,11 +226,13 @@ const InputFieldsSection = ({
     return (
         <>
             <Stack className="card-checkbox-grid" alignItems="flex-start">
+                {/* // TODO: test the view quote button as the fields are not registerd */}
                 <FormControlLabel
                     control={
                         <Checkbox
                             color="secondary"
                             id={`riders-${riderData.ProductName.replace(/\s+/g, '')}`}
+                            name={riderFieldName}
                             checked={form.watch(riderFieldName) === 'Y'}
                             onChange={(e, val) => {
                                 handleCheckboxChange(val)
@@ -294,17 +303,16 @@ export const Riders = ({
 
         <Stack gap={2}>
             {uniqueRiderCover?.map((rider, index) => {
+                if (!ridersData?.some((item) => item.key === rider.ProductName))
+                    return null
+
                 const inputs =
                     ridersInputs?.filter(
                         (input) => input.ProductId === rider.RiderId
                     ) ?? []
 
-                if (!ridersData?.some((item) => item.key === rider.ProductName))
-                    return null
-
                 const currentRider =
-                    ridersData?.find((item) => item.key === rider.ProductName)
-                        ?.value ?? ''
+                    getKeyValue(ridersData ?? [], rider.ProductName) ?? ''
 
                 return (
                     <Box key={rider.RiderId}>

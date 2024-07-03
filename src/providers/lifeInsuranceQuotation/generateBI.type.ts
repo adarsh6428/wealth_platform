@@ -57,3 +57,9 @@ export interface ErrorMessage {
     key: string
     value: string
 }
+
+export interface IBIValuesByQuotaionId {
+    quotationdetailList: {
+        inputstring: string
+    }[]
+}

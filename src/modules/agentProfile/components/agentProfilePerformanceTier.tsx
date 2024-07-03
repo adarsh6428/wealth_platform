@@ -15,15 +15,16 @@ import {
     Stack,
     Tooltip,
     Typography,
+    alpha,
     linearProgressClasses,
     styled,
     tooltipClasses,
     useTheme,
 } from '@mui/material'
-import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { TBeltName, getPerformanceProgressBgColor } from 'src/utilities'
 import { BeltStars, EditorChoiceIcon } from '.'
 import { useAgentProfileBeltPerformance } from '../hooks'
@@ -36,6 +37,7 @@ import {
 export const AgentProfilePerformanceTier = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { isDesktop } = useViewPort()
 
     const {
         contentShow,
@@ -144,12 +146,12 @@ export const AgentProfilePerformanceTier = () => {
                                             {beltNameMap[apiBeltData]?.name}
                                         </Typography>
                                     </Stack>
-                                    <Typography
+                                    {/* <Typography
                                         variant="caption"
                                         sx={{ opacity: 0.5 }}
                                     >
                                         {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
-                                    </Typography>
+                                    </Typography> */}
                                 </Stack>
                                 <BeltStars
                                     color={beltNameMap[apiBeltData]?.color}
@@ -161,14 +163,57 @@ export const AgentProfilePerformanceTier = () => {
                             />
                         </Stack>
                     </Stack>
-                    <Box sx={{ px: 2, pt: 2 }}>
-                        <Slider
-                            value={parseFloat(
-                                profilePerformanceRes?.userPerformanceDetails
-                                    .performanceValue ?? ''
-                            )}
-                            marks={performanceMarks}
-                        />
+                    <Box sx={{ pt: 2.5 }}>
+                        <Box position="relative">
+                            <Box
+                                width="100%"
+                                height={20}
+                                sx={{
+                                    color: alpha(
+                                        theme.palette.common.white,
+                                        0.5
+                                    ),
+                                }}
+                            >
+                                {performanceMarks.map((mark, index) => (
+                                    <Typography
+                                        key={mark.value}
+                                        variant="body2"
+                                        sx={{
+                                            position: 'absolute',
+                                            transform:
+                                                index === 0
+                                                    ? 'translateX(0%)'
+                                                    : 'translateX(-50%)',
+                                            left: `${mark.value}%`,
+                                        }}
+                                    >
+                                        {`${mark.value}%`}
+                                    </Typography>
+                                ))}
+                                <Typography
+                                    variant="body2"
+                                    sx={{
+                                        position: 'absolute',
+                                        transform: 'translateX(0%)',
+                                        right: `0%`,
+                                    }}
+                                >
+                                    100%
+                                </Typography>
+                            </Box>
+
+                            <Slider
+                                value={parseFloat(
+                                    profilePerformanceRes
+                                        ?.userPerformanceDetails
+                                        .performanceValue ?? ''
+                                )}
+                                marks={performanceMarks}
+                                aria-labelledby="discrete-slider"
+                                valueLabelDisplay="auto"
+                            />
+                        </Box>
                     </Box>
                     <Stack className="content-between">
                         <Typography variant="h5">
@@ -206,7 +251,7 @@ export const AgentProfilePerformanceTier = () => {
                                         </Typography>
                                     </Stack>
                                     <Tooltip
-                                        title={`${Math.trunc(item.totalCompleted)} / ${Math.trunc(item.totalTarget)}`}
+                                        title={`${item.score} / ${item.total}`}
                                         placement="left"
                                         arrow
                                         disableFocusListener
@@ -231,20 +276,19 @@ export const AgentProfilePerformanceTier = () => {
                                         <LinearProgress
                                             variant="determinate"
                                             value={
-                                                item.totalCompleted === 0 ||
-                                                item.totalTarget === 0
+                                                item.score === 0 ||
+                                                item.total === 0
                                                     ? 0
-                                                    : (item.totalCompleted /
-                                                          item.totalTarget ??
-                                                          0) * 100
+                                                    : (item.score /
+                                                          item.total ?? 0) * 100
                                             }
                                             sx={{
                                                 width: '100px',
                                                 '& .MuiLinearProgress-bar': {
                                                     backgroundColor:
                                                         getPerformanceProgressBgColor(
-                                                            item.totalCompleted,
-                                                            item.totalTarget
+                                                            item.score,
+                                                            item.total
                                                         ),
                                                 },
                                             }}
@@ -341,7 +385,10 @@ export const AgentProfilePerformanceTier = () => {
                 onClose={() => handleContentShow('')}
                 anchor="right"
                 PaperProps={{
-                    sx: { width: '100%' },
+                    sx: {
+                        width: '100%',
+                        maxWidth: isDesktop ? '480px' : '100%',
+                    },
                 }}
             >
                 <Stack
@@ -439,6 +486,11 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
     },
     '.MuiSlider-mark:nth-child(3)': {
         display: 'none',
+    },
+
+    '.MuiSlider-markLabel': {
+        transform: 'translateX(0)',
+        color: theme.palette.common.white,
     },
     '.MuiSlider-thumb': { display: 'none' },
     '.no-background-menu': {

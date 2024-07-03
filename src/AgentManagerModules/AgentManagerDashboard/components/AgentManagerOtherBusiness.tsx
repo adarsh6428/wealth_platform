@@ -10,6 +10,7 @@ import { BusinessCard } from './BusinessCard'
 export const AgentManagerOtherBusiness = () => {
     const theme = useTheme()
     const {
+        agentData,
         agentDropDownForm,
         allUserOption,
         mutualFundData,
@@ -36,7 +37,7 @@ export const AgentManagerOtherBusiness = () => {
                 mutualFundData
                     ?.map(({ labelName }) => labelName)
                     .filter(Boolean) ?? [],
-            label: 'FNA Adoption',
+            label: 'MF Sold',
             graphYLabel: 'Number of MF sold',
             target: 30,
             data:
@@ -62,7 +63,14 @@ export const AgentManagerOtherBusiness = () => {
                 <FormProvider {...agentDropDownForm}>
                     <DropDown
                         name="agent"
-                        options={[DefaultAgentOption, ...allUserOption]}
+                        options={[
+                            DefaultAgentOption,
+                            {
+                                label: `${agentData?.firstName} ${agentData?.lastName} (Self)`,
+                                value: agentData?.userId,
+                            },
+                            ...allUserOption,
+                        ]}
                     />
                 </FormProvider>
             </Stack>
@@ -167,7 +175,7 @@ export const AgentManagerOtherBusiness = () => {
                                     ],
                                     datasets: [
                                         {
-                                            label: 'NAV',
+                                            label: item.label,
                                             data: item.data,
                                             fill: 'origin',
                                             borderColor: `${theme.palette.common.incomeLeft}`,

@@ -42,8 +42,6 @@ export const useShowRiders = ({ riderDetails }: IUseShowRidersProps) => {
         }))
     )
 
-    console.log({ ridersData })
-
     const riderWithFields = useMemo(() => {
         const riders = ridersData.map((rider) => {
             const { ProductId, ProductName, Description } = rider.ProductMaster

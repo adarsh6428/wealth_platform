@@ -38,8 +38,9 @@ export const DirectSale = () => {
                     name: 'Explore Plans',
                     icon: <Support />,
                     link: '',
-                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
-                    disabled: true,
+                    onClick: () =>
+                        navigate(`/${customerData?.customerId}/life-insurance`),
+                    disabled: false,
                 },
             ],
         },

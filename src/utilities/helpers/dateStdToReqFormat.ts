@@ -1,4 +1,4 @@
-import { format, isToday, isYesterday } from 'date-fns'
+import { differenceInYears, format, isToday, isYesterday } from 'date-fns'
 
 export function convertTimestamp(timestamp: string): string {
     const date = new Date(timestamp)
@@ -71,3 +71,6 @@ export const getFriendlyDateOfMonth = (sipDate: number) => {
             return `${date}th`
     }
 }
+
+export const getDifferenceInYearsFromNow = (date: Date | string) =>
+    differenceInYears(new Date(), new Date(date))

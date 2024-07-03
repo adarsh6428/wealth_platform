@@ -1,0 +1,111 @@
+import { useMemo, useState } from 'react'
+import { useFormContext } from 'react-hook-form'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useProposalContext } from 'src/providers/proposal'
+import { IPForm } from 'src/providers/proposal/types'
+
+export const useReviewProposalForm = () => {
+    const [searchParams] = useSearchParams()
+    const navigate = useNavigate()
+    const {
+        pages,
+        groupAndRepeaterByPage,
+        fieldsByParentId,
+        setActiveStepGroup,
+        handleToggleExpand,
+        controlsInfoByControlId,
+        currentStepGroupPagesSorted,
+        setActiveStepIndex,
+    } = useProposalContext()
+
+    const proposalForm = useFormContext()
+
+    const [expandedControlIds, setExpandedControlIds] = useState<string[]>([])
+
+    const handleAccordionChange = (panel: string) => {
+        setExpandedControlIds((prev) => {
+            const isExpanded = prev.includes(panel)
+
+            return !isExpanded
+                ? [...prev, panel]
+                : prev.filter((id) => id !== panel)
+        })
+    }
+    const [tabValue, setTabValue] = useState<number>(0)
+    const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+        setTabValue(newValue)
+    }
+
+    const pagesGroupedByStepId = useMemo(
+        () =>
+            pages?.reduce(
+                (acc, page) => {
+                    if (!page.Caption) return acc
+                    return {
+                        ...acc,
+                        [page.Caption]: [...(acc[page.Caption] ?? []), page],
+                    }
+                },
+                {} as Record<string, IPForm[]>
+            ),
+        [pages]
+    )
+
+    const allStepFormFields: string[] = useMemo(
+        () =>
+            (pages ?? [])
+                ?.filter(({ VisibleCondition }) => VisibleCondition)
+                ?.flatMap((page) =>
+                    (groupAndRepeaterByPage?.[page?.ControlId] ?? [])
+                        ?.filter(({ VisibleCondition }) => VisibleCondition)
+                        ?.flatMap((group) =>
+                            (fieldsByParentId?.[group?.ControlId] ?? [])?.map(
+                                (field) => field?.ControlId ?? ''
+                            )
+                        )
+                ),
+        [fieldsByParentId, groupAndRepeaterByPage, pages]
+    )
+    const redirectToGroup = (groupControlId: IPForm['ControlId']) => {
+        const group = controlsInfoByControlId?.[groupControlId]
+        if (!group) {
+            console.error('Group not found', groupControlId)
+            return
+        }
+
+        const stepIndex = Math.max(
+            currentStepGroupPagesSorted?.findIndex(
+                (page) => page.StepID === group.StepID
+            ),
+            0
+        )
+        console.info(
+            'Redirecting to group for edit',
+            group.StepGroupID,
+            stepIndex
+        )
+
+        setActiveStepGroup(group.StepGroupID)
+        setActiveStepIndex(stepIndex)
+        handleToggleExpand?.(group.ControlId, true)
+        const newParams = new URLSearchParams(searchParams)
+        newParams.delete('review')
+        navigate({
+            search: newParams.toString(),
+        })
+    }
+
+    return {
+        currentStepGroupPagesSorted,
+        handleAccordionChange,
+        tabValue,
+        handleTabChange,
+        allStepFormFields,
+        expandedControlIds,
+        groupAndRepeaterByPage,
+        fieldsByParentId,
+        proposalForm,
+        pagesGroupedByStepId,
+        redirectToGroup,
+    }
+}

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
-import { useAllAgentApi, useDashboardApi } from '.'
+import { useAgentDetails, useAllAgentApi, useDashboardApi } from '.'
 import { EfficiencyChartDataMaster, EfficiencyDataMaster } from '../constant'
 import { getEfficiency } from '../helper.agentManager'
 
@@ -8,6 +8,7 @@ interface IEfficiencyData {
     label: string
     days: null
     tooltipText: string
+    performanceStatus: string
     details: {
         score: number
         total: number
@@ -31,7 +32,7 @@ export const useAgentManagerEfficiency = () => {
         defaultValues: { agent: 'all' },
     })
 
-    const { data: efficiencyRawData } = useDashboardApi({
+    const { data: efficiencyRawData, isLoading } = useDashboardApi({
         sectionName: EFFICIENCY,
         searchUserid: agentDropDownForm.watch('agent'),
     })
@@ -58,10 +59,12 @@ export const useAgentManagerEfficiency = () => {
                     caption,
                     totalCount: total,
                     totalSubCount: score,
+                    performanceStatus,
                 }: {
                     caption: string
                     totalCount: number
                     totalSubCount: number
+                    performanceStatus: string
                 }) => ({
                     label: EfficiencyDataMaster[caption]?.label,
                     days:
@@ -74,9 +77,12 @@ export const useAgentManagerEfficiency = () => {
                         total,
                         description: EfficiencyDataMaster[
                             caption
-                        ]?.description?.(getEfficiency({ score, total })),
+                        ]?.description?.(
+                            total === 0 ? 0 : getEfficiency({ score, total })
+                        ),
                     },
                     tooltipText: EfficiencyDataMaster[caption]?.tooltipText,
+                    performanceStatus,
                 })
             ),
         [efficiencyRawData]
@@ -124,7 +130,11 @@ export const useAgentManagerEfficiency = () => {
         [allUserRowData?.userData]
     )
 
+    const { agentData } = useAgentDetails()
+
     return {
+        isLoading,
+        agentData,
         efficiencyData,
         efficiencyChartData,
         allUserOption,

@@ -3,12 +3,29 @@ import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerContext } from 'src/providers'
 import { BankDetail } from 'src/utilities'
+import {
+    IEPayloadType,
+    IMPayloadType,
+    IVarifyPayload,
+} from '../../EditPhoneNoDailog'
 
 export const useUpdateCustomerDetails = () => {
     const { customerData, getCustomer } = useCustomerContext()
     const handleDeleteBankAccount = (id: string) => {
         deleteBankAccount.mutate(id)
     }
+
+    const emailChange = useMutation((values: IEPayloadType) =>
+        authAxios.post(getApiUrl('updateEmailOrMobileNumber'), values)
+    )
+
+    const mobileNumberChange = useMutation((values: IMPayloadType) =>
+        authAxios.post(getApiUrl('updateEmailOrMobileNumber'), values)
+    )
+
+    const emailOrMobileVarifyOtp = useMutation((values: IVarifyPayload) =>
+        authAxios.post(getApiUrl('emailOrMobileVarifyOtp'), values)
+    )
 
     const deleteBankAccount = useMutation(
         ['deleteBank'],
@@ -60,5 +77,11 @@ export const useUpdateCustomerDetails = () => {
         }
     )
 
-    return { handleDefaultBankAcount, handleDeleteBankAccount }
+    return {
+        handleDefaultBankAcount,
+        handleDeleteBankAccount,
+        emailChange,
+        mobileNumberChange,
+        emailOrMobileVarifyOtp,
+    }
 }

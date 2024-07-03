@@ -189,7 +189,11 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                             disabled={item.isDisabled}
                             onClick={() => {
                                 item.onClick?.()
-                                if (item.value === 'Learn') return
+                                if (
+                                    item.value === 'Learn' ||
+                                    item.value === 'Add Client'
+                                )
+                                    return
                                 setSelectedTab(index)
                             }}
                             sx={{
@@ -246,7 +250,11 @@ const BottomBar = ({
         showLabels
         value={selectedTab}
         onChange={(event, newValue) => {
-            if (newValue === sidebarContents.length - 1) return
+            if (
+                sidebarContents[newValue].value === 'Learn' ||
+                sidebarContents[newValue].value === 'Add Client'
+            )
+                return
             setSelectedTab(newValue)
         }}
     >
@@ -279,6 +287,7 @@ const modulesWithNoAppBarInMobile = [
     '/fixed-deposits',
     '/CustomerAuthorisation',
     '/life-insurance',
+    '/proposal-form',
     '/profile',
     '/agent-profile',
     '/login',

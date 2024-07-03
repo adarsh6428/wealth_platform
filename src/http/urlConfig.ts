@@ -6,6 +6,7 @@ const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
+const TRANSACTION_BASE_URL = API_BASE_URL.transaction
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
@@ -15,7 +16,6 @@ const routes = (apiArgs?: ApiArgs) => ({
     verifyUserOtpV2: `${BASE_URL}/api/verifyuserotp`,
     getTokenUser: `${BASE_URL}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
     getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
-
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
@@ -106,6 +106,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
+    getProposalFormData: `${LIFE_INSURANCE_BASE_URL}/ProposalForm/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,
@@ -140,7 +141,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
     getTopPerformingAgents: `${AGENT_MANAGER_BASE_URL}TopPerformingAgent/${apiArgs?.userId}/${apiArgs?.month}`,
     getAgentPerformance: `${AGENT_MANAGER_BASE_URL}/GetAgentPerformanceByUserId/${apiArgs?.userId}/${apiArgs?.month}`,
-
+    updateEmailOrMobileNumber: `${AGENT_MANAGER_BASE_URL}/EmailOrMobileNumberChange`,
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,
     getEducationDropdownOptions: `${COMMON_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
@@ -156,6 +157,12 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
+    emailOrMobileVarifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
+    // TRANSACTION
+    postSaveApplication: `${TRANSACTION_BASE_URL}/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
+    saveProposalForm: `${TRANSACTION_BASE_URL}/SavePfProposalForm`,
+    getAllBIValuesByQuotationId: `${TRANSACTION_BASE_URL}/GetQuotationDetailsDataOnQuotationId/${apiArgs?.quotationId}`,
+    getAllPFProposalFormData: `${TRANSACTION_BASE_URL}/GetAllPFProposalFormData/${apiArgs?.proposalId}`,
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
 })
 

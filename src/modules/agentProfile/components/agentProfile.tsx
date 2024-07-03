@@ -1,6 +1,5 @@
 import { Close, ContentCopy, East, Star } from '@mui/icons-material'
 import {
-    Avatar,
     Box,
     Button,
     Card,
@@ -8,17 +7,11 @@ import {
     Dialog,
     IconButton,
     Link,
-    List,
-    ListItem,
-    ListItemAvatar,
-    ListItemButton,
-    ListItemText,
     Stack,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
-import { format } from 'date-fns'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
@@ -78,37 +71,55 @@ export const AgentMainProfile = () => {
             />
             <Container>
                 <Card>
-                    <List sx={{ p: 0 }}>
-                        <ListItem
-                            secondaryAction={
-                                <IconButton edge="end" aria-label="delete">
-                                    <East className="east-icon" />
-                                </IconButton>
-                            }
-                            // onClick={handleProfileDialogOpen}
+                    <Stack
+                        flexDirection="row"
+                        justifyContent="space-between"
+                        gap={2}
+                        padding={2}
+                    >
+                        <Stack
+                            flexDirection="row"
+                            flex={1}
+                            alignItems="center"
+                            gap={2}
+                        >
+                            <Box
+                                component="img"
+                                src={
+                                    agentDetails?.userDocs.find(
+                                        (doc) => doc.shortname === 'APP'
+                                    )?.docpath ??
+                                    '/assets/icons/addUserIcon.svg'
+                                }
+                                borderRadius="100%"
+                                height={60}
+                                width={60}
+                                border="2px solid white"
+                            />
+                            <Stack>
+                                <Typography
+                                    variant="body1"
+                                    fontWeight={700}
+                                >{`${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`}</Typography>
+                                <Typography
+                                    variant="body2"
+                                    sx={{ opacity: '0.5', fontWeight: 300 }}
+                                >
+                                    {agentDetails?.arn ?? ''}
+                                </Typography>
+                            </Stack>
+                        </Stack>
+                        <IconButton
                             onClick={() =>
                                 navigate(
                                     `/${userLoggedInData?.userid}/agent-profile/info`
                                 )
                             }
+                            aria-label="delete"
                         >
-                            <ListItemButton>
-                                <ListItemAvatar>
-                                    <Avatar
-                                        sx={{
-                                            bgcolor: theme.palette.primary.dark,
-                                            color: theme.palette.primary
-                                                .contrastText,
-                                        }}
-                                    />
-                                </ListItemAvatar>
-                                <ListItemText
-                                    primary={`${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`}
-                                    secondary={agentDetails?.arn ?? ''}
-                                />
-                            </ListItemButton>
-                        </ListItem>
-                    </List>
+                            <East className="east-icon" />
+                        </IconButton>
+                    </Stack>
                 </Card>
             </Container>
             <Container sx={{ my: 3 }}>
@@ -143,7 +154,7 @@ export const AgentMainProfile = () => {
                 <Stack>
                     <Stack className="content-between">
                         <Typography variant="h5">
-                            Overall Performance Ranking
+                            Performance Ranking
                         </Typography>
                         <IconButton
                             onClick={() =>
@@ -187,12 +198,12 @@ export const AgentMainProfile = () => {
                                         {beltNameMap[apiBeltData]?.name}
                                     </Typography>
                                 </Stack>
-                                <Typography
+                                {/* <Typography
                                     variant="caption"
                                     sx={{ opacity: 0.5 }}
                                 >
                                     {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
-                                </Typography>
+                                </Typography> */}
                             </Stack>
                             <BeltStars
                                 color={beltNameMap[apiBeltData]?.color}

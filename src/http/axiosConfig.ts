@@ -28,7 +28,7 @@ const onError = (error: AxiosError) => {
     const errorMsg = (error?.response?.data as any)?.errorMsg
     if (errorMsg && typeof errorMsg === 'string') {
         toast(errorMsg)
-    } else {
+    } else if (error.message !== 'canceled') {
         toast(error.message)
     }
     return Promise.reject(error)

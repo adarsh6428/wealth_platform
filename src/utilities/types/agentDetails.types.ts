@@ -151,6 +151,7 @@ interface IAgentPerformanceParameter {
     totalTarget: number
     totalCompleted: number
     score: number
+    total: number
 }
 
 interface IProfilePerformanceRes {

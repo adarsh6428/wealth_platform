@@ -10,6 +10,7 @@ interface InfoBottomBarProps {
     infoClick?: () => void
     onClick: () => void
     btnContent?: React.ReactNode
+    hideBtn?: boolean
 }
 
 export const InfoFooter = ({
@@ -19,6 +20,7 @@ export const InfoFooter = ({
     infoClick,
     onClick,
     btnContent = 'Next',
+    hideBtn = false,
 }: InfoBottomBarProps) => (
     <ButtonContainer sx={{ pl: 1 }}>
         <Stack direction="row" gap={0.5} flex={1}>
@@ -47,15 +49,17 @@ export const InfoFooter = ({
                 <Typography variant="body2">{subtitle}</Typography>
             </Stack>
         </Stack>
-        <Button
-            sx={{ flex: 0.5 }}
-            type="submit"
-            onClick={onClick}
-            className="button"
-            variant="contained"
-            size="small"
-        >
-            {btnContent}
-        </Button>
+        {!hideBtn && (
+            <Button
+                sx={{ flex: 0.5 }}
+                type="submit"
+                onClick={onClick}
+                className="button"
+                variant="contained"
+                size="small"
+            >
+                {btnContent}
+            </Button>
+        )}
     </ButtonContainer>
 )

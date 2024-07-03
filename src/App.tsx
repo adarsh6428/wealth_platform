@@ -84,7 +84,6 @@ import {
     LifeInsuranceV2Stepper,
     PaymentFailed,
     PaymentSuccess,
-    ReviewProposal,
 } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
@@ -102,8 +101,10 @@ import {
     SystematicWithdrawalPlan,
     TransactionsPage,
 } from './modules/mutualFunds'
+import { Proposal } from './modules/proposalForm'
 
 import { Notification } from './modules/notification'
+import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
 import {
     AddClientProvider,
@@ -128,6 +129,7 @@ import {
     UserLoginAuthProvider,
 } from './providers'
 import { AddAgentProvider } from './providers/addAgent'
+import { ProposalProvider } from './providers/proposal'
 
 Chart.register(Filler, annotationPlugin)
 
@@ -499,6 +501,24 @@ function App() {
                                                                     <CustomizePlanDialog />
                                                                 }
                                                             />
+                                                            <Route
+                                                                element={
+                                                                    <ProposalProvider />
+                                                                }
+                                                            >
+                                                                <Route
+                                                                    path="/:customerId/proposal-form/:proposalId"
+                                                                    element={
+                                                                        <Proposal />
+                                                                    }
+                                                                />
+                                                                {/* <Route
+                                                                    path="/:customerId/proposal-form/:proposalId/upload-documents"
+                                                                    element={
+                                                                        <UploadDocumentsPage />
+                                                                    }
+                                                                /> */}
+                                                            </Route>
                                                         </Route>
                                                     </Route>
                                                     <Route

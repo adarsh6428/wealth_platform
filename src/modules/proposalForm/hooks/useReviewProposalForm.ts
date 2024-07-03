@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useProposalContext } from 'src/providers/proposal'
 import { IPForm } from 'src/providers/proposal/types'
 
 export const useReviewProposalForm = () => {
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const navigate = useNavigate()
+    const location = useLocation()
     const {
         pages,
         groupAndRepeaterByPage,
@@ -31,9 +32,12 @@ export const useReviewProposalForm = () => {
                 : prev.filter((id) => id !== panel)
         })
     }
-    const [tabValue, setTabValue] = useState<number>(0)
+    const currentTab = Number(searchParams.get('tab'))
     const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
-        setTabValue(newValue)
+        const np = new URLSearchParams(searchParams)
+        if (np.get('tab') === newValue.toString()) return
+        np.set('tab', newValue.toString())
+        setSearchParams(np)
     }
 
     const pagesGroupedByStepId = useMemo(
@@ -98,7 +102,7 @@ export const useReviewProposalForm = () => {
     return {
         currentStepGroupPagesSorted,
         handleAccordionChange,
-        tabValue,
+        currentTab,
         handleTabChange,
         allStepFormFields,
         expandedControlIds,

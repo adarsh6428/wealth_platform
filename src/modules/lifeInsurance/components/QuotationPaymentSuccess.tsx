@@ -1,4 +1,4 @@
-import { Check, Close } from '@mui/icons-material'
+import { Check, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -8,8 +8,8 @@ import {
     Fab,
     IconButton,
     Stack,
-    Typography,
     styled,
+    Typography,
 } from '@mui/material'
 import { Fragment } from 'react'
 import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
@@ -21,9 +21,10 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
 import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
+import { useGeneratedBIData, useGenerateProposalForm } from '../hooks'
 
 const paymentId = '#249829-39401'
 const claimSettlment = 99.3
@@ -46,6 +47,8 @@ export function QuotationPaymentSuccess({
     const { postSaveApplication } = useGenerateProposalForm()
     const { quotationId } = useCustomerStore()
     const navigate = useNavigate()
+    const { quotationDetailsList } = usePoliciesPayment()
+    console.log(planData)
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -65,7 +68,6 @@ export function QuotationPaymentSuccess({
             },
         })
     }
-
     return (
         <Dialog
             open={openDialog}
@@ -81,11 +83,11 @@ export function QuotationPaymentSuccess({
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },
-                    iconAction: {
-                        secondary: onClose,
-                    },
+                    // iconAction: {
+                    //     secondary: onClose,
+                    // },
                     icon: {
-                        secondary: <Close />,
+                        secondary: <InfoOutlined />,
                     },
                 }}
                 disableBack
@@ -107,7 +109,7 @@ export function QuotationPaymentSuccess({
                     <Typography variant="h4">Payment Successful!</Typography>
                     <Typography variant="body1">
                         {symbol}
-                        {planData?.modalPremium} paid
+                        {quotationDetailsList?.netpremium} paid
                     </Typography>
 
                     <Stack direction="row" alignItems="center">
@@ -179,9 +181,12 @@ export function QuotationPaymentSuccess({
                             {productMaster?.ProductName}
                         </Typography>
                         <Typography variant="h6">
-                            {formatCurrency(planData?.modalPremium, {
-                                notation: 'compact',
-                            })}
+                            {formatCurrency(
+                                quotationDetailsList?.netpremium ?? 0,
+                                {
+                                    notation: 'compact',
+                                }
+                            )}
                             / M
                         </Typography>
                     </Stack>

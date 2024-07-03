@@ -14,21 +14,20 @@ import { useCountryContext } from 'src/providers'
 import { ILifeInsuranceOffer } from '../lifeInsurance.type'
 
 interface IInsurancePlanCardProps {
-    policy: ILifeInsuranceOffer
+    product: ILifeInsuranceOffer
 }
 
-export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
+export const InsurancePlanCard = ({ product }: IInsurancePlanCardProps) => {
     const [searchParams, setSearchParams] = useSearchParams()
     const updateParams = useCallback(() => {
         const np = new URLSearchParams(searchParams)
-        np.set('policyId', policy.productId.toString())
+        np.set('productId', product.productId.toString())
         setSearchParams(np)
-    }, [policy.productId, searchParams, setSearchParams])
+    }, [product.productId, searchParams, setSearchParams])
     const { symbol } = useCountryContext()
 
     return (
         <Card
-            key={policy.productId}
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -41,14 +40,14 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                 <Stack direction="row" gap={1.5}>
                     <Box
                         component="img"
-                        src="/assets/images/life-insurance-company.png"
+                        src="/assets/images/logo.svg"
                         height={50}
                         width={50}
                         sx={{ objectFit: 'contain', objectPosition: 'center' }}
                         bgcolor="common.white"
                         borderRadius={3}
                     />
-                    <Typography variant="h6">{policy.productName}</Typography>
+                    <Typography variant="h6">{product.productName}</Typography>
                 </Stack>
                 <IconButton>
                     <MoreVert />
@@ -80,7 +79,7 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                         Claim Settled
                     </Typography>
                     <Typography variant="body2" fontWeight={700}>
-                        {policy.claimSettlment}%
+                        {product.claimSettlment}%
                     </Typography>
                 </Stack>
                 <Stack>
@@ -92,7 +91,7 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                         Premium Paying Term
                     </Typography>
                     <Typography variant="body2" fontWeight={700}>
-                        {policy.premiumPaymentTerm} Years
+                        {product.premiumPaymentTerm} Years
                     </Typography>
                 </Stack>
                 <Stack>
@@ -104,18 +103,13 @@ export const InsurancePlanCard = ({ policy }: IInsurancePlanCardProps) => {
                         Max Tenure Limit
                     </Typography>
                     <Typography variant="body2" fontWeight={700}>
-                        {policy.policyTerm} Years
+                        {product.policyTerm} Years
                     </Typography>
                 </Stack>
             </Stack>
-            <Button
-                // href={`${policy.productId}?${searchParams}`}
-                variant="contained"
-                color="info"
-                onClick={updateParams}
-            >
+            <Button variant="contained" color="info" onClick={updateParams}>
                 {symbol}
-                {Math.ceil((policy.modalPremium ?? 0) / 12)} / M
+                {Math.ceil((product.modalPremium ?? 0) / 12)}
             </Button>
         </Card>
     )

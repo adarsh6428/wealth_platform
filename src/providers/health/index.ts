@@ -1,4 +1,4 @@
 export * from './context'
-export * from './healthInsuranceMemberContext'
-export * from './healthMemberProvider'
+export * from './healthApiObject'
 export * from './healthProvider'
+export * from './healthProvider.helper'

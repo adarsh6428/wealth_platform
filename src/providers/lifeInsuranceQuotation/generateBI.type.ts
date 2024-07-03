@@ -58,8 +58,35 @@ export interface ErrorMessage {
     value: string
 }
 
+//* This interface is not quite correct, please refer the response before using
 export interface IBIValuesByQuotaionId {
     quotationdetailList: {
+        id: number
+        quotationid: string
+        customerid: Nullable<string | number>
+        productid: number
+        parentproductid: number
+        mode: string
+        pt: number
+        ppt: number
+        coveramount: number
+        netpremium: number
+        tax: number
+        grosspremium: number
+        partnerquoteid: string
         inputstring: string
+        outputstring: string
+        lob: string
+        userid: Nullable<string | number>
+        status: string
+        updatedate: Nullable<string | number>
+        createdby: Nullable<string | number>
+        createddate: string
+        isdeleted: boolean
+        updatedby: Nullable<string | number>
+        schemecode: Nullable<string | number>
+        referenceid: Nullable<string | number>
+        premiumtocollect: Nullable<string | number>
+        prodschemename: Nullable<string | number>
     }[]
 }

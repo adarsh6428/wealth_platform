@@ -35,12 +35,12 @@ export const useLoadFundValue = ({ funds, form }: IUseLoadFundValue) => {
                 ({ FundId, FundName, FundUIN }, index) => ({
                     id: FundId,
                     fundName: FundName,
-                    fundAllocationId: `@FundPer${index + 1}`,
+                    fundAllocationId: `@FUNDPER${index + 1}`,
                     fundUIN: FundUIN,
                 })
             )
             fundsTableRows.forEach((row, index) => {
-                form.setValue(`FundId${index + 1}`, row.id)
+                form.setValue(`@FUNDID${index + 1}`, row.id)
             })
             const tableData = {
                 title: FUNDS_TITLE,

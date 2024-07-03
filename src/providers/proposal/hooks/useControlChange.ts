@@ -42,7 +42,7 @@ export const useControlChange = ({
     const { quotationId } = useCustomerStore()
     const [BIvaluePairs, setBIvaluePairs] = useState<Record<string, string>>({})
 
-    const getBIValuesQuery = useQuery(
+    useQuery(
         ['getAllBIValuesByQuotationId', quotationId],
         () =>
             authAxios.get(
@@ -101,6 +101,7 @@ export const useControlChange = ({
             let result = false
             try {
                 const formattedQuery = IOReplace(query, BIvaluePairs)
+                // console.log({ formattedQuery })
                 result = !!eval(formattedQuery)
             } catch (error) {
                 console.log({ Id, error })
@@ -291,7 +292,7 @@ export const useControlChange = ({
 
             const uniqueControlIds = [...new Set(matches)]
             if (!uniqueControlIds.length) return
-            console.log('triggering handlebulkchange due to nested change')
+            console.log('triggering handleBulkChange due to nested change')
             handleBulkChangeAction({
                 fieldIds: uniqueControlIds,
                 pFormParam: updatedFormData,
@@ -347,6 +348,12 @@ export const useControlChange = ({
                     }
                 }
             })
+
+            // handling pageload query master list
+            if (!fieldIds) {
+                handleControlChange('pageload')
+            }
+
             const updatedFormData = pFormParam?.map((field) => {
                 const key = field.ControlId
 

@@ -15,39 +15,67 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { PropsWithChildren, useMemo, useRef, useState } from 'react'
+import { useMutation } from 'react-query'
+import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { GenderMap } from 'src/modules/addClient/constant'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     useCountryContext,
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
-import { getDifferenceInYearsFromNow } from 'src/utilities'
+import {
+    getDifferenceInYearsFromNow,
+    handleDownloadFile,
+    ISaveApplication,
+} from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGeneratedBIData } from '../hooks'
-import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
+import { useGeneratedBIData, useGenerateProposalForm } from '../hooks'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
     const [openPayOptionsDialog, setOpenPayOptionsDialog] = useState(false)
-    const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
     const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
-    const { planData, ridersData, totalPremium, totalSumAssured } =
-        useGeneratedBIData()
+    const {
+        planData,
+        ridersData,
+        totalPremium,
+        totalSumAssured,
+        amountIncludingTaxes,
+    } = useGeneratedBIData()
+    const { quotationId } = useCustomerStore()
     const { setShowSummary } = useLifeInsuranceQuotationContext()
-
-    const onPayNow = useCallback(() => {
-        setOpenPayOptionsDialog(false)
-        setOpenPaymentDialog(true)
-    }, [])
 
     const handleCloseSummary = () => {
         setShowSummary(false)
     }
     const { customerData } = useCustomerContext()
+    const linkRef = useRef<HTMLAnchorElement>(null)
+    const { mutate: generateQuotationPDF } = useMutation(
+        ['generateQuotationPDF'],
+        (quotationId: string) =>
+            authAxios.post<{
+                response: { docpath: string }[]
+            }>(
+                getApiUrl('generateQuotationPDF', {
+                    quotationId,
+                })
+            ),
+        {
+            onSuccess: async ({ data }) => {
+                const pdfUrl = data.response[0].docpath
+                const blob = await fetch(pdfUrl).then((res) => res.blob())
+                handleDownloadFile(blob, 'quotation.pdf')
+            },
+            onError: (error) => {
+                console.error(error)
+            },
+        }
+    )
 
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
@@ -68,14 +96,11 @@ export const QuotationSummary = () => {
                 }}
             />
             <PayOptionsDialog
-                onPayNow={onPayNow}
                 openPayOptionsDialog={openPayOptionsDialog}
+                setOpenPayOptionsDialog={setOpenPayOptionsDialog}
                 onClose={() => setOpenPayOptionsDialog(false)}
             />
-            <QuotationPaymentSuccess
-                openDialog={openPaymentDialog}
-                onClose={() => setOpenPaymentDialog(false)}
-            />
+
             <Stack p={2} gap={2}>
                 <Card sx={{ borderRadius: 4 }}>
                     <Stack p={2} gap={2}>
@@ -86,7 +111,7 @@ export const QuotationSummary = () => {
                         >
                             <Box
                                 component="img"
-                                src="/assets/images/life-insurance-company.png"
+                                src="/assets/images/logo.svg"
                                 height={50}
                                 width={100}
                                 sx={{
@@ -104,7 +129,11 @@ export const QuotationSummary = () => {
                                     />
                                 </IconButton>
                                 <Divider orientation="vertical" />
-                                <IconButton>
+                                <IconButton
+                                    onClick={() =>
+                                        generateQuotationPDF(quotationId ?? '')
+                                    }
+                                >
                                     <Box
                                         component="img"
                                         src="/assets/icons/download.svg"
@@ -189,7 +218,8 @@ export const QuotationSummary = () => {
             </Stack>
             <QuotationFooter
                 btnContent="PAY PREMIUM"
-                amount={totalPremium}
+                amount={amountIncludingTaxes}
+                // amount={totalPremium}
                 onClick={() => setOpenPayOptionsDialog(true)}
             />
         </Container>
@@ -430,47 +460,81 @@ const TermsAndConditionsCard = () => (
 
 interface IPayOptionsDialogProps {
     openPayOptionsDialog: boolean
+    setOpenPayOptionsDialog: React.Dispatch<React.SetStateAction<boolean>>
     onClose: () => void
-    onPayNow: () => void
 }
 
 const PayOptionsDialog = ({
     openPayOptionsDialog,
+    setOpenPayOptionsDialog,
     onClose,
-    onPayNow,
-}: IPayOptionsDialogProps) => (
-    <Dialog
-        open={openPayOptionsDialog}
-        onClose={onClose}
-        PaperProps={{
-            sx: {
-                position: 'absolute',
-                bottom: 0,
-                borderRadius: 4,
-                p: 2,
-                width: 'calc(100% - 32px)',
-                my: 2,
+}: IPayOptionsDialogProps) => {
+    const { postSaveApplication } = useGenerateProposalForm()
+    const { productMaster } = useLifeInsuranceQuotationContext()
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+                if (!proposalId) return
+                navigate({
+                    pathname: `/${customerId}/proposal-form/${proposalId}`,
+                    search: createSearchParams({
+                        productId: (productMaster?.ProductId ?? '').toString(),
+                        quotationId: (quotationId ?? '').toString(),
+                    })?.toString(),
+                })
             },
-        }}
-    >
-        <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            mb={2}
+        })
+    }
+    const navigate = useNavigate()
+    const { customerId, policyId } = useParams()
+    const { quotationId } = useCustomerStore()
+    return (
+        <Dialog
+            open={openPayOptionsDialog}
+            onClose={onClose}
+            PaperProps={{
+                sx: {
+                    position: 'absolute',
+                    bottom: 0,
+                    borderRadius: 4,
+                    p: 2,
+                    width: 'calc(100% - 32px)',
+                    my: 2,
+                },
+            }}
         >
-            <Typography variant="h4">Pay Options</Typography>
-            <IconButton onClick={onClose}>
-                <Close />
-            </IconButton>
-        </Stack>
-        <Stack gap={2}>
-            <Button variant="contained" onClick={onPayNow}>
-                Pay Now - Send Link to Client
-            </Button>
-            <Button variant="outlined" onClick={onClose}>
-                Pay Later
-            </Button>
-        </Stack>
-    </Dialog>
-)
+            <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={2}
+            >
+                <Typography variant="h4">Pay Options</Typography>
+                <IconButton onClick={onClose}>
+                    <Close />
+                </IconButton>
+            </Stack>
+            <Stack gap={2}>
+                <Button
+                    variant="contained"
+                    onClick={() => {
+                        navigate(
+                            `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
+                        )
+                        setOpenPayOptionsDialog(false)
+                    }}
+                >
+                    Pay Now - Send Link to Client
+                </Button>
+                <Button variant="outlined" onClick={onProposalFill}>
+                    Pay Later
+                </Button>
+            </Stack>
+        </Dialog>
+    )
+}

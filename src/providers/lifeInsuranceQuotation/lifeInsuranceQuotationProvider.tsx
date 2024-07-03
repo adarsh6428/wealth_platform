@@ -9,9 +9,12 @@ import {
 } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
-import { Outlet, useParams } from 'react-router-dom'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
+import { IProdInput } from 'src/modules/lifeInsurance'
 import { Input, InputValue, LabelWithValue, Nullable } from 'src/utilities'
+import { useLifePolicyContext } from '../lifeInsurancePolicy'
 import {
     EInsuranceSteps,
     ILifeInsuranceContext,
@@ -31,9 +34,11 @@ import { useLoadSequencingFields } from './hooks/useLoadSequencingFields'
 import { IGenericInsuranceField } from './types'
 
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
-    const { policyId: productId } = useParams()
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const form = useForm<any>({
+    const { productId } = useParams()
+    const [searchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
+    const { selectedProduct } = useLifePolicyContext()
+    const form = useForm<Record<string, string | number>>({
         defaultValues: {
             '@INPUT_MODE': '',
         },
@@ -51,17 +56,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     >([])
     const [showSummary, setShowSummary] = useState(false)
 
-    // const productId = searchParams.get('planId')
     const [planInitialValues, setPlanInitialValues] =
         useState<Nullable<InputValue>>(null)
 
-    // const mainProduct = useMemo(
-    //     () =>
-    //         productInputResponse?.ProductInputs?.Inputs?.find(
-    //             (item) => item.Key === Number(productId)
-    //         ),
-    //     [productId, productInputResponse?.ProductInputs?.Inputs]
-    // )
     const mainProduct: Input | undefined = useMemo(() => {
         if (!planInitialValues) return
         return {
@@ -69,6 +66,23 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             Value: planInitialValues,
         }
     }, [planInitialValues])
+
+    const { data: inputStringFromQuotationId } = useQuery(
+        ['getQuotationData', quotationId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId: quotationId ?? '',
+                })
+            ),
+        {
+            select: (data) =>
+                JSON.parse(
+                    data.data.response?.quotationdetailList?.[0]?.inputstring
+                ) as { key: string; value: string }[],
+            enabled: !!quotationId,
+        }
+    )
 
     const fetchRDInput = useCallback(
         async (
@@ -88,9 +102,13 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     requestData
                 )
                 const result = response.data.d
-                return result
+                return result as {
+                    Key: string
+                    Value: number
+                }[]
             } catch (error) {
                 console.error('Error Loading Data', error)
+                return []
             }
         },
         []
@@ -366,19 +384,16 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         if (RiderIDs.length === 0) {
             return
         }
-        const Pramas = [
-            { key: '@PR_ID', value: productId },
-            { key: '@PR_PT', value: PT },
+        const Params = [
+            { key: '@PR_ID', value: String(productId) },
+            { key: '@PR_PT', value: String(PT) },
             {
                 key: '@LI_ENTRY_AGE',
-                value: form.getValues('txtAge'),
+                value: String(form.getValues('txtAge')),
             },
         ]
         // ajax POST api call for 'Input1.aspx/RDInputPT' using rider Id and params
-        const result = (await fetchRDInput(RiderIDs, Pramas)) as {
-            Key: string
-            Value: number
-        }[]
+        const result = await fetchRDInput(RiderIDs, Params)
 
         if (!result || !result?.length) return
 
@@ -390,11 +405,13 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     const GetModeOnPPT = useCallback(() => {
         const FieldsSequence = mainProduct?.Value.FieldsSequence
+        // eslint-disable-next-line no-nested-ternary
         const PT = !fields.txtPT
             ? !fields.ddlPT
                 ? 0
                 : form.getValues('@PR_PT')
             : form.getValues('txtPT')
+        // eslint-disable-next-line no-nested-ternary
         const PPT = !fields.txtPPT
             ? !fields.ddlPPT
                 ? 0
@@ -510,18 +527,18 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             if (productId === '40009') {
                 const option1 = form.getValues('@PR_OPTION_0')
                 const option2 = form.getValues('@PR_OPTION_1')
-                const Age = form.getValues('#txtAge')
-                const PT = form.getValues('@PR_PT')
+                const Age = Number(form.getValues('#txtAge'))
+                const PT = Number(form.getValues('@PR_PT'))
                 if (option1 === 2 && option2 === 3) {
                     json = json.filter((el) => Number(el[0]) <= 30 - Age)
                 } else if (option1 === 2 && option2 === 4) {
                     json = json.filter(
-                        (el) => Number(el[0]) <= 30 || el[0] === PT
+                        (el) => Number(el[0]) <= 30 || Number(el[0]) === PT
                     )
                 } else if (option1 === 1 && option2 === 4) {
                     if (PT > 30) {
                         json = json.filter(
-                            (el) => Number(el[0]) <= 30 || el[0] === PT
+                            (el) => Number(el[0]) <= 30 || Number(el[0]) === PT
                         )
                     } else {
                         json = json.filter((el) => Number(el[0]) <= Number(PT))
@@ -616,7 +633,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             ),
         }
     }, [ReverseCalFieldKeywordNames, masters])
-    console.log({ mainProduct })
+    // console.log({ mainProduct })
 
     const { LoadDynamicField, dynamicFields } = useLoadDynamicField({
         form,
@@ -703,83 +720,67 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     const { LoadChannel } = useLoadChannel({ form })
     const reverseCalcFields = useLoadReverseCalc({
-        DynamicKeywordList: masters[0].DynamicKeywordList,
         ReverseCalcIO: masters[0].ReverseCalcIO,
+        DynamicKeywordList: masters[0].DynamicKeywordList,
     })
-    const { setValue, getValues } = form
+    const { setValue, getValues, getFieldState } = form
+
+    const prefillValuesInQuotationForm = useCallback(
+        (BIValues: IProdInput[]) => {
+            const values = getValues()
+
+            BIValues.forEach(({ key: field, value }) => {
+                // if we prefill the from productRecommendation's inputData, we need not map RD_ID_.. values in the form
+                if (field.startsWith('RD_ID_')) return
+
+                if (
+                    getFieldState(field) &&
+                    !getFieldState(field)?.isDirty &&
+                    (!values[field] || values[field] === PLACEHOLDER_VALUE)
+                ) {
+                    if (!value) return
+                    if ((Number(value) || 0) < 0) return
+                    if (field === '@PR_PT') {
+                        GetPPTList(Number(value))
+                        LoadOptionMaster()
+                        LoadDynamicField()
+                    } else if (field === '@PR_PPT') {
+                        GetModeOnPPT()
+                        LoadOptionMaster()
+                        LoadDynamicField()
+                    }
+
+                    setValue(field, value.toString())
+                }
+            })
+        },
+        [
+            GetModeOnPPT,
+            GetPPTList,
+            LoadDynamicField,
+            LoadOptionMaster,
+            getFieldState,
+            getValues,
+            setValue,
+        ]
+    )
 
     useEffect(() => {
-        const prefillFields = [
-            '@CUSTOMER_ID',
-            '@LI_FNAME',
-            '@LI_MNAME',
-            '@LI_LNAME',
-            '@LI_ENTRY_AGE',
-            '@LI_DOB',
-            '@LI_GENDER',
-            '@PROPOSER_AGE',
-            '@PROPOSER_GENDER',
-            '@SameProposer',
-            '@FREEZEDATE',
-        ]
-        sequencedFields.forEach((field) => {
-            prefillFields.push(field.id)
-        })
-        const reducedFields = mainProduct?.Value.ProdNeedDefaultInputs.reduce(
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (acc: Record<string, string>, item: any) => {
-                acc[item.PName] = item.PValue
-                return acc
-            },
-            {}
-        )
-
-        const values = getValues()
-
-        prefillFields.forEach((field) => {
-            if (values[field] === undefined) {
-                const value = reducedFields?.[field]
-                if (!value) return
-                if ((Number(value) || 0) < 0) return
-                if (field === '@PR_PT') {
-                    GetPPTList(Number(value))
-                    LoadOptionMaster()
-                } else if (field === '@PR_PPT') {
-                    GetModeOnPPT()
-                    LoadOptionMaster()
-                }
-                setValue(field, value)
-            }
-        })
+        let BIValues: IProdInput[] = []
+        if (inputStringFromQuotationId) {
+            //* if user comes with quotationId
+            BIValues = inputStringFromQuotationId
+        } else if (selectedProduct) {
+            //* if user comes through productRecommendation flow
+            BIValues = selectedProduct.prodInputs
+        }
+        if (BIValues.length) prefillValuesInQuotationForm(BIValues)
     }, [
-        GetModeOnPPT,
-        GetPPTList,
-        LoadOptionMaster,
-        getValues,
-        mainProduct?.Value.ProdNeedDefaultInputs,
-        sequencedFields,
-        setValue,
+        inputStringFromQuotationId,
+        prefillValuesInQuotationForm,
+        selectedProduct,
     ])
 
-    // useEffect(() => {
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     mainProduct?.Value.ProdNeedDefaultInputs.forEach((item: any) => {
-    //         if ((Number(item.PValue) || 0) < 0) {
-    //             return
-    //         }
-    //         form.setValue(item.PName, item.PValue)
-    //         if (item.PName === '@PR_PT') {
-    //             GetPPTList(item.PValue)
-    //         } else if (item.PName === '@PR_PPT') {
-    //             GetModeOnPPT()
-    //         }
-    //     })
-    // }, [
-    //     GetModeOnPPT,
-    //     GetPPTList,
-    //     form,
-    //     mainProduct?.Value.ProdNeedDefaultInputs,
-    // ])
     const staticFields: IGenericInsuranceField[] = useMemo(() => {
         const annualPremium = {
             ...ANNUAL_PREMIUM,

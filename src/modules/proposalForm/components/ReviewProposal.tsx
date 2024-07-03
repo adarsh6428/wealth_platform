@@ -14,8 +14,9 @@ import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import * as React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
+import { UploadDocumentsPage } from 'src/modules/uploadDocument'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import { ControlTypeEnum } from 'src/providers/proposal/types'
 import { useReviewProposalForm } from '../hooks'
@@ -62,7 +63,7 @@ function a11yProps(index: number) {
 export function ReviewProposal() {
     const {
         handleAccordionChange,
-        tabValue,
+        currentTab,
         handleTabChange,
         groupAndRepeaterByPage,
         fieldsByParentId,
@@ -70,7 +71,6 @@ export function ReviewProposal() {
         redirectToGroup,
         pagesGroupedByStepId,
     } = useReviewProposalForm()
-
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
@@ -115,7 +115,7 @@ export function ReviewProposal() {
                         }}
                     >
                         <Tabs
-                            value={tabValue}
+                            value={currentTab}
                             onChange={handleTabChange}
                             aria-label="Review Proposal Form"
                             centered
@@ -140,7 +140,7 @@ export function ReviewProposal() {
                             />
                         </Tabs>
                     </Box>
-                    <CustomTabPanel value={tabValue} index={0}>
+                    <CustomTabPanel value={currentTab} index={0}>
                         <List>
                             <Stack p={2} flex={1}>
                                 {Object.entries(pagesGroupedByStepId ?? {}).map(
@@ -328,13 +328,20 @@ export function ReviewProposal() {
                             </Stack>
                         </List>
                     </CustomTabPanel>
+                    <CustomTabPanel value={currentTab} index={1}>
+                        <UploadDocumentsPage />
+                    </CustomTabPanel>
                 </Box>
                 <InfoFooter
                     title={`${symbol + (6504).toLocaleString()} /M`}
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
-                    onClick={() => navigate('/life-insurance/payment-success')}
-                    hideBtn
+                    onClick={() =>
+                        navigate({
+                            pathname: '/life-insurance/payment-success',
+                            // search: searchParams.toString(),
+                        })
+                    }
                 />
             </Stack>
         </Container>

@@ -10,7 +10,7 @@ export const useLoadFundStrategy = ({ fundStrategy }: IUseLoadFundStrategy) => {
         () =>
             fundStrategy.map(({ StrategyId, StrategyName }) => ({
                 label: StrategyName,
-                value: StrategyId,
+                value: String(StrategyId),
             })),
         [fundStrategy]
     )

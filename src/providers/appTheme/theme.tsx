@@ -118,7 +118,7 @@ export const getTheme = () => {
                 darkBlue: '#003A4A',
                 darkGreen: '#185A27',
                 brightYellow: '#FFB800',
-                themeBgBlue: '#00BF4D',
+                themeBgGreen: '#00BF4D',
             },
         },
     })
@@ -235,13 +235,11 @@ export const getTheme = () => {
                     input: {
                         '&.Mui-disabled': {
                             color: baseTheme.palette.grey[700],
-                            '-webkit-text-fill-color':
-                                baseTheme.palette.grey[700],
+                            WebkitTextFillColor: baseTheme.palette.grey[700],
                         },
                         '&:-internal-autofill-selected': {
-                            '-webkit-box-shadow': `0 0 0 100px ${baseTheme.palette.background.default} inset !important`,
-                            '-webkit-text-fill-color':
-                                baseTheme.palette.common.white,
+                            WebkitBoxShadow: `0 0 0 100px ${baseTheme.palette.background.default} inset !important`,
+                            WebkitTextFillColor: baseTheme.palette.common.white,
                         },
                     },
                 },

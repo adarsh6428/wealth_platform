@@ -1,19 +1,28 @@
 export const SumAssuredOptions = [
-    'Any',
-    '5L',
-    '10L',
-    '15L',
-    'Choose Yours (Enter Value)',
+    {
+        label: 'Any',
+        value: 'Any',
+    },
+    {
+        label: '5L',
+        value: '500000',
+    },
+    {
+        label: '10L',
+        value: '1000000',
+    },
+    {
+        label: '15L',
+        value: '1500000',
+    },
+    {
+        label: 'Choose Yours (Enter Value)',
+        value: 'Custom',
+    },
 ]
 
+// TODO: Integrate waiting Period Options
 export const WaitingPeriodOptions = ['Any', '1Y', '2Y', '3Y']
-
-export const InsurerFilterOptions = [
-    'Any',
-    'Aditya Birla',
-    'DIGIT',
-    'HDFC ERGO',
-]
 
 export const diseases = [
     {
@@ -46,403 +55,7 @@ export const diseases = [
     },
 ]
 
-export const HealthOffers = [
-    {
-        id: 1,
-        name: 'Family Health Protector',
-        feat: [
-            {
-                id: 1,
-                text: 'Single Private A/C Room',
-            },
-            {
-                id: 2,
-                text: '10% Co-Pay',
-            },
-            {
-                id: 3,
-                text: '3Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '25% No Claim Bonus',
-            },
-        ],
-        sumAssured: '5L',
-        payInfo: ['6550', '12400'],
-    },
-    {
-        id: 2,
-        name: 'Flexi Health Floater',
-        feat: [
-            {
-                id: 1,
-                text: 'Standard Single Private A/C Room',
-            },
-            {
-                id: 2,
-                text: 'No Co-Pay',
-            },
-            {
-                id: 3,
-                text: '1Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '10% No Claim Bonus',
-            },
-        ],
-        sumAssured: '5L',
-        payInfo: ['5493', '12400'],
-    },
-    {
-        id: 3,
-        name: 'Healthy Connect E-Connect',
-        feat: [
-            {
-                id: 1,
-                text: 'No Room Limit',
-            },
-            {
-                id: 2,
-                text: 'No Co-Pay',
-            },
-            {
-                id: 3,
-                text: '3Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '100% No Claim Bonus',
-            },
-        ],
-        sumAssured: '10L',
-        payInfo: ['2394', '12400'],
-    },
-    {
-        id: 4,
-        name: 'Lifeline Supreme',
-        feat: [
-            {
-                id: 1,
-                text: 'Room Rent Upto 1% of SI',
-            },
-            {
-                id: 2,
-                text: 'No Co-Pay',
-            },
-            {
-                id: 3,
-                text: '3Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '25% No Claim Bonus',
-            },
-        ],
-        sumAssured: '7L',
-        payInfo: ['8489', '12400'],
-    },
-    {
-        id: 5,
-        name: 'National  Medi-claim Plus',
-        feat: [
-            {
-                id: 1,
-                text: 'No Room Limit',
-            },
-            {
-                id: 2,
-                text: 'No Co-Pay',
-            },
-            {
-                id: 3,
-                text: '3Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '25% No Claim Bonus',
-            },
-        ],
-        sumAssured: '8L',
-        payInfo: ['3293', '12400'],
-    },
-    {
-        id: 6,
-        name: 'Family Health Protector',
-        feat: [
-            {
-                id: 1,
-                text: 'Single Private A/C Room',
-            },
-            {
-                id: 2,
-                text: '10% Co-Pay',
-            },
-            {
-                id: 3,
-                text: '3Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '25% No Claim Bonus',
-            },
-        ],
-        sumAssured: '5L',
-        payInfo: ['6550', '12400'],
-    },
-    {
-        id: 7,
-        name: 'Flexi Health Floater',
-        feat: [
-            {
-                id: 1,
-                text: 'Standard Single Private A/C Room',
-            },
-            {
-                id: 2,
-                text: 'No Co-Pay',
-            },
-            {
-                id: 3,
-                text: '1Y Waiting Period',
-            },
-            {
-                id: 4,
-                text: '10% No Claim Bonus',
-            },
-        ],
-        sumAssured: '7L',
-        payInfo: ['5493', '12400'],
-    },
-]
-
-export const HealthFeaturesPreferencesList = [
-    {
-        id: 1,
-        title: 'No Co-Pay',
-        subtitle:
-            'Copays are flat fees you pay towards doctor visits or prescriptions at the time of service.',
-    },
-    {
-        id: 2,
-        title: 'No Room Limit',
-        subtitle:
-            'Limit imposed on the coverage of rent and other boarding expenses in the hospital.',
-    },
-    {
-        id: 3,
-        title: 'Health Checkup',
-        subtitle:
-            'Provides medical check-up facilities which are an essential part to stay healthy.',
-    },
-    {
-        id: 4,
-        title: 'Maternity Cover',
-        subtitle:
-            'Maternity expenses towards the delivery of a baby / treatment-related to pregnancy can be covered',
-    },
-    {
-        id: 5,
-        title: 'Critical Illness',
-        subtitle:
-            'Lump sum cash payment if diagnosed with one of the pre determined illnesses.',
-    },
-    {
-        id: 6,
-        title: 'No Claim Bonus',
-        subtitle: 'Rewards for not making a claim in the preceding years.',
-    },
-    {
-        id: 7,
-        title: 'Personal Accident Cover',
-        subtitle:
-            'Provides a comprehensive coverage for all expenses associated with accidents.',
-    },
-    {
-        id: 8,
-        title: 'Ayush Benefit',
-        subtitle:
-            'Provides medical expenses incurred for in-patient treatment taken under Ayurveda.',
-    },
-]
-
-export const HealthIndividualPlanDetails = [
-    {
-        id: 10001,
-        name: 'Family Health Protector',
-        feats: [
-            {
-                id: 1,
-                title: 'Room Rent Limit',
-                text: 'Single Private A/C Room',
-            },
-            {
-                id: 2,
-                title: 'No Room Limit',
-                text: '25%',
-            },
-            {
-                id: 3,
-                title: 'Waiting Period',
-                text: '3Y',
-            },
-            {
-                id: 4,
-                title: 'Co-pay',
-                text: '10%',
-            },
-            {
-                id: 5,
-                title: 'Sum Assured',
-                text: '₹5L',
-            },
-        ],
-        tabs: [
-            {
-                id: 1,
-                name: 'Features',
-                details: [
-                    {
-                        id: 1001,
-                        name: 'Top Features',
-                        isCollapsible: true,
-                        icon: 'tick',
-                        descriptions: [
-                            {
-                                title: 'Bonus on No Claim',
-                                subtitle:
-                                    'Carry forward unused base sum insured up to 10 Times',
-                            },
-                            {
-                                title: 'Corona Coverage',
-                                subtitle:
-                                    'Covered after initial waiting period',
-                            },
-                            {
-                                title: 'Hospital Room Eligibility',
-                                subtitle: 'All catagories room available.',
-                            },
-                            {
-                                title: 'Safeguard - Reassure',
-                                subtitle:
-                                    'Claim safeguard: Non-payable items paid up to sum insured ( All annexures) Booster benefit safeguard: No impact on Booster benefit if claims in a policy year is up to 1 Lac Sum insured safeguard: CPI (Consumer Price Index) linked increase in base sum insured',
-                            },
-                            {
-                                title: 'Restoration of Cover',
-                                subtitle: 'Full Claim paid by Insurer',
-                            },
-                            {
-                                title: 'Pre existing conditions',
-                                subtitle:
-                                    'Unlimited reinstatement of Sum Insured applicable for any illness or anyone insured. This will be carried forward at every renewal maximum up to 100%.',
-                            },
-                            {
-                                title: 'Health Checkups',
-                                subtitle:
-                                    '3 years waiting period for Pre existing disease',
-                            },
-                            {
-                                title: 'Organ Donor',
-                                subtitle:
-                                    'Annual (From Day 1); For defined list of tests; up to 500 for every 1 Lac sum insured (Individual policy: maximum 5 000 per Insured; Family Floater policy: maximum 10 000 per policy)',
-                            },
-                        ],
-                    },
-                    {
-                        id: 1002,
-                        name: 'Additional Features',
-                        isCollapsible: true,
-                        icon: 'tick',
-                        descriptions: [
-                            {
-                                title: 'Bonus on No Claim',
-                                subtitle:
-                                    'Carry forward unused base sum insured up to 10 Times',
-                            },
-                            {
-                                title: 'Corona Coverage',
-                                subtitle:
-                                    'Covered after initial waiting period',
-                            },
-                            {
-                                title: 'Hospital Room Eligibility',
-                                subtitle: 'All catagories room available.',
-                            },
-                        ],
-                    },
-                ],
-            },
-            {
-                id: 2,
-                name: 'Coverages',
-                details: [
-                    {
-                        id: 2001,
-                        name: "What's Covered",
-                        isCollapsible: false,
-                        icon: 'tick',
-                        descriptions: [
-                            {
-                                title: 'Ambulance charges',
-                                subtitle:
-                                    'Up to actual expenses in network hospitals and up to Rs 3,000 for non-network hospitals',
-                            },
-                            {
-                                title: 'Hospitalization at home',
-                                subtitle: 'Up to Rs 5 lakh',
-                            },
-                            {
-                                title: 'Restoration of cover',
-                                subtitle:
-                                    'Rs 5 lakh unlimited times a year; for related and unrelated illness',
-                            },
-                            {
-                                title: 'Domestic Evacuation',
-                                subtitle:
-                                    'Covered upto 2.5 Lacs per hospitalisation.',
-                            },
-                            {
-                                title: 'Health Checkups',
-                                subtitle:
-                                    'Annual (From Day 1); For defined list of tests; up to 500 for every 1 Lac sum insured (Individual policy: maximum 5 000 per Insured; Family Floater policy: maximum 10 000 per policy)',
-                            },
-                        ],
-                    },
-                    {
-                        id: 2002,
-                        name: "What's NOT Covered",
-                        isCollapsible: false,
-                        icon: 'cross',
-                        descriptions: [
-                            {
-                                title: 'Maternity',
-                                subtitle:
-                                    "This plan doesn't provide coverage for maternity & related claims",
-                            },
-                            {
-                                title: 'Eye & Dental Covers',
-                                subtitle:
-                                    'No cover for optical and dental treatments',
-                            },
-                            {
-                                title: 'Worldwide Emergency',
-                                subtitle:
-                                    'This plan doesn&quot;t provide coverage for worldwide emergency',
-                            },
-                            {
-                                title: 'Infertility Treatment',
-                                subtitle:
-                                    'Treatments and expenses for healing infertility not covered by this plan',
-                            },
-                        ],
-                    },
-                ],
-            },
-        ],
-    },
-]
-
+// TODO: to be removed, Need API
 export const HospitalsInArea = [
     {
         id: 1,
@@ -535,94 +148,20 @@ export const HospitalsInArea = [
     },
 ]
 
-export const insureGroup = [
-    {
-        label: 'Children',
-        insurerCategory: 'child',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Son',
-                memberType: 'son',
-                ageValue: '',
-                isActive: false,
-            },
-            {
-                label: 'Daughter',
-                memberType: 'daughter',
-                ageValue: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'Parents',
-        insurerCategory: 'parents',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Father',
-                memberType: 'father',
-                ageValue: '',
-                isActive: false,
-            },
-            {
-                label: 'Mother',
-                memberType: 'mother',
-                ageValue: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'Grand Parent',
-        insurerCategory: 'grandparent',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Grand Father',
-                memberType: 'gfather',
-                ageValue: '',
-                isActive: false,
-            },
-            {
-                label: 'Grand Mother',
-                value: 'gmother',
-                ageValue: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'In-Laws',
-        insurerCategory: 'inlaws',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Father in Law',
-                memberType: 'fatherinlaw',
-                ageValue: '',
-                isActive: false,
-            },
-            {
-                label: 'Mother in Law',
-                memberType: 'motherinlaw',
-                ageValue: '',
-                isActive: false,
-            },
-        ],
-    },
-]
+export const insuranceTypeValue = {
+    ACC: 'Personal Accident',
+    CI: 'Critical Illness',
+    INDM: 'Indemnity',
+}
 
-export const insureGroupAllowDuplicate: string[] = ['child']
-
-export const healthInsuranceSteps = [
-    {
-        id: 'members',
-        label: 'Members to Insure',
-    },
-    {
-        id: 'others',
-        label: 'Other Details',
-    },
-]
+export const brochureMapping = {
+    '10001': '10001 - Manipal Cigna ProHealth Prime',
+    '10002': '10002 - Manipal Cigna Prime Senior',
+    '10003': '10003 - Manipal Cigna Lifetime Health',
+    '10005': '10005 - Manipal Cigna Lifestyle Protection Critical Care',
+    '10006': '10006 - Manipal Cigna Super Topup',
+    '10008': '10008 - Manipal Cigna ProHealth',
+    '10009': '10009 - Manipal Cigna Saral Suraksha Bima',
+    '10010': '10010 - Manipal Cigna Arogya Sanjeevani',
+    '10012': '10012 - Manipal Cigna Accident Shield',
+}

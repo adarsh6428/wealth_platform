@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import { useHealthContext } from 'src/providers'
 import {
     ICurrentSelectedOptionsWithId,
@@ -21,9 +22,11 @@ import {
 } from '../useHealthData'
 
 export const useCustomiseHealth = () => {
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const quotationId = searchParams.get('quotationId')
     const { apiHealthData } = useHealthContext()
+
+    // premium breakup table (initially active if we have quotationId in URL)
     const [showPremiumBreakup, setShowPremiumBreakup] =
         useState<boolean>(!!quotationId)
 
@@ -100,7 +103,7 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    // console.log(filteredInputFields)
+    console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -179,6 +182,19 @@ export const useCustomiseHealth = () => {
 
     const mainProduct = healthProductDataList?.[0]
 
+    const optionalPackage = useMemo(() => {
+        const data =
+            getKeyValue(
+                quotationData?.PolicyDetails ?? [],
+                '@OPTIONALPACKAGE'
+            ) ??
+            getKeyValue(
+                mainProduct?.params?.PolicyDetails ?? [],
+                '@OPTIONALPACKAGE'
+            )
+        return data
+    }, [mainProduct?.params?.PolicyDetails, quotationData?.PolicyDetails])
+
     // Riders
     const ridersInputs: Nullable<IRiderInputs[]> =
         healthProductInput?.RiderInputs ?? null
@@ -240,10 +256,13 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {} - Empty Initial State
     })
-    // console.log(customInputsForm.watch())
+    console.log(customInputsForm.watch())
 
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
+        if (optionalPackage) {
+            customInputsForm.setValue('@OPTIONALPACKAGE', optionalPackage)
+        }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const getOptionId = (fieldName: string, OptionValue: any) =>
@@ -266,19 +285,19 @@ export const useCustomiseHealth = () => {
                 )
                 return true
             })
-            // riders
-            ridersInputs?.map((item) => {
-                const valueItem = keyWordsList.find(
-                    (field) => field.key === item.Keyword
-                )?.value
-                customInputsForm.setValue(item.Keyword, valueItem)
-                currentDependencyArr = updateDependencyArr(
-                    item.Keyword,
-                    currentDependencyArr,
-                    getOptionId(item.Keyword, valueItem)
-                )
-                return true
-            })
+            // riders, depends if we need this on page load?
+            // ridersInputs?.map((item) => {
+            //     const valueItem = keyWordsList.find(
+            //         (field) => field.key === item.Keyword
+            //     )?.value
+            //     customInputsForm.setValue(item.Keyword, valueItem)
+            //     currentDependencyArr = updateDependencyArr(
+            //         item.Keyword,
+            //         currentDependencyArr,
+            //         getOptionId(item.Keyword, valueItem)
+            //     )
+            //     return true
+            // })
 
             // addons
             filterAddOnsFields?.map((item) => {
@@ -293,6 +312,8 @@ export const useCustomiseHealth = () => {
                 )
                 return true
             })
+
+            // redudant-- prefilling the data in from addons file on checkbox select, depends if we need this on page load?
             // filterChildAddOnsFields?.map((item) => {
             //     const valueItem = keyWordsList.find(
             //         (field) => field.key === item.Keyword
@@ -305,14 +326,6 @@ export const useCustomiseHealth = () => {
             //     )
             //     return true
             // })
-
-            //  optionalpackage
-            const optionalpackage = mainProduct?.params?.PolicyDetails.find(
-                (field) => field.key === '@OPTIONALPACKAGE'
-            )?.value
-            if (optionalpackage) {
-                customInputsForm.setValue('@OPTIONALPACKAGE', optionalpackage)
-            }
         }
 
         // ...(activeComment && { id: activeComment }),
@@ -375,14 +388,13 @@ export const useCustomiseHealth = () => {
                 keysToHold.includes(item.key)
             ) ?? []
 
-        const formData = customInputsForm.getValues()
+        const formData = customInputsForm.watch()
 
         // remove non required things from form data
         Object.keys(formData).forEach((key) => {
             if (
                 formData[key as keyof typeof formData] === undefined ||
-                formData[key as keyof typeof formData] ===
-                    'supersecretdefaultvalue'
+                formData[key as keyof typeof formData] === PLACEHOLDER_VALUE
             ) {
                 delete formData[key as keyof typeof formData]
             }
@@ -424,20 +436,42 @@ export const useCustomiseHealth = () => {
     }
 
     const handleCustomiseSubmit = async () => {
-        const isValid = await customInputsForm.trigger()
-        // const isHavingQuotationIDUpdate =
-        //     !!quotationId &&
-        //     Object.keys(customInputsForm.formState?.dirtyFields).length === 0
-        // if (isHavingQuotationIDUpdate) {
-        //     searchParams.delete('quotationId')
-        // }
+        const formData = customInputsForm.watch()
+        const isValid =
+            (await customInputsForm.trigger()) ||
+            !Object.keys(formData).some(
+                (key) =>
+                    formData[key as keyof typeof formData] === PLACEHOLDER_VALUE
+            )
+
         if (!isValid) {
+            // setting errors for blank inputs
+            Object.keys(formData)
+                .filter(
+                    (val) =>
+                        formData[val] === PLACEHOLDER_VALUE || !formData[val]
+                )
+                .forEach((item) => {
+                    customInputsForm.setError(item, {
+                        message: `Field is required`,
+                    })
+                })
             return false
+        }
+
+        const isHavingQuotationIDUpdate =
+            !!quotationId &&
+            Object.keys(customInputsForm.formState?.dirtyFields).length !== 0
+        if (isHavingQuotationIDUpdate) {
+            // Delete the previous quotation Id from URL & reset the form
+            const params = new URLSearchParams(searchParams)
+            params.delete('quotationId')
+            setSearchParams(params)
+            searchParams.delete('quotationId')
+            customInputsForm.reset({}, { keepValues: true })
         }
         setShowPremiumBreakup(true)
     }
-
-    // console.log(filterChildAddOnsDependencyFieldsOptions)
 
     const isInputsApiLoading =
         customHealthProductRequest.isFetching ||

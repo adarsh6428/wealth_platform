@@ -18,24 +18,24 @@ export const DrawInput = ({
     required?: boolean
 }) => {
     const { register } = useFormContext()
+
     return (
         <>
             {type === 'Dropdown' && (
                 <DropDown
                     variant="dark"
                     options={options}
-                    name={fieldName}
+                    // name={fieldName}
                     placeholder={label}
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder
 
-                    // IsMandatory is not used
-                    // {...register(fieldName, {
-                    //     required: {
-                    //         value: required ?? false,
-                    //         message: `${label} is required`,
-                    //     },
-                    // })}
+                    {...register(fieldName, {
+                        required: {
+                            value: required ?? false,
+                            message: `${label} is required`,
+                        },
+                    })}
                     onChange={(e) => {
                         register(fieldName).onChange(e)
                         handleFieldOnChange(fieldName)
@@ -123,6 +123,7 @@ export const DrawInput = ({
             {/* // TODO: Radios required */}
             {type === 'YesNo' && (
                 <RadioButtons
+                    // Required not working on radios register using name
                     // {...register(fieldName, {
                     //     required: {
                     //         value: required ?? false,
@@ -142,9 +143,7 @@ export const DrawInput = ({
                             value: 'N',
                         },
                     ]}
-                    // onChangeAction={() => {
-                    //     handleFieldOnChange(fieldName)
-                    // }}
+                    // onChange={() => handleFieldOnChange(fieldName)}
                     sx={{
                         flexDirection: 'row',
                         gap: 2,

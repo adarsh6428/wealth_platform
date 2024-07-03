@@ -53,7 +53,7 @@ const RenderInputs = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
     const form = useFormContext()
-    const { watch, resetField } = useFormContext()
+    const { watch, unregister } = useFormContext()
 
     const handleFieldOnChange = (fieldName: string) => {
         const OptionValue = watch(fieldName)
@@ -84,7 +84,7 @@ const RenderInputs = ({
                 )
             )
         )
-        childDependentFields?.forEach((field) => resetField(field.Keyword))
+        childDependentFields?.forEach((field) => unregister(field.Keyword))
 
         // Update the arr with InputKeywordDefaultValues
         setCurrentSelectedOptionsKeywordId(updatedArr)
@@ -210,7 +210,7 @@ const InputFieldsSection = ({
                     form.setValue(item.Keyword, defaultValue)
                 } else {
                     const values = form.getValues()
-                    form.resetField(item.Keyword as keyof typeof values)
+                    form.unregister(item.Keyword as keyof typeof values)
                 }
             })
         } else {
@@ -219,7 +219,7 @@ const InputFieldsSection = ({
             // reset the selected rider fields
             const values = form.getValues()
             subChildAddonFields?.forEach((item) =>
-                form.resetField(item.Keyword as keyof typeof values)
+                form.unregister(item.Keyword as keyof typeof values)
             )
         }
     }
@@ -238,6 +238,7 @@ const InputFieldsSection = ({
                             }}
                         />
                     }
+                    // {...form.register(addOnFieldName)}
                     checked={form.watch(addOnFieldName) === 'Y'}
                     sx={{
                         '& .MuiButtonBase-root': {

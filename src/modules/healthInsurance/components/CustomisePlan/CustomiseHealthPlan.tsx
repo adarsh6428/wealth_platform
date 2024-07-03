@@ -79,7 +79,7 @@ export const CustomiseHealthPlan = () => {
                                     {(mainProduct?.suggestionName.length ?? 0) >
                                     0
                                         ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
-                                        : mainProduct?.productName}
+                                        : mainProduct?.productName ?? ''}
                                 </Typography>
                             </Stack>
                             <PlanDetailsHeader
@@ -181,7 +181,11 @@ export const CustomiseHealthPlan = () => {
             >
                 <PremiumBreakup
                     setShowPremiumBreakup={setShowPremiumBreakup}
-                    productName={`${mainProduct?.productName ?? ''} - ${mainProduct?.suggestionName ?? ''}`}
+                    productName={
+                        (mainProduct?.suggestionName.length ?? 0) > 0
+                            ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
+                            : mainProduct?.productName ?? ''
+                    }
                     getQuotationFormData={getQuotationFormData}
                     // If have quotationId & form is not updated then sent the quotationId
                     // not sending the quotationId will prevent the api call

@@ -29,9 +29,11 @@ export const HealthPlanDetails = () => {
     const [searchParams] = useSearchParams()
     const productId = searchParams.get('productID') ?? ''
     const suggestionCode = searchParams.get('suggestionCode') ?? ''
-    const prVariant = searchParams.get('prVariant') ?? ''
+    const prVariant = searchParams.get('prVariant')
     const sumAssured = searchParams.get('sumAssured') ?? ''
-    const serializeData = searchParams.get('serializeData') ?? ''
+    const insurerData = searchParams.get('insurerData') ?? ''
+    const diseases = searchParams.get('diseases') ?? ''
+    const coverType = searchParams.get('coverType') ?? ''
 
     const insuranceType = searchParams.get('insuranceType') ?? ''
 
@@ -221,10 +223,12 @@ export const HealthPlanDetails = () => {
                                 const params = new URLSearchParams({
                                     productID: productId.toString(),
                                     suggestionCode,
-                                    prVariant,
+                                    ...(prVariant && { prVariant }),
                                     sumAssured,
                                     insuranceType,
-                                    serializeData,
+                                    diseases,
+                                    coverType,
+                                    insurerData,
                                 })
 
                                 navigate(

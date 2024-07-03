@@ -10,6 +10,13 @@ export interface ICurrentSelectedOptionsWithId {
     id: number
 }
 
+export interface ICompleteHealthProductResp {
+    quotationId: string
+    statusCode: number
+    errorMessage: string
+    card: IProductSuggestionsData[]
+}
+
 export interface IProductSuggestionsData {
     status: string
     productID: number

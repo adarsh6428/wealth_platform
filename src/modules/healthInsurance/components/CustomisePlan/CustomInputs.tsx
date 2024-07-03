@@ -1,5 +1,5 @@
 import { Card, Stack, Typography } from '@mui/material'
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { Fragment } from 'react/jsx-runtime'
 import {
@@ -27,7 +27,7 @@ export const CustomInputs = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
     defaultValues: Nullable<IKeyValue[]>
 }) => {
-    const { watch, resetField, setValue, getValues } = useFormContext()
+    const { watch, unregister } = useFormContext()
     const fields = filteredInputFields
 
     // Update the dependency arr on field change
@@ -74,7 +74,7 @@ export const CustomInputs = ({
                 )
             )
         )
-        childDependentFields?.forEach((field) => resetField(field.Keyword))
+        childDependentFields?.forEach((field) => unregister(field.Keyword))
 
         // Update the arr with InputKeywordDefaultValues
         setCurrentSelectedOptionsKeywordId(arr)
@@ -91,18 +91,14 @@ export const CustomInputs = ({
     )
 
     // Match the fields with dependencies
-    const cleanFields = useMemo(() => {
-        const updatedFields = fields?.filter((field) => {
-            if (field.Dependencies === '' || field.Dependencies === null) {
-                return true // include the field if Dependencies is empty
-            }
-            const dependenciesArr = field.Dependencies?.split(',')
+    const cleanFields = fields?.filter((field) => {
+        if (field.Dependencies === '' || field.Dependencies === null) {
+            return true // include the field if Dependencies is empty
+        }
+        const dependenciesArr = field.Dependencies?.split(',')
 
-            return hasMatchingDependency(dependenciesArr)
-        })
-
-        return updatedFields
-    }, [fields, hasMatchingDependency])
+        return hasMatchingDependency(dependenciesArr)
+    })
 
     // reset the field, if that is removed from DOM
     if (fields?.length !== cleanFields?.length) {
@@ -111,16 +107,8 @@ export const CustomInputs = ({
                 !cleanFields?.some((obj1) => obj1.Keyword === obj2.Keyword)
         )
         difference?.forEach((field) => {
-            const defVal = defaultValues?.find(
-                (defVal) => defVal.key === field.Keyword
-            )?.value
-            if (getValues(field.Keyword) !== defVal) {
-                setValue(
-                    field.Keyword,
-                    defaultValues?.find(
-                        (defVAl) => defVAl.key === field.Keyword
-                    )?.value
-                )
+            if (watch(field.Keyword)) {
+                unregister(field.Keyword)
             }
         })
     }

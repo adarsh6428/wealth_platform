@@ -2,15 +2,18 @@ import { Close } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
+    Button,
     Card,
     CircularProgress,
     Container,
+    Dialog,
     Divider,
+    IconButton,
     Stack,
     Typography,
     styled,
 } from '@mui/material'
-import { Fragment, SetStateAction } from 'react'
+import { Fragment, SetStateAction, useState } from 'react'
 import { Header } from 'src/components'
 import {
     IFinalPremium,
@@ -32,17 +35,19 @@ export const PremiumBreakup = ({
     currentQuotationId: Nullable<string>
     quotationPremiumData: Nullable<IFinalPremium[]>
 }) => {
+    const [open, setOpen] = useState(false)
     const formData = getQuotationFormData()
 
     // TODO: Show the data of Quotation ID & fix the update for searchParams
     // to generate new quotation id, if previous form is updated
 
     const {
-        isApiLoading,
-        premiumTableData,
-        handleQuatation,
-        quotationId,
         totalValue,
+        quotationId,
+        isApiLoading,
+        handlePayNow,
+        handlePayLater,
+        premiumTableData,
         isQuotaionRedirectLoading,
     } = usePremiumBreakup({
         formData,
@@ -212,17 +217,72 @@ export const PremiumBreakup = ({
                         <LoadingButton
                             loading={isQuotaionRedirectLoading}
                             variant="contained"
-                            onClick={() => handleQuatation()}
+                            onClick={() => setOpen(true)}
                             sx={{ width: '100%' }}
+                            disabled={!quotationId}
                         >
                             Buy Now
                         </LoadingButton>
                     </Stack>
+
+                    <PayOptionsDialog
+                        open={open}
+                        setOpen={setOpen}
+                        handlePayNow={handlePayNow}
+                        handlePayLater={handlePayLater}
+                    />
                 </PremiumBreakupStyle>
             )}
         </Container>
     )
 }
+
+const PayOptionsDialog = ({
+    open,
+    setOpen,
+    handlePayNow,
+    handlePayLater,
+}: {
+    open: boolean
+    setOpen: React.Dispatch<SetStateAction<boolean>>
+    handlePayNow: () => void
+    handlePayLater: () => void
+}) => (
+    <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        PaperProps={{
+            sx: {
+                position: 'absolute',
+                bottom: 0,
+                borderRadius: 4,
+                p: 2,
+                width: 'calc(100% - 32px)',
+                my: 2,
+            },
+        }}
+    >
+        <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={2}
+        >
+            <Typography variant="h4">Pay Options</Typography>
+            <IconButton onClick={() => setOpen(false)}>
+                <Close />
+            </IconButton>
+        </Stack>
+        <Stack gap={2}>
+            <Button variant="contained" onClick={() => handlePayNow()}>
+                Pay Now - Send Link to Client
+            </Button>
+            <Button variant="outlined" onClick={() => handlePayLater()}>
+                Pay Later
+            </Button>
+        </Stack>
+    </Dialog>
+)
 
 const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
     paddingLeft: theme.spacing(2),

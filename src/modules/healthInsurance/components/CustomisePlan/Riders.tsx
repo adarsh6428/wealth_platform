@@ -53,7 +53,7 @@ const RenderInputs = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
 }) => {
     const form = useFormContext()
-    const { watch, resetField } = useFormContext()
+    const { watch, unregister } = useFormContext()
 
     const handleFieldOnChange = (fieldName: string) => {
         const OptionValue = watch(fieldName)
@@ -82,7 +82,7 @@ const RenderInputs = ({
                 )
             )
         )
-        childDependentFields?.forEach((field) => resetField(field.Keyword))
+        childDependentFields?.forEach((field) => unregister(field.Keyword))
 
         // Update the arr with InputKeywordDefaultValues
         setCurrentSelectedOptionsKeywordId(updatedArr)
@@ -96,8 +96,6 @@ const RenderInputs = ({
         )
 
     const sortedField = fields?.sort((a, b) => a.Sequence - b.Sequence)
-
-    // console.log(sortedField)
 
     return (
         <Stack gap={1}>
@@ -156,7 +154,7 @@ const RenderInputs = ({
                                     label: option.TextField,
                                     value: option.ValueField,
                                 }))}
-                            required={form.watch(riderFieldName) === 'Y'} // TODO: test required condition
+                            required={form.watch(riderFieldName) === 'Y'}
                             fieldName={field.Keyword}
                             handleFieldOnChange={handleFieldOnChange}
                         />
@@ -191,7 +189,6 @@ const InputFieldsSection = ({
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
             form.setValue(riderFieldName, 'Y')
-            // console.log(defaultValues)
 
             // set the radiobuttons as default values from param
             fields.forEach((item) => {
@@ -206,18 +203,15 @@ const InputFieldsSection = ({
 
                 if (isIncluded) {
                     form.setValue(item.Keyword, defaultValue)
-                } else {
-                    const values = form.getValues()
-                    form.resetField(item.Keyword as keyof typeof values)
                 }
             })
         } else {
             form.setValue(riderFieldName, 'N')
 
-            // reset the selected rider fields
+            // remove the selected rider fields
             const values = form.getValues()
             fields.forEach((item) =>
-                form.resetField(item.Keyword as keyof typeof values)
+                form.unregister(item.Keyword as keyof typeof values)
             )
         }
     }
@@ -312,12 +306,6 @@ export const Riders = ({
                     ridersData?.find((item) => item.key === rider.ProductName)
                         ?.value ?? ''
 
-                // const riderFieldName = `@RD_${rider.ShortForm}_FLAG`
-                // const defaultValue = defaultValues?.find(
-                //     (field) => field.key === riderFieldName
-                // )?.value
-                // form.setValue(riderFieldName, defaultValue)
-
                 return (
                     <Box key={rider.RiderId}>
                         {index !== 0 ? <Divider sx={{ mt: 2 }} /> : null}
@@ -336,9 +324,6 @@ export const Riders = ({
                                 InputKeywordDefaultValues
                             }
                             defaultValues={defaultValues}
-                            // handleUpdateCurrentSelectedOptionsKeywordId={
-                            //     handleUpdateCurrentSelectedOptionsKeywordId
-                            // }
                         />
                     </Box>
                 )

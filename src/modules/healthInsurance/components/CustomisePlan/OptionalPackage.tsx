@@ -37,8 +37,15 @@ export const OptionalPackage = ({
             </Typography>
 
             <RadioGroup
-                name="@OPTIONALPACKAGE"
+                // name="@OPTIONALPACKAGE"
+                {...form.register('@OPTIONALPACKAGE', {
+                    required: {
+                        value: true,
+                        message: 'Optional Package is required',
+                    },
+                })}
                 value={currentPackage}
+                defaultValue={currentPackage}
                 onChange={handlePackageChange}
             >
                 <Stack gap={2} mt={2}>

@@ -4,20 +4,13 @@ import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
+    ICompleteHealthProductResp,
     IFinalPremium,
     IHealthApiSetObjectState,
     IProductSuggestionsData,
     ISaveApplication,
     Nullable,
 } from 'src/utilities'
-// import { useHealthApiRequest } from './useHealthData'
-
-interface ICompleteResp {
-    quotationId: string
-    statusCode: number
-    errorMessage: string
-    card: IProductSuggestionsData[]
-}
 
 export const usePremiumBreakup = ({
     formData,
@@ -34,9 +27,7 @@ export const usePremiumBreakup = ({
     const [healthProductDataList, setHealthProductDataList] =
         useState<Nullable<IProductSuggestionsData[]>>(null)
     const [completeResp, setCompleteResp] =
-        useState<Nullable<ICompleteResp>>(null)
-
-    // console.log(currentQuotationId, formData)
+        useState<Nullable<ICompleteHealthProductResp>>(null)
 
     const generateQuoteInitialData = currentQuotationId
         ? ({} as IHealthApiSetObjectState)
@@ -63,9 +54,6 @@ export const usePremiumBreakup = ({
 
                 setHealthProductDataList(parsedCardsData)
                 setCompleteResp(res.data.response)
-
-                // setSearchParams({)
-                searchParams.delete('suggestionCode')
 
                 searchParams.set('quotationId', res.data.response?.quotationId)
                 setSearchParams(searchParams)
@@ -127,7 +115,13 @@ export const usePremiumBreakup = ({
         }
     )
 
-    const handleQuatation = () => {
+    const handlePayNow = () => {
+        navigate(
+            `/${customerId}/health-insurance/products/${searchParams.get('productID')}/pay-premium/${quotationId}`
+        )
+    }
+
+    const handlePayLater = () => {
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
@@ -150,7 +144,8 @@ export const usePremiumBreakup = ({
         isApiLoading:
             customProductSuggestion.isFetching ||
             customProductSuggestion.isLoading,
-        handleQuatation,
+        handlePayLater,
+        handlePayNow,
         quotationId,
         totalValue,
     }

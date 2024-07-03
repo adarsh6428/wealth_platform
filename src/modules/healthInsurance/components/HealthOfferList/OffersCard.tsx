@@ -27,7 +27,9 @@ export const OffersCard = ({
     const maxItems = 4 // for features show
     const limitedFeatures = data.features?.slice(0, maxItems)
     const [searchParams] = useSearchParams()
-    const serializeData = searchParams.get('serializeData') ?? ''
+    const insurerData = searchParams.get('insurerData') ?? ''
+    const coverType = searchParams.get('coverType') ?? ''
+    const diseases = searchParams.get('diseases') ?? ''
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
@@ -37,10 +39,12 @@ export const OffersCard = ({
         const params = new URLSearchParams({
             productID: data.productID.toString(),
             suggestionCode: data.suggestionCode,
-            prVariant: data.suggestionName,
+            ...(data.suggestionName && { prVariant: data.suggestionName }),
             sumAssured: data.sumAssured,
             insuranceType: insuranceType ?? '',
-            serializeData,
+            diseases,
+            coverType,
+            insurerData,
         })
         navigate(
             `/${customerId}/health-insurance/health-plan-details?${params.toString()}`

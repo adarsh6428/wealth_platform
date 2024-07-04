@@ -1,8 +1,16 @@
-import { Close, ContentCopy, East, Star } from '@mui/icons-material'
+import {
+    ArrowOutward,
+    Close,
+    ContentCopy,
+    East,
+    Star,
+    StarRate,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
+    Chip,
     Container,
     Dialog,
     IconButton,
@@ -150,7 +158,6 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Stack>
                 </Box> */}
-
                 <Stack>
                     <Stack className="content-between">
                         <Typography variant="h5">
@@ -215,7 +222,6 @@ export const AgentMainProfile = () => {
                         />
                     </Stack>
                 </Stack>
-
                 {/*
                 // TODO: Sales to be integrated
                 <Stack className="content-between">
@@ -340,7 +346,6 @@ export const AgentMainProfile = () => {
                         You&apos;ve collected 3 so far
                     </Typography>
                 </Card> */}
-
                 <Stack className="content-between">
                     <Typography variant="h5">Productivity Rank</Typography>
                     <Typography variant="body2">
@@ -349,7 +354,6 @@ export const AgentMainProfile = () => {
                         </Link>
                     </Typography>
                 </Stack>
-
                 <Card sx={{ p: 2, borderRadius: 3 }} className="overview-card">
                     <Stack className="small-progress-item">
                         <Star
@@ -389,7 +393,6 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Box> */}
                 </Card>
-
                 {/*
                 // TODO: Integrate the Targets 
                 <Stack
@@ -497,7 +500,6 @@ export const AgentMainProfile = () => {
                         </Card>
                     </Box>
                 </Grid> */}
-
                 <Stack className="content-between">
                     <Typography variant="h5">Prospects</Typography>
                     <Typography
@@ -519,21 +521,20 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Stack>
                 </Card>
-                {/* 
                 <Stack
                     className="content-between"
-                    // onClick={() =>
-                    //     navigate(
-                    //         `/${userLoggedInData?.userid}/agent-profile/ratings`
-                    //     )
-                    // }
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/ratings`
+                        )
+                    }
                 >
                     <Typography variant="h5">Rating From Clients</Typography>
                     <Typography variant="body2">
                         <East className="east-icon" />
                     </Typography>
                 </Stack>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: 3 }}>
                     <Stack flexDirection="row" justifyContent="space-between">
                         <Typography variant="h5">Excellent!</Typography>
                         <Stack
@@ -566,7 +567,7 @@ export const AgentMainProfile = () => {
                         />
                     </Stack>
                 </Card>
-
+                {/* 
                 <Stack
                     className="content-between"
                     // onClick={() =>
@@ -599,7 +600,6 @@ export const AgentMainProfile = () => {
                         Auto-generated 23rd Sep, 23
                     </Typography>
                 </Card> */}
-
                 {/* <Stack className="content-between">
                     <Typography variant="h5">
                         Sales / Earnings Reports

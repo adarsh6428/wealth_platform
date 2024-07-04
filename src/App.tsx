@@ -42,6 +42,7 @@ import {
     AgentProspectFunnel,
     AgentRatings,
     AgentReports,
+    AgentReviews,
     AgentSales,
     Productivity,
 } from './modules/agentProfile'
@@ -214,6 +215,12 @@ function App() {
                                                         path="/:agentId/agent-profile/goals/:goalId"
                                                         element={
                                                             <AgentGoalDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/reviews"
+                                                        element={
+                                                            <AgentReviews />
                                                         }
                                                     />
                                                     <Route

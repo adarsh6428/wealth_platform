@@ -4,7 +4,6 @@ import {
     Box,
     Button,
     Card,
-    CircularProgress,
     Container,
     Dialog,
     Divider,
@@ -15,42 +14,31 @@ import {
 } from '@mui/material'
 import { Fragment, SetStateAction, useState } from 'react'
 import { Header } from 'src/components'
-import {
-    IFinalPremium,
-    IHealthApiSetObjectState,
-    Nullable,
-} from 'src/utilities'
+import { IFinalPremium } from 'src/utilities'
 import { usePremiumBreakup } from '../hooks'
 
 export const PremiumBreakup = ({
-    setShowPremiumBreakup,
     productName,
-    getQuotationFormData,
-    currentQuotationId,
-    quotationPremiumData,
+    quotationId,
+    totalValue,
+    premiumTableData,
+    setShowPremiumBreakup,
 }: {
-    setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productName: string
-    getQuotationFormData: () => IHealthApiSetObjectState
-    currentQuotationId: Nullable<string>
-    quotationPremiumData: Nullable<IFinalPremium[]>
+    totalValue: number
+    quotationId: string
+    premiumTableData: {
+        productData: IFinalPremium[]
+        taxData: IFinalPremium[]
+        riderData: IFinalPremium[]
+        addonsData: IFinalPremium[]
+    }
+    setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
 }) => {
-    const [open, setOpen] = useState(false)
-    const formData = getQuotationFormData()
+    const [paymentOptionsOpen, setPaymentOptionsOpen] = useState(false)
 
-    const {
-        totalValue,
-        quotationId,
-        isApiLoading,
-        handlePayNow,
-        handlePayLater,
-        premiumTableData,
-        isQuotaionRedirectLoading,
-    } = usePremiumBreakup({
-        formData,
-        quotationPremiumData,
-        currentQuotationId,
-    })
+    const { isQuotaionRedirectLoading, handlePayLater, handlePayNow } =
+        usePremiumBreakup({ quotationId })
 
     return (
         <Container sx={{ px: 0 }}>
@@ -70,184 +58,161 @@ export const PremiumBreakup = ({
                 }}
             />
 
-            {isApiLoading ? (
-                <Box textAlign="center">
-                    <CircularProgress sx={{ color: 'common.white' }} />
-                </Box>
-            ) : (
-                <PremiumBreakupStyle>
-                    {/* product */}
-                    <Typography variant="body1" className="breakup-title">
-                        Quotation Id: {currentQuotationId || quotationId}
-                    </Typography>
+            <PremiumBreakupStyle>
+                {/* product */}
+                <Typography variant="body1" className="breakup-title">
+                    Quotation Id: {quotationId}
+                </Typography>
 
-                    {premiumTableData.productData.length > 0 ? (
-                        <>
-                            <Typography
-                                variant="body1"
-                                className="breakup-title"
-                            >
-                                Product
+                {premiumTableData.productData.length > 0 ? (
+                    <>
+                        <Typography variant="body1" className="breakup-title">
+                            Product
+                        </Typography>
+                        <Stack className="breakup-price-detail">
+                            <Typography variant="body2">
+                                {productName}
                             </Typography>
-                            <Stack className="breakup-price-detail">
-                                <Typography variant="body2">
-                                    {productName}
-                                </Typography>
-                                <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.keyword === 'MODAL_PREM')?.value ?? 0).toLocaleString('en-IN')}`}</Typography>
-                            </Stack>
-                        </>
-                    ) : null}
-
-                    {/* rider */}
-                    {(premiumTableData?.riderData?.length ?? 0) > 0 ? (
-                        <>
-                            <Typography className="breakup-title">
-                                Riders
-                            </Typography>
-                            {premiumTableData?.riderData?.map(
-                                (rider, index) => (
-                                    <Fragment key={rider.keyword}>
-                                        <Stack
-                                            key={rider.keyword}
-                                            className="breakup-price-detail"
-                                        >
-                                            <Typography variant="body2">
-                                                {rider.Name}
-                                            </Typography>
-                                            <Typography variant="h6">{`₹${(rider.value ?? 0).toLocaleString('en-IN')}`}</Typography>
-                                        </Stack>
-
-                                        {index !==
-                                        (premiumTableData?.riderData.length ??
-                                            0) -
-                                            1 ? (
-                                            <Divider className="divider" />
-                                        ) : null}
-                                    </Fragment>
-                                )
-                            )}
-                        </>
-                    ) : null}
-
-                    {/* addons */}
-                    {(premiumTableData?.addonsData?.length ?? 0) > 0 ? (
-                        <>
-                            <Typography className="breakup-title">
-                                Addons
-                            </Typography>
-                            {premiumTableData?.addonsData?.map(
-                                (addOn, index) => (
-                                    <Fragment key={addOn.keyword}>
-                                        <Stack
-                                            key={addOn.keyword}
-                                            className="breakup-price-detail"
-                                        >
-                                            <Typography variant="body2">
-                                                {addOn.Name}
-                                            </Typography>
-                                            <Typography variant="h6">{`₹${(addOn.value ?? 0).toLocaleString('en-IN')}`}</Typography>
-                                        </Stack>
-
-                                        {index !==
-                                        (premiumTableData?.addonsData.length ??
-                                            0) -
-                                            1 ? (
-                                            <Divider className="divider" />
-                                        ) : null}
-                                    </Fragment>
-                                )
-                            )}
-                        </>
-                    ) : null}
-
-                    {/* Tax */}
-                    {(premiumTableData?.taxData?.length ?? 0) > 0 ? (
-                        <>
-                            <Typography className="breakup-title">
-                                Taxes
-                            </Typography>
-                            {premiumTableData?.taxData?.map((tax, index) => (
-                                <Fragment key={tax.keyword}>
-                                    <Stack
-                                        key={tax.keyword}
-                                        className="breakup-price-detail"
-                                    >
-                                        <Typography variant="body2">
-                                            GST
-                                        </Typography>
-                                        <Typography variant="h6">{`₹${(tax.value ?? 0).toLocaleString('en-IN')}`}</Typography>
-                                    </Stack>
-
-                                    {index !==
-                                    (premiumTableData?.taxData.length ?? 0) -
-                                        1 ? (
-                                        <Divider className="divider" />
-                                    ) : null}
-                                </Fragment>
-                            ))}
-                        </>
-                    ) : null}
-
-                    <Stack className="footer-container">
-                        <Stack
-                            flexDirection="row"
-                            alignItems="flex-start"
-                            justifyContent="space-between"
-                            gap={2}
-                            width="100%"
-                        >
-                            <Typography
-                                variant="body1"
-                                sx={{ fontWeight: 700 }}
-                            >
-                                Total
-                            </Typography>
-                            <Box sx={{ textAlign: 'right' }}>
-                                <Typography variant="body1">
-                                    {`₹${totalValue?.toLocaleString('en-IN')}`}
-                                </Typography>
-                                <Typography variant="body2" fontSize="11px">
-                                    Monthly
-                                </Typography>
-                            </Box>
+                            <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.keyword === 'MODAL_PREM')?.value ?? 0).toLocaleString('en-IN')}`}</Typography>
                         </Stack>
-                        <LoadingButton
-                            loading={isQuotaionRedirectLoading}
-                            variant="contained"
-                            onClick={() => setOpen(true)}
-                            sx={{ width: '100%' }}
-                            disabled={!quotationId}
-                        >
-                            Buy Now
-                        </LoadingButton>
-                    </Stack>
+                    </>
+                ) : null}
 
-                    <PayOptionsDialog
-                        open={open}
-                        setOpen={setOpen}
-                        handlePayNow={handlePayNow}
-                        handlePayLater={handlePayLater}
-                    />
-                </PremiumBreakupStyle>
-            )}
+                {/* rider */}
+                {(premiumTableData?.riderData?.length ?? 0) > 0 ? (
+                    <>
+                        <Typography className="breakup-title">
+                            Riders
+                        </Typography>
+                        {premiumTableData?.riderData?.map((rider, index) => (
+                            <Fragment key={rider.keyword}>
+                                <Stack
+                                    key={rider.keyword}
+                                    className="breakup-price-detail"
+                                >
+                                    <Typography variant="body2">
+                                        {rider.Name}
+                                    </Typography>
+                                    <Typography variant="h6">{`₹${(rider.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                </Stack>
+
+                                {index !==
+                                (premiumTableData?.riderData.length ?? 0) -
+                                    1 ? (
+                                    <Divider className="divider" />
+                                ) : null}
+                            </Fragment>
+                        ))}
+                    </>
+                ) : null}
+
+                {/* addons */}
+                {(premiumTableData?.addonsData?.length ?? 0) > 0 ? (
+                    <>
+                        <Typography className="breakup-title">
+                            Addons
+                        </Typography>
+                        {premiumTableData?.addonsData?.map((addOn, index) => (
+                            <Fragment key={addOn.keyword}>
+                                <Stack
+                                    key={addOn.keyword}
+                                    className="breakup-price-detail"
+                                >
+                                    <Typography variant="body2">
+                                        {addOn.Name}
+                                    </Typography>
+                                    <Typography variant="h6">{`₹${(addOn.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                </Stack>
+
+                                {index !==
+                                (premiumTableData?.addonsData.length ?? 0) -
+                                    1 ? (
+                                    <Divider className="divider" />
+                                ) : null}
+                            </Fragment>
+                        ))}
+                    </>
+                ) : null}
+
+                {/* Tax */}
+                {(premiumTableData?.taxData?.length ?? 0) > 0 ? (
+                    <>
+                        <Typography className="breakup-title">Taxes</Typography>
+                        {premiumTableData?.taxData?.map((tax, index) => (
+                            <Fragment key={tax.keyword}>
+                                <Stack
+                                    key={tax.keyword}
+                                    className="breakup-price-detail"
+                                >
+                                    <Typography variant="body2">GST</Typography>
+                                    <Typography variant="h6">{`₹${(tax.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                </Stack>
+
+                                {index !==
+                                (premiumTableData?.taxData.length ?? 0) - 1 ? (
+                                    <Divider className="divider" />
+                                ) : null}
+                            </Fragment>
+                        ))}
+                    </>
+                ) : null}
+
+                <Stack className="footer-container">
+                    <Stack
+                        flexDirection="row"
+                        alignItems="flex-start"
+                        justifyContent="space-between"
+                        gap={2}
+                        width="100%"
+                    >
+                        <Typography variant="body1" sx={{ fontWeight: 700 }}>
+                            Total
+                        </Typography>
+                        <Box sx={{ textAlign: 'right' }}>
+                            <Typography variant="body1">
+                                {`₹${totalValue?.toLocaleString('en-IN')}`}
+                            </Typography>
+                            <Typography variant="body2" fontSize="11px">
+                                Monthly
+                            </Typography>
+                        </Box>
+                    </Stack>
+                    <LoadingButton
+                        loading={isQuotaionRedirectLoading}
+                        variant="contained"
+                        onClick={() => setPaymentOptionsOpen(true)}
+                        sx={{ width: '100%' }}
+                        disabled={!quotationId}
+                    >
+                        Buy Now
+                    </LoadingButton>
+                </Stack>
+
+                <PayOptionsDialog
+                    paymentOptionsOpen={paymentOptionsOpen}
+                    setPaymentOptionsOpen={setPaymentOptionsOpen}
+                    handlePayNow={handlePayNow}
+                    handlePayLater={handlePayLater}
+                />
+            </PremiumBreakupStyle>
         </Container>
     )
 }
 
 const PayOptionsDialog = ({
-    open,
-    setOpen,
+    paymentOptionsOpen,
+    setPaymentOptionsOpen,
     handlePayNow,
     handlePayLater,
 }: {
-    open: boolean
-    setOpen: React.Dispatch<SetStateAction<boolean>>
+    paymentOptionsOpen: boolean
+    setPaymentOptionsOpen: React.Dispatch<SetStateAction<boolean>>
     handlePayNow: () => void
     handlePayLater: () => void
 }) => (
     <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
+        open={paymentOptionsOpen}
+        onClose={() => setPaymentOptionsOpen(false)}
         PaperProps={{
             sx: {
                 position: 'absolute',
@@ -266,7 +231,7 @@ const PayOptionsDialog = ({
             mb={2}
         >
             <Typography variant="h4">Pay Options</Typography>
-            <IconButton onClick={() => setOpen(false)}>
+            <IconButton onClick={() => setPaymentOptionsOpen(false)}>
                 <Close />
             </IconButton>
         </Stack>

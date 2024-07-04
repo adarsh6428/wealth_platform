@@ -311,11 +311,6 @@ export const Addons = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
     defaultValues: Nullable<IKeyValue[]>
 }) => {
-    // console.log(filterAddonsFields)
-    // console.log(filterChildAddOnsFields)
-    // console.log(addOnsData)
-    // console.log(currentSelectedOptionsKeywordId)
-
     const parentFields = filterAddonsFields?.filter(
         (field) =>
             field.FieldCaption ===

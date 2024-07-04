@@ -57,8 +57,6 @@ export const useOffersList = () => {
         ),
     })
 
-    // console.log(apiHealthData)
-
     const handleResetValues = () => {
         healthFilterForm.reset()
         searchParams.delete('sumAssured')
@@ -188,8 +186,6 @@ export const useOffersList = () => {
     const handleFilterDialog = (setting: boolean) => {
         setIsFilterDialogOpen(setting)
     }
-
-    // console.log(healthFilterForm.watch('insurer'))
 
     const filteredAndSortedData = healthProductDataList
         ?.filter((offer) => {

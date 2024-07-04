@@ -198,11 +198,12 @@ const InputFieldsSection = ({
     const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
 
     if (form.watch(riderFieldName) === 'N') {
-        fields?.forEach((field) => {
+        fields?.map((field) => {
             const keywordValue = form.watch(field.Keyword)
             if (keywordValue !== undefined && keywordValue !== null) {
                 form.unregister(field.Keyword)
             }
+            return true
         })
     }
 

@@ -33,7 +33,6 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
         {
             onSuccess: (res) => {
                 const cardsData = res.data.response.card
-                // console.log(cardsData)
 
                 const filteredCardsData =
                     cardsData.filter(
@@ -52,8 +51,6 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                                 : null,
                     })
                 )
-
-                // console.log(parsedCardsData)
 
                 setHealthProductDataList(parsedCardsData)
                 setCompleteResp(res.data.response)
@@ -101,7 +98,6 @@ export const useCustomHealthProductRequest = (productID: string) => {
                 setHealthProductInput(
                     parseCustomInputsData.Responce as IProductInputApiMaster
                 )
-                // console.log(parseCustomInputsData.Responce)
             },
             onError: (err: AxiosError) => {
                 console.log(err)
@@ -173,7 +169,6 @@ export const useHealthQuotationData = (quotationId: string) => {
                     InsuredDetails: filteredInsuredInputDetails,
                 } as IHealthApiSetObjectState
 
-                // console.log(apiObj) // Need API key here on the response
                 setQuotationData(apiObj)
             },
             enabled: !!quotationId && quotationId !== 'null',

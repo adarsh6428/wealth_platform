@@ -1,6 +1,6 @@
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     CircularProgress,
     Container,
     Dialog,
@@ -25,36 +25,36 @@ export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
 
     const {
+        totalValue,
         quotationId,
         mainProduct,
+        customErrors,
         ridersInputs,
         defaultValues,
         isQuoteGenerated,
         modalValuesPrPt,
         uniqueRiderCover,
+        premiumTableData,
         customInputsForm,
         filterAddOnsFields,
         showPremiumBreakup,
         isInputsApiLoading,
         filteredInputFields,
-        quotationPremiumData,
-        getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        genrateQuotationLoading,
         filterChildAddOnsFields,
         InputKeywordDefaultValues,
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
 
-    const formData = customInputsForm.watch()
-
     return (
         <HealthCashlessHospitalStyle>
             <HealthHeader customTitle="Customise Plan" />
             <Container
                 sx={{
-                    marginBottom: isDesktop ? 0 : 10,
+                    marginBottom: isDesktop ? 0 : 14,
                 }}
             >
                 {isInputsApiLoading ? (
@@ -156,8 +156,21 @@ export const CustomiseHealthPlan = () => {
                             )}
                         </Box>
 
+                        {(customErrors?.length ?? 0) > 0
+                            ? customErrors?.map((err) => (
+                                  <Typography
+                                      key={err.key}
+                                      variant="body2"
+                                      className="error-text"
+                                  >
+                                      {err.value}
+                                  </Typography>
+                              ))
+                            : null}
+
                         <Stack className="footer-container">
-                            <Button
+                            <LoadingButton
+                                loading={genrateQuotationLoading}
                                 variant="contained"
                                 color="info"
                                 onClick={() => handleCustomiseSubmit()}
@@ -165,7 +178,7 @@ export const CustomiseHealthPlan = () => {
                                 {isQuoteGenerated
                                     ? 'View Quote'
                                     : 'Generate Quote'}
-                            </Button>
+                            </LoadingButton>
                         </Stack>
                     </FormProvider>
                 )}
@@ -185,13 +198,9 @@ export const CustomiseHealthPlan = () => {
                             ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
                             : mainProduct?.productName ?? ''
                     }
-                    getQuotationFormData={getQuotationFormData}
-                    // If have quotationId & form is not updated then sent the quotationId
-                    // not sending the quotationId will prevent the api call
-                    currentQuotationId={
-                        isQuoteGenerated ? quotationId ?? null : null
-                    }
-                    quotationPremiumData={quotationPremiumData}
+                    totalValue={totalValue}
+                    quotationId={quotationId ?? ''}
+                    premiumTableData={premiumTableData}
                 />
             </Dialog>
         </HealthCashlessHospitalStyle>
@@ -262,5 +271,10 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+    },
+    '.error-text': {
+        marginTop: theme.spacing(1),
+        color: theme.palette.error.main,
+        fontSize: theme.spacing(1.75),
     },
 }))

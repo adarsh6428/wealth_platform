@@ -45,7 +45,7 @@ export const OptionalPackage = ({
                     },
                 })}
                 value={currentPackage}
-                defaultValue={currentPackage}
+                defaultValue={form.watch('@OPTIONALPACKAGE')}
                 onChange={handlePackageChange}
             >
                 <Stack gap={2} mt={2}>

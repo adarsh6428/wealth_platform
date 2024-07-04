@@ -29,6 +29,7 @@ export const CustomiseHealthPlan = () => {
         mainProduct,
         ridersInputs,
         defaultValues,
+        isQuoteGenerated,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
@@ -45,6 +46,8 @@ export const CustomiseHealthPlan = () => {
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
+
+    const formData = customInputsForm.watch()
 
     return (
         <HealthCashlessHospitalStyle>
@@ -159,10 +162,7 @@ export const CustomiseHealthPlan = () => {
                                 color="info"
                                 onClick={() => handleCustomiseSubmit()}
                             >
-                                {!!quotationId &&
-                                Object.keys(
-                                    customInputsForm.formState?.dirtyFields
-                                ).length === 0
+                                {isQuoteGenerated
                                     ? 'View Quote'
                                     : 'Generate Quote'}
                             </Button>
@@ -189,11 +189,7 @@ export const CustomiseHealthPlan = () => {
                     // If have quotationId & form is not updated then sent the quotationId
                     // not sending the quotationId will prevent the api call
                     currentQuotationId={
-                        !!quotationId &&
-                        Object.keys(customInputsForm.formState?.dirtyFields)
-                            .length === 0
-                            ? quotationId ?? null
-                            : null
+                        isQuoteGenerated ? quotationId ?? null : null
                     }
                     quotationPremiumData={quotationPremiumData}
                 />

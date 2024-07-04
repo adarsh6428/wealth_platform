@@ -38,9 +38,6 @@ export const PremiumBreakup = ({
     const [open, setOpen] = useState(false)
     const formData = getQuotationFormData()
 
-    // TODO: Show the data of Quotation ID & fix the update for searchParams
-    // to generate new quotation id, if previous form is updated
-
     const {
         totalValue,
         quotationId,

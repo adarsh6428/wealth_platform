@@ -1,4 +1,4 @@
-import { FileDownloadOutlined, Share, Slideshow } from '@mui/icons-material'
+import { FileDownloadOutlined, Slideshow } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -57,8 +57,7 @@ export const HealthPlanDetails = () => {
             <HealthHeader
                 customTitle="Plan Details"
                 customSubTitle={`${customerData?.firstName}'s Health Coverage`}
-                secondary={<Share />}
-                // TODO: What's on Share icon?
+                // secondary={<Share />}
             />
             {isApiLoading ? (
                 <Box className="loader">

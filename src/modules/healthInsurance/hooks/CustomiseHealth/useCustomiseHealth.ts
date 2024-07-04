@@ -38,7 +38,6 @@ export const useCustomiseHealth = () => {
 
     const { quotationData, isQuotationApiLoading, quotationPremiumData } =
         useHealthQuotationData(quotationId ?? '')
-    // console.log(quotationData)
 
     // get the quotation data & store in variables
     const { productID, prVariant, prId, suggestionCode, sumAssured, prPt } =
@@ -103,7 +102,6 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    // console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -198,6 +196,7 @@ export const useCustomiseHealth = () => {
     // Riders
     const ridersInputs: Nullable<IRiderInputs[]> =
         healthProductInput?.RiderInputs ?? null
+    console.log(ridersInputs)
     const coverageType =
         getKeyValue(apiHealthData?.PolicyDetails ?? [], '@COVERAGETYPE') ?? ''
 
@@ -220,7 +219,6 @@ export const useCustomiseHealth = () => {
             coverageType
         )
     }
-    // console.log(uniqueRiderCover)
 
     // Addons
     const addOnsInputs = healthProductInput?.PolicyKeyword.filter(
@@ -255,7 +253,13 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {} - Empty Initial State
     })
-    // console.log(customInputsForm.watch())
+    const formData = customInputsForm.watch()
+    console.log(formData)
+
+    // API values
+    const defaultValues =
+        quotationData?.PolicyDetails ||
+        healthProductDataList?.[0]?.params?.PolicyDetails
 
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
@@ -282,8 +286,9 @@ export const useCustomiseHealth = () => {
                 )
                 return true
             })
+
             // Set the flag values
-            uniqueRiderCover?.forEach((rider) => {
+            uniqueRiderCover?.map((rider) => {
                 if (
                     !mainProduct?.riders.some(
                         (item) => item.key === rider.ProductName
@@ -294,6 +299,8 @@ export const useCustomiseHealth = () => {
                 const riderFlag = `@RD_${rider.ShortForm}_FLAG`
                 const valueItem = getKeyValue(keyWordsList, riderFlag)
                 customInputsForm.setValue(riderFlag, valueItem)
+
+                return true
             })
 
             ridersInputs?.map((item) => {
@@ -320,20 +327,17 @@ export const useCustomiseHealth = () => {
                 return true
             })
 
-            // redudant-- prefilling the data in from addons file on checkbox select, depends if we need this on page load?
-            // filterChildAddOnsFields?.map((item) => {
-            //     const valueItem = getKeyValue(keyWordsList, item.Keyword)
-            //      keyWordsList.find(
-            //         (field) => field.key === item.Keyword
-            //     )?.value
-            //     customInputsForm.setValue(item.Keyword, valueItem)
-            //     currentDependencyArr = updateDependencyArr(
-            //         item.Keyword,
-            //         currentDependencyArr,
-            //         getOptionId(item.Keyword, valueItem)
-            //     )
-            //     return true
-            // })
+            filterChildAddOnsFields?.map((item) => {
+                const valueItem = getKeyValue(keyWordsList, item.Keyword)
+                // keyWordsList.find((field) => field.key === item.Keyword)?.value
+                customInputsForm.setValue(item.Keyword, valueItem)
+                currentDependencyArr = updateDependencyArr(
+                    item.Keyword,
+                    currentDependencyArr,
+                    getOptionId(item.Keyword, valueItem)
+                )
+                return true
+            })
         }
 
         // ...(activeComment && { id: activeComment }),
@@ -396,7 +400,46 @@ export const useCustomiseHealth = () => {
                 keysToHold.includes(item.key)
             ) ?? []
 
-        const formData = customInputsForm.watch()
+        // const delRiderFields: string[] = []
+
+        // remove non used riders fields
+        // uniqueRiderCover?.map((rider, index) => {
+        //     const fieldName = `@RD_${rider.ShortForm}_FLAG`
+        //     const inputs =
+        //         ridersInputs?.filter(
+        //             (input) => input.ProductId === rider.RiderId
+        //         ) ?? []
+        //     if (formData[fieldName] === 'N') {
+        //         inputs.forEach(
+        //             (field) => delRiderFields.push(field.Keyword)
+        //             //     customInputsForm.unregister(field.Keyword)
+        //         )
+        //     }
+        //     return true
+        // })
+
+        // remove non used addon fields
+        // const parentFields = filterAddOnsFields?.filter(
+        //     (field) =>
+        //         field.FieldCaption ===
+        //         addOnsData?.find((item) => item.key === field.FieldCaption)?.key
+        // )
+
+        // delRiderFields?.forEach((field) => delete formData[field])
+
+        // const ridersFlag = Object.keys(formData).filter(
+        //     (field) => field.startsWith('@RD_') && field.endsWith('_FLAG')
+        // )
+        // .forEach((flag) => {
+        //     if (formData[flag] === 'N') {
+        //         delRiderFields =
+        //             ridersInputs?.filter(
+        //                 (input) => input.ProductId === rider.RiderId
+        //             ) ?? []
+        //     }
+        // })
+        // console.log()
+        // console.log(ridersFlag)
 
         // remove non required things from form data
         Object.keys(formData).forEach((key) => {
@@ -430,6 +473,7 @@ export const useCustomiseHealth = () => {
                     : []),
                 ...healthAdditionalData,
                 ...convertedFormArray,
+                // to get
             ],
         ]
 
@@ -442,6 +486,15 @@ export const useCustomiseHealth = () => {
 
         return apiObj
     }
+    getQuotationFormData()
+
+    const isQuoteGenerated =
+        !!quotationId &&
+        Object.keys(formData).every(
+            (field) =>
+                getKeyValue(defaultValues ?? [], field) ===
+                formData[field as keyof typeof formData]
+        )
 
     const handleCustomiseSubmit = async () => {
         const formData = customInputsForm.watch()
@@ -459,25 +512,25 @@ export const useCustomiseHealth = () => {
                     (val) =>
                         formData[val] === PLACEHOLDER_VALUE || !formData[val]
                 )
-                .forEach((item) => {
-                    customInputsForm.setError(item, {
+                .forEach((field) => {
+                    customInputsForm.setError(field, {
                         message: `Field is required`,
                     })
                 })
             return false
         }
 
-        const isHavingQuotationIDUpdate =
-            !!quotationId &&
-            Object.keys(customInputsForm.formState?.dirtyFields).length !== 0
-        if (isHavingQuotationIDUpdate) {
+        if (!isQuoteGenerated) {
             // Delete the previous quotation Id from URL & reset the form
             const params = new URLSearchParams(searchParams)
             params.delete('quotationId')
             setSearchParams(params)
             searchParams.delete('quotationId')
+
+            // reset the form but hold values
             customInputsForm.reset({}, { keepValues: true })
         }
+
         setShowPremiumBreakup(true)
     }
 
@@ -487,10 +540,6 @@ export const useCustomiseHealth = () => {
         customProductSuggestion?.isLoading ||
         customProductSuggestion.isFetching ||
         isQuotationApiLoading
-
-    const defaultValues =
-        quotationData?.PolicyDetails ??
-        healthProductDataList?.[0]?.params?.PolicyDetails
 
     return {
         InputKeywordDefaultValues:
@@ -505,6 +554,7 @@ export const useCustomiseHealth = () => {
         ridersInputs,
 
         defaultValues,
+        isQuoteGenerated,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,

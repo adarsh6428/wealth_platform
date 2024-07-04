@@ -54,7 +54,6 @@ export const OffersCard = ({
     return (
         <OffersCardStyles key={data.productID}>
             <Stack className="card-title-block">
-                {/* // TODO: Fix the rest of images */}
                 <Stack gap={2} alignItems="center" flexDirection="row">
                     <Box
                         component="img"

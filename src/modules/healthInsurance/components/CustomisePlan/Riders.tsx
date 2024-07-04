@@ -7,6 +7,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { useCallback } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { PLACEHOLDER_VALUE } from 'src/components'
 import {
@@ -90,78 +91,86 @@ const RenderInputs = ({
         setCurrentSelectedOptionsKeywordId(updatedArr)
     }
 
-    const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr?.some((item) =>
-            currentSelectedOptionsKeywordId
-                ?.map((item) => item.id)
-                ?.includes(parseInt(item, 10))
-        )
+    const hasMatchingDependency = useCallback(
+        (dependenciesArr: string[]) =>
+            dependenciesArr?.some((item) =>
+                currentSelectedOptionsKeywordId
+                    ?.map((item) => item.id)
+                    ?.includes(parseInt(item, 10))
+            ),
+        [currentSelectedOptionsKeywordId]
+    )
 
-    const sortedField = fields?.sort((a, b) => a.Sequence - b.Sequence)
+    const cleanFields = fields?.filter((field) => {
+        if (field.Dependencies === '' || field.Dependencies === null) {
+            return true // include the field if Dependencies is empty
+        }
+        const dependenciesArr = field.Dependencies?.split(',')
+
+        return hasMatchingDependency(dependenciesArr)
+    })
+
+    if (fields?.length !== cleanFields?.length) {
+        const difference = fields?.filter(
+            (obj2) =>
+                !cleanFields?.some((obj1) => obj1.Keyword === obj2.Keyword)
+        )
+        difference?.forEach((field) => {
+            if (watch(field.Keyword)) {
+                unregister(field.Keyword)
+            }
+        })
+    }
+
+    const sortedField = cleanFields?.sort((a, b) => a.Sequence - b.Sequence)
 
     return (
         <Stack gap={1}>
-            {sortedField
-                ?.filter((field) => {
-                    if (
-                        field.Dependencies === '' ||
-                        field.Dependencies === null
-                    ) {
-                        return true // include the field if Dependencies is empty
-                    }
-                    const dependenciesArr = field.Dependencies?.split(',')
+            {sortedField?.map((field) => {
+                // get the unique data of ValueField
+                const options = field.KeywordValues?.reduce(
+                    (uniqueObjects, currentObject) => {
+                        const isDuplicate = uniqueObjects.some(
+                            (obj) => obj.ValueField === currentObject.ValueField
+                        )
+                        if (!isDuplicate) {
+                            uniqueObjects.push(currentObject)
+                        }
+                        return uniqueObjects
+                    },
+                    [] as IRiderInputsValue[]
+                )
 
-                    return hasMatchingDependency(dependenciesArr)
-                })
+                return (
+                    <DrawInput
+                        key={field.Keyword}
+                        // type="Text"
+                        type={getControlType(field)}
+                        // label={field.Keyword}
+                        label={field.FieldCaption}
+                        options={options
+                            ?.filter((option) => {
+                                if (
+                                    option.Dependencies === '' ||
+                                    option.Dependencies === null
+                                ) {
+                                    return true // include the field if Dependencies is empty
+                                }
+                                const dependenciesArr =
+                                    option.Dependencies?.split(',')
 
-                ?.map((field) => {
-                    // get the unique data of ValueField
-                    const options = field.KeywordValues?.reduce(
-                        (uniqueObjects, currentObject) => {
-                            const isDuplicate = uniqueObjects.some(
-                                (obj) =>
-                                    obj.ValueField === currentObject.ValueField
-                            )
-                            if (!isDuplicate) {
-                                uniqueObjects.push(currentObject)
-                            }
-                            return uniqueObjects
-                        },
-                        [] as IRiderInputsValue[]
-                    )
-
-                    return (
-                        <DrawInput
-                            key={field.Keyword}
-                            // type="Text"
-                            type={getControlType(field)}
-                            // label={field.Keyword}
-                            label={field.FieldCaption}
-                            options={options
-                                ?.filter((option) => {
-                                    if (
-                                        option.Dependencies === '' ||
-                                        option.Dependencies === null
-                                    ) {
-                                        return true // include the field if Dependencies is empty
-                                    }
-                                    const dependenciesArr =
-                                        option.Dependencies?.split(',')
-
-                                    return hasMatchingDependency(
-                                        dependenciesArr
-                                    )
-                                })
-                                ?.map((option) => ({
-                                    label: option.TextField,
-                                    value: option.ValueField,
-                                }))}
-                            required={form.watch(riderFieldName) === 'Y'}
-                            fieldName={field.Keyword}
-                            handleFieldOnChange={handleFieldOnChange}
-                        />
-                    )
-                })}
+                                return hasMatchingDependency(dependenciesArr)
+                            })
+                            ?.map((option) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            }))}
+                        required={form.watch(riderFieldName) === 'Y'}
+                        fieldName={field.Keyword}
+                        handleFieldOnChange={handleFieldOnChange}
+                    />
+                )
+            })}
         </Stack>
     )
 }
@@ -188,11 +197,18 @@ const InputFieldsSection = ({
     const form = useFormContext()
     const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
 
-    // console.log(form.watch())
+    if (form.watch(riderFieldName) === 'N') {
+        fields?.forEach((field) => {
+            const keywordValue = form.watch(field.Keyword)
+            if (keywordValue !== undefined && keywordValue !== null) {
+                form.unregister(field.Keyword)
+            }
+        })
+    }
 
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
-            form.setValue(riderFieldName, 'Y')
+            form.setValue(riderFieldName, 'Y', { shouldDirty: true })
 
             // set the radiobuttons as default values from param
             fields.forEach((item) => {
@@ -208,25 +224,26 @@ const InputFieldsSection = ({
                 if (isIncluded) {
                     form.setValue(item.Keyword, defaultValue)
                 } else {
-                    const values = form.getValues()
+                    const values = form.watch()
                     form.unregister(item.Keyword as keyof typeof values)
                 }
             })
         } else {
-            form.setValue(riderFieldName, 'N')
+            form.setValue(riderFieldName, 'N', { shouldDirty: true })
 
             // remove the selected rider fields
-            const values = form.getValues()
-            fields.forEach((item) =>
-                form.unregister(item.Keyword as keyof typeof values)
-            )
+            const values = form.watch()
+            fields.forEach((field) => {
+                if (form.watch(field.Keyword)) {
+                    form.unregister(field.Keyword as keyof typeof values)
+                }
+            })
         }
     }
 
     return (
         <>
             <Stack className="card-checkbox-grid" alignItems="flex-start">
-                {/* // TODO: test the view quote button as the fields are not registerd */}
                 <FormControlLabel
                     control={
                         <Checkbox

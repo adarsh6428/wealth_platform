@@ -131,7 +131,6 @@ export const useHealthQuotationData = (quotationId: string) => {
             ),
         {
             onSuccess: (res) => {
-                // TODO: test the API
                 const inputString: string =
                     res.data.response.quotationdetailList?.[0]?.inputstring
                 const outputString: string =

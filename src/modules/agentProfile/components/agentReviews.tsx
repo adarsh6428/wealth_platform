@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Star, StarBorder } from '@mui/icons-material'
+import { StarOutlineOutlined, StarOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -12,8 +12,10 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { useMutation } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { TextInput } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { useLoginStore } from 'src/providers'
 import { yup } from 'src/utilities'
 
@@ -22,18 +24,53 @@ export const AgentReviews = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
     const theme = useTheme()
     const [value, setValue] = useState<number | null>(5)
-
+    interface ISaveReviewLogData {
+        rating: string
+        reviewtext: string | undefined
+        idvalue: string
+        reviewfor: string
+        userid: string
+    }
     const agentReviewForm = useForm({
         mode: 'all',
         // defaultValues:{},
         resolver: yupResolver(
             yup.object({
-                starRating: yup.number().required('Rating is required'),
+                starRating: yup
+                    .number()
+                    .required('Rating is required')
+                    .min(1, 'select star'),
                 remark: yup.string(),
             })
         ),
     })
-    console.log(agentReviewForm.watch())
+    const saveReviewLogData = useMutation(
+        ['saveReviewLog'],
+        (values: ISaveReviewLogData) =>
+            authAxios.post(getApiUrl('saveReviewLog'), values),
+        {
+            // onSuccess: () => {
+            // },
+            // onError: () => {
+            // },
+        }
+    )
+
+    const handleSubmitReview = agentReviewForm.handleSubmit(
+        (data) => {
+            // console.log(values)
+            saveReviewLogData?.mutate({
+                rating: data.starRating.toString() ?? '',
+                reviewtext: data.remark ?? '',
+                idvalue: 'CUST00134891',
+                reviewfor: 'CUSTOMER',
+                userid: 'US654321',
+            })
+        },
+        (err) => console.error(err)
+    )
+
+    // console.log(agentReviewForm.watch())
 
     return (
         <Container sx={{ px: 0 }}>
@@ -80,17 +117,25 @@ export const AgentReviews = () => {
                             <Rating
                                 name="starRating"
                                 defaultValue={0}
-                                getLabelText={(value: number) =>
-                                    `${value} Star${value !== 1 ? 's' : ''}`
-                                }
                                 precision={0.5}
-                                icon={<Star fontSize="inherit" />}
-                                emptyIcon={<StarBorder fontSize="inherit" />}
+                                icon={<StarOutlined fontSize="inherit" />}
+                                emptyIcon={
+                                    <StarOutlineOutlined fontSize="inherit" />
+                                }
                                 sx={{
                                     justifyContent: 'space-between',
                                     width: '100%',
+                                    '& .MuiRating-pristine': {
+                                        display: 'none',
+                                    },
                                 }}
                                 size="large"
+                                onChange={(event, newValue) => {
+                                    agentReviewForm.setValue(
+                                        'starRating',
+                                        newValue ?? 0
+                                    )
+                                }}
                             />
                             <Stack
                                 flexDirection="row"
@@ -110,6 +155,15 @@ export const AgentReviews = () => {
                                     Very pleasant
                                 </Typography>
                             </Stack>
+                            {agentReviewForm.formState.errors.starRating
+                                ?.message ? (
+                                <Typography className="error-text" pb={1}>
+                                    {
+                                        agentReviewForm.formState.errors
+                                            .starRating?.message as string
+                                    }
+                                </Typography>
+                            ) : null}
                             <TextInput
                                 name="remark"
                                 label="Any points that you would want to mention?*"
@@ -129,7 +183,7 @@ export const AgentReviews = () => {
                                     sx={{ flex: 1 }}
                                     variant="contained"
                                     color="info"
-                                    // onClick={() => handleSubmitReview()}
+                                    onClick={handleSubmitReview}
                                 >
                                     SUBMIT REVIEW
                                 </Button>
@@ -166,5 +220,9 @@ const AgentReviewStyles = styled(Box)(({ theme }) => ({
         [theme.breakpoints.up('md')]: {
             position: 'relative',
         },
+    },
+    '.error-text': {
+        color: '#ED4D46',
+        fontSize: theme.spacing(1.75),
     },
 }))

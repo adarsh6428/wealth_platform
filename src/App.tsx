@@ -169,6 +169,10 @@ function App() {
                                     element={<CustomerAuthorisation />}
                                 />
                                 <Route
+                                    path="/:agentId/agent-profile/ratings"
+                                    element={<AgentRatings />}
+                                />
+                                <Route
                                     path="/"
                                     element={<UserLoginAuthProvider />}
                                 >
@@ -221,12 +225,6 @@ function App() {
                                                         path="/:agentId/agent-profile/reviews"
                                                         element={
                                                             <AgentReviews />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:agentId/agent-profile/ratings"
-                                                        element={
-                                                            <AgentRatings />
                                                         }
                                                     />
                                                     <Route

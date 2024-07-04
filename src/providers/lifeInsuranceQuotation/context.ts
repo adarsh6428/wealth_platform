@@ -7,6 +7,7 @@ import {
     IDynamicDropdown,
     IFundsTableData,
     IGenericInsuranceField,
+    IQuotationDetails,
 } from './types'
 
 export enum EInsuranceSteps {
@@ -42,6 +43,11 @@ export interface ILifeInsuranceContext {
     GetPPTList: (id: number) => void
     GetModeOnPPT: () => void
     inputFieldsMaster: InputOutputFields | undefined
+    inputStringFromQuotationId?: {
+        key: string
+        value: string
+    }[]
+    quotationDetails?: IQuotationDetails
 }
 export const LifeInsuranceQuotationContext =
     createContext<ILifeInsuranceContext>({
@@ -64,6 +70,7 @@ export const LifeInsuranceQuotationContext =
         GetPPTList: () => {},
         GetModeOnPPT: () => {},
         inputFieldsMaster: undefined,
+        quotationDetails: undefined,
     })
 export const useLifeInsuranceQuotationContext = () =>
     useContext(LifeInsuranceQuotationContext)

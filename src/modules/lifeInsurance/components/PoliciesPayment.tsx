@@ -1,6 +1,7 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
+import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { PaymentSuccess } from 'src/modules/lifeInsuranceV2'
@@ -15,20 +16,21 @@ import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
 export const PoliciesPayment = () => {
     const navigate = useNavigate()
     const { customerData, userAge } = useCustomerContext()
-    // const { quotationId } = useCustomerStore()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
     const { insuranceType } = useParams()
-    let title
-    if (insuranceType === 'motor-insurance') {
-        title = 'Motor Insurance'
-    } else if (insuranceType === 'life-insurance') {
-        title = 'Life Insurance'
-    } else {
-        title = 'Health Insurance'
-    }
+    const title = useMemo(() => {
+        if (insuranceType === 'motor-insurance') {
+            return 'Motor Insurance'
+        }
+        if (insuranceType === 'life-insurance') {
+            return 'Life Insurance'
+        }
+        return 'Health Insurance'
+    }, [insuranceType])
+
     const {
         quotationDetailsList,
         displayRazorpay,
@@ -80,7 +82,6 @@ export const PoliciesPayment = () => {
                         p: 2,
                         color: 'white',
                     }}
-                    // loading={}
                     variant="text"
                     onClick={displayRazorpay}
                 >

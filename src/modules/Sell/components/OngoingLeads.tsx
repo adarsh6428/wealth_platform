@@ -13,6 +13,8 @@ import { useNavigate } from 'react-router-dom'
 import { TextInput } from 'src/components'
 import { ILead } from '..'
 
+const CATEGORIES = ['', 'LIFE', 'HLTH', 'MOTOR']
+
 interface IOngoingLeadsProps {
     formattedLeads: {
         label: string
@@ -29,16 +31,23 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
         console.log(lead)
         switch (lead.tag) {
             case 'Quotation Prepared':
-                redirectUrl = `/${lead.customerId}/life-insurance/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}`
+                if (lead.category === 'LIFE') {
+                    redirectUrl = `/${lead.customerId}/${lead.category}-insurance/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}&showSummary=true`
+                } else if (lead.category === 'HLTH') {
+                    redirectUrl = `/${lead.customerId}/health-insurance/customise-health-plan?quotationId=${lead.quotationId}`
+                } else if (lead.category === 'MOTOR') {
+                    redirectUrl = `#`
+                }
+
                 break
             case 'Application Form':
-                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
+                redirectUrl = `/${lead.customerId}/${lead.category}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
                 break
             case 'Document Pending':
-                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
+                redirectUrl = `/${lead.customerId}/${lead.category}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
                 break
             case 'Payment Pending':
-                redirectUrl = `/${lead.customerId}/${lead.category}/products/${lead.productId}/pay-premium/${lead.quotationId}?isProposalFormSubmitted=true`
+                redirectUrl = `/${lead.customerId}/${lead.category}/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isProposalFormSubmitted=true`
                 break
             // case 'In Submission':
             //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`

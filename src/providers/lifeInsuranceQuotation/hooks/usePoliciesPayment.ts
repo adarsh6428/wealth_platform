@@ -4,13 +4,13 @@ import useRazorpay from 'react-razorpay'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import {
     IOptions,
     IQuotationDetailList,
     IQuotationDetails,
     ISaveApplication,
     ISavePayment,
-    Nullable,
 } from 'src/utilities'
 import { useLifeInsuranceQuotationContext } from '../context'
 
@@ -19,6 +19,7 @@ export const usePoliciesPayment = () => {
     const { customerId, productId, insuranceType, quotationId } = useParams()
     const { setPaymentStatus } = useCustomerStore()
     const { generatedBI } = useLifeInsuranceQuotationContext()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
@@ -36,11 +37,10 @@ export const usePoliciesPayment = () => {
     // const [LifeProductValuePairs, setLifeProductValuePairs] =
     //     useState<Nullable<{ Key: string; Value: string }[]>>(null)
     const [productValuePairs, setProductValuePairs] = useState()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
-    const [proposalUniqueId, setproposalUniqueId] = useState<
-        Nullable<string> | undefined
-    >(null)
+    const proposalUniqueId = searchParams.get('proposalId')
+
     const navigate = useNavigate()
 
     // const idvField = productValuePairs?.AdditionalField.find(
@@ -67,8 +67,8 @@ export const usePoliciesPayment = () => {
             enabled: !!quotationId,
         }
     )
-    const getProposalUniqueId = useQuery(
-        ['postSaveApplication', quotationId],
+    useQuery(
+        ['postSaveApplication'],
         () =>
             authAxios.post(
                 getApiUrl('postSaveApplication', {
@@ -81,18 +81,21 @@ export const usePoliciesPayment = () => {
                 const proposalId = response?.find(
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
-                setproposalUniqueId(proposalId)
+                if (proposalId) {
+                    searchParams.set('proposalId', proposalId)
+                    setSearchParams(searchParams)
+                }
             },
-            enabled: !!quotationId,
+            enabled: !!quotationId && !proposalUniqueId,
         }
     )
 
-    const getAllProductValuesByProposalUniqueid = useMutation(
-        ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
+    useQuery(
+        ['getAllProductValuesByProposalUniqueId'],
         () =>
             authAxios.get(
-                getApiUrl('getAllProductValuesByProposalUniqueid', {
-                    Proposaluniqueid: proposalUniqueId ?? '',
+                getApiUrl('getAllProductValuesByProposalUniqueId', {
+                    proposalUniqueId: String(proposalUniqueId),
                 })
             ),
         {
@@ -102,6 +105,7 @@ export const usePoliciesPayment = () => {
                 setProductValuePairs(outputData)
             },
             onError: (error) => console.error(error),
+            enabled: !!proposalUniqueId,
         }
     )
 
@@ -112,7 +116,12 @@ export const usePoliciesPayment = () => {
         {
             onSuccess: (result) => {
                 if (result.data.statusMsg === 'Success') {
-                    getAllProductValuesByProposalUniqueid.mutate(undefined)
+                    updateJourneyStatusMutation.mutate({
+                        proposalUniqueId:
+                            proposalUniqueId ?? 'proposalUniqueId',
+                        stage: 'PYMT',
+                        status: 'CMPL',
+                    })
 
                     if (insuranceType === 'life-insurance') {
                         if (isProposalFormSubmitted === 'true') {

@@ -17,11 +17,15 @@ import {
 import { format } from 'date-fns'
 import { PropsWithChildren, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
-import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
+import {
+    createSearchParams,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from 'react-router-dom'
 import { Header } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { GenderMap } from 'src/modules/addClient/constant'
-import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     useCountryContext,
     useCustomerContext,
@@ -39,15 +43,22 @@ import { QuotationFooter } from './quotationForm/components'
 export const QuotationSummary = () => {
     const [openPayOptionsDialog, setOpenPayOptionsDialog] = useState(false)
     const { formatCurrency } = useCountryContext()
+    const { handleShowSummary, quotationDetails } =
+        useLifeInsuranceQuotationContext()
+
     const {
         planData,
         ridersData,
         totalPremium,
         totalSumAssured,
         amountIncludingTaxes,
-    } = useGeneratedBIData()
-    const { quotationId } = useCustomerStore()
-    const { handleShowSummary } = useLifeInsuranceQuotationContext()
+    } = useGeneratedBIData(
+        JSON.parse(
+            quotationDetails?.quotationdetailList?.[0]?.outputstring ?? 'null'
+        )
+    )
+    const [searchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
 
     const handleCloseSummary = () => {
         handleShowSummary(false)
@@ -366,7 +377,9 @@ const ClientDetail = () => {
                     </Typography>
                     <Typography variant="h6">
                         {format(
-                            new Date(customerData?.dob ?? ''),
+                            customerData?.dob
+                                ? new Date(customerData?.dob)
+                                : new Date(),
                             'dd/mm/yyyy'
                         )}
                     </Typography>
@@ -469,6 +482,7 @@ const PayOptionsDialog = ({
 }: IPayOptionsDialogProps) => {
     const { postSaveApplication } = useGenerateProposalForm()
     const { productMaster } = useLifeInsuranceQuotationContext()
+    const [searchParams] = useSearchParams()
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -490,7 +504,7 @@ const PayOptionsDialog = ({
     }
     const navigate = useNavigate()
     const { customerId, productId } = useParams()
-    const { quotationId } = useCustomerStore()
+    const quotationId = searchParams.get('quotationId')
     return (
         <Dialog
             open={openPayOptionsDialog}

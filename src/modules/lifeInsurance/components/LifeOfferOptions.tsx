@@ -57,10 +57,8 @@ export function LifeOfferOptions() {
         } else if (incomeStability === 50) {
             financialStabilityCategory = 'VSB'
         }
-        updatedParams.set(
-            'financial-stability',
-            financialStabilityCategory ?? ''
-        )
+        if (financialStabilityCategory)
+            updatedParams.set('financial-stability', financialStabilityCategory)
 
         setSearchParams(updatedParams.toString(), { replace: true })
         // eslint-disable-next-line react-hooks/exhaustive-deps

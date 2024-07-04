@@ -45,6 +45,7 @@ export const CustomiseHealthPlan = () => {
         genrateQuotationLoading,
         filterChildAddOnsFields,
         InputKeywordDefaultValues,
+        optionalPackageDefaultValue,
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
@@ -151,6 +152,9 @@ export const CustomiseHealthPlan = () => {
                                 <OptionalPackage
                                     packages={
                                         mainProduct?.optionalPackage ?? null
+                                    }
+                                    defaultValue={
+                                        optionalPackageDefaultValue ?? ''
                                     }
                                 />
                             )}

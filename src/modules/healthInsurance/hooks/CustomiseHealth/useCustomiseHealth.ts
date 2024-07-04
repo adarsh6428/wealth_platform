@@ -274,9 +274,7 @@ export const useCustomiseHealth = () => {
 
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
-        if (optionalPackage) {
-            customInputsForm.setValue('@OPTIONALPACKAGE', optionalPackage)
-        }
+        // customInputsForm.setValue('@OPTIONALPACKAGE', optionalPackage)
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const getOptionId = (fieldName: string, OptionValue: any) =>
@@ -650,6 +648,7 @@ export const useCustomiseHealth = () => {
             healthProductInput?.InputKeywordDefaultValues ?? null,
         filteredInputFields: filterDependencyFieldsOptions,
         genrateQuotationLoading: generateQuotationId.isLoading,
+        optionalPackageDefaultValue: optionalPackage,
 
         filterAddOnsFields,
         filterChildAddOnsFields,

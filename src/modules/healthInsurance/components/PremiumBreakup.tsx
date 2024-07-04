@@ -249,6 +249,7 @@ const PayOptionsDialog = ({
 const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
     paddingLeft: theme.spacing(2),
     paddingRight: theme.spacing(2),
+    marginBottom: theme.spacing(18),
     '.breakup-title': {
         fontWeight: '700',
         fontSize: theme.spacing(2.25),

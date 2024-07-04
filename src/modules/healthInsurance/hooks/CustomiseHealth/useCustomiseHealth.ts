@@ -490,7 +490,6 @@ export const useCustomiseHealth = () => {
 
         return apiObj
     }
-    getQuotationFormData()
 
     const isQuoteGenerated =
         !!quotationId &&
@@ -550,6 +549,7 @@ export const useCustomiseHealth = () => {
                             const keywordValue = customInputsForm.watch(
                                 `@${err.key}`
                             )
+
                             if (
                                 keywordValue !== undefined &&
                                 keywordValue !== null

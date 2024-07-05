@@ -327,7 +327,10 @@ export const useCustomiseHealth = () => {
                             keyWordsList,
                             subRider.Keyword
                         )
-                        customInputsForm.setValue(subRider.Keyword, valueItem)
+                        customInputsForm.setValue(
+                            subRider.Keyword,
+                            valueItem ?? PLACEHOLDER_VALUE
+                        )
                         currentDependencyArr = updateDependencyArr(
                             subRider.Keyword,
                             currentDependencyArr,
@@ -370,7 +373,10 @@ export const useCustomiseHealth = () => {
                             keyWordsList,
                             addOn.Keyword
                         )
-                        customInputsForm.setValue(subChild.Keyword, valueItem)
+                        customInputsForm.setValue(
+                            subChild.Keyword,
+                            valueItem ?? PLACEHOLDER_VALUE
+                        )
                         currentDependencyArr = updateDependencyArr(
                             subChild.Keyword,
                             currentDependencyArr,
@@ -499,6 +505,7 @@ export const useCustomiseHealth = () => {
 
     const handleCustomiseSubmit = async () => {
         const formData = customInputsForm.watch()
+
         const isValid =
             (await customInputsForm.trigger()) &&
             !Object.keys(formData).some(

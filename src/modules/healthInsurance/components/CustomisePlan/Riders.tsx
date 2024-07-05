@@ -231,13 +231,8 @@ const InputFieldsSection = ({
             })
         } else {
             form.setValue(riderFieldName, 'N', { shouldDirty: true })
-
-            // remove the selected rider fields
-            const values = form.watch()
             fields.forEach((field) => {
-                if (form.watch(field.Keyword)) {
-                    form.unregister(field.Keyword as keyof typeof values)
-                }
+                form.unregister(field.Keyword)
             })
         }
     }

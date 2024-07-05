@@ -65,31 +65,30 @@ export const useAgentManagerEfficiency = () => {
                     totalCount: number
                     totalSubCount: number
                     performanceStatus: string
-                }) => ({
-                    label: EfficiencyDataMaster[caption]?.label,
-                    days:
+                }) => {
+                    const isConversionTime =
                         EfficiencyDataMaster[caption]?.label ===
                         EfficiencyDataMaster.CONVERSION_TIME?.label
-                            ? total
-                            : null,
-                    details: {
-                        score,
-                        total,
-                        description:
-                            EfficiencyDataMaster[caption]?.label ===
-                            EfficiencyDataMaster.CONVERSION_TIME?.label
-                                ? EfficiencyDataMaster[caption]?.description?.(
-                                      total
-                                  )
-                                : EfficiencyDataMaster[caption]?.description?.(
-                                      total === 0
-                                          ? 0
-                                          : getEfficiency({ score, total })
-                                  ),
-                    },
-                    tooltipText: EfficiencyDataMaster[caption]?.tooltipText,
-                    performanceStatus,
-                })
+                    const efficiencyValue =
+                        total === 0 ? 0 : getEfficiency({ score, total })
+
+                    const description = EfficiencyDataMaster[
+                        caption
+                    ]?.description?.(isConversionTime ? total : efficiencyValue)
+
+                    return {
+                        label: EfficiencyDataMaster[caption]?.label,
+                        days: isConversionTime ? total : null,
+                        details: {
+                            score,
+                            total,
+                            description,
+                            tooltipText:
+                                EfficiencyDataMaster[caption]?.tooltipText,
+                        },
+                        performanceStatus,
+                    }
+                }
             ),
         [efficiencyRawData]
     )

@@ -3,7 +3,13 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { ISaveApplication } from 'src/utilities'
 
-export const usePremiumBreakup = ({ quotationId }: { quotationId: string }) => {
+export const usePremiumBreakup = ({
+    quotationId,
+    productID,
+}: {
+    quotationId: string
+    productID: string
+}) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
@@ -24,7 +30,7 @@ export const usePremiumBreakup = ({ quotationId }: { quotationId: string }) => {
 
     const handlePayNow = () => {
         navigate(
-            `/${customerId}/health-insurance/products/${searchParams.get('productID')}/pay-premium/${quotationId}`
+            `/${customerId}/health-insurance/products/${productID}/pay-premium/${quotationId}`
         )
     }
 
@@ -37,7 +43,7 @@ export const usePremiumBreakup = ({ quotationId }: { quotationId: string }) => {
                 )?.proposaluniqueid
                 if (!proposalId) return
                 navigate(
-                    `/${customerId}/proposal-form/${proposalId}?productId=${searchParams.get('productID')}&quotationId=${quotationId}`
+                    `/${customerId}/proposal-form/${proposalId}?productId=${productID}&quotationId=${quotationId}`
                 )
             },
         })

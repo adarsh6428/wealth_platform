@@ -25,6 +25,7 @@ export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
 
     const {
+        productID,
         totalValue,
         quotationId,
         mainProduct,
@@ -205,6 +206,7 @@ export const CustomiseHealthPlan = () => {
                     totalValue={totalValue}
                     quotationId={quotationId ?? ''}
                     premiumTableData={premiumTableData}
+                    productID={productID}
                 />
             </Dialog>
         </HealthCashlessHospitalStyle>

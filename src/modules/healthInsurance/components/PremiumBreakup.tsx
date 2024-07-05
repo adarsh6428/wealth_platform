@@ -23,6 +23,7 @@ export const PremiumBreakup = ({
     totalValue,
     premiumTableData,
     setShowPremiumBreakup,
+    productID,
 }: {
     productName: string
     totalValue: number
@@ -34,11 +35,12 @@ export const PremiumBreakup = ({
         addonsData: IFinalPremium[]
     }
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
+    productID: string
 }) => {
     const [paymentOptionsOpen, setPaymentOptionsOpen] = useState(false)
 
     const { isQuotaionRedirectLoading, handlePayLater, handlePayNow } =
-        usePremiumBreakup({ quotationId })
+        usePremiumBreakup({ quotationId, productID })
 
     return (
         <Container sx={{ px: 0 }}>

@@ -3,13 +3,15 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { ISaveApplication } from 'src/utilities'
 
+interface IusePremiumBreakup {
+    quotationId: string
+    productID: string
+}
+
 export const usePremiumBreakup = ({
     quotationId,
     productID,
-}: {
-    quotationId: string
-    productID: string
-}) => {
+}: IusePremiumBreakup) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
 

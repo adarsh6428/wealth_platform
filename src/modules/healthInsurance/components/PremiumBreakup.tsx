@@ -17,14 +17,7 @@ import { Header } from 'src/components'
 import { IFinalPremium } from 'src/utilities'
 import { usePremiumBreakup } from '../hooks'
 
-export const PremiumBreakup = ({
-    productName,
-    quotationId,
-    totalValue,
-    premiumTableData,
-    setShowPremiumBreakup,
-    productID,
-}: {
+interface IPremiumBreakup {
     productName: string
     totalValue: number
     quotationId: string
@@ -36,7 +29,16 @@ export const PremiumBreakup = ({
     }
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productID: string
-}) => {
+}
+
+export const PremiumBreakup = ({
+    productName,
+    quotationId,
+    totalValue,
+    premiumTableData,
+    setShowPremiumBreakup,
+    productID,
+}: IPremiumBreakup) => {
     const [paymentOptionsOpen, setPaymentOptionsOpen] = useState(false)
 
     const { isQuotaionRedirectLoading, handlePayLater, handlePayNow } =

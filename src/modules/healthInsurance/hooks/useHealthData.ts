@@ -4,6 +4,7 @@ import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
 import {
+    ICompleteHealthProductResp,
     IFinalPremium,
     IHealthApiSetObjectState,
     IProductInputApiMaster,
@@ -12,19 +13,12 @@ import {
 } from 'src/utilities'
 import { useHealthApiValues } from './useUpdateHealthObj'
 
-interface ICompleteResp {
-    quotationId: string
-    statusCode: number
-    errorMessage: string
-    card: IProductSuggestionsData[]
-}
-
 export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
     const { apiHealthData } = useHealthContext()
     const [healthProductDataList, setHealthProductDataList] =
         useState<Nullable<IProductSuggestionsData[]>>(null)
     const [completeResp, setCompleteResp] =
-        useState<Nullable<ICompleteResp>>(null)
+        useState<Nullable<ICompleteHealthProductResp>>(null)
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion', apiHealthData],

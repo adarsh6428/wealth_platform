@@ -11,19 +11,21 @@ import {
 } from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
-export const CustomInputs = ({
-    filteredInputFields,
-    currentSelectedOptionsKeywordId,
-    setCurrentSelectedOptionsKeywordId,
-    InputKeywordDefaultValues,
-}: {
+interface ICustomInputs {
     filteredInputFields: IPolicyKeyword[] | undefined
     currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
     setCurrentSelectedOptionsKeywordId: React.Dispatch<
         React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
     >
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
-}) => {
+}
+
+export const CustomInputs = ({
+    filteredInputFields,
+    currentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
+}: ICustomInputs) => {
     const { watch, unregister } = useFormContext()
     const fields = filteredInputFields
 

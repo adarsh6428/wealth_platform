@@ -75,11 +75,17 @@ export const useAgentManagerEfficiency = () => {
                     details: {
                         score,
                         total,
-                        description: EfficiencyDataMaster[
-                            caption
-                        ]?.description?.(
-                            total === 0 ? 0 : getEfficiency({ score, total })
-                        ),
+                        description:
+                            EfficiencyDataMaster[caption]?.label ===
+                            EfficiencyDataMaster.CONVERSION_TIME?.label
+                                ? EfficiencyDataMaster[caption]?.description?.(
+                                      total
+                                  )
+                                : EfficiencyDataMaster[caption]?.description?.(
+                                      total === 0
+                                          ? 0
+                                          : getEfficiency({ score, total })
+                                  ),
                     },
                     tooltipText: EfficiencyDataMaster[caption]?.tooltipText,
                     performanceStatus,

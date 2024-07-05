@@ -443,13 +443,13 @@ export const useCustomiseHealth = () => {
                 keysToHold.includes(item.key)
             ) ?? []
 
-        // remove non required things from form data
+        // check for if there is some data on form missing to fill
         Object.keys(formData).forEach((key) => {
             if (
                 formData[key as keyof typeof formData] === undefined ||
                 formData[key as keyof typeof formData] === PLACEHOLDER_VALUE
             ) {
-                delete formData[key as keyof typeof formData]
+                return false
             }
         })
 
@@ -500,10 +500,11 @@ export const useCustomiseHealth = () => {
     const handleCustomiseSubmit = async () => {
         const formData = customInputsForm.watch()
         const isValid =
-            (await customInputsForm.trigger()) ||
+            (await customInputsForm.trigger()) &&
             !Object.keys(formData).some(
                 (key) =>
-                    formData[key as keyof typeof formData] === PLACEHOLDER_VALUE
+                    formData[key as keyof typeof formData] ===
+                        PLACEHOLDER_VALUE || !formData[key]
             )
 
         if (!isValid) {
@@ -656,6 +657,7 @@ export const useCustomiseHealth = () => {
         mainProduct,
         ridersInputs,
         customErrors,
+        productID,
 
         defaultValues,
         isQuoteGenerated,

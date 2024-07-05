@@ -30,8 +30,6 @@ export const OptionalPackage = ({
         setCurrentPackage(value)
     }
 
-    // if (packages?.length === 0) return
-
     return (
         <Card className="customise-plan-card">
             <Typography variant="h4" className="customise-plan-card-title">
@@ -86,7 +84,6 @@ export const OptionalPackage = ({
                                         variant="body2"
                                         fontWeight={400}
                                         mt={0.5}
-                                        // dangerouslySetInnerHTML={{}}
                                     >
                                         {pack.value}
                                     </Typography>

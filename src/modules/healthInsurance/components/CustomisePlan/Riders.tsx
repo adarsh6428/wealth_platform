@@ -306,7 +306,6 @@ export const Riders = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
     defaultValues: Nullable<IKeyValue[]>
 }) => (
-    // const form = useFormContext()
     <Card className="customise-plan-card">
         <Typography variant="h4" className="customise-plan-card-title">
             Riders

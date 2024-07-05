@@ -213,9 +213,6 @@ export const CustomiseHealthPlan = () => {
     )
 }
 
-// !!quotationId &&
-//     Object.keys(customInputsForm.formState?.dirtyFields).length === 0
-
 const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
     '.customise-plan-card': {
         borderRadius: theme.spacing(2.25),

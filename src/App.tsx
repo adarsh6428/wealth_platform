@@ -23,6 +23,7 @@ import { AgentManagerLayout, AppLayout } from './components'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
+    DownloadApp,
     OnboardingStepperForm,
 } from './modules/AgentOnboarding'
 import { HomePage } from './modules/Home'
@@ -760,6 +761,10 @@ function App() {
                                             <Route
                                                 path="/agent-onboarding/certificate/:userId"
                                                 element={<AddKycCertiticates />}
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/certificate/:userId/appdownload"
+                                                element={<DownloadApp />}
                                             />
                                             <Route path="/agent-onboarding/logout" />
                                         </Route>

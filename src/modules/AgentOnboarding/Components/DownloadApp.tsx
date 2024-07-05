@@ -1,0 +1,272 @@
+import {
+    BadgeOutlined,
+    DownloadForOfflineOutlined,
+    DraftsOutlined,
+    FolderCopyOutlined,
+    OpenInNewOutlined,
+} from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Container,
+    Divider,
+    Grid,
+    IconButton,
+    List,
+    ListItem,
+    ListItemText,
+    Stack,
+    styled,
+    Typography,
+    useTheme,
+} from '@mui/material'
+import { Link } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
+import { useAddAgentContext } from 'src/providers/addAgent'
+
+export const DownloadApp = () => {
+    const theme = useTheme()
+    const { isDesktop } = useViewPort()
+    const { AgentData } = useAddAgentContext()
+    const items = [
+        'Welcome Kit',
+        'Compensation & Benefits Terms',
+        'Work Agreement & Contract',
+        'Other Terms & Conditions',
+    ]
+
+    return (
+        <AppDownloadStyle>
+            <Box className="header-container">
+                <Container>
+                    <Stack className="header">
+                        <Typography
+                            variant="h5"
+                            sx={{ px: isDesktop ? '' : '10px' }}
+                        >
+                            Hey {AgentData?.firstName ?? ''}, let&apos;s
+                            complete some essentials...
+                        </Typography>
+                        <Stack className="header-links">
+                            <Button
+                                variant="text"
+                                href="https://www.wealth-right.com/contact"
+                            >
+                                CONTACT SUPPORT
+                            </Button>
+
+                            <Divider
+                                orientation="vertical"
+                                variant="middle"
+                                flexItem
+                            />
+                            <Button
+                                variant="text"
+                                href="/agent-onboarding/logout"
+                            >
+                                LOG OUT
+                            </Button>
+                        </Stack>
+                    </Stack>
+                </Container>
+            </Box>
+
+            <Container className="main-container">
+                <Stack className="card-one card">
+                    <Stack p={0} className="flex-row" gap={1}>
+                        <IconButton size="large" sx={{ padding: 0 }}>
+                            <DownloadForOfflineOutlined className="download-icon" />
+                        </IconButton>
+                        <Typography variant="h5" className="card-title">
+                            Download the app & start right away!
+                        </Typography>
+                    </Stack>
+
+                    <Grid
+                        container
+                        rowSpacing={1}
+                        columnSpacing={{ xs: 1, sm: 2, md: 3 }}
+                    >
+                        <Grid item xs={6}>
+                            <Typography
+                                variant="h5"
+                                className="card-title"
+                                mb={2}
+                            >
+                                Scan to download.
+                            </Typography>
+                            <Stack className="flex-row" gap={3}>
+                                <Stack>
+                                    <Typography variant="body2" mb={2}>
+                                        Play Store
+                                    </Typography>
+                                    <Box
+                                        component="img"
+                                        src="/assets/images/play-store.png"
+                                        width="100px"
+                                        height="100px"
+                                    />
+                                </Stack>
+                                <Stack>
+                                    <Typography variant="body2" mb={2}>
+                                        App Store
+                                    </Typography>
+                                    <Box
+                                        component="img"
+                                        src="/assets/images/app-store.png"
+                                        width="100px"
+                                        height="100px"
+                                    />
+                                </Stack>
+                            </Stack>
+                        </Grid>
+                        <Grid item xs={6} rowSpacing={2}>
+                            <Stack gap={2}>
+                                <Typography variant="h5" className="card-title">
+                                    Or, download from URLS.
+                                </Typography>
+
+                                <Link
+                                    to="https://www.wealth-right.com/about"
+                                    target="_blank"
+                                    style={{
+                                        width: '100%',
+                                        textDecoration: 'none',
+                                    }}
+                                >
+                                    <Stack direction="row" gap={1}>
+                                        <Typography
+                                            color="info.main"
+                                            fontWeight={700}
+                                        >
+                                            Visit Play Store
+                                        </Typography>
+                                        <OpenInNewOutlined color="info" />
+                                    </Stack>
+                                </Link>
+                                <Divider />
+                                <Typography
+                                    variant="body1"
+                                    className="card-title"
+                                >
+                                    Visit App Store (Coming Soon)
+                                </Typography>
+                            </Stack>
+                        </Grid>
+                    </Grid>
+                </Stack>
+
+                <Stack className="card-two card" p={4} gap={3}>
+                    <Stack p={0} className="flex-row" gap={1}>
+                        <IconButton>
+                            <DraftsOutlined />
+                        </IconButton>
+                        <Typography variant="h5" className="card-title">
+                            And next up, look out for a email from us which will
+                            include..
+                        </Typography>
+                    </Stack>
+                    <Box>
+                        <Stack p={0} className="flex-row" gap={1}>
+                            <IconButton>
+                                <BadgeOutlined />
+                            </IconButton>
+                            <Typography variant="body1" className="card-title">
+                                WealthRight Agent ID
+                            </Typography>
+                        </Stack>
+                        <Typography
+                            variant="body2"
+                            color={theme.palette.common.lightgrey}
+                        >
+                            This will be utilised for company purposes like
+                            attendance records, service tickets, access to
+                            premises, etc
+                        </Typography>
+                    </Box>
+                    <Divider />
+                    <Box>
+                        <Stack p={0} className="flex-row" gap={1}>
+                            <IconButton>
+                                <FolderCopyOutlined />
+                            </IconButton>
+                            <Typography variant="body1" className="card-title">
+                                Important Documents
+                            </Typography>
+                        </Stack>
+                        <OrderedList>
+                            {items.map((item, index) => (
+                                <OrderedListItem key={item}>
+                                    <ListItemText primary={item} />
+                                </OrderedListItem>
+                            ))}
+                        </OrderedList>
+                    </Box>
+                </Stack>
+            </Container>
+        </AppDownloadStyle>
+    )
+}
+
+const AppDownloadStyle = styled(Stack)(({ theme }) => ({
+    '.header-container': {
+        background: theme.palette.common.darkBlue,
+        padding: theme.spacing(2.5),
+    },
+    '.header': {
+        [theme.breakpoints.up('md')]: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
+        '& .header-title': {
+            fontSize: theme.spacing(2.5),
+            fontWeight: 700,
+        },
+        '& .header-links': {
+            flexDirection: 'row',
+            gap: theme.spacing(1.5),
+            '& button': {
+                fontSize: theme.spacing(1.8),
+            },
+        },
+    },
+    '.header-links': {
+        flexDirection: 'row',
+    },
+    '.main-container': {
+        marginTop: theme.spacing(4),
+    },
+    '.card': {
+        borderRadius: theme.spacing(2.5),
+        background: theme.palette.background.paper,
+        padding: theme.spacing(2.5),
+    },
+    '.card-one': {
+        marginBottom: theme.spacing(4),
+        gap: '10px',
+    },
+    '.flex-row': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        // justifyContent: 'space-between',
+    },
+    '.download-icon': {
+        width: '30px',
+        height: '30px',
+        // fontSize: '30px',
+        padding: '0 !im',
+    },
+}))
+
+const OrderedList = styled(List)(({ theme }) => ({
+    listStyleType: 'decimal',
+    paddingLeft: '24px',
+    margin: 0,
+    color: theme.palette.common.lightgrey,
+}))
+
+const OrderedListItem = styled(ListItem)(({ theme }) => ({
+    display: 'list-item',
+    padding: 2,
+}))

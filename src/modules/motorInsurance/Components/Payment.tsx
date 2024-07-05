@@ -45,7 +45,6 @@ export const MotorInsurancePayment = ({
     const { isMobile } = useViewPort()
     const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
     const { vehicleData } = useMotorInsuranceContext()
-    console.log(vehicleData)
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {

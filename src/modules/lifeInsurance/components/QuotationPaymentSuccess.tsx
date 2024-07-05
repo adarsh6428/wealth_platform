@@ -48,7 +48,6 @@ export function QuotationPaymentSuccess({
     const { quotationId } = useCustomerStore()
     const navigate = useNavigate()
     const { quotationDetailsList } = usePoliciesPayment()
-    console.log(insuranceType)
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {

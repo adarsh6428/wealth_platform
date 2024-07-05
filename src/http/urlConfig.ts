@@ -191,6 +191,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
     savePaymentDetails: `${TRANSACTION_BASE_URL}/SavePaymentDetails`,
     getAllProductValuesByProposalUniqueid: `${TRANSACTION_BASE_URL}/GetQuoteWithPaymentDetails/${apiArgs?.Proposaluniqueid}`,
+    getTransactionDetails: `${TRANSACTION_BASE_URL}/GetTransactionDetails/${apiArgs?.Proposaluniqueid}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

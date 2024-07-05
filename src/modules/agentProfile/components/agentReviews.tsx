@@ -1,9 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { StarOutlineOutlined, StarOutlined } from '@mui/icons-material'
+import { Check, StarOutlineOutlined, StarOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
     Container,
+    Dialog,
     Rating,
     Stack,
     Typography,
@@ -12,24 +13,37 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useMutation } from 'react-query'
-import { useNavigate } from 'react-router-dom'
+import { useMutation, useQuery } from 'react-query'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { TextInput } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLoginStore } from 'src/providers'
-import { yup } from 'src/utilities'
+import { Nullable, yup } from 'src/utilities'
 
 export const AgentReviews = () => {
-    const navigate = useNavigate()
-    const { loggedInData: userLoggedInData } = useLoginStore()
+    // const navigate = useNavigate()
+    // const { loggedInData: userLoggedInData } = useLoginStore()
     const theme = useTheme()
     const [value, setValue] = useState<number | null>(5)
+    const [transactionDetails, setTransactionDetails] =
+        useState<Nullable<IAgentData>>()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const proposalUniqueId = searchParams.get('proposalUniqueId')
+    const { customerId } = useParams()
+    const [openSuccessDialog, setOpenSuccessDialog] = useState(false)
+
     interface ISaveReviewLogData {
         rating: string
         reviewtext: string | undefined
         idvalue: string
         reviewfor: string
         userid: string
+    }
+    interface IAgentData {
+        productLOB: string
+        productName: string
+        userId: string
+        userName: string
     }
     const agentReviewForm = useForm({
         mode: 'all',
@@ -44,13 +58,31 @@ export const AgentReviews = () => {
             })
         ),
     })
+
+    const getTransactionDetails = useQuery(
+        ['getTransactionDetails'],
+        () =>
+            authAxios.get(
+                getApiUrl('getTransactionDetails', {
+                    Proposaluniqueid: proposalUniqueId ?? 'P326128733257',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res.data.response
+                setTransactionDetails(resData)
+            },
+        }
+    )
+
     const saveReviewLogData = useMutation(
         ['saveReviewLog'],
         (values: ISaveReviewLogData) =>
             authAxios.post(getApiUrl('saveReviewLog'), values),
         {
-            // onSuccess: () => {
-            // },
+            onSuccess: () => {
+                setOpenSuccessDialog(true)
+            },
             // onError: () => {
             // },
         }
@@ -62,9 +94,9 @@ export const AgentReviews = () => {
             saveReviewLogData?.mutate({
                 rating: data.starRating.toString() ?? '',
                 reviewtext: data.remark ?? '',
-                idvalue: 'CUST00134891',
+                idvalue: customerId ?? 'CUST00134891',
                 reviewfor: 'CUSTOMER',
-                userid: 'US654321',
+                userid: transactionDetails?.userId ?? 'US654321',
             })
         },
         (err) => console.error(err)
@@ -102,17 +134,10 @@ export const AgentReviews = () => {
                             color={theme.palette.common.lightgrey}
                             sx={{ mt: 2, mb: 3 }}
                         >
-                            You recently purchased &lt;Aditya Birla&gt;’s Health
-                            Insurance from us via &lt;Rohan Sharma&gt;.
+                            You recently purchased{' '}
+                            {transactionDetails?.productName} from us via{' '}
+                            {transactionDetails?.userName}.
                         </Typography>
-                        {/* <Rating
-                            name="size-large"
-                            value={value}
-                            onChange={(event, newValue) => {
-                                setValue(newValue)
-                            }}
-                            sx={{ gap: 8 }}
-                        /> */}
                         <FormProvider {...agentReviewForm}>
                             <Rating
                                 name="starRating"
@@ -190,6 +215,12 @@ export const AgentReviews = () => {
                             </Stack>
                         </FormProvider>
                     </Container>
+                    <ReviewSubmittedSuccess
+                        openDialog={openSuccessDialog}
+                        onClose={() => {
+                            setOpenSuccessDialog(false)
+                        }}
+                    />
                 </Container>
             </AgentReviewStyles>
         </Container>
@@ -226,3 +257,58 @@ const AgentReviewStyles = styled(Box)(({ theme }) => ({
         fontSize: theme.spacing(1.75),
     },
 }))
+
+interface IDialogProps {
+    openDialog: boolean
+    onClose: () => void
+}
+
+function ReviewSubmittedSuccess({ openDialog, onClose }: IDialogProps) {
+    const { isMobile } = useViewPort()
+
+    return (
+        <Dialog
+            open={openDialog}
+            fullScreen={isMobile}
+            PaperProps={{
+                sx: {
+                    bgcolor: 'background.default',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    textAlign: 'center',
+                },
+            }}
+        >
+            <Container sx={{ px: 0 }}>
+                <Stack px={2} pb={5}>
+                    <Stack
+                        sx={{
+                            borderRadius: '50%',
+                            my: 2,
+                            alignSelf: 'center',
+                            height: 100,
+                            width: 100,
+                            backgroundColor: '#00BF4D',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Check sx={{}} />
+                    </Stack>
+                    <Box fontSize={24} fontWeight="fontWeightBold">
+                        Your review has been submitted successfully!
+                    </Box>
+                    <Typography
+                        variant="body2"
+                        color="common.lightgrey"
+                        sx={{ mt: 2, mb: 3 }}
+                    >
+                        Thank you for your feedback. We value your input and are
+                        committed to improving.
+                    </Typography>
+                </Stack>
+            </Container>
+        </Dialog>
+    )
+}

@@ -481,7 +481,6 @@ export const useCustomiseHealth = () => {
                     : []),
                 ...healthAdditionalData,
                 ...convertedFormArray,
-                // to get
             ],
         ]
 

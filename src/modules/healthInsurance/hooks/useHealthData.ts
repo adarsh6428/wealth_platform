@@ -181,6 +181,5 @@ export const useHealthQuotationData = (quotationId: string) => {
         isQuotationApiLoading:
             getHealthQuotationData.isLoading ||
             getHealthQuotationData.isFetching,
-        // isQuotationFetched: getHealthQuotationData.isFetched,
     }
 }

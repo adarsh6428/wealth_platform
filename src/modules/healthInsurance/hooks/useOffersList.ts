@@ -132,7 +132,6 @@ export const useOffersList = () => {
         handleFilterDialog(false)
     })
 
-    // const customapiHealthData = apiHealthData
     const keysToHold = [
         '@RECOTYPE',
         '@COVERAGETYPE',

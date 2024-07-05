@@ -214,7 +214,7 @@ const InputFieldsSection = ({
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
             form.setValue(addOnFieldName, 'Y', { shouldDirty: true })
-            // set the radiobuttons as false on inital rider select
+            // set the default values
             subChildAddonFields?.forEach((item) => {
                 const options = item.KeywordValues?.map(
                     (options) => options.ValueField

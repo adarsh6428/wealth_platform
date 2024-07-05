@@ -144,7 +144,6 @@ export const CustomInputs = ({
                                         | 'Text'
                                         | 'Radio'
                                 }
-                                // label={field.Keyword}
                                 label={field.FieldCaption}
                                 options={options
                                     ?.filter((option) => {

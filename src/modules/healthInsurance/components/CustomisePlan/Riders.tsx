@@ -144,9 +144,7 @@ const RenderInputs = ({
                 return (
                     <DrawInput
                         key={field.Keyword}
-                        // type="Text"
                         type={getControlType(field)}
-                        // label={field.Keyword}
                         label={field.FieldCaption}
                         options={options
                             ?.filter((option) => {

@@ -16,7 +16,6 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import { PropsWithChildren, useMemo, useState } from 'react'
-import { useMutation } from 'react-query'
 import {
     createSearchParams,
     useNavigate,
@@ -24,20 +23,19 @@ import {
     useSearchParams,
 } from 'react-router-dom'
 import { Header } from 'src/components'
-import { authAxios, getApiUrl } from 'src/http'
 import { GenderMap } from 'src/modules/addClient/constant'
 import {
     useCountryContext,
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
-import {
-    ISaveApplication,
-    getDifferenceInYearsFromNow,
-    handleDownloadFile,
-} from 'src/utilities'
+import { ISaveApplication, getDifferenceInYearsFromNow } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
+import {
+    useGenerateProposalForm,
+    useGenerateQuotationPDFMutation,
+    useGeneratedBIData,
+} from '../hooks'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
@@ -64,27 +62,8 @@ export const QuotationSummary = () => {
         handleShowSummary(false)
     }
     const { customerData } = useCustomerContext()
-    const { mutate: generateQuotationPDF } = useMutation(
-        ['generateQuotationPDF'],
-        (quotationId: string) =>
-            authAxios.post<{
-                response: { docpath: string }[]
-            }>(
-                getApiUrl('generateQuotationPDF', {
-                    quotationId,
-                })
-            ),
-        {
-            onSuccess: async ({ data }) => {
-                const pdfUrl = data.response[0].docpath
-                const blob = await fetch(pdfUrl).then((res) => res.blob())
-                handleDownloadFile(blob, 'quotation.pdf')
-            },
-            onError: (error) => {
-                console.error(error)
-            },
-        }
-    )
+
+    const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (

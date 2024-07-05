@@ -13,7 +13,7 @@ import {
 import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
-import * as React from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
 import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
@@ -81,6 +81,8 @@ export function ReviewProposal() {
     const navigate = useNavigate()
     const theme = useTheme()
     const updateJourneyStatusMutation = useUpdateJourneyStatus()
+    const [openPaymentSuccessDialog, setOpenPaymentSuccessDialog] =
+        useState<boolean>(false)
 
     const { customerData } = useCustomerContext()
 
@@ -356,10 +358,7 @@ export function ReviewProposal() {
                             },
                             {
                                 onSuccess: () => {
-                                    searchParams.set(
-                                        'isProposalFormSubmitted',
-                                        'true'
-                                    )
+                                    searchParams.set('isPFSubmitted', 'true')
                                     navigate({
                                         pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`,
                                         search: searchParams.toString(),

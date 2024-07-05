@@ -4,14 +4,13 @@ import { Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { PaymentSuccess } from 'src/modules/lifeInsuranceV2'
+import { PaymentSuccessForLife } from 'src/modules/lifeInsuranceV2'
 import { MotorInsurancePayment } from 'src/modules/motorInsurance'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
 import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
-import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
 
 export const PoliciesPayment = () => {
     const navigate = useNavigate()
@@ -40,6 +39,7 @@ export const PoliciesPayment = () => {
         setOpenPaymenSuccessDialog,
         openMotorPaymenSuccessDialog,
         setOpenMotorPaymenSuccessDialog,
+        productValuePairs,
     } = usePoliciesPayment()
 
     return (
@@ -89,18 +89,8 @@ export const PoliciesPayment = () => {
                 </LoadingButton>
             </Stack>
 
-            <QuotationPaymentSuccess
-                openDialog={openPaymentDialog}
-                onClose={() => {
-                    setOpenPaymentDialog(false)
-                }}
-            />
-            <PaymentSuccess
-                openDialog={openPaymenSuccessDialog}
-                onClose={() => {
-                    setOpenPaymenSuccessDialog(false)
-                }}
-            />
+            <PaymentSuccessForLife quotationData={productValuePairs} />
+
             <MotorInsurancePayment
                 openDialog={openMotorPaymenSuccessDialog}
                 onClose={() => {

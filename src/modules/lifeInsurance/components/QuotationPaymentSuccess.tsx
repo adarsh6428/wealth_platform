@@ -12,12 +12,8 @@ import {
     styled,
 } from '@mui/material'
 import { Fragment } from 'react'
-import {
-    createSearchParams,
-    useNavigate,
-    useParams,
-    useSearchParams,
-} from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -30,35 +26,45 @@ import { getValueToDisplay } from '../helper'
 import { useGeneratedBIData } from '../hooks'
 
 const paymentId = '#249829-39401'
-const claimSettlment = 99.3
+const claimSettlement = 99.3
 
 interface IPaymentDialogProps {
     openDialog: boolean
     onClose: () => void
+    quotationData: Array<{ Key: string; Value: string }>
 }
 
 export function QuotationPaymentSuccess({
     onClose,
     openDialog,
+    quotationData,
 }: IPaymentDialogProps) {
-    const { customerId, insuranceType, quotationId } = useParams()
+    const { customerId, quotationId } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
     const { symbol, formatCurrency } = useCountryContext()
-    const { planData, ridersData } = useGeneratedBIData()
+    const { planData, ridersData } = useGeneratedBIData(quotationData)
     const navigate = useNavigate()
-    const { quotationDetailsList } = usePoliciesPayment()
+    const { quotationDetailsList, quotationDataOutputStringObj } =
+        usePoliciesPayment()
     const [searchParams] = useSearchParams()
     const proposalId = searchParams.get('proposalId')
 
     const onProposalFill = () => {
+        if (!quotationId) {
+            toast.error('quotationId not found')
+            return
+        }
+        if (!productMaster?.ProductId) {
+            toast.error('productId not found')
+            return
+        }
+        searchParams.set('quotationId', quotationId)
+        searchParams.set('productId', productMaster?.ProductId.toString())
         navigate({
             pathname: `/${customerId}/life-insurance/proposal-form/${proposalId}`,
-            search: createSearchParams({
-                productId: (productMaster?.ProductId ?? '').toString(),
-                quotationId: (quotationId ?? '').toString(),
-            })?.toString(),
+            search: searchParams.toString(),
         })
     }
     return (
@@ -76,9 +82,6 @@ export function QuotationPaymentSuccess({
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },
-                    // iconAction: {
-                    //     secondary: onClose,
-                    // },
                     icon: {
                         secondary: <InfoOutlined />,
                     },
@@ -184,10 +187,16 @@ export function QuotationPaymentSuccess({
                         </Typography>
                     </Stack>
                     <PlanInfo
-                        claimSettlement={claimSettlment}
-                        coverage={planData?.sumAssured}
-                        policyTerm={planData?.policyTerm}
-                        premiumPaymentTerm={planData?.premiumPaymentTerm}
+                        claimSettlement={claimSettlement}
+                        coverage={Number(
+                            quotationDataOutputStringObj?.SumAssured
+                        )}
+                        policyTerm={Number(
+                            quotationDataOutputStringObj?.PolicyTerm
+                        )}
+                        premiumPaymentTerm={Number(
+                            quotationDataOutputStringObj?.PremiumPaymentTerm
+                        )}
                     />
                     {!!ridersData?.length && (
                         <>

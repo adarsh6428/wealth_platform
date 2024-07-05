@@ -3,7 +3,6 @@ import {
     Close,
     CopyAllOutlined,
     Download,
-    Image,
     ShieldOutlined,
 } from '@mui/icons-material'
 import {
@@ -13,39 +12,99 @@ import {
     Dialog,
     Divider,
     Grid,
+    IconButton,
     Stack,
     Typography,
     useTheme,
 } from '@mui/material'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useMemo } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { QuotationPaymentSuccess } from 'src/modules/lifeInsurance/components/QuotationPaymentSuccess'
+import { useGenerateQuotationPDFMutation } from 'src/modules/lifeInsurance/hooks'
 import { useCustomerContext } from 'src/providers'
 
-interface IPaymentDialogProps {
-    openDialog: boolean
-    onClose: () => void
+enum COMPONENT_TYPE_ENUM {
+    completed_by_now = 'completed_by_now',
+    only_pf_submitted = 'only_pf_submitted',
+    completed_by_later = 'completed_by_later',
+    only_amount_paid = 'only_amount_paid',
 }
 
-export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
+interface IPaymentSuccessForLifeProps {
+    quotationData: {
+        Key: string
+        Value: string
+    }[]
+}
+
+export function PaymentSuccessForLife({
+    quotationData,
+}: IPaymentSuccessForLifeProps) {
     const navigate = useNavigate()
     const theme = useTheme()
-    const { paymentStatus } = useCustomerStore()
-    const isPayment = paymentStatus === 'paid'
     const { customerData } = useCustomerContext()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const { isMobile } = useViewPort()
+    const { insuranceType } = useParams()
+    const isPaymentDone = searchParams.get('isPaymentDone')
+    const isPFSubmitted = searchParams.get('isPFSubmitted')
+    const isPayedVia = searchParams.get('isPayedVia')
+    const proposalId = searchParams.get('proposalId')
+    const productId = searchParams.get('productId')
+    const quotationId = searchParams.get('quotationId')
+    const isPaying = searchParams.get('isPaying')
+    const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
-    const onPayment = () => {
-        navigate(
-            `/${customerData?.customerId}/life-insurance/products/${searchParams.get('productId')}/pay-premium/${searchParams.get('quotationId')}`
-        )
-        // setIsPayment(true)
+    const isOpen =
+        insuranceType === 'life-insurance' &&
+        isPaying !== 'true' &&
+        (!!isPaymentDone || !!isPFSubmitted)
+
+    const currentComponentType = useMemo(() => {
+        if (isPaymentDone === 'true' && isPFSubmitted === 'true') {
+            if (isPayedVia === 'later')
+                return COMPONENT_TYPE_ENUM.completed_by_later
+            return COMPONENT_TYPE_ENUM.completed_by_now
+        }
+        if (isPFSubmitted === 'true')
+            return COMPONENT_TYPE_ENUM.only_pf_submitted
+        if (isPaymentDone === 'true')
+            return COMPONENT_TYPE_ENUM.only_amount_paid
+    }, [isPFSubmitted, isPayedVia, isPaymentDone])
+
+    const onPaymentOptionClick = () => {
+        searchParams.set('isPaying', 'true')
+        setSearchParams(searchParams)
     }
+
+    const heading = useMemo(() => {
+        switch (currentComponentType) {
+            case COMPONENT_TYPE_ENUM.completed_by_now:
+                return 'Form Submitted Successfully'
+            case COMPONENT_TYPE_ENUM.only_pf_submitted:
+                return 'Proposal Submitted Successfully'
+            case COMPONENT_TYPE_ENUM.completed_by_later:
+                return 'Payment Successful!'
+            default:
+                return ''
+        }
+    }, [currentComponentType])
+
+    if (currentComponentType === COMPONENT_TYPE_ENUM.only_amount_paid) {
+        return (
+            <QuotationPaymentSuccess
+                openDialog
+                onClose={() => {}}
+                quotationData={quotationData}
+            />
+        )
+    }
+
     return (
         <Dialog
-            open={openDialog}
+            open={isOpen}
             fullScreen={isMobile}
             PaperProps={{ sx: { bgcolor: 'background.default' } }}
         >
@@ -55,16 +114,13 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                     options={{
                         text: {
                             title: 'Proposal Form',
-                            subtitle: `#${customerData?.mobileNo} | ${customerData?.fullName}`,
+                            subtitle: `#${proposalId} | ${customerData?.fullName}`,
                         },
                         icon: {
                             secondary: <Close />,
                         },
                         iconAction: {
-                            secondary: () =>
-                                navigate(
-                                    '/life-insurance/additional-documents'
-                                ),
+                            secondary: () => {},
                         },
                     }}
                 />
@@ -88,29 +144,24 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                                 alignItems: 'center',
                             }}
                         >
-                            <Check sx={{}} />
+                            <Check />
                         </Stack>
                         <Box fontSize={24} fontWeight="fontWeightBold">
-                            {isPayment
-                                ? 'Payment Successful!'
-                                : 'Proposal Submitted Successfully!'}
+                            {heading}
                         </Box>
-                        {isPayment && <Box>amount paid</Box>}
-                        {/* {isPayment && <Box>Rs.929 paid</Box>} */}
-                        <Box>
-                            <Box
-                                display="flex"
-                                alignItems="center"
-                                alignContent="center"
-                                justifySelf="center"
-                                justifyContent="center"
-                            >
-                                <Box>{`#${customerData?.mobileNo}`}</Box>
-                                <Box pt={1}>
-                                    <CopyAllOutlined />
-                                </Box>
-                            </Box>
-                        </Box>
+                        {currentComponentType ===
+                            COMPONENT_TYPE_ENUM.completed_by_later && (
+                            <Box>amount paid</Box>
+                        )}
+                        <Stack
+                            direction="row"
+                            gap={2}
+                            justifyContent="center"
+                            m={2}
+                        >
+                            <Typography>{`#${proposalId}`}</Typography>
+                            <CopyAllOutlined />
+                        </Stack>
                     </Box>
                     <Box
                         sx={{
@@ -120,7 +171,18 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                             marginBottom: 2,
                         }}
                     >
-                        <Image />
+                        <Box
+                            component="img"
+                            src="/assets/images/logo.svg"
+                            height={50}
+                            width={100}
+                            sx={{
+                                objectFit: 'contain',
+                                objectPosition: 'center',
+                            }}
+                            bgcolor="common.white"
+                            borderRadius={3}
+                        />
                         <Box
                             display="flex"
                             alignContent="center"
@@ -171,23 +233,12 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                                 <ShieldOutlined />
                             </Box>
                             <Box flexGrow={1} pl={1}>
-                                Accidental Disablity
+                                Accidental Disability
                             </Box>
                         </Box>
                     </Box>
-                    <Box
-                        sx={{
-                            backgroundColor: theme.palette.background.paper,
-                            p: 2,
-                            borderRadius: 5,
-                            marginTop: 2,
-                            textAlign: 'center',
-                        }}
-                    >
-                        {`${customerData?.firstName} will now receive further communication from HDFC
-                    within 2-3 business days`}
-                    </Box>
-                    {!isPayment ? (
+                    {currentComponentType ===
+                    COMPONENT_TYPE_ENUM.only_pf_submitted ? (
                         <Box
                             sx={{
                                 backgroundColor: theme.palette.background.paper,
@@ -197,8 +248,8 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                             }}
                         >
                             <Typography sx={{ marginBottom: 2 }}>
-                                Please advised Rohan to make the payment at his
-                                earliest convenience.
+                                {`Please advise ${customerData?.firstName} to make the payment at his
+                                earliest convenience.`}
                             </Typography>
                             <Typography
                                 component="span"
@@ -210,18 +261,18 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                                 (inc. taxes)
                             </Typography>
                             <Typography sx={{ marginBottom: 2 }}>
-                                Payble Premium
+                                Payable Premium
                             </Typography>
                             <Button
                                 variant="contained"
                                 fullWidth
-                                onClick={onPayment}
+                                onClick={onPaymentOptionClick}
                             >
                                 Payment Option
                             </Button>
                         </Box>
                     ) : (
-                        <Box
+                        <Stack
                             sx={{
                                 backgroundColor: theme.palette.background.paper,
                                 p: 2,
@@ -229,58 +280,40 @@ export function PaymentSuccess({ openDialog, onClose }: IPaymentDialogProps) {
                                 marginTop: 2,
                             }}
                         >
-                            <Box
-                                display="flex"
-                                alignContent="center"
-                                alignItems="center"
-                            >
-                                <Typography
-                                    variant="h6"
-                                    flexGrow={1}
-                                    textTransform="uppercase"
+                            {[
+                                'Quotation Doc',
+                                'Proposal form',
+                                'Payment Receipt',
+                            ].map((item, index) => (
+                                <Stack
+                                    key={item}
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    alignItems="center"
+                                    padding="8px 0"
+                                    borderBottom={index === 1 ? 1 : 0}
+                                    borderTop={index === 1 ? 1 : 0}
                                 >
-                                    Quotation Doc
-                                </Typography>
-                                <Box flexShrink={1} p={1}>
-                                    <Download />
-                                </Box>
-                            </Box>
-                            <Box
-                                display="flex"
-                                alignContent="center"
-                                alignItems="center"
-                                borderBottom={1}
-                                borderTop={1}
-                                py={1}
-                            >
-                                <Typography
-                                    variant="h6"
-                                    flexGrow={1}
-                                    textTransform="uppercase"
-                                >
-                                    Proposal form
-                                </Typography>
-                                <Box flexShrink={1} p={1}>
-                                    <Download />
-                                </Box>
-                            </Box>
-                            <Box
-                                display="flex"
-                                alignContent="center"
-                                alignItems="center"
-                            >
-                                <Typography
-                                    variant="h6"
-                                    flexGrow={1}
-                                    textTransform="uppercase"
-                                >
-                                    Payment Receipt
-                                </Typography>
-                                <Box flexShrink={1} p={1}>
-                                    <Download />
-                                </Box>
-                            </Box>
-                        </Box>
+                                    <Typography
+                                        variant="h6"
+                                        flexGrow={1}
+                                        textTransform="uppercase"
+                                    >
+                                        {item}
+                                    </Typography>
+                                    <IconButton
+                                        onClick={() => {
+                                            if (item === 'Quotation Doc')
+                                                generateQuotationPDF(
+                                                    String(quotationId)
+                                                )
+                                        }}
+                                    >
+                                        <Download />
+                                    </IconButton>
+                                </Stack>
+                            ))}
+                        </Stack>
                     )}
                 </Stack>
             </Container>

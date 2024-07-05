@@ -257,7 +257,6 @@ const InputFieldsSection = ({
                             }}
                         />
                     }
-                    // {...form.register(addOnFieldName)}
                     checked={form.watch(addOnFieldName) === 'Y'}
                     sx={{
                         '& .MuiButtonBase-root': {

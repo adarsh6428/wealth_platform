@@ -13,17 +13,19 @@ import {
     useTheme,
 } from '@mui/material'
 
+interface ISortHealthOfferList {
+    isDrawerOpen: boolean
+    handleSortDialog: () => void
+    sortCriteria: string
+    handleSortCriteria: (event: React.ChangeEvent<HTMLInputElement>) => void
+}
+
 export const SortHealthOfferList = ({
     isDrawerOpen,
     handleSortDialog,
     sortCriteria,
     handleSortCriteria,
-}: {
-    isDrawerOpen: boolean
-    handleSortDialog: () => void
-    sortCriteria: string
-    handleSortCriteria: (event: React.ChangeEvent<HTMLInputElement>) => void
-}) => {
+}: ISortHealthOfferList) => {
     const theme = useTheme()
 
     return (

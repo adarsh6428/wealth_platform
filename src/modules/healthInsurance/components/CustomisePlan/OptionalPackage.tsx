@@ -12,13 +12,15 @@ import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { IKeyValue, Nullable } from 'src/utilities'
 
+interface IOptionalPackage {
+    packages: Nullable<IKeyValue[]>
+    defaultValue: string
+}
+
 export const OptionalPackage = ({
     packages,
     defaultValue,
-}: {
-    packages: Nullable<IKeyValue[]>
-    defaultValue: string
-}) => {
+}: IOptionalPackage) => {
     const form = useFormContext()
     const [currentPackage, setCurrentPackage] = useState<string>(defaultValue)
 

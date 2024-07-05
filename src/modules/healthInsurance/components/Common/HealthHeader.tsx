@@ -3,17 +3,19 @@ import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 import { insuranceTypeValue } from '../../health.constants'
 
+interface IHealthHeader {
+    customTitle?: string
+    customSubTitle?: string
+    secondary?: React.ReactNode
+    secondaryAction?: () => void
+}
+
 export const HealthHeader = ({
     customTitle,
     customSubTitle,
     secondary,
     secondaryAction,
-}: {
-    customTitle?: string
-    customSubTitle?: string
-    secondary?: React.ReactNode
-    secondaryAction?: () => void
-}) => {
+}: IHealthHeader) => {
     const navigate = useNavigate()
     const { insuranceType } = useParams()
 

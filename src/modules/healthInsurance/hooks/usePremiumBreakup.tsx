@@ -1,5 +1,5 @@
 import { useMutation } from 'react-query'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { ISaveApplication } from 'src/utilities'
 
@@ -12,7 +12,6 @@ export const usePremiumBreakup = ({
 }) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const [searchParams] = useSearchParams()
 
     // Get the proposalId
     const postSaveApplication = useMutation(

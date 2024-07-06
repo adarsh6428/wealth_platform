@@ -24,7 +24,6 @@ import { useState } from 'react'
 import { SlideUpTransition } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { BankDetail } from 'src/utilities'
-import { EditEmailId, EditPhoneNo } from './EditPhoneNoDailog'
 import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
 interface IUploadPhotoProps {
@@ -542,7 +541,7 @@ export const PersonalInfo = ({
                         </RadioGroup>
                     ))}
             </Stack>
-            <EditPhoneNo
+            {/* <EditPhoneNo
                 isEditPhoneDialogOpen={isEditPhoneDialogOpen}
                 setIsEditPhoneDialogOpen={setIsEditPhoneDialogOpen}
                 contactDetails={contactDetails}
@@ -551,7 +550,7 @@ export const PersonalInfo = ({
                 isEditEmailDialogOpen={isEditEmailDialogOpen}
                 setIsEditEmailDialogOpen={setIsEditEmailDialogOpen}
                 contactDetails={contactDetails}
-            />
+            /> */}
         </Container>
     )
 }

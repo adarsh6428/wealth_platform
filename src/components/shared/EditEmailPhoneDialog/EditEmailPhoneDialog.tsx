@@ -80,7 +80,7 @@ export const EditEmailPhoneNoDialog = ({
                     options={{
                         text: {
                             title: `Change ${currentEditPhoneDialog === 'Email' ? 'Email Address' : 'Phone Number'}`,
-                            subtitle: `${agentDetails?.firstName} - ${agentDetails?.lastName}}`,
+                            subtitle: `${agentDetails?.firstName} ${agentDetails?.lastName}`,
                         },
                         iconAction: {
                             primary: () => setCurrentEditPhoneDialog(null),

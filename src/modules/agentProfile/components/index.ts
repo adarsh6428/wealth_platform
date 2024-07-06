@@ -1,5 +1,5 @@
 export * from './agentEarning'
-export * from './AgentInfo'
+export * from './agentInfo'
 export * from './agentProfile'
 export * from './agentProfilePerformanceTier'
 export * from './agentRatings'

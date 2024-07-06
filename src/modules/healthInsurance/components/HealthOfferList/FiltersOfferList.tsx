@@ -26,14 +26,7 @@ import {
     insuranceTypeValue,
 } from '../../health.constants'
 
-export const OfferListFilters = ({
-    isDialogOpen,
-    onCloseDialog,
-    insurerList,
-    healthFilterForm,
-    handleResetValues,
-    handleSaveFilters,
-}: {
+interface IOfferListFilters {
     isDialogOpen: boolean
     onCloseDialog: () => void
     insurerList: string[]
@@ -45,7 +38,16 @@ export const OfferListFilters = ({
     }>
     handleResetValues: () => void
     handleSaveFilters: () => void
-}) => {
+}
+
+export const OfferListFilters = ({
+    isDialogOpen,
+    onCloseDialog,
+    insurerList,
+    healthFilterForm,
+    handleResetValues,
+    handleSaveFilters,
+}: IOfferListFilters) => {
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
     const { insuranceType } = useParams()

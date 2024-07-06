@@ -214,7 +214,7 @@ const InputFieldsSection = ({
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
             form.setValue(addOnFieldName, 'Y', { shouldDirty: true })
-            // set the radiobuttons as false on inital rider select
+            // set the default values
             subChildAddonFields?.forEach((item) => {
                 const options = item.KeywordValues?.map(
                     (options) => options.ValueField
@@ -257,7 +257,6 @@ const InputFieldsSection = ({
                             }}
                         />
                     }
-                    // {...form.register(addOnFieldName)}
                     checked={form.watch(addOnFieldName) === 'Y'}
                     sx={{
                         '& .MuiButtonBase-root': {
@@ -311,11 +310,6 @@ export const Addons = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
     defaultValues: Nullable<IKeyValue[]>
 }) => {
-    // console.log(filterAddonsFields)
-    // console.log(filterChildAddOnsFields)
-    // console.log(addOnsData)
-    // console.log(currentSelectedOptionsKeywordId)
-
     const parentFields = filterAddonsFields?.filter(
         (field) =>
             field.FieldCaption ===

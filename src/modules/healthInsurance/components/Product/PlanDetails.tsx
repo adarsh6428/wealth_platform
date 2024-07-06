@@ -314,7 +314,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         gap: theme.spacing(2),
     },
     '.plan-desc-title': {
-        // marginTop: theme.spacing(3),
         fontSize: theme.spacing(2.5),
         fontWeight: '700',
     },

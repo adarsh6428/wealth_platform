@@ -144,9 +144,7 @@ const RenderInputs = ({
                 return (
                     <DrawInput
                         key={field.Keyword}
-                        // type="Text"
                         type={getControlType(field)}
-                        // label={field.Keyword}
                         label={field.FieldCaption}
                         options={options
                             ?.filter((option) => {
@@ -198,11 +196,12 @@ const InputFieldsSection = ({
     const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
 
     if (form.watch(riderFieldName) === 'N') {
-        fields?.forEach((field) => {
+        fields?.map((field) => {
             const keywordValue = form.watch(field.Keyword)
             if (keywordValue !== undefined && keywordValue !== null) {
                 form.unregister(field.Keyword)
             }
+            return true
         })
     }
 
@@ -230,13 +229,8 @@ const InputFieldsSection = ({
             })
         } else {
             form.setValue(riderFieldName, 'N', { shouldDirty: true })
-
-            // remove the selected rider fields
-            const values = form.watch()
             fields.forEach((field) => {
-                if (form.watch(field.Keyword)) {
-                    form.unregister(field.Keyword as keyof typeof values)
-                }
+                form.unregister(field.Keyword)
             })
         }
     }
@@ -312,7 +306,6 @@ export const Riders = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
     defaultValues: Nullable<IKeyValue[]>
 }) => (
-    // const form = useFormContext()
     <Card className="customise-plan-card">
         <Typography variant="h4" className="customise-plan-card-title">
             Riders

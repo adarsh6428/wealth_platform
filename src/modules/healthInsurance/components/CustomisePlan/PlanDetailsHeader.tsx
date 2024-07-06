@@ -37,14 +37,14 @@ const RadioOptionLabel = ({
     </>
 )
 
-export const PlanDetailsHeader = ({
-    modalValuesPrPt,
-}: {
+interface IPlanDetailsHeader {
     modalValuesPrPt: {
         value: number
         year: string
     }[]
-}) => {
+}
+
+export const PlanDetailsHeader = ({ modalValuesPrPt }: IPlanDetailsHeader) => {
     const theme = useTheme()
     const form = useFormContext()
 

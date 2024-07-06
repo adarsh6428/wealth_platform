@@ -25,11 +25,11 @@ export interface IProductSuggestionsData {
     addOns: IKeyValue[]
     riders: IKeyValue[]
     params: IHealthApiSetObjectState
+    errorMessage?: IKeyValue[]
     featuresToDisplay: string
     optionalPackage: Nullable<IKeyValue[]>
     productFeatures: string | null
     features: string[]
-    errorMessage: string[]
     suggestionCode: string
     suggestionName: string
     policyTerm: string

@@ -2,6 +2,15 @@ import { useFormContext } from 'react-hook-form'
 import { DateInput, DropDown, RadioButtons, TextInput } from 'src/components'
 import { LabelWithValue } from 'src/utilities'
 
+interface IDrawInput {
+    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | 'YesNo'
+    label: string
+    options?: LabelWithValue<string>[]
+    fieldName: string
+    handleFieldOnChange: (selectedOptionId: string) => void
+    required?: boolean
+}
+
 export const DrawInput = ({
     type,
     label,
@@ -9,14 +18,7 @@ export const DrawInput = ({
     fieldName,
     required,
     handleFieldOnChange,
-}: {
-    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | 'YesNo'
-    label: string
-    options?: LabelWithValue<string>[]
-    fieldName: string
-    handleFieldOnChange: (selectedOptionId: string) => void
-    required?: boolean
-}) => {
+}: IDrawInput) => {
     const { register } = useFormContext()
 
     return (

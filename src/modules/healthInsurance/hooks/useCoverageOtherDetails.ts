@@ -1,8 +1,6 @@
-import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useClientFamily } from 'src/modules/clientProfile'
-import { useCustomerContext, useHealthContext } from 'src/providers'
+import { useHealthContext } from 'src/providers'
 import {
     IHealthApiSetObjectState,
     ISelectedCheckbox,
@@ -19,9 +17,7 @@ export const useCoverageOtherDetails = () => {
     const form = useFormContext()
     const formDiseaesStatus = form.watch('insuredMembersDiseases')
 
-    const { familyDetails } = useClientFamily()
-    const { apiHealthData } = useHealthContext()
-    const { customerData } = useCustomerContext()
+    const { apiHealthData, proposerInsuredOptions } = useHealthContext()
     const updateHealthObject = useHealthApiValues()
 
     const handleDiseasesSelect = (value: string) => {
@@ -140,22 +136,6 @@ export const useCoverageOtherDetails = () => {
             )
         })()
     }
-
-    const proposerInsuredOptions = useMemo(
-        () => [
-            {
-                label: `${customerData?.firstName} (Self)`,
-                value: customerData?.customerId ?? '',
-            },
-            ...familyDetails.flatMap((memberType) =>
-                memberType.value.map((memberInfo) => ({
-                    label: memberInfo.name,
-                    value: memberInfo.customerId,
-                }))
-            ),
-        ],
-        [customerData?.customerId, customerData?.firstName, familyDetails]
-    )
 
     return {
         form,

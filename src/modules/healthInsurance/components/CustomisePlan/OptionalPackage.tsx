@@ -12,15 +12,17 @@ import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { IKeyValue, Nullable } from 'src/utilities'
 
+interface IOptionalPackage {
+    packages: Nullable<IKeyValue[]>
+    defaultValue: string
+}
+
 export const OptionalPackage = ({
     packages,
-}: {
-    packages: Nullable<IKeyValue[]>
-}) => {
+    defaultValue,
+}: IOptionalPackage) => {
     const form = useFormContext()
-    const [currentPackage, setCurrentPackage] = useState<string>(
-        form.watch('@OPTIONALPACKAGE')
-    )
+    const [currentPackage, setCurrentPackage] = useState<string>(defaultValue)
 
     const handlePackageChange = (
         event: React.ChangeEvent<HTMLInputElement>
@@ -37,20 +39,14 @@ export const OptionalPackage = ({
             </Typography>
 
             <RadioGroup
-                // name="@OPTIONALPACKAGE"
-                {...form.register('@OPTIONALPACKAGE', {
-                    required: {
-                        value: true,
-                        message: 'Optional Package is required',
-                    },
-                })}
+                name="@OPTIONALPACKAGE"
+                defaultValue={defaultValue}
                 value={currentPackage}
-                defaultValue={form.watch('@OPTIONALPACKAGE')}
                 onChange={handlePackageChange}
             >
                 <Stack gap={2} mt={2}>
                     {packages?.map((pack, index) => (
-                        <Box key={pack.key}>
+                        <Box key={pack?.key}>
                             {index !== 0 ? <Divider sx={{ my: 1 }} /> : null}
 
                             <Stack
@@ -58,11 +54,11 @@ export const OptionalPackage = ({
                                 alignItems="flex-start"
                             >
                                 <FormControlLabel
-                                    label={pack.key}
-                                    value={pack.key}
+                                    label={pack?.key}
+                                    value={pack?.key}
                                     control={
                                         <Radio
-                                            id={`optional-${pack.key.replace(/\s+/g, '')}`}
+                                            id={`optional-${pack?.key.replace(/\s+/g, '')}`}
                                             color="secondary"
                                         />
                                     }
@@ -70,7 +66,7 @@ export const OptionalPackage = ({
                             </Stack>
                             {pack.value.length > 0 && (
                                 <label
-                                    htmlFor={`optional-${pack.key.replace(/\s+/g, '')}`}
+                                    htmlFor={`optional-${pack?.key.replace(/\s+/g, '')}`}
                                 >
                                     {
                                         // For parsing the html received from backend
@@ -90,7 +86,6 @@ export const OptionalPackage = ({
                                         variant="body2"
                                         fontWeight={400}
                                         mt={0.5}
-                                        // dangerouslySetInnerHTML={{}}
                                     >
                                         {pack.value}
                                     </Typography>

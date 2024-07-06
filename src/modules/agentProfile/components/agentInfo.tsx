@@ -25,9 +25,9 @@ import { ChangeEvent, Fragment, useState } from 'react'
 import { Document, Page } from 'react-pdf'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
+import { useAdminDocs } from 'src/AgentManagerModules'
 import { Header } from 'src/components'
-import { EditPhoneNoDialog } from 'src/components/shared'
+import { EditEmailPhoneNoDialog } from 'src/components/shared'
 import { useAgentContext } from 'src/providers'
 import { documentName, isPDF, Nullable } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
@@ -45,9 +45,8 @@ export function AgentInfo() {
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
-    const { agentDetails, getAgentDetails } = useAgentContext()
-    const { updateAgentDetail } = useUpdateAgent()
 
+    const { agentDetails, getAgentDetails } = useAgentContext()
     const { saveAdminDocs } = useAdminDocs()
 
     const convertFileToBase64 = (file: File): Promise<string> =>
@@ -386,12 +385,11 @@ export function AgentInfo() {
                             ))}
                         </Stack>
 
-                        <EditPhoneNoDialog
+                        <EditEmailPhoneNoDialog
                             currentEditPhoneDialog={currentEditPhoneDialog}
                             setCurrentEditPhoneDialog={
                                 setCurrentEditPhoneDialog
                             }
-                            updatingFor="AGENT"
                         />
                     </CustomTabPanel>
 

@@ -1,6 +1,5 @@
 import {
     AddPhotoAlternateOutlined,
-    BorderColorOutlined,
     CameraOutlined,
     Check,
 } from '@mui/icons-material'
@@ -17,7 +16,6 @@ import {
     Stack,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
@@ -231,9 +229,6 @@ export const PersonalInfo = ({
             },
         ]
     }
-    const [isEditPhoneDialogOpen, setIsEditPhoneDialogOpen] = useState(false)
-    const [isEditEmailDialogOpen, setIsEditEmailDialogOpen] = useState(false)
-    const theme = useTheme()
 
     const emailAndMobile: { label: string; value: string | undefined }[] = []
     const otherFields: { label: string; value: string | undefined }[] = []
@@ -245,17 +240,6 @@ export const PersonalInfo = ({
             otherFields.push(item)
         }
     })
-
-    const [contactDetails, setContactDetails] = useState('')
-    const handleContactDetails = (label: string, value: string | undefined) => {
-        if (label === 'Email') {
-            setIsEditEmailDialogOpen(true)
-        }
-        if (label === 'Mobile') {
-            setIsEditPhoneDialogOpen(true)
-        }
-        setContactDetails(value ?? '')
-    }
 
     return (
         <Container sx={{ px: 0 }}>
@@ -338,15 +322,6 @@ export const PersonalInfo = ({
                                         {value}
                                     </Typography>
                                 </Stack>
-                                <IconButton
-                                    onClick={() =>
-                                        handleContactDetails(label, value)
-                                    }
-                                >
-                                    <BorderColorOutlined
-                                        sx={{ color: theme.palette.info.light }}
-                                    />
-                                </IconButton>
                             </Stack>
                         ))}
                     </Stack>
@@ -541,16 +516,6 @@ export const PersonalInfo = ({
                         </RadioGroup>
                     ))}
             </Stack>
-            {/* <EditPhoneNo
-                isEditPhoneDialogOpen={isEditPhoneDialogOpen}
-                setIsEditPhoneDialogOpen={setIsEditPhoneDialogOpen}
-                contactDetails={contactDetails}
-            />
-            <EditEmailId
-                isEditEmailDialogOpen={isEditEmailDialogOpen}
-                setIsEditEmailDialogOpen={setIsEditEmailDialogOpen}
-                contactDetails={contactDetails}
-            /> */}
         </Container>
     )
 }

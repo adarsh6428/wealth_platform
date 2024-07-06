@@ -28,7 +28,7 @@ export const PremiumBreakup = () => {
     const quotationId = searchParams.get('quotationId')
     const { quotationPremiumData } = useMotorQuotationData(quotationId ?? '')
     const { offer } = location.state || {}
-    const locationData = quotationPremiumData || offer
+    const locationData = convertKeysToLowercase(quotationPremiumData) || offer
 
     const addonFields = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'ADDON'
@@ -222,4 +222,26 @@ export const PremiumBreakup = () => {
             </ButtonContainer>
         </>
     )
+}
+
+function toLowerFirstLetter(str: string): string {
+    return str.charAt(0).toLowerCase() + str.slice(1)
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type JsonObject = { [key: string]: any }
+type JsonArray = []
+type JsonValue = JsonObject | JsonArray | string | number | boolean | null
+
+function convertKeysToLowercase(obj: JsonValue): JsonValue {
+    if (Array.isArray(obj)) {
+        return obj.map((item) => convertKeysToLowercase(item))
+    }
+    if (obj !== null && typeof obj === 'object') {
+        return Object.keys(obj).reduce((acc: JsonObject, key: string) => {
+            acc[toLowerFirstLetter(key)] = convertKeysToLowercase(obj[key])
+            return acc
+        }, {})
+    }
+    return obj
 }

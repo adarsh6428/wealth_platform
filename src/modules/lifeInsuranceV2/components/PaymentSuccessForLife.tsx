@@ -22,6 +22,7 @@ import { useViewPort } from 'src/hooks'
 import { QuotationPaymentSuccess } from 'src/modules/lifeInsurance/components/QuotationPaymentSuccess'
 import { useGenerateQuotationPDFMutation } from 'src/modules/lifeInsurance/hooks'
 import { useCustomerContext } from 'src/providers'
+import { IQuotationDetailList } from 'src/utilities'
 
 enum COMPONENT_TYPE_ENUM {
     completed_by_now = 'completed_by_now',
@@ -31,11 +32,13 @@ enum COMPONENT_TYPE_ENUM {
 }
 
 interface IPaymentSuccessForLifeProps {
-    quotationData: Record<string, string>
+    quotationData: IQuotationDetailList | null
+    quotationDataOutputStringObj: Record<string, string>
 }
 
 export function PaymentSuccessForLife({
     quotationData,
+    quotationDataOutputStringObj,
 }: IPaymentSuccessForLifeProps) {
     const navigate = useNavigate()
     const theme = useTheme()
@@ -88,8 +91,8 @@ export function PaymentSuccessForLife({
         }
     }, [currentComponentType])
     const productName = useMemo(
-        () => quotationData.ProductName ?? 'product name',
-        [quotationData]
+        () => quotationDataOutputStringObj.ProductName ?? 'product name',
+        [quotationDataOutputStringObj]
     )
 
     if (currentComponentType === COMPONENT_TYPE_ENUM.only_amount_paid) {
@@ -205,7 +208,7 @@ export function PaymentSuccessForLife({
                                 component="span"
                                 fontWeight="fontWeightBold"
                             >
-                                {`${(quotationData as { premiumtocollect: string })?.premiumtocollect} / M`}
+                                {`${quotationData?.premiumtocollect} / M`}
                             </Typography>
                             <Typography component="span" fontSize={13}>
                                 (inc. taxes)

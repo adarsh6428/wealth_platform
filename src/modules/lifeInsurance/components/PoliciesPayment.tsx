@@ -91,7 +91,8 @@ export const PoliciesPayment = () => {
             </Stack>
 
             <PaymentSuccessForLife
-                quotationData={quotationDataOutputStringObj}
+                quotationData={quotationDetailsList}
+                quotationDataOutputStringObj={quotationDataOutputStringObj}
             />
 
             <MotorInsurancePayment

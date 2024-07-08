@@ -27,27 +27,36 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
     const [detailView, setDetailView] = useState({ isOpen: false, index: 0 })
 
     const handleOngoingLeadNavigate = (lead: ILead) => {
-        const categoryInLowerCase = lead.category?.toLowerCase()
+        const obj = {
+            HLTH: 'health-insurance',
+            LIFE: 'life-insurance',
+            MOTOR: 'motor-insurance',
+        }
+        const categoryMap = (category: ILead['category']) => {
+            if (!category) return ''
+            return obj[category]
+        }
+
         let redirectUrl = ''
         console.log({ lead })
         switch (lead.tag) {
             case 'Quotation Prepared':
                 if (lead.category === 'LIFE') {
-                    redirectUrl = `/${lead.customerId}/life-insurance/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}&showSummary=true`
+                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}&showSummary=true`
                 } else if (lead.category === 'HLTH') {
-                    redirectUrl = `/${lead.customerId}/health-insurance/customise-health-plan?quotationId=${lead.quotationId}`
+                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/customise-health-plan?quotationId=${lead.quotationId}`
                 } else if (lead.category === 'MOTOR') {
-                    redirectUrl = `/${lead.customerId}/motor-insurance/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
+                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
                 }
                 break
             case 'Application Form':
-                redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
                 break
             case 'Document Pending':
-                redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
                 break
             case 'Payment Pending':
-                redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isPFSubmitted=true&isPaying=true`
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isPFSubmitted=true&isPaying=true`
                 break
             case 'In Submission':
                 redirectUrl = `#`

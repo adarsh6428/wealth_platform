@@ -19,7 +19,7 @@ export interface ILead {
     smokingstatus: Nullable<boolean>
     lastInteracted: Nullable<string>
     planName: string
-    category: Nullable<string>
+    category: Nullable<'HLTH' | 'MOTOR' | 'LIFE'>
     status: Nullable<string>
     tag: Nullable<string>
     createdOn: Nullable<string>

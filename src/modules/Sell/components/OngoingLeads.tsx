@@ -27,27 +27,27 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
     const [detailView, setDetailView] = useState({ isOpen: false, index: 0 })
 
     const handleOngoingLeadNavigate = (lead: ILead) => {
+        const categoryInLowerCase = lead.category?.toLowerCase()
         let redirectUrl = ''
         console.log(lead)
         switch (lead.tag) {
             case 'Quotation Prepared':
                 if (lead.category === 'LIFE') {
-                    redirectUrl = `/${lead.customerId}/${lead.category}-insurance/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}&showSummary=true`
+                    redirectUrl = `/${lead.customerId}/life-insurance/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}&showSummary=true`
                 } else if (lead.category === 'HLTH') {
                     redirectUrl = `/${lead.customerId}/health-insurance/customise-health-plan?quotationId=${lead.quotationId}`
                 } else if (lead.category === 'MOTOR') {
                     redirectUrl = `#`
                 }
-
                 break
             case 'Application Form':
-                redirectUrl = `/${lead.customerId}/${lead.category}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
+                redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
                 break
             case 'Document Pending':
-                redirectUrl = `/${lead.customerId}/${lead.category}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
+                redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
                 break
             case 'Payment Pending':
-                redirectUrl = `/${lead.customerId}/${lead.category}/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isProposalFormSubmitted=true`
+                redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isPFSubmitted=true&isPaying=true`
                 break
             // case 'In Submission':
             //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`

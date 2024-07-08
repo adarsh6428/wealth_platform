@@ -145,9 +145,13 @@ export const usePoliciesPayment = () => {
                 const outputString: string = res.data.response?.outputstring
                 const outputData = JSON.parse(outputString)
                 setProductValuePairs(outputData)
+                searchParams.set('paymentId', res.data.response?.paymentid)
+                setSearchParams(searchParams)
             },
             onError: (error) => console.error(error),
-            enabled: !!proposalUniqueId && savePaymentDetails.isSuccess,
+            enabled:
+                !!proposalUniqueId &&
+                searchParams.get('isPaymentDone') === 'true',
         }
     )
 
@@ -228,24 +232,22 @@ export const usePoliciesPayment = () => {
         }
     }
 
-    const quotationDataOutputStringObj = useMemo(
-        () =>
-            (
-                JSON.parse(
-                    quotationDetailsList?.outputstring ?? '[]'
-                ) as Array<{
-                    Key: string
-                    Value: string
-                }>
-            ).reduce(
-                (acc, { Key, Value }) => {
-                    acc[Key] = Value
-                    return acc
-                },
-                {} as Record<string, string>
-            ),
-        [quotationDetailsList?.outputstring]
-    )
+    const quotationDataOutputStringObj: Record<string, string> = useMemo(() => {
+        if (insuranceType === 'motor-insurance')
+            return JSON.parse(quotationDetailsList?.outputstring ?? '{}') ?? {}
+        return (
+            JSON.parse(quotationDetailsList?.outputstring ?? '[]') as Array<{
+                Key: string
+                Value: string
+            }>
+        ).reduce(
+            (acc, { Key, Value }) => {
+                acc[Key] = Value
+                return acc
+            },
+            {} as Record<string, string>
+        )
+    }, [insuranceType, quotationDetailsList?.outputstring])
 
     return {
         quotationDetailsList,

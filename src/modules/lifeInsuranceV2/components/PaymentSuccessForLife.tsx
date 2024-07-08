@@ -10,8 +10,6 @@ import {
     Button,
     Container,
     Dialog,
-    Divider,
-    Grid,
     IconButton,
     Stack,
     Typography,
@@ -33,10 +31,7 @@ enum COMPONENT_TYPE_ENUM {
 }
 
 interface IPaymentSuccessForLifeProps {
-    quotationData: {
-        Key: string
-        Value: string
-    }[]
+    quotationData: Record<string, string>
 }
 
 export function PaymentSuccessForLife({
@@ -55,6 +50,7 @@ export function PaymentSuccessForLife({
     const productId = searchParams.get('productId')
     const quotationId = searchParams.get('quotationId')
     const isPaying = searchParams.get('isPaying')
+    const paymentId = searchParams.get('paymentId') ?? 'paymentId'
     const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
     const isOpen =
@@ -91,15 +87,13 @@ export function PaymentSuccessForLife({
                 return ''
         }
     }, [currentComponentType])
+    const productName = useMemo(
+        () => quotationData.ProductName ?? 'product name',
+        [quotationData]
+    )
 
     if (currentComponentType === COMPONENT_TYPE_ENUM.only_amount_paid) {
-        return (
-            <QuotationPaymentSuccess
-                openDialog
-                onClose={() => {}}
-                quotationData={quotationData}
-            />
-        )
+        return <QuotationPaymentSuccess openDialog onClose={() => {}} />
     }
 
     return (
@@ -125,13 +119,7 @@ export function PaymentSuccessForLife({
                     }}
                 />
                 <Stack px={2} pb={5}>
-                    <Box
-                        display="flex"
-                        flexDirection="column"
-                        textAlign="center"
-                        justifyContent="center"
-                        justifyItems="center"
-                    >
+                    <Stack textAlign="center" justifyContent="center" my={1}>
                         <Stack
                             sx={{
                                 borderRadius: '50%',
@@ -151,18 +139,20 @@ export function PaymentSuccessForLife({
                         </Box>
                         {currentComponentType ===
                             COMPONENT_TYPE_ENUM.completed_by_later && (
-                            <Box>amount paid</Box>
+                            <Stack>
+                                <Typography>amount paid</Typography>
+                                <Stack
+                                    direction="row"
+                                    gap={2}
+                                    justifyContent="center"
+                                    m={2}
+                                >
+                                    <Typography>{`#${paymentId}`}</Typography>
+                                    <CopyAllOutlined />
+                                </Stack>
+                            </Stack>
                         )}
-                        <Stack
-                            direction="row"
-                            gap={2}
-                            justifyContent="center"
-                            m={2}
-                        >
-                            <Typography>{`#${proposalId}`}</Typography>
-                            <CopyAllOutlined />
-                        </Stack>
-                    </Box>
+                    </Stack>
                     <Box
                         sx={{
                             backgroundColor: theme.palette.background.paper,
@@ -192,49 +182,9 @@ export function PaymentSuccessForLife({
                             <Box flexShrink={1} pt={0.5}>
                                 <ShieldOutlined />
                             </Box>
-                            <Box flexGrow={1} pl={1}>
-                                HDFC Click 2 Protect Super Life
-                            </Box>
-                        </Box>
-                        <Grid container spacing={2} sx={{ marginBottom: 2 }}>
-                            <Grid item xs={6}>
-                                <Box fontSize={13}>Premium Paying term</Box>
-                                <Box fontWeight="fontWeightBold">10 Years</Box>
-                            </Grid>
-                            <Grid item xs={3}>
-                                <Box fontSize={13}>Coverage</Box>
-                                <Box fontWeight="fontWeightBold">2 CR</Box>
-                            </Grid>
-                            <Grid item xs={3}>
-                                <Box fontSize={13}>Cover upto</Box>
-                                <Box fontWeight="fontWeightBold">50 Years</Box>
-                            </Grid>
-                        </Grid>
-                        <Divider sx={{ borderColor: 'white' }} />
-                        <Box
-                            display="flex"
-                            alignContent="center"
-                            alignItems="center"
-                            my={1}
-                        >
-                            <Box flexShrink={1} pt={0.5}>
-                                <ShieldOutlined />
-                            </Box>
-                            <Box flexGrow={1} pl={1}>
-                                Critical Illness
-                            </Box>
-                        </Box>
-                        <Box
-                            display="flex"
-                            alignContent="center"
-                            alignItems="center"
-                        >
-                            <Box flexShrink={1} pt={0.5}>
-                                <ShieldOutlined />
-                            </Box>
-                            <Box flexGrow={1} pl={1}>
-                                Accidental Disability
-                            </Box>
+                            <Typography flexGrow={1} pl={1}>
+                                {productName}
+                            </Typography>
                         </Box>
                     </Box>
                     {currentComponentType ===
@@ -255,7 +205,7 @@ export function PaymentSuccessForLife({
                                 component="span"
                                 fontWeight="fontWeightBold"
                             >
-                                6,505 / M
+                                {`${(quotationData as { premiumtocollect: string })?.premiumtocollect} / M`}
                             </Typography>
                             <Typography component="span" fontSize={13}>
                                 (inc. taxes)

@@ -216,7 +216,7 @@ export const PremiumBreakup = () => {
                 </Button>
                 <Button
                     variant="contained"
-                    href={`/${customerId}/motor-insurance/products/${offer?.productID}/pay-premium/${offer?.quotationNo}?make=${vehicleData.make}&model=${vehicleData?.model}&fuelType=${vehicleData?.fueltype}&vehicleid=${vehicleData?.vehicleid}&rtoCode=${vehicleData?.rtocode}&rtoName=${vehicleData?.rtoname}&policyStatus=${vehicleData?.previousPolicyStatus}&policyClaim=${vehicleData?.claimsInPreviousPolicy}`}
+                    href={`/${customerId}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
                     fullWidth
                 >
                     PAY NOW

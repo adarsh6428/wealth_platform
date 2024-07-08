@@ -40,6 +40,7 @@ export const PoliciesPayment = () => {
         openMotorPaymenSuccessDialog,
         setOpenMotorPaymenSuccessDialog,
         productValuePairs,
+        quotationDataOutputStringObj,
     } = usePoliciesPayment()
 
     return (
@@ -72,7 +73,7 @@ export const PoliciesPayment = () => {
                     }}
                 >
                     Payment Amount: ₹{' '}
-                    {Math.ceil(quotationDetailsList?.grosspremium ?? 0)}
+                    {Math.ceil(quotationDetailsList?.premiumtocollect ?? 0)}
                 </Typography>
                 <LoadingButton
                     sx={{
@@ -89,7 +90,9 @@ export const PoliciesPayment = () => {
                 </LoadingButton>
             </Stack>
 
-            <PaymentSuccessForLife quotationData={productValuePairs} />
+            <PaymentSuccessForLife
+                quotationData={quotationDataOutputStringObj}
+            />
 
             <MotorInsurancePayment
                 openDialog={openMotorPaymenSuccessDialog}

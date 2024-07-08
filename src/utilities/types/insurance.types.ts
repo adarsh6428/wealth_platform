@@ -306,6 +306,7 @@ export interface IQuotationDetailList {
     tax: number
     grosspremium: number
     partnerquoteid: string
+    premiumtocollect: number
     lob: string
     status: string
 }

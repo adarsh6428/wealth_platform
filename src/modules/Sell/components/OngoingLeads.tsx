@@ -29,7 +29,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
     const handleOngoingLeadNavigate = (lead: ILead) => {
         const categoryInLowerCase = lead.category?.toLowerCase()
         let redirectUrl = ''
-        console.log(lead)
+        console.log({ lead })
         switch (lead.tag) {
             case 'Quotation Prepared':
                 if (lead.category === 'LIFE') {
@@ -49,9 +49,9 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
             case 'Payment Pending':
                 redirectUrl = `/${lead.customerId}/${categoryInLowerCase}-insurance/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isPFSubmitted=true&isPaying=true`
                 break
-            // case 'In Submission':
-            //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`
-            //     break
+            case 'In Submission':
+                redirectUrl = `#`
+                break
             default:
                 redirectUrl = `/${lead.customerId}/profile/?type=lead`
         }

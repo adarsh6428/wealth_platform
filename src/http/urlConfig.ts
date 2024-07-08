@@ -9,6 +9,7 @@ const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
 const TRANSACTION_BASE_URL = API_BASE_URL.transaction
 const HEALTH_BASE_URL = API_BASE_URL.health
+const NOTIFICATION = API_BASE_URL.notification
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
@@ -20,6 +21,10 @@ const routes = (apiArgs?: ApiArgs) => ({
     getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
 
     getPaymentOrder: `${BASE_URL}/Payment/CreateOrder?UniqueID=${apiArgs?.UniqueID}`,
+
+    //Notifications
+    getNotificationDetails: `${NOTIFICATION}/GetNotificationDetails`,
+    getNotificationCount: `${NOTIFICATION}/GetNotificationCount`,
 
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,

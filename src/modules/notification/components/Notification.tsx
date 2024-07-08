@@ -5,7 +5,7 @@ import {
     Close,
     FilterList,
     KeyboardArrowDown,
-    Notifications,
+    Notifications
 } from '@mui/icons-material'
 import {
     Box,
@@ -23,22 +23,29 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { DateInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { formatedDateAndTime, getDayOfWeekFromDate } from 'src/utilities'
+import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
+import { useNotifications } from '../hooks/useNotifications'
 
 export const Notification = () => {
     const navigate = useNavigate()
     const { isMobile } = useViewPort()
     const [fillterDialogOpen, setFillterDialogOpen] = useState(false)
     const [age, setAge] = useState('')
-    const [readNotification, setReadNotification] = useState(false)
+    const [readNotification, setReadNotification] = useState(true)
     const [activeBtn, setActiveBtn] = useState('ALL')
+    const [visibleNotificationsArray, setVisibleNotificationsArray] = useState<string[]>()
+    const [visibleNotificationsCount, setVisibleNotificationsCount] = useState<number>(7)
+    const [allDatesArray, setAllDatesArray] = useState<string[]>()
     const handleChange = (event: SelectChangeEvent) => {
         setAge(event.target.value)
     }
+    const { notifications, notificationsCount } = useNotifications();
     const form = useForm({
         // defaultValues: {
         //     fromDate: formData?.fromDate,
@@ -53,6 +60,21 @@ export const Notification = () => {
         //     })
         // ),
     })
+    
+    const datesArray = useMemo(() => {
+        const Alldates = getXdatesArray(9);    // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
+        const temp=Alldates.slice(0,visibleNotificationsCount);
+        setVisibleNotificationsArray(temp);
+        return Alldates;
+      }, [visibleNotificationsCount,]);
+
+    const notificationsPresent = (day: string) => {
+        return notifications?.filter(notif=> Object.keys(notif).includes(day))
+    }
+
+    const seeOlderNotificationClickHandler = () => {
+        setVisibleNotificationsCount(prev=> prev+7);
+    }
 
     return (
         <StyledNotification>
@@ -170,165 +192,84 @@ export const Notification = () => {
 
             {readNotification ? (
                 <Box>
-                    <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
-                        <Box className="vertical-line" />
-                        <Box sx={{ px: 2, mt: -1.2 }}>
-                            <Typography>Today</Typography>
-                        </Box>
-                        <Box className="vertical-line" />
-                    </Box>
-
-                    <Card sx={{ p: 2 }}>
-                        <Stack flexDirection="row">
-                            <Box className="dot-point" />
-                            <Box>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Typography>Payment Failed</Typography>
-                                    <Typography>12:05 PM</Typography>
-                                </Stack>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    sx={{ pt: 1 }}
-                                >
-                                    <Typography>
-                                        Payment failed for Priyansh’s Life
-                                        Insurance Purchase.
-                                    </Typography>
-                                    <IconButton>
-                                        <ChevronRight className="icon-color" />
-                                    </IconButton>
-                                </Stack>
-                            </Box>
-                        </Stack>
-                    </Card>
-
-                    <Card sx={{ p: 2, mt: 2 }}>
-                        <Stack flexDirection="row">
-                            <Box className="dot-point" />
-                            <Box>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Typography>New Lead Assignment</Typography>
-                                    <Typography>12:05 PM</Typography>
-                                </Stack>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    sx={{ pt: 1 }}
-                                >
-                                    <Typography>
-                                        Payment failed for Priyansh’s Life
-                                        Insurance Purchase.
-                                    </Typography>
-                                    <IconButton>
-                                        <ChevronRight className="icon-color" />
-                                    </IconButton>
-                                </Stack>
-                            </Box>
-                        </Stack>
-                    </Card>
-
-                    <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
-                        <Box className="vertical-line" />
-                        <Box sx={{ px: 2, mt: -1.2, width: '100%' }}>
-                            <Typography>14-APR-23</Typography>
-                        </Box>
-                        <Box className="vertical-line" />
-                    </Box>
-
-                    <Card sx={{ p: 2, mt: 2 }}>
-                        <Stack flexDirection="row">
-                            <Box className="dot-point" />
-                            <Box>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Typography>New Lead Assignment</Typography>
-                                    <Typography>12:05 PM</Typography>
-                                </Stack>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    sx={{ pt: 1 }}
-                                >
-                                    <Typography>
-                                        Payment failed for Priyansh’s Life
-                                        Insurance Purchase.
-                                    </Typography>
-                                    <IconButton>
-                                        <ChevronRight className="icon-color" />
-                                    </IconButton>
-                                </Stack>
-                            </Box>
-                        </Stack>
-                    </Card>
-                    <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
-                        <Box className="vertical-line" />
-                        <Box sx={{ px: 2, mt: -1.2, width: '100%' }}>
-                            <Typography>16-APR-23</Typography>
-                        </Box>
-                        <Box className="vertical-line" />
-                    </Box>
-                    <Box sx={{ p: 3, background: 'black' }}>
-                        <Stack flexDirection="row" gap={1}>
-                            <IconButton>
-                                <Notifications />
-                            </IconButton>
-                            <Typography sx={{ pt: 1, opacity: 0.7 }}>
-                                No notifications on this day
-                            </Typography>
-                        </Stack>
-                    </Box>
-                    <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
-                        <Box className="vertical-line" />
-                        <Box sx={{ px: 2, mt: -1.2, width: '100%' }}>
-                            <Typography>18-APR-23</Typography>
-                        </Box>
-                        <Box className="vertical-line" />
-                    </Box>
-                    <Card sx={{ p: 2, mt: 2 }}>
-                        <Stack flexDirection="row">
-                            <Box className="dot-point" />
-                            <Box>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Typography>New Lead Assignment</Typography>
-                                    <Typography>12:05 PM</Typography>
-                                </Stack>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    sx={{ pt: 1 }}
-                                >
-                                    <Typography>
-                                        Payment failed for Priyansh’s Life
-                                        Insurance Purchase.
-                                    </Typography>
-                                    <IconButton>
-                                        <ChevronRight className="icon-color" />
-                                    </IconButton>
-                                </Stack>
-                            </Box>
-                        </Stack>
-                    </Card>
+                    {visibleNotificationsArray?.map((day, index) => {
+                        const date = day;
+                        const dayNotificationArray=notificationsPresent(day) ?? [];
+                        const dayNotifications =  dayNotificationArray.length>0?dayNotificationArray[0][date] : [];
+                        const { formattedDate, dayOfWeek } = formatedDateAndTime(dayNotifications[0]?.notificationdate);
+                        return <React.Fragment key={date+day+index}>
+                            {dayNotificationArray?.length > 0 ? <React.Fragment key={date}>
+                                <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
+                                    <Box className="vertical-line" />
+                                    <Box sx={{ px: 2, mt: -1.2 }}>
+                                        <Typography>{`${formattedDate} ${dayOfWeek}`}</Typography>
+                                    </Box>
+                                    <Box className="vertical-line" />
+                                </Box>
+                                {dayNotifications?.map((notification, i)=>{
+                                    const { time } = formatedDateAndTime(notification.notificationdate);
+                                    return (
+                                    <Card sx={{ p: 2, mb: 0.5 }} key={time+ i}>
+                                        <Stack flexDirection="row">
+                                            <Box className="dot-point" />
+                                            <Box>
+                                                <Stack
+                                                    flexDirection="row"
+                                                    justifyContent="space-between"
+                                                >
+                                                    <Typography>{notification?.notificationtitle}</Typography>
+                                                    <Typography>{time}</Typography>
+                                                </Stack>
+                                                <Stack
+                                                    flexDirection="row"
+                                                    justifyContent="space-between"
+                                                    sx={{ pt: 1 }}
+                                                >
+                                                    <Typography>
+                                                        {notification?.notificationcontent}
+                                                    </Typography>
+                                                    <IconButton>
+                                                        {notification?.statuscode === "UNSEEN" ? <ChevronRight className="icon-color" />: null}
+                                                    </IconButton>
+                                                </Stack>
+                                            </Box>
+                                        </Stack>
+                                    </Card>
+                                    )
+                                })}
+                            </React.Fragment>
+                             : <React.Fragment key={date}>
+                                <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
+                                    <Box className="vertical-line" />
+                                    <Box sx={{ px: 2, mt: -1.2, width: '100%' }}>
+                                        <Typography>{`${date} ${getDayOfWeekFromDate(date)}`}</Typography>
+                                    </Box>
+                                    <Box className="vertical-line" />
+                                </Box>
+                                <Box sx={{ p: 3, mb:1, background: 'black' }}>
+                                    <Stack flexDirection="row" gap={1}>
+                                        <IconButton>
+                                            <Notifications />
+                                        </IconButton>
+                                        <Typography sx={{ pt: 1, opacity: 0.7 }}>
+                                            No notifications on this day
+                                        </Typography>
+                                    </Stack>
+                                </Box>
+                            </React.Fragment>}
+                        </React.Fragment>
+                    })}
 
                     <Card className="flex-container" sx={{ p: 3, mt: 2 }}>
-                        <Typography
+                        <Button
                             className="icon-color"
-                            variant="h5"
-                            sx={{ pt: 0.5 }}
+                            variant="text"
+                            sx={{ fontSize: '16px' }}
+                            onClick={seeOlderNotificationClickHandler}
+                            disabled={visibleNotificationsCount>=63}
                         >
                             SEE OLDER NOTIFICATIONS
-                        </Typography>
+                        </Button>
                         <IconButton>
                             <KeyboardArrowDown className="icon-color" />
                         </IconButton>

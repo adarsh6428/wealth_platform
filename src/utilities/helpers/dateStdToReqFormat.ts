@@ -1,4 +1,5 @@
 import { differenceInYears, format, isToday, isYesterday } from 'date-fns'
+import { dayNames, monthNames } from '../constants/constantValues'
 
 export function convertTimestamp(timestamp: string): string {
     const date = new Date(timestamp)
@@ -19,21 +20,7 @@ export function convertTimestamp(timestamp: string): string {
         }
     }
 
-    const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-    ]
-    const monthAbbreviation = months[date.getMonth()]
+    const monthAbbreviation = monthNames[date.getMonth()]
     const year = date.getFullYear() % 100
     const formattedDate = `${dayWithSuffix(
         date.getDate()
@@ -74,3 +61,34 @@ export const getFriendlyDateOfMonth = (sipDate: number) => {
 
 export const getDifferenceInYearsFromNow = (date: Date | string) =>
     differenceInYears(new Date(), new Date(date))
+
+export const formatedDateAndTime = (isoString: string): { time: string, formattedDate: string, dayOfWeek: string } => {
+    // This is for format of
+    // Time: hh:mm am/pm e.g. 10:30 AM
+    // Date: dd-MMM-yy e.g. 27-May-24
+
+    const date = new Date(isoString);
+  
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const formattedHours = hours % 12 || 12; // convert 0 to 12 for AM
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    const time = `${formattedHours}:${formattedMinutes} ${ampm}`;
+  
+    const day = date.getDate();
+    const month = monthNames[date.getMonth()];
+    const year = date.getFullYear().toString().slice(-2); // get last two digits of year
+    const formattedDate = `${day}-${month}-${year}`;
+    const dayOfWeek = dayNames[date.getDay()];
+    return { time, formattedDate, dayOfWeek  };
+  };
+
+  export const getDayOfWeekFromDate = (dateString: string): string => {
+    // This is for returning day from dd-MMM-yy format
+    const [day, month, year] = dateString.split('-');
+    const monthIndex = monthNames.indexOf(month); // Get the index of the month
+    const date = new Date(parseInt(`20${year}`, 10), monthIndex, parseInt(day, 10)); // Create a new Date object
+    const dayOfWeek = dayNames[date.getDay()]; // Get the day of the week
+    return dayOfWeek;
+};

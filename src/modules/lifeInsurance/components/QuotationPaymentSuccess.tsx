@@ -33,13 +33,14 @@ export function QuotationPaymentSuccess({
     onClose,
     openDialog,
 }: IPaymentDialogProps) {
-    const { customerId, quotationId } = useParams()
+    const { customerId, quotationId, insuranceType } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
     const { symbol, formatCurrency } = useCountryContext()
     const navigate = useNavigate()
-    const { quotationDetailsList } = usePoliciesPayment()
+    const { quotationDetailsList, quotationDataOutputStringObj } =
+        usePoliciesPayment()
     const [searchParams] = useSearchParams()
     const proposalId = searchParams.get('proposalId')
     const paymentId = searchParams.get('paymentId') ?? '#xxxx-xxxx'
@@ -56,10 +57,13 @@ export function QuotationPaymentSuccess({
         searchParams.set('quotationId', quotationId)
         searchParams.set('productId', productMaster?.ProductId.toString())
         navigate({
-            pathname: `/${customerId}/life-insurance/proposal-form/${proposalId}`,
+            pathname: `/${customerId}/${insuranceType}/proposal-form/${proposalId}`,
             search: searchParams.toString(),
         })
     }
+
+    const productName =
+        quotationDataOutputStringObj?.ProductName ?? 'Insurance Plan'
     return (
         <Dialog
             open={openDialog}
@@ -69,8 +73,7 @@ export function QuotationPaymentSuccess({
             <Header
                 options={{
                     text: {
-                        title:
-                            productMaster?.ProductName ?? 'Life Insurance Plan',
+                        title: productName,
                         subtitle: `${paymentId} | ${
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
@@ -163,12 +166,7 @@ export function QuotationPaymentSuccess({
                         direction="row"
                         gap={1}
                     >
-                        <Typography
-                            variant="h6"
-                            // sx={{ wordBreak: 'break-word' }}
-                        >
-                            {productMaster?.ProductName}
-                        </Typography>
+                        <Typography variant="h6">{productName}</Typography>
                         <Typography variant="h6">
                             {formatCurrency(
                                 quotationDetailsList?.netpremium ?? 0,

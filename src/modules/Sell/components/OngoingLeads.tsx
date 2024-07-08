@@ -38,7 +38,6 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
         }
 
         let redirectUrl = ''
-        console.log({ lead })
         switch (lead.tag) {
             case 'Quotation Prepared':
                 if (lead.category === 'LIFE') {

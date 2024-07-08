@@ -621,7 +621,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             ),
         }
     }, [ReverseCalFieldKeywordNames, masters])
-    // console.log({ mainProduct })
 
     const { LoadDynamicField, dynamicFields } = useLoadDynamicField({
         form,
@@ -716,7 +715,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const prefillValuesInQuotationForm = useCallback(
         (BIValues: IProdInput[]) => {
             const values = getValues()
-            console.log({ values, BIValues })
             BIValues.forEach(({ key: field, value }) => {
                 // if we prefill the from productRecommendation's inputData, we need not map RD_ID_.. values in the form
                 if (field.startsWith('RD_ID_')) return

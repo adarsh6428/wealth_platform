@@ -36,7 +36,7 @@ interface IPaymentSuccessForLifeProps {
     quotationDataOutputStringObj: Record<string, string>
 }
 
-export function PaymentSuccessForLife({
+export function PaymentSuccessForInsurance({
     quotationData,
     quotationDataOutputStringObj,
 }: IPaymentSuccessForLifeProps) {

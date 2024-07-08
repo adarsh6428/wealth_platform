@@ -1,15 +1,20 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
-import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { PaymentSuccessForLife } from 'src/modules/lifeInsuranceV2'
+import { PaymentSuccessForInsurance } from 'src/modules/lifeInsuranceV2'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
 import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
+
+const TitleMap = {
+    'motor-insurance': 'Motor Insurance',
+    'life-insurance': 'Life Insurance',
+    'health-insurance': 'Health Insurance',
+}
 
 export const PoliciesPayment = () => {
     const navigate = useNavigate()
@@ -19,15 +24,8 @@ export const PoliciesPayment = () => {
         ? 'Smoking'
         : 'Non Smoking'
     const { insuranceType } = useParams()
-    const title = useMemo(() => {
-        if (insuranceType === 'motor-insurance') {
-            return 'Motor Insurance'
-        }
-        if (insuranceType === 'life-insurance') {
-            return 'Life Insurance'
-        }
-        return 'Health Insurance'
-    }, [insuranceType])
+    const title =
+        TitleMap[insuranceType as keyof typeof TitleMap] ?? 'Insurance'
 
     const {
         quotationDetailsList,
@@ -89,17 +87,10 @@ export const PoliciesPayment = () => {
                 </LoadingButton>
             </Stack>
 
-            <PaymentSuccessForLife
+            <PaymentSuccessForInsurance
                 quotationData={quotationDetailsList}
                 quotationDataOutputStringObj={quotationDataOutputStringObj}
             />
-
-            {/* <MotorInsurancePayment
-                openDialog={openMotorPaymenSuccessDialog}
-                onClose={() => {
-                    setOpenMotorPaymenSuccessDialog(false)
-                }}
-            /> */}
         </Container>
     )
 }

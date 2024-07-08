@@ -103,6 +103,7 @@ import {
 } from './modules/mutualFunds'
 import { Proposal } from './modules/proposalForm'
 
+import { CustomerNotes } from './modules/customerNotes'
 import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
 import {
@@ -179,6 +180,12 @@ function App() {
                                                         path="/:agentId/agent-profile"
                                                         element={
                                                             <AgentMainProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/customer-notes"
+                                                        element={
+                                                            <CustomerNotes />
                                                         }
                                                     />
                                                     <Route

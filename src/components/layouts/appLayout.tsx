@@ -1,6 +1,7 @@
 import {
     AddCircleOutline,
     DashboardOutlined,
+    DescriptionOutlined,
     Person,
     School,
     Storefront,
@@ -110,6 +111,13 @@ const HomeHeader = () => {
                         <NotificationsNoneOutlined />
                     </IconButton>
                 </Badge> */}
+                <IconButton
+                    onClick={() => {
+                        navigate(`/${userLoggedInData?.userid}/customer-notes`)
+                    }}
+                >
+                    <DescriptionOutlined />
+                </IconButton>
                 <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
@@ -285,6 +293,7 @@ const modulesWithNoAppBarInMobile = [
     '/login',
     '/prospect-profile',
     '/productivity',
+    '/customer-notes',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {

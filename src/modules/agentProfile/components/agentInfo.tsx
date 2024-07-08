@@ -29,7 +29,7 @@ import { useAdminDocs } from 'src/AgentManagerModules'
 import { Header } from 'src/components'
 import { EditEmailPhoneNoDialog } from 'src/components/shared'
 import { useAgentContext } from 'src/providers'
-import { documentName, isPDF, Nullable } from 'src/utilities'
+import { documentName, isPDF } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
@@ -123,9 +123,6 @@ export function AgentInfo() {
     const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue)
     }
-
-    const [currentEditPhoneDialog, setCurrentEditPhoneDialog] =
-        useState<Nullable<string>>(null)
 
     const personalInfo = [
         {
@@ -343,12 +340,12 @@ export function AgentInfo() {
                                                     )
                                                 params.set(
                                                     'update-mobile-address',
-                                                    'true'
-                                                )
-                                                setSearchParams(params)
-                                                setCurrentEditPhoneDialog(
                                                     item.label
                                                 )
+                                                setSearchParams(params)
+                                                // setCurrentEditPhoneDialog(
+                                                //     item.label
+                                                // )
                                             }}
                                         >
                                             <BorderColorOutlined
@@ -395,12 +392,7 @@ export function AgentInfo() {
                             ))}
                         </Stack>
 
-                        <EditEmailPhoneNoDialog
-                            currentEditPhoneDialog={currentEditPhoneDialog}
-                            setCurrentEditPhoneDialog={
-                                setCurrentEditPhoneDialog
-                            }
-                        />
+                        <EditEmailPhoneNoDialog />
                     </CustomTabPanel>
 
                     <CustomTabPanel value={value} index={1}>

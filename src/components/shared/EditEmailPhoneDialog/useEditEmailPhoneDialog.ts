@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { SetStateAction, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentContext, useLoginStore } from 'src/providers'
@@ -32,15 +32,10 @@ export interface IUserDetailsOtpUpdate {
     expiryTimer: string
 }
 
-export const useEditEmailPhoneDialog = ({
-    currentEditPhoneDialog,
-    setCurrentEditPhoneDialog,
-}: {
-    currentEditPhoneDialog: Nullable<string>
-    setCurrentEditPhoneDialog: React.Dispatch<SetStateAction<Nullable<string>>>
-}) => {
+export const useEditEmailPhoneDialog = () => {
     const [otp, setOtp] = useState('')
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const { agentDetails, getAgentDetails } = useAgentContext()
     const { updateAgentDetail } = useUpdateAgent()
@@ -51,6 +46,8 @@ export const useEditEmailPhoneDialog = ({
         useState(false)
     const [timeRemaining, setTimeRemaining] = useState(0)
     const [isOtpSent, setIsOtpSent] = useState(false)
+
+    const currentEditPhoneDialog = searchParams.get('update-mobile-address')
 
     const editEmailPhoneForm = useForm({
         defaultValues: {
@@ -104,8 +101,6 @@ export const useEditEmailPhoneDialog = ({
         }
         emailOrMobileChangeVerifyOtp.mutate(payload, {
             onSuccess: () => {
-                setIsEditSuccessDialogOpen(true)
-
                 updateAgentDetail.mutate(
                     {
                         ...(currentEditPhoneDialog === 'Email'
@@ -124,8 +119,9 @@ export const useEditEmailPhoneDialog = ({
                     },
                     {
                         onSuccess: () => {
-                            handleCloseDialog()
                             getAgentDetails.refetch()
+                            setIsEditSuccessDialogOpen(true)
+
                             // getAge
                         },
                     }
@@ -144,8 +140,12 @@ export const useEditEmailPhoneDialog = ({
     )
 
     const handleCloseDialog = () => {
+        editEmailPhoneForm.reset()
+        setEmailMobileChangeRes(null)
+        setIsOtpSent(false)
+        setTimeRemaining(0)
+        setOtp('')
         navigate(-1)
-        setCurrentEditPhoneDialog(null)
     }
 
     return {

@@ -13,13 +13,9 @@ import { IFeaturestoDisplay, Nullable, decodeUnicode } from 'src/utilities'
 export const CoverageList = ({
     coveredFeatureList,
     notCoveredFeatureList,
-    // coverageList,
-    // healthFeaturesPreferencesList,
 }: {
     coveredFeatureList: Nullable<IFeaturestoDisplay[]>
     notCoveredFeatureList: Nullable<IFeaturestoDisplay[]>
-    // coverageList: string[] | undefined
-    // healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
     const [openMenu, setOpenMenu] = useState<'Covered' | 'Not Covered' | ''>(
         'Covered'

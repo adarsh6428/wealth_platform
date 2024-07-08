@@ -1,4 +1,5 @@
 import { Card, Stack, Typography } from '@mui/material'
+import { useCallback } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { Fragment } from 'react/jsx-runtime'
 import {
@@ -10,22 +11,25 @@ import {
 } from 'src/utilities'
 import { DrawInput } from './DrawInput'
 
-export const CustomInputs = ({
-    filteredInputFields,
-    currentSelectedOptionsKeywordId,
-    setCurrentSelectedOptionsKeywordId,
-    InputKeywordDefaultValues,
-}: {
+interface ICustomInputs {
     filteredInputFields: IPolicyKeyword[] | undefined
     currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
     setCurrentSelectedOptionsKeywordId: React.Dispatch<
         React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
     >
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
-}) => {
-    const { watch, resetField } = useFormContext()
+}
+
+export const CustomInputs = ({
+    filteredInputFields,
+    currentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
+}: ICustomInputs) => {
+    const { watch, unregister } = useFormContext()
     const fields = filteredInputFields
 
+    // Update the dependency arr on field change
     const handleFieldOnChange = (fieldName: string) => {
         const OptionValue = watch(fieldName)
         const OptionId =
@@ -60,7 +64,7 @@ export const CustomInputs = ({
         }
         const arr = updateDependencyArr(fieldName) ?? []
 
-        // Reset the sub dependent fields
+        // Reset the sub dependent fields (1 level)
         const currentSelectedObj = arr.find((item) => item.field === fieldName)
         const childDependentFields = fields?.filter((field) =>
             field.KeywordValues?.some((option) =>
@@ -69,20 +73,44 @@ export const CustomInputs = ({
                 )
             )
         )
-        childDependentFields?.forEach((field) => resetField(field.Keyword))
+        childDependentFields?.forEach((field) => unregister(field.Keyword))
 
         // Update the arr with InputKeywordDefaultValues
         setCurrentSelectedOptionsKeywordId(arr)
     }
 
-    const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr?.some((item) =>
-            currentSelectedOptionsKeywordId
-                ?.map((item) => item.id)
-                ?.includes(parseInt(item, 10))
-        )
+    const hasMatchingDependency = useCallback(
+        (dependenciesArr: string[]) =>
+            dependenciesArr?.some((item) =>
+                currentSelectedOptionsKeywordId
+                    ?.map((item) => item.id)
+                    ?.includes(parseInt(item, 10))
+            ),
+        [currentSelectedOptionsKeywordId]
+    )
 
-    // console.log(currentSelectedOptionsKeywordId)
+    // Match the fields with dependencies
+    const cleanFields = fields?.filter((field) => {
+        if (field.Dependencies === '' || field.Dependencies === null) {
+            return true // include the field if Dependencies is empty
+        }
+        const dependenciesArr = field.Dependencies?.split(',')
+
+        return hasMatchingDependency(dependenciesArr)
+    })
+
+    // reset the field, if that is removed from DOM
+    if (fields?.length !== cleanFields?.length) {
+        const difference = fields?.filter(
+            (obj2) =>
+                !cleanFields?.some((obj1) => obj1.Keyword === obj2.Keyword)
+        )
+        difference?.forEach((field) => {
+            if (watch(field.Keyword)) {
+                unregister(field.Keyword)
+            }
+        })
+    }
 
     return (
         <Card className="customise-plan-card">
@@ -91,74 +119,61 @@ export const CustomInputs = ({
             </Typography>
 
             <Stack gap={2}>
-                {fields
-                    ?.filter((field) => {
-                        if (
-                            field.Dependencies === '' ||
-                            field.Dependencies === null
-                        ) {
-                            return true // include the field if Dependencies is empty
-                        }
-                        const dependenciesArr = field.Dependencies?.split(',')
+                {cleanFields?.map((field) => {
+                    // Show unique options
+                    const options = field.KeywordValues?.reduce(
+                        (uniqueObjects, currentObject) => {
+                            const isDuplicate = uniqueObjects.some(
+                                (obj) =>
+                                    obj.ValueField === currentObject.ValueField
+                            )
+                            if (!isDuplicate) {
+                                uniqueObjects.push(currentObject)
+                            }
+                            return uniqueObjects
+                        },
+                        [] as IRiderInputsValue[]
+                    )
 
-                        return hasMatchingDependency(dependenciesArr)
-                    })
-                    .map((field) => {
-                        const options = field.KeywordValues?.reduce(
-                            (uniqueObjects, currentObject) => {
-                                const isDuplicate = uniqueObjects.some(
-                                    (obj) =>
-                                        obj.ValueField ===
-                                        currentObject.ValueField
-                                )
-                                if (!isDuplicate) {
-                                    uniqueObjects.push(currentObject)
+                    return (
+                        <Fragment key={field.Keyword}>
+                            <DrawInput
+                                type={
+                                    field.ControlType as
+                                        | 'Dropdown'
+                                        | 'Number'
+                                        | 'DOB'
+                                        | 'Text'
+                                        | 'Radio'
                                 }
-                                return uniqueObjects
-                            },
-                            [] as IRiderInputsValue[]
-                        )
+                                label={field.FieldCaption}
+                                options={options
+                                    ?.filter((option) => {
+                                        if (
+                                            option.Dependencies === '' ||
+                                            option.Dependencies === null
+                                        ) {
+                                            return true // include the field if Dependencies is empty
+                                        }
+                                        const dependenciesArr =
+                                            option.Dependencies?.split(',')
 
-                        return (
-                            <Fragment key={field.Keyword}>
-                                <DrawInput
-                                    type={
-                                        field.ControlType as
-                                            | 'Dropdown'
-                                            | 'Number'
-                                            | 'DOB'
-                                            | 'Text'
-                                            | 'Radio'
-                                    }
-                                    // label={field.Keyword}
-                                    label={field.FieldCaption}
-                                    options={options
-                                        ?.filter((option) => {
-                                            if (
-                                                option.Dependencies === '' ||
-                                                option.Dependencies === null
-                                            ) {
-                                                return true // include the field if Dependencies is empty
-                                            }
-                                            const dependenciesArr =
-                                                option.Dependencies?.split(',')
-
-                                            return hasMatchingDependency(
-                                                dependenciesArr
-                                            )
-                                        })
-                                        ?.map((option) => ({
-                                            label: option.TextField,
-                                            value: option.ValueField,
-                                        }))}
-                                    required
-                                    // disabled={}
-                                    fieldName={field.Keyword}
-                                    handleFieldOnChange={handleFieldOnChange}
-                                />
-                            </Fragment>
-                        )
-                    })}
+                                        return hasMatchingDependency(
+                                            dependenciesArr
+                                        )
+                                    })
+                                    ?.map((option) => ({
+                                        label: option.TextField,
+                                        value: option.ValueField,
+                                    }))}
+                                required
+                                // disabled={}
+                                fieldName={field.Keyword}
+                                handleFieldOnChange={handleFieldOnChange}
+                            />
+                        </Fragment>
+                    )
+                })}
             </Stack>
         </Card>
     )

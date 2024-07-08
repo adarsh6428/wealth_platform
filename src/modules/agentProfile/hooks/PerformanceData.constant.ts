@@ -250,11 +250,11 @@ export const performanceMarks = [
     },
     {
         value: 40,
-        label: 'Green',
+        label: 'Yellow',
     },
     {
         value: 60,
-        label: 'Yellow',
+        label: 'Green',
     },
     {
         value: 80,
@@ -275,13 +275,13 @@ export const beltNameMap = {
         name: 'White Belt',
         color: '#FFFFFF',
     },
-    'Green-Belt': {
-        name: 'Green Belt',
-        color: '#75FF93',
-    },
     'Yellow-Belt': {
         name: 'Yellow Belt',
         color: '#EBE31C',
+    },
+    'Green-Belt': {
+        name: 'Green Belt',
+        color: '#75FF93',
     },
     'Black-Belt': {
         name: 'Black Belt',

@@ -10,15 +10,17 @@ import {
 import { useState } from 'react'
 import { IFeaturestoDisplay, Nullable, decodeUnicode } from 'src/utilities'
 
+interface ITopFeatures {
+    topFeaturesList: Nullable<IFeaturestoDisplay[]>
+    additionalFeaturesList: Nullable<IFeaturestoDisplay[]>
+    valueAddedFeaturesList: Nullable<IFeaturestoDisplay[]>
+}
+
 export const TopFeatures = ({
     topFeaturesList,
     additionalFeaturesList,
     valueAddedFeaturesList,
-}: {
-    topFeaturesList: Nullable<IFeaturestoDisplay[]>
-    additionalFeaturesList: Nullable<IFeaturestoDisplay[]>
-    valueAddedFeaturesList: Nullable<IFeaturestoDisplay[]>
-}) => {
+}: ITopFeatures) => {
     const [openMenu, setOpenMenu] = useState<
         'Top Features' | 'Additional Features' | 'Value Added Services' | ''
     >('Top Features')

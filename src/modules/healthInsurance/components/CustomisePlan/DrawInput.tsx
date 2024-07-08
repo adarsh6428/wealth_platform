@@ -2,6 +2,15 @@ import { useFormContext } from 'react-hook-form'
 import { DateInput, DropDown, RadioButtons, TextInput } from 'src/components'
 import { LabelWithValue } from 'src/utilities'
 
+interface IDrawInput {
+    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | 'YesNo'
+    label: string
+    options?: LabelWithValue<string>[]
+    fieldName: string
+    handleFieldOnChange: (selectedOptionId: string) => void
+    required?: boolean
+}
+
 export const DrawInput = ({
     type,
     label,
@@ -9,27 +18,20 @@ export const DrawInput = ({
     fieldName,
     required,
     handleFieldOnChange,
-}: {
-    type: 'Dropdown' | 'Number' | 'DOB' | 'Text' | 'Radio' | 'YesNo'
-    label: string
-    options?: LabelWithValue<string>[]
-    fieldName: string
-    handleFieldOnChange: (selectedOptionId: string) => void
-    required?: boolean
-}) => {
+}: IDrawInput) => {
     const { register } = useFormContext()
+
     return (
         <>
             {type === 'Dropdown' && (
                 <DropDown
                     variant="dark"
                     options={options}
-                    placeholder={fieldName}
                     // name={fieldName}
+                    placeholder={label}
                     // mandatory works on not using placeholder with length
                     // default value shows when use placeholder
 
-                    // IsMandatory is not used
                     {...register(fieldName, {
                         required: {
                             value: required ?? false,
@@ -101,15 +103,14 @@ export const DrawInput = ({
 
             {type === 'Radio' && (
                 <RadioButtons
-                    // {...register(fieldName, {
-                    //     required: {
-                    //         value: required ?? false,
-                    //         message: `${label} is required`,
-                    //     },
-                    // })}
+                    name={fieldName}
                     label={label}
                     variant="dark"
                     options={options}
+                    onChange={(e) => {
+                        // register(fieldName).onChange(e)
+                        handleFieldOnChange(fieldName)
+                    }}
                     sx={{
                         flexDirection: 'row',
                         gap: 2,
@@ -120,15 +121,8 @@ export const DrawInput = ({
                 />
             )}
 
-            {/* // TODO: Radios required */}
             {type === 'YesNo' && (
                 <RadioButtons
-                    // {...register(fieldName, {
-                    //     required: {
-                    //         value: required ?? false,
-                    //         message: `${label} is required`,
-                    //     },
-                    // })}
                     name={fieldName}
                     label={label}
                     variant="dark"
@@ -142,7 +136,8 @@ export const DrawInput = ({
                             value: 'N',
                         },
                     ]}
-                    // onChangeAction={() => {
+                    // onChange={(e) => {
+                    //     // register(fieldName).onChange(e)
                     //     handleFieldOnChange(fieldName)
                     // }}
                     sx={{

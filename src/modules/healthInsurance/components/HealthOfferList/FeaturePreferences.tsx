@@ -17,19 +17,21 @@ import { useViewPort } from 'src/hooks'
 import { IFeatureList, Nullable } from 'src/utilities'
 import { insuranceTypeValue } from '../../health.constants'
 
+interface IHealthFeaturePreferences {
+    isDialogOpen: boolean
+    onCloseDialog: () => void
+    selectedFeatures: Nullable<string[]>
+    handleFeaturePreferenceChange: (title: string) => void
+    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
+}
+
 export const HealthFeaturePreferences = ({
     isDialogOpen,
     onCloseDialog,
     selectedFeatures,
     handleFeaturePreferenceChange,
     healthFeaturesPreferencesList,
-}: {
-    isDialogOpen: boolean
-    onCloseDialog: () => void
-    selectedFeatures: Nullable<string[]>
-    handleFeaturePreferenceChange: (title: string) => void
-    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
-}) => {
+}: IHealthFeaturePreferences) => {
     const { insuranceType } = useParams()
     const { isMobile, isDesktop } = useViewPort()
 

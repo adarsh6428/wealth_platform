@@ -37,18 +37,18 @@ const RadioOptionLabel = ({
     </>
 )
 
-export const PlanDetailsHeader = ({
-    modalValuesPrPt,
-}: {
+interface IPlanDetailsHeader {
     modalValuesPrPt: {
         value: number
         year: string
     }[]
-}) => {
+}
+
+export const PlanDetailsHeader = ({ modalValuesPrPt }: IPlanDetailsHeader) => {
     const theme = useTheme()
     const form = useFormContext()
 
-    const [currenPR, setCurrentPr] = useState<string>(form.getValues('@PR_PT'))
+    const [currenPR, setCurrentPr] = useState<string>(form.watch('@PR_PT'))
 
     const handlePrPtChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const { value } = event.target as HTMLInputElement

@@ -1,4 +1,4 @@
-import { FileDownloadOutlined, Share, Slideshow } from '@mui/icons-material'
+import { FileDownloadOutlined, Slideshow } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -29,11 +29,12 @@ export const HealthPlanDetails = () => {
     const [searchParams] = useSearchParams()
     const productId = searchParams.get('productID') ?? ''
     const suggestionCode = searchParams.get('suggestionCode') ?? ''
-    const prVariant = searchParams.get('prVariant') ?? ''
+    const prVariant = searchParams.get('prVariant')
     const sumAssured = searchParams.get('sumAssured') ?? ''
-    const serializeData = encodeURIComponent(
-        searchParams.get('serializeData') ?? ''
-    )
+    const insurerData = searchParams.get('insurerData') ?? ''
+    const diseases = searchParams.get('diseases') ?? ''
+    const coverType = searchParams.get('coverType') ?? ''
+
     const insuranceType = searchParams.get('insuranceType') ?? ''
 
     const {
@@ -56,8 +57,7 @@ export const HealthPlanDetails = () => {
             <HealthHeader
                 customTitle="Plan Details"
                 customSubTitle={`${customerData?.firstName}'s Health Coverage`}
-                secondary={<Share />}
-                // TODO: What's on Share icon?
+                // secondary={<Share />}
             />
             {isApiLoading ? (
                 <Box className="loader">
@@ -219,9 +219,19 @@ export const HealthPlanDetails = () => {
                             variant="contained"
                             color="info"
                             onClick={() => {
-                                const params = `productID=${productId}&suggestionCode=${suggestionCode}&prVariant=${prVariant}&sumAssured=${sumAssured}&insuranceType=${insuranceType}&serializeData=${serializeData}`
+                                const params = new URLSearchParams({
+                                    productID: productId.toString(),
+                                    suggestionCode,
+                                    ...(prVariant && { prVariant }),
+                                    sumAssured,
+                                    insuranceType,
+                                    diseases,
+                                    coverType,
+                                    insurerData,
+                                })
+
                                 navigate(
-                                    `/${customerId}/health-insurance/customise-health-plan?${params}`
+                                    `/${customerId}/health-insurance/customise-health-plan?${params.toString()}`
                                 )
                             }}
                         >
@@ -304,7 +314,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         gap: theme.spacing(2),
     },
     '.plan-desc-title': {
-        // marginTop: theme.spacing(3),
         fontSize: theme.spacing(2.5),
         fontWeight: '700',
     },

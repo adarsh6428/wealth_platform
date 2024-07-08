@@ -35,7 +35,7 @@ import { IGenericInsuranceField } from './types'
 
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const { productId } = useParams()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const quotationId = searchParams.get('quotationId')
     const { selectedProduct } = useLifePolicyContext()
     const form = useForm<Record<string, string | number>>({
@@ -54,7 +54,15 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const [modeListOptions, setModeListOptions] = useState<
         LabelWithValue<number>[]
     >([])
-    const [showSummary, setShowSummary] = useState(false)
+
+    const showSummary = searchParams.get('showSummary') === 'true'
+    const handleShowSummary = useCallback(
+        (val: boolean) => {
+            searchParams.set('showSummary', val.toString())
+            setSearchParams(searchParams)
+        },
+        [searchParams, setSearchParams]
+    )
 
     const [planInitialValues, setPlanInitialValues] =
         useState<Nullable<InputValue>>(null)
@@ -67,7 +75,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         }
     }, [planInitialValues])
 
-    const { data: inputStringFromQuotationId } = useQuery(
+    const { data: quotationDetails } = useQuery(
         ['getQuotationData', quotationId],
         () =>
             authAxios.get(
@@ -76,10 +84,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                 })
             ),
         {
-            select: (data) =>
-                JSON.parse(
-                    data.data.response?.quotationdetailList?.[0]?.inputstring
-                ) as { key: string; value: string }[],
+            select: (data) => data.data.response,
             enabled: !!quotationId,
         }
     )
@@ -114,7 +119,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         []
     )
 
-    const getLifePlanInitial = useQuery(
+    useQuery(
         ['getLifePlanInitialValues'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
@@ -134,22 +139,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             enabled: !!productId,
         }
     )
-
-    // MOCK DATA
-    // useEffect(() => {
-    //     if (!productId) return
-    //     const fetchProductInputData = async () => {
-    //         try {
-    //             const data = fakeProductInputApiCall(productId)
-    //             const parsedJson = parseNestedJson(data)
-    //             setProductInputResponse(parsedJson as ProductInputResponse)
-    //             console.log({ parsedJson })
-    //         } catch (error) {
-    //             console.log({ error })
-    //         }
-    //     }
-    //     fetchProductInputData()
-    // }, [productId])
 
     const masters = useMemo(
         () => [
@@ -458,7 +447,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const GetPPTList = useCallback(
         (id: number) => {
             GetRDInputPT()
-
             if (!fields.ddlPPT) {
                 // OptionOnPtPPt()
                 GetModeOnPPT()
@@ -633,7 +621,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             ),
         }
     }, [ReverseCalFieldKeywordNames, masters])
-    // console.log({ mainProduct })
 
     const { LoadDynamicField, dynamicFields } = useLoadDynamicField({
         form,
@@ -728,7 +715,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const prefillValuesInQuotationForm = useCallback(
         (BIValues: IProdInput[]) => {
             const values = getValues()
-
             BIValues.forEach(({ key: field, value }) => {
                 // if we prefill the from productRecommendation's inputData, we need not map RD_ID_.. values in the form
                 if (field.startsWith('RD_ID_')) return
@@ -767,6 +753,11 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     useEffect(() => {
         let BIValues: IProdInput[] = []
+
+        const inputStringFromQuotationId = JSON.parse(
+            quotationDetails?.quotationdetailList?.[0]?.inputstring ?? 'null'
+        )
+
         if (inputStringFromQuotationId) {
             //* if user comes with quotationId
             BIValues = inputStringFromQuotationId
@@ -776,8 +767,8 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         }
         if (BIValues.length) prefillValuesInQuotationForm(BIValues)
     }, [
-        inputStringFromQuotationId,
         prefillValuesInQuotationForm,
+        quotationDetails?.quotationdetailList,
         selectedProduct,
     ])
 
@@ -867,12 +858,14 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             generatedBI,
             productMaster: mainProduct?.Value?.ProductMaster,
             showSummary,
-            setShowSummary,
+            handleShowSummary,
             GetModeOnPPT,
             GetPPTList,
             inputFieldsMaster: mainProduct?.Value?.InputOutputFields,
+            quotationDetails,
         }),
         [
+            quotationDetails,
             postGenerateBI,
             activeStep,
             dynamicDropdowns,
@@ -891,6 +884,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             mainProduct?.Value?.ProductMaster,
             mainProduct?.Value?.InputOutputFields,
             showSummary,
+            handleShowSummary,
             GetModeOnPPT,
             GetPPTList,
         ]

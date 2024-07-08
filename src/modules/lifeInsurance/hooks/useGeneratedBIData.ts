@@ -2,9 +2,11 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useLifeInsuranceQuotationContext } from 'src/providers'
 
-export const useGeneratedBIData = () => {
+export const useGeneratedBIData = (
+    quotationDetails?: Array<{ Key: string; Value: string }>
+) => {
     const { generatedBI } = useLifeInsuranceQuotationContext()
-    const { policyId: productId } = useParams()
+    const { productId } = useParams()
 
     const {
         planData,
@@ -13,10 +15,18 @@ export const useGeneratedBIData = () => {
         totalSumAssured,
         amountIncludingTaxes,
     } = useMemo(() => {
-        const quotationData = generatedBI?.quotationData
+        const quotationData = (quotationDetails?.map(({ Key, Value }) => ({
+            key: Key,
+            value: Value,
+        })) ??
+            generatedBI?.quotationData ??
+            []) as Array<{ key: string; value: string }>
         const quotationObj =
             quotationData?.reduce(
-                (acc, data) => ({ ...acc, [data.key]: data.value }),
+                (acc, data) => ({
+                    ...acc,
+                    [data.key]: data.value,
+                }),
                 {} as Record<string, string>
             ) ?? {}
         const riderIds = quotationData
@@ -62,7 +72,7 @@ export const useGeneratedBIData = () => {
             totalSumAssured: total.totalSumAssured,
             amountIncludingTaxes,
         }
-    }, [generatedBI, productId])
+    }, [generatedBI?.quotationData, productId, quotationDetails])
 
     return {
         planData,

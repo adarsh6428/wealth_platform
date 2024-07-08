@@ -44,7 +44,7 @@ export const usePremiumBreakup = ({
                 )?.proposaluniqueid
                 if (!proposalId) return
                 navigate(
-                    `/${customerId}/proposal-form/${proposalId}?productId=${productID}&quotationId=${quotationId}`
+                    `/${customerId}/health-insurance/proposal-form/${proposalId}?productId=${productID}&quotationId=${quotationId}`
                 )
             },
         })

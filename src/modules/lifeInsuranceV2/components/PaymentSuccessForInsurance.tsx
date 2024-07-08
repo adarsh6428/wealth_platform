@@ -1,14 +1,7 @@
-import {
-    Check,
-    Close,
-    CopyAllOutlined,
-    Download,
-    ShieldOutlined,
-} from '@mui/icons-material'
+import { Check, Close, CopyAllOutlined, Download } from '@mui/icons-material'
 import {
     Box,
     Button,
-    Container,
     Dialog,
     IconButton,
     Stack,
@@ -21,7 +14,7 @@ import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { QuotationPaymentSuccess } from 'src/modules/lifeInsurance/components/QuotationPaymentSuccess'
 import { useGenerateQuotationPDFMutation } from 'src/modules/lifeInsurance/hooks'
-import { useCustomerContext } from 'src/providers'
+import { useCountryContext, useCustomerContext } from 'src/providers'
 import { IQuotationDetailList } from 'src/utilities'
 
 enum COMPONENT_TYPE_ENUM {
@@ -42,23 +35,22 @@ export function PaymentSuccessForInsurance({
 }: IPaymentSuccessForLifeProps) {
     const navigate = useNavigate()
     const theme = useTheme()
+    const { symbol } = useCountryContext()
+
     const { customerData } = useCustomerContext()
     const [searchParams, setSearchParams] = useSearchParams()
     const { isMobile } = useViewPort()
-    const { insuranceType } = useParams()
+    const { quotationId } = useParams()
     const isPaymentDone = searchParams.get('isPaymentDone')
     const isPFSubmitted = searchParams.get('isPFSubmitted')
     const isPayedVia = searchParams.get('isPayedVia')
     const proposalId = searchParams.get('proposalId')
     const productId = searchParams.get('productId')
-    const quotationId = searchParams.get('quotationId')
     const isPaying = searchParams.get('isPaying')
     const paymentId = searchParams.get('paymentId') ?? 'paymentId'
     const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
-    const isOpen =
-        // insuranceType === 'life-insurance' &&
-        isPaying !== 'true' && (!!isPaymentDone || !!isPFSubmitted)
+    const isOpen = isPaying !== 'true' && (!!isPaymentDone || !!isPFSubmitted)
 
     const currentComponentType = useMemo(() => {
         if (isPaymentDone === 'true' && isPFSubmitted === 'true') {
@@ -104,58 +96,70 @@ export function PaymentSuccessForInsurance({
             fullScreen={isMobile}
             PaperProps={{ sx: { bgcolor: 'background.default' } }}
         >
-            <Container sx={{ px: 0 }}>
-                <Header
-                    disableBack
-                    options={{
-                        text: {
-                            title: 'Proposal Form',
-                            subtitle: `#${proposalId} | ${customerData?.fullName}`,
+            <Header
+                disableBack
+                options={{
+                    text: {
+                        title: 'Proposal Form',
+                        subtitle: `#${proposalId} | ${customerData?.fullName}`,
+                    },
+                    icon: {
+                        secondary: <Close />,
+                    },
+                    iconAction: {
+                        secondary: () => {
+                            navigate('/sell')
                         },
-                        icon: {
-                            secondary: <Close />,
-                        },
-                        iconAction: {
-                            secondary: () => {},
-                        },
-                    }}
-                />
-                <Stack px={2} pb={5}>
-                    <Stack textAlign="center" justifyContent="center" my={1}>
-                        <Stack
-                            sx={{
-                                borderRadius: '50%',
-                                my: 2,
-                                alignSelf: 'center',
-                                height: 100,
-                                width: 100,
-                                backgroundColor: '#00BF4D',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Check />
-                        </Stack>
-                        <Box fontSize={24} fontWeight="fontWeightBold">
-                            {heading}
-                        </Box>
-                        {currentComponentType ===
-                            COMPONENT_TYPE_ENUM.completed_by_later && (
-                            <Stack>
-                                <Typography>amount paid</Typography>
-                                <Stack
-                                    direction="row"
-                                    gap={2}
-                                    justifyContent="center"
-                                    m={2}
-                                >
-                                    <Typography>{`#${paymentId}`}</Typography>
-                                    <CopyAllOutlined />
-                                </Stack>
-                            </Stack>
-                        )}
+                    },
+                }}
+            />
+            <Stack p={2} flex={1} justifyContent="space-between">
+                <Stack textAlign="center" justifyContent="center" flex={1}>
+                    <Stack
+                        sx={{
+                            borderRadius: '50%',
+                            my: 2,
+                            alignSelf: 'center',
+                            height: 100,
+                            width: 100,
+                            backgroundColor: '#00BF4D',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Check fontSize="large" />
                     </Stack>
-                    <Box
+                    <Box fontSize={24} fontWeight="fontWeightBold" mb={4}>
+                        {heading}
+                    </Box>
+                    {currentComponentType ===
+                        COMPONENT_TYPE_ENUM.completed_by_later && (
+                        <Stack>
+                            <Typography>
+                                {`Amount: ${symbol} ${quotationData?.premiumtocollect}`}{' '}
+                                paid
+                            </Typography>
+                            <Stack
+                                direction="row"
+                                gap={2}
+                                justifyContent="center"
+                                m={2}
+                            >
+                                <Typography>{`Payment Id: #${paymentId}`}</Typography>
+                                <CopyAllOutlined />
+                            </Stack>
+                        </Stack>
+                    )}
+                    <Stack gap={1}>
+                        <Typography variant="h6">
+                            {`Quotation Id: ${quotationId}`}
+                        </Typography>
+                        <Typography variant="h6">
+                            {`Proposal Id: ${proposalId}`}
+                        </Typography>
+                    </Stack>
+                </Stack>
+                {/* <Box
                         sx={{
                             backgroundColor: theme.palette.background.paper,
                             p: 2,
@@ -188,87 +192,86 @@ export function PaymentSuccessForInsurance({
                                 {productName}
                             </Typography>
                         </Box>
-                    </Box>
-                    {currentComponentType ===
-                    COMPONENT_TYPE_ENUM.only_pf_submitted ? (
-                        <Box
-                            sx={{
-                                backgroundColor: theme.palette.background.paper,
-                                p: 2,
-                                borderRadius: 5,
-                                marginTop: 2,
-                            }}
-                        >
-                            <Typography sx={{ marginBottom: 2 }}>
-                                {`Please advise ${customerData?.firstName} to make the payment at his
+                    </Box> */}
+                {currentComponentType ===
+                COMPONENT_TYPE_ENUM.only_pf_submitted ? (
+                    <Box
+                        sx={{
+                            backgroundColor: theme.palette.background.paper,
+                            p: 2,
+                            borderRadius: 5,
+                            marginTop: 2,
+                        }}
+                    >
+                        <Typography sx={{ marginBottom: 2 }}>
+                            {`Please advise ${customerData?.firstName} to make the payment at his
                                 earliest convenience.`}
-                            </Typography>
-                            <Typography
-                                component="span"
-                                fontWeight="fontWeightBold"
-                            >
-                                {`${quotationData?.premiumtocollect} / M`}
-                            </Typography>
-                            <Typography component="span" fontSize={13}>
-                                (inc. taxes)
-                            </Typography>
-                            <Typography sx={{ marginBottom: 2 }}>
-                                Payable Premium
-                            </Typography>
-                            <Button
-                                variant="contained"
-                                fullWidth
-                                onClick={onPaymentOptionClick}
-                            >
-                                Payment Option
-                            </Button>
-                        </Box>
-                    ) : (
-                        <Stack
-                            sx={{
-                                backgroundColor: theme.palette.background.paper,
-                                p: 2,
-                                borderRadius: 5,
-                                marginTop: 2,
-                            }}
+                        </Typography>
+                        <Typography
+                            component="span"
+                            fontWeight="fontWeightBold"
                         >
-                            {[
-                                'Quotation Doc',
-                                'Proposal form',
-                                'Payment Receipt',
-                            ].map((item, index) => (
-                                <Stack
-                                    key={item}
-                                    direction="row"
-                                    justifyContent="space-between"
-                                    alignItems="center"
-                                    padding="8px 0"
-                                    borderBottom={index === 1 ? 1 : 0}
-                                    borderTop={index === 1 ? 1 : 0}
+                            {`${quotationData?.premiumtocollect} / M`}
+                        </Typography>
+                        <Typography component="span" fontSize={13}>
+                            (inc. taxes)
+                        </Typography>
+                        <Typography sx={{ marginBottom: 2 }}>
+                            Payable Premium
+                        </Typography>
+                        <Button
+                            variant="contained"
+                            fullWidth
+                            onClick={onPaymentOptionClick}
+                        >
+                            Payment Option
+                        </Button>
+                    </Box>
+                ) : (
+                    <Stack
+                        sx={{
+                            backgroundColor: theme.palette.background.paper,
+                            p: 2,
+                            borderRadius: 5,
+                            marginTop: 2,
+                        }}
+                    >
+                        {[
+                            'Quotation Doc',
+                            'Proposal form',
+                            'Payment Receipt',
+                        ].map((item, index) => (
+                            <Stack
+                                key={item}
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                padding="8px 0"
+                                borderBottom={index === 1 ? 1 : 0}
+                                borderTop={index === 1 ? 1 : 0}
+                            >
+                                <Typography
+                                    variant="h6"
+                                    flexGrow={1}
+                                    textTransform="uppercase"
                                 >
-                                    <Typography
-                                        variant="h6"
-                                        flexGrow={1}
-                                        textTransform="uppercase"
-                                    >
-                                        {item}
-                                    </Typography>
-                                    <IconButton
-                                        onClick={() => {
-                                            if (item === 'Quotation Doc')
-                                                generateQuotationPDF(
-                                                    String(quotationId)
-                                                )
-                                        }}
-                                    >
-                                        <Download />
-                                    </IconButton>
-                                </Stack>
-                            ))}
-                        </Stack>
-                    )}
-                </Stack>
-            </Container>
+                                    {item}
+                                </Typography>
+                                <IconButton
+                                    onClick={() => {
+                                        if (item === 'Quotation Doc')
+                                            generateQuotationPDF(
+                                                String(quotationId)
+                                            )
+                                    }}
+                                >
+                                    <Download />
+                                </IconButton>
+                            </Stack>
+                        ))}
+                    </Stack>
+                )}
+            </Stack>
         </Dialog>
     )
 }

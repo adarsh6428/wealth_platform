@@ -2,10 +2,10 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { SetStateAction, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { toast } from 'react-toastify'
+import { useNavigate } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLoginStore } from 'src/providers'
+import { useAgentContext, useLoginStore } from 'src/providers'
 import {
     emailRegex,
     indianPhoneNumberRegex,
@@ -40,7 +40,9 @@ export const useEditEmailPhoneDialog = ({
     setCurrentEditPhoneDialog: React.Dispatch<SetStateAction<Nullable<string>>>
 }) => {
     const [otp, setOtp] = useState('')
+    const navigate = useNavigate()
     const { loggedInData: userLoggedInData } = useLoginStore()
+    const { agentDetails, getAgentDetails } = useAgentContext()
     const { updateAgentDetail } = useUpdateAgent()
 
     const [emailMobileChangeRes, setEmailMobileChangeRes] =
@@ -82,9 +84,9 @@ export const useEditEmailPhoneDialog = ({
         setOtp('')
         const payload: IEmailMobilePayloadType = {
             ...(currentEditPhoneDialog === 'Email'
-                ? { emailId: data.emailId }
+                ? { email: data.emailId }
                 : { mobileNumber: data.mobileNumber }),
-            userId: userLoggedInData?.userid ?? '', // Condition for CustomerId
+            userId: userLoggedInData?.userid ?? '',
         }
         requestMobileEmailChange.mutate(payload, {
             onSuccess: (res) => {
@@ -122,8 +124,9 @@ export const useEditEmailPhoneDialog = ({
                     },
                     {
                         onSuccess: () => {
-                            setCurrentEditPhoneDialog(null)
-                            toast('Updated Details Successfully')
+                            handleCloseDialog()
+                            getAgentDetails.refetch()
+                            // getAge
                         },
                     }
                 )
@@ -140,15 +143,22 @@ export const useEditEmailPhoneDialog = ({
         authAxios.post(getApiUrl('emailOrMobileVerifyOtp'), values)
     )
 
+    const handleCloseDialog = () => {
+        navigate(-1)
+        setCurrentEditPhoneDialog(null)
+    }
+
     return {
         otp,
         setOtp,
         isOtpSent,
+        agentDetails,
         handleSendOtp,
         timeRemaining,
         handleVerifyOtp,
         setTimeRemaining,
         userLoggedInData,
+        handleCloseDialog,
         editEmailPhoneForm,
         emailMobileChangeRes,
         isEditSuccessDialogOpen,

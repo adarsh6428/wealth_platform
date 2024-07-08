@@ -179,7 +179,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
-    emailOrMobileVarifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
+    emailOrMobileVerifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
 
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/SaveApplication?QuotationID=${apiArgs?.quotationId}`,

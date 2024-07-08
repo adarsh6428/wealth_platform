@@ -23,7 +23,7 @@ import {
 import { format } from 'date-fns'
 import { ChangeEvent, Fragment, useState } from 'react'
 import { Document, Page } from 'react-pdf'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs } from 'src/AgentManagerModules'
 import { Header } from 'src/components'
@@ -42,6 +42,7 @@ interface TabPanelProps {
 export function AgentInfo() {
     const navigate = useNavigate()
     const [value, setValue] = useState(0)
+    const [searchParams, setSearchParams] = useSearchParams()
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
@@ -335,11 +336,20 @@ export function AgentInfo() {
                                             </Typography>
                                         </Stack>
                                         <IconButton
-                                            onClick={() =>
+                                            onClick={() => {
+                                                const params =
+                                                    new URLSearchParams(
+                                                        searchParams
+                                                    )
+                                                params.set(
+                                                    'update-mobile-address',
+                                                    'true'
+                                                )
+                                                setSearchParams(params)
                                                 setCurrentEditPhoneDialog(
                                                     item.label
                                                 )
-                                            }
+                                            }}
                                         >
                                             <BorderColorOutlined
                                                 sx={{

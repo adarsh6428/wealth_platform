@@ -5,7 +5,6 @@ import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { PaymentSuccessForLife } from 'src/modules/lifeInsuranceV2'
-import { MotorInsurancePayment } from 'src/modules/motorInsurance'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
@@ -95,12 +94,12 @@ export const PoliciesPayment = () => {
                 quotationDataOutputStringObj={quotationDataOutputStringObj}
             />
 
-            <MotorInsurancePayment
+            {/* <MotorInsurancePayment
                 openDialog={openMotorPaymenSuccessDialog}
                 onClose={() => {
                     setOpenMotorPaymenSuccessDialog(false)
                 }}
-            />
+            /> */}
         </Container>
     )
 }

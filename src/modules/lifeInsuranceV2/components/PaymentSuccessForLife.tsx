@@ -57,9 +57,8 @@ export function PaymentSuccessForLife({
     const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
     const isOpen =
-        insuranceType === 'life-insurance' &&
-        isPaying !== 'true' &&
-        (!!isPaymentDone || !!isPFSubmitted)
+        // insuranceType === 'life-insurance' &&
+        isPaying !== 'true' && (!!isPaymentDone || !!isPFSubmitted)
 
     const currentComponentType = useMemo(() => {
         if (isPaymentDone === 'true' && isPFSubmitted === 'true') {

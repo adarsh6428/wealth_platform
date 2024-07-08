@@ -169,7 +169,7 @@ export function QuotationPaymentSuccess({
                         <Typography variant="h6">{productName}</Typography>
                         <Typography variant="h6">
                             {formatCurrency(
-                                quotationDetailsList?.netpremium ?? 0,
+                                quotationDetailsList?.premiumtocollect ?? 0,
                                 {
                                     notation: 'compact',
                                 },

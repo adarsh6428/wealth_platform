@@ -2,7 +2,6 @@ import { Check, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
-    Card,
     Dialog,
     Divider,
     Fab,
@@ -33,13 +32,14 @@ export function QuotationPaymentSuccess({
     onClose,
     openDialog,
 }: IPaymentDialogProps) {
-    const { customerId, quotationId } = useParams()
+    const { customerId, quotationId, insuranceType } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
     const { symbol, formatCurrency } = useCountryContext()
     const navigate = useNavigate()
-    const { quotationDetailsList } = usePoliciesPayment()
+    const { quotationDetailsList, quotationDataOutputStringObj } =
+        usePoliciesPayment()
     const [searchParams] = useSearchParams()
     const proposalId = searchParams.get('proposalId')
     const paymentId = searchParams.get('paymentId') ?? '#xxxx-xxxx'
@@ -56,10 +56,13 @@ export function QuotationPaymentSuccess({
         searchParams.set('quotationId', quotationId)
         searchParams.set('productId', productMaster?.ProductId.toString())
         navigate({
-            pathname: `/${customerId}/life-insurance/proposal-form/${proposalId}`,
+            pathname: `/${customerId}/${insuranceType}/proposal-form/${proposalId}`,
             search: searchParams.toString(),
         })
     }
+
+    const productName =
+        quotationDataOutputStringObj?.ProductName ?? 'Insurance Plan'
     return (
         <Dialog
             open={openDialog}
@@ -69,8 +72,7 @@ export function QuotationPaymentSuccess({
             <Header
                 options={{
                     text: {
-                        title:
-                            productMaster?.ProductName ?? 'Life Insurance Plan',
+                        title: productName,
                         subtitle: `${paymentId} | ${
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
@@ -81,8 +83,13 @@ export function QuotationPaymentSuccess({
                 }}
                 disableBack
             />
-            <Stack mt={3} gap={3} px={2}>
-                <Stack alignItems="center" gap={1}>
+            <Stack gap={3} p={2} justifyContent="space-between" flex={1}>
+                <Stack
+                    alignItems="center"
+                    gap={1}
+                    flex={1}
+                    justifyContent="center"
+                >
                     <Fab
                         sx={{
                             height: 104,
@@ -92,17 +99,24 @@ export function QuotationPaymentSuccess({
                             mb: 1,
                         }}
                     >
-                        <Check fontSize="small" />
+                        <Check fontSize="large" />
                     </Fab>
 
-                    <Typography variant="h4">Payment Successful!</Typography>
-                    <Typography variant="body1">
-                        {symbol}
-                        {quotationDetailsList?.premiumtocollect} paid
+                    <Typography variant="h4" mb={4}>
+                        Payment Successful!
+                    </Typography>
+                    <Typography variant="h6">
+                        {`Amount: ${symbol} ${quotationDetailsList?.premiumtocollect} paid`}
+                    </Typography>
+                    <Typography variant="h6">
+                        {`Quotation Id: ${quotationDetailsList?.quotationid}`}
+                    </Typography>
+                    <Typography variant="h6">
+                        {`Proposal Id: ${proposalId}`}
                     </Typography>
 
                     <Stack direction="row" alignItems="center">
-                        <Typography variant="body1">{`#${paymentId}`}</Typography>
+                        <Typography variant="h6">{`payment Id: #${paymentId}`}</Typography>
                         <IconButton
                             sx={{ py: 0 }}
                             onClick={() =>
@@ -116,7 +130,15 @@ export function QuotationPaymentSuccess({
                         </IconButton>
                     </Stack>
                 </Stack>
-                <Card
+                <Button
+                    onClick={onProposalFill}
+                    variant="contained"
+                    fullWidth
+                    sx={{ justifySelf: 'flex-end' }}
+                >
+                    Fill Proposal Form
+                </Button>
+                {/* <Card
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
@@ -163,15 +185,10 @@ export function QuotationPaymentSuccess({
                         direction="row"
                         gap={1}
                     >
-                        <Typography
-                            variant="h6"
-                            // sx={{ wordBreak: 'break-word' }}
-                        >
-                            {productMaster?.ProductName}
-                        </Typography>
+                        <Typography variant="h6">{productName}</Typography>
                         <Typography variant="h6">
                             {formatCurrency(
-                                quotationDetailsList?.netpremium ?? 0,
+                                quotationDetailsList?.premiumtocollect ?? 0,
                                 {
                                     notation: 'compact',
                                 },
@@ -180,7 +197,7 @@ export function QuotationPaymentSuccess({
                             / M
                         </Typography>
                     </Stack>
-                    {/* <PlanInfo
+                    <PlanInfo
                         claimSettlement={claimSettlement}
                         coverage={Number(
                             quotationDataOutputStringObj?.SumAssured
@@ -191,22 +208,18 @@ export function QuotationPaymentSuccess({
                         premiumPaymentTerm={Number(
                             quotationDataOutputStringObj?.PremiumPaymentTerm
                         )}
-                    /> */}
-                    {/* {!!ridersData?.length && (
+                    />
+                    {!!ridersData?.length && (
                         <>
                             <Divider />
                             <Typography variant="body2" fontWeight={700}>
                                 +{ridersData.length} Addons
                             </Typography>
                         </>
-                    )} */}
-                </Card>
+                    )}
+                </Card> */}
 
-                <Button onClick={onProposalFill} variant="contained" fullWidth>
-                    Fill Proposal Form
-                </Button>
-
-                <Stack direction="row" justifyContent="space-between">
+                {/* <Stack direction="row" justifyContent="space-between">
                     <Button
                         startIcon={
                             <Box
@@ -230,7 +243,7 @@ export function QuotationPaymentSuccess({
                     >
                         Payment Receipt
                     </Button>
-                </Stack>
+                </Stack> */}
             </Stack>
         </Dialog>
     )

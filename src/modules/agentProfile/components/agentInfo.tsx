@@ -1,5 +1,9 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { Close, DescriptionOutlined, OpenInFull } from '@mui/icons-material'
+import {
+    BorderColorOutlined,
+    Close,
+    DescriptionOutlined,
+    OpenInFull,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -10,22 +14,22 @@ import {
     DialogTitle,
     IconButton,
     Stack,
+    styled,
     Tab,
     Tabs,
     Typography,
-    styled,
     useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { ChangeEvent, Fragment, useEffect, useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { ChangeEvent, Fragment, useState } from 'react'
 import { Document, Page } from 'react-pdf'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
-import { Header, PhoneInput, TextInput } from 'src/components'
+import { useAdminDocs } from 'src/AgentManagerModules'
+import { Header } from 'src/components'
+import { EditEmailPhoneNoDialog } from 'src/components/shared'
 import { useAgentContext } from 'src/providers'
-import { documentName, emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
+import { documentName, isPDF, Nullable } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
@@ -41,10 +45,10 @@ export function AgentInfo() {
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
-    const { agentDetails, getAgentDetails } = useAgentContext()
 
+    const { agentDetails, getAgentDetails } = useAgentContext()
     const { saveAdminDocs } = useAdminDocs()
-    const { updateAgentDetail } = useUpdateAgent()
+
     const convertFileToBase64 = (file: File): Promise<string> =>
         new Promise((resolve, reject) => {
             const reader = new FileReader()
@@ -115,29 +119,38 @@ export function AgentInfo() {
         setShowAgentDoc(!showAgentDoc)
     }
 
-    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue)
     }
 
-    const AgentInfoForm = useForm({
-        defaultValues: {
-            phone: agentDetails?.mobileNumber ?? '',
-            email: agentDetails?.emailId ?? '',
-        },
+    const [currentEditPhoneDialog, setCurrentEditPhoneDialog] =
+        useState<Nullable<string>>(null)
 
-        resolver: yupResolver(
-            yup.object({
-                phone: yup
-                    .string()
-                    .required()
-                    .matches(phoneRegex, 'Please Enter Valid Phone No'),
-                email: yup
-                    .string()
-                    .required()
-                    .matches(emailRegex, 'Please Enter Valid Email'),
-            })
-        ),
-    })
+    const personalInfo = [
+        {
+            label: 'Name',
+            value: `${agentDetails?.firstName} ${agentDetails?.lastName}`,
+        },
+        {
+            label: 'Gender',
+            value: agentDetails?.gender,
+        },
+        {
+            label: 'DOB',
+            value: convertTimestamp(agentDetails?.dob ?? new Date().toString()),
+        },
+    ]
+
+    const emailAndMobile: { label: string; value: string | undefined }[] = [
+        {
+            label: 'Email',
+            value: agentDetails?.emailId,
+        },
+        {
+            label: 'Mobile',
+            value: agentDetails?.mobileNumber,
+        },
+    ]
 
     const panAadharDetails = [
         { name: 'PAN', value: agentDetails?.panNumber },
@@ -158,20 +171,6 @@ export function AgentInfo() {
             value: agentDetails?.aadharmatch ? 'Matched' : '-',
         },
     ]
-
-    const saveChanges = AgentInfoForm.handleSubmit((data) => {
-        updateAgentDetail.mutate({
-            userId: agentDetails?.userId ?? '',
-            loggedUserID: agentDetails?.userId ?? '',
-            mobileNumber: AgentInfoForm.getValues('phone'),
-            emailId: AgentInfoForm.getValues('email'),
-        })
-    })
-
-    useEffect(() => {
-        AgentInfoForm.setValue('phone', agentDetails?.mobileNumber || '')
-        AgentInfoForm.setValue('email', agentDetails?.emailId || '')
-    }, [AgentInfoForm, agentDetails])
 
     let fullAddress = ''
     const addressFields = [
@@ -216,7 +215,7 @@ export function AgentInfo() {
                     <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                         <Tabs
                             value={value}
-                            onChange={handleChange}
+                            onChange={handleTabChange}
                             className="tab-list-container"
                         >
                             <Tab label="Info" className="tab-btn" />
@@ -292,40 +291,23 @@ export function AgentInfo() {
                         </Box>
 
                         <Stack gap={1.5}>
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
+                            {personalInfo.map((item) => (
+                                <Stack
+                                    gap={0.5}
+                                    direction="column"
+                                    key={item.label}
                                 >
-                                    Name
-                                </Typography>
-                                <Typography variant="h6">{`${agentDetails?.firstName} ${agentDetails?.lastName}`}</Typography>
-                            </Stack>
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    Gender
-                                </Typography>
-                                <Typography variant="h6">
-                                    {agentDetails?.gender}
-                                </Typography>
-                            </Stack>
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    DOB
-                                </Typography>
-                                <Typography variant="h6">
-                                    {convertTimestamp(
-                                        agentDetails?.dob ??
-                                            new Date().toString()
-                                    )}
-                                </Typography>
-                            </Stack>
+                                    <Typography
+                                        variant="body2"
+                                        color="common.lightgrey"
+                                    >
+                                        {item.label}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {item.value}
+                                    </Typography>
+                                </Stack>
+                            ))}
                         </Stack>
 
                         <Box sx={{ pt: 2, pb: 1 }}>
@@ -333,6 +315,44 @@ export function AgentInfo() {
                                 Contact Details
                             </Typography>
                         </Box>
+                        <Card sx={{ p: 2, borderRadius: '18px' }}>
+                            <Stack spacing={1}>
+                                {emailAndMobile?.map((item) => (
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                        key={item.label}
+                                    >
+                                        <Stack direction="column" gap={0.5}>
+                                            <Typography
+                                                variant="body1"
+                                                color="common.lightgrey"
+                                            >
+                                                {item.label}
+                                            </Typography>
+                                            <Typography variant="h6">
+                                                {item.value}
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton
+                                            onClick={() =>
+                                                setCurrentEditPhoneDialog(
+                                                    item.label
+                                                )
+                                            }
+                                        >
+                                            <BorderColorOutlined
+                                                sx={{
+                                                    color: theme.palette.info
+                                                        .light,
+                                                }}
+                                            />
+                                        </IconButton>
+                                    </Stack>
+                                ))}
+                            </Stack>
+                        </Card>
+
                         <Stack direction="column" sx={{ pt: 2 }}>
                             <Typography
                                 variant="body2"
@@ -343,56 +363,34 @@ export function AgentInfo() {
                             <Typography variant="h6">{fullAddress}</Typography>
                         </Stack>
 
-                        <FormProvider {...AgentInfoForm}>
-                            <Stack>
-                                <PhoneInput
-                                    label="Phone"
-                                    name="phone"
-                                    placeholder="Enter Phone"
-                                    className="agent-contact-form-input"
-                                    numericOnly
-                                    maxLength={10}
-                                />
-                                <TextInput
-                                    label="Email"
-                                    name="email"
-                                    placeholder="Enter Email"
-                                    className="agent-contact-form-input"
-                                />
-                            </Stack>
+                        <Box sx={{ pt: 2, pb: 1 }}>
+                            <Typography fontSize={24} fontWeight={800}>
+                                PAN & Aadhaar Details
+                            </Typography>
+                        </Box>
 
-                            <Box sx={{ pt: 2, pb: 1 }}>
-                                <Typography fontSize={24} fontWeight={800}>
-                                    PAN & Aadhaar Details
-                                </Typography>
-                            </Box>
+                        <Stack gap={1.5}>
+                            {panAadharDetails.map((detail) => (
+                                <Stack key={detail.name} direction="column">
+                                    <Typography
+                                        variant="body2"
+                                        color="common.lightgrey"
+                                    >
+                                        {detail.name}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {detail.value ?? '-'}
+                                    </Typography>
+                                </Stack>
+                            ))}
+                        </Stack>
 
-                            <Stack gap={1.5}>
-                                {panAadharDetails.map((detail) => (
-                                    <Stack key={detail.name} direction="column">
-                                        <Typography
-                                            variant="body2"
-                                            color="common.lightgrey"
-                                        >
-                                            {detail.name}
-                                        </Typography>
-                                        <Typography variant="h6">
-                                            {detail.value ?? '-'}
-                                        </Typography>
-                                    </Stack>
-                                ))}
-                            </Stack>
-
-                            <Box sx={{ mt: 2 }}>
-                                <Button
-                                    fullWidth
-                                    type="submit"
-                                    onClick={saveChanges}
-                                >
-                                    SAVE CHANGES
-                                </Button>
-                            </Box>
-                        </FormProvider>
+                        <EditEmailPhoneNoDialog
+                            currentEditPhoneDialog={currentEditPhoneDialog}
+                            setCurrentEditPhoneDialog={
+                                setCurrentEditPhoneDialog
+                            }
+                        />
                     </CustomTabPanel>
 
                     <CustomTabPanel value={value} index={1}>

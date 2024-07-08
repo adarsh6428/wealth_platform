@@ -1,3 +1,4 @@
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
@@ -233,5 +234,35 @@ export const useVehicle = () => {
         setIsFilterDialogOpen,
         filterCarInsurance,
         getMotorPremiumMaster,
+    }
+}
+
+export const useMotorQuotationData = (quotationId: string) => {
+    const [quotationPremiumData, setQuotationPremiumData] = useState(null)
+
+    const getMotorQuotationData = useQuery(
+        ['getAllBIValuesByQuotationId'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId,
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const outputString: string =
+                    res.data.response.quotationdetailList?.[0]?.outputstring
+                const outputData = JSON.parse(outputString)
+                const QuotationNo =
+                    res.data.response.quotationdetailList?.[0]?.quotationid
+                outputData.QuotationNo = QuotationNo
+                setQuotationPremiumData(outputData)
+            },
+            enabled: !!quotationId && quotationId !== 'null',
+        }
+    )
+
+    return {
+        quotationPremiumData,
     }
 }

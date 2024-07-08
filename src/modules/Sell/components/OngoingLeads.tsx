@@ -26,25 +26,29 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
 
     const handleOngoingLeadNavigate = (lead: ILead) => {
         let redirectUrl = ''
-        console.log(lead)
-        switch (lead.tag) {
-            case 'Quotation Prepared':
-                redirectUrl = `/${lead.customerId}/life-insurance/products/:productId/quotation-form?quotationId=${lead.quotationId}`
-                break
-            case 'Application Form':
-                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&quotationId=${lead.quotationId}`
-                break
-            case 'DOCUMENTS PENDING':
-                redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}&tab=1`
-                break
-            // case 'Payment Pending':
-            //     redirectUrl = `/paymentRoute`
-            //     break
-            // case 'In Submission':
-            //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`
-            //     break
-            default:
-                redirectUrl = `/${lead.customerId}/profile/?type=lead`
+        if (lead.category === 'MOTOR') {
+            redirectUrl = `/${lead.customerId}/motor-insurance/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
+            // /:productId/quotation-form?quotationId=${lead.quotationId}
+        } else {
+            switch (lead.tag) {
+                case 'Quotation Prepared':
+                    redirectUrl = `/${lead.customerId}/life-insurance/products/:productId/quotation-form?quotationId=${lead.quotationId}`
+                    break
+                case 'Application Form':
+                    redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&quotationId=${lead.quotationId}`
+                    break
+                case 'DOCUMENTS PENDING':
+                    redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}&tab=1`
+                    break
+                // case 'Payment Pending':
+                //     redirectUrl = `/paymentRoute`
+                //     break
+                // case 'In Submission':
+                //     redirectUrl = `/${lead.customerId}/proposal-form/${lead.proposalUniqueId}?productId=productId&review=true&quotationId=${lead.quotationId}`
+                //     break
+                default:
+                    redirectUrl = `/${lead.customerId}/profile/?type=lead`
+            }
         }
         navigate(redirectUrl)
     }

@@ -4,11 +4,13 @@ import {
     useLocation,
     useNavigate,
     useParams,
+    useSearchParams,
 } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
 import { useMotorInsuranceContext } from 'src/providers'
 import { ISaveApplication } from 'src/utilities'
+import { useMotorQuotationData } from '../hooks'
 
 interface AddonField {
     keyName: string
@@ -23,13 +25,17 @@ interface AddonField {
 }
 export const PremiumBreakup = () => {
     const location = useLocation()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
+    const { quotationPremiumData } = useMotorQuotationData(quotationId ?? '')
     const { offer } = location.state || {}
+    const locationData = convertKeysToLowercase(quotationPremiumData) || offer
 
-    const addonFields = offer?.additionalField.filter(
+    const addonFields = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'ADDON'
     )
 
-    const premiumCover = offer?.additionalField.filter(
+    const premiumCover = locationData?.additionalField.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'PREMIUM'
     )
     const { customerId } = useParams()
@@ -49,8 +55,10 @@ export const PremiumBreakup = () => {
                 navigate({
                     pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
-                        productId: (offer.productID ?? '').toString(),
-                        quotationId: (offer.quotationNo ?? '').toString(),
+                        productId: (locationData.productID ?? '').toString(),
+                        quotationId: (
+                            locationData.quotationNo ?? ''
+                        ).toString(),
                     })?.toString(),
                 })
             },
@@ -64,7 +72,7 @@ export const PremiumBreakup = () => {
                     <Stack flexDirection="row" gap={2}>
                         <Box
                             component="img"
-                            src={`/assets/images/MotorInsurance/${offer.productID}.jpg`}
+                            src={`/assets/images/MotorInsurance/${locationData?.productID}.jpg`}
                             sx={{
                                 width: '100px',
                                 height: '60px',
@@ -72,7 +80,7 @@ export const PremiumBreakup = () => {
                             }}
                         />
                         <Typography variant="h6" sx={{ pt: 2.3 }}>
-                            {offer?.productName}
+                            {locationData?.productName}
                         </Typography>
                     </Stack>
 
@@ -86,7 +94,7 @@ export const PremiumBreakup = () => {
                             </Typography>
                             <Typography variant="body2" fontWeight={700}>
                                 ₹
-                                {offer?.additionalField?.find(
+                                {locationData?.additionalField?.find(
                                     (field: { keyName: string }) =>
                                         field.keyName === 'IDV'
                                 )?.keyOutput ?? 0}
@@ -169,7 +177,7 @@ export const PremiumBreakup = () => {
                     justifyContent="space-between"
                 >
                     <Typography variant="body1">GST (18%)</Typography>
-                    <Typography variant="h6">₹{offer.gst}</Typography>
+                    <Typography variant="h6">₹{locationData?.gst}</Typography>
                 </Stack>
                 <Divider />
                 <Stack
@@ -179,7 +187,9 @@ export const PremiumBreakup = () => {
                     justifyContent="space-between"
                 >
                     <Typography variant="h5">Total Payable</Typography>
-                    <Typography variant="h5">₹{offer.finalPremium}</Typography>
+                    <Typography variant="h5">
+                        ₹{locationData?.finalPremium}
+                    </Typography>
                 </Stack>
             </Stack>
 
@@ -206,7 +216,7 @@ export const PremiumBreakup = () => {
                 </Button>
                 <Button
                     variant="contained"
-                    href={`/${customerId}/motor-insurance/products/${offer.productID}/pay-premium/${offer.quotationNo}?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
+                    href={`/${customerId}/motor-insurance/products/${offer?.productID}/pay-premium/${offer?.quotationNo}?make=${vehicleData.make}&model=${vehicleData?.model}&fuelType=${vehicleData?.fueltype}&vehicleid=${vehicleData?.vehicleid}&rtoCode=${vehicleData?.rtocode}&rtoName=${vehicleData?.rtoname}&policyStatus=${vehicleData?.previousPolicyStatus}&policyClaim=${vehicleData?.claimsInPreviousPolicy}`}
                     fullWidth
                 >
                     PAY NOW
@@ -214,4 +224,26 @@ export const PremiumBreakup = () => {
             </ButtonContainer>
         </>
     )
+}
+
+function toLowerFirstLetter(str: string): string {
+    return str.charAt(0).toLowerCase() + str.slice(1)
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type JsonObject = { [key: string]: any }
+type JsonArray = []
+type JsonValue = JsonObject | JsonArray | string | number | boolean | null
+
+function convertKeysToLowercase(obj: JsonValue): JsonValue {
+    if (Array.isArray(obj)) {
+        return obj.map((item) => convertKeysToLowercase(item))
+    }
+    if (obj !== null && typeof obj === 'object') {
+        return Object.keys(obj).reduce((acc: JsonObject, key: string) => {
+            acc[toLowerFirstLetter(key)] = convertKeysToLowercase(obj[key])
+            return acc
+        }, {})
+    }
+    return obj
 }

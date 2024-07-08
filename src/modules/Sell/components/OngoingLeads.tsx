@@ -37,7 +37,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                 } else if (lead.category === 'HLTH') {
                     redirectUrl = `/${lead.customerId}/health-insurance/customise-health-plan?quotationId=${lead.quotationId}`
                 } else if (lead.category === 'MOTOR') {
-                    redirectUrl = `#`
+                    redirectUrl = `/${lead.customerId}/motor-insurance/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
                 }
                 break
             case 'Application Form':

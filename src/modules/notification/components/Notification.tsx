@@ -37,15 +37,14 @@ export const Notification = () => {
     const { isMobile } = useViewPort()
     const [fillterDialogOpen, setFillterDialogOpen] = useState(false)
     const [age, setAge] = useState('')
-    const [readNotification, setReadNotification] = useState(true)
+    const [seenAllNotifications, setSeenAllNotifications] = useState(true)
     const [activeBtn, setActiveBtn] = useState('ALL')
     const [visibleNotificationsArray, setVisibleNotificationsArray] = useState<string[]>()
     const [visibleNotificationsCount, setVisibleNotificationsCount] = useState<number>(7)
-    const [allDatesArray, setAllDatesArray] = useState<string[]>()
     const handleChange = (event: SelectChangeEvent) => {
         setAge(event.target.value)
     }
-    const { notifications, notificationsCount } = useNotifications();
+    const { notifications, notificationsCount, setNotificationData } = useNotifications();
     const form = useForm({
         // defaultValues: {
         //     fromDate: formData?.fromDate,
@@ -66,7 +65,7 @@ export const Notification = () => {
         const temp=Alldates.slice(0,visibleNotificationsCount);
         setVisibleNotificationsArray(temp);
         return Alldates;
-      }, [visibleNotificationsCount,]);
+      }, [visibleNotificationsCount, ]);
 
     const notificationsPresent = (day: string) => {
         return notifications?.filter(notif=> Object.keys(notif).includes(day))
@@ -74,6 +73,21 @@ export const Notification = () => {
 
     const seeOlderNotificationClickHandler = () => {
         setVisibleNotificationsCount(prev=> prev+7);
+    }
+
+    const isItToday=(dateString: string): boolean=> {
+        const inputDate = new Date(dateString);
+        const today = new Date();
+    
+        return (
+            inputDate.getDate() === today.getDate() &&
+            inputDate.getMonth() === today.getMonth() &&
+            inputDate.getFullYear() === today.getFullYear()
+        );
+    }
+
+    const tabClickHandler = (temp: string) => {
+        setNotificationData(prev => ({...prev, notificationStatus: "UNSEEN"}))
     }
 
     return (
@@ -125,8 +139,8 @@ export const Notification = () => {
                                 activeBtn === 'ALL' ? '#0A5F75' : '#1A2A30',
                         }}
                         onClick={() => {
-                            setReadNotification(true)
                             setActiveBtn('ALL')
+                            tabClickHandler("ALL")
                         }}
                     >
                         ALL
@@ -137,8 +151,8 @@ export const Notification = () => {
                                 activeBtn === 'UNREAD' ? '#0A5F75' : '#1A2A30',
                         }}
                         onClick={() => {
-                            setReadNotification(false)
                             setActiveBtn('UNREAD')
+                            tabClickHandler("UNREAD")
                         }}
                     >
                         UNREAD
@@ -190,7 +204,7 @@ export const Notification = () => {
                 </Stack>
             </Stack> */}
 
-            {readNotification ? (
+            {seenAllNotifications ? (
                 <Box>
                     {visibleNotificationsArray?.map((day, index) => {
                         const date = day;
@@ -202,7 +216,7 @@ export const Notification = () => {
                                 <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
                                     <Box className="vertical-line" />
                                     <Box sx={{ px: 2, mt: -1.2 }}>
-                                        <Typography>{`${formattedDate} ${dayOfWeek}`}</Typography>
+                                        <Typography>{isItToday(formattedDate) ? 'Today' : `${formattedDate} ${dayOfWeek}`}</Typography>
                                     </Box>
                                     <Box className="vertical-line" />
                                 </Box>
@@ -242,7 +256,7 @@ export const Notification = () => {
                                 <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
                                     <Box className="vertical-line" />
                                     <Box sx={{ px: 2, mt: -1.2, width: '100%' }}>
-                                        <Typography>{`${date} ${getDayOfWeekFromDate(date)}`}</Typography>
+                                        <Typography>{isItToday(date) ? 'Today' : `${date} ${getDayOfWeekFromDate(date)}`}</Typography>
                                     </Box>
                                     <Box className="vertical-line" />
                                 </Box>
@@ -424,8 +438,8 @@ const StyledNotification = styled(Stack)(({ theme }) => ({
     },
     '.dot-point': {
         backgroundColor: theme.palette.info.light,
-        width: '16px',
-        height: '13px',
+        width: '22px',
+        height: '10px',
         borderRadius: '100%',
         margin: '5px 10px',
     },

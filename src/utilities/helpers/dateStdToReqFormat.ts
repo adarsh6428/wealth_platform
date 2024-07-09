@@ -62,13 +62,12 @@ export const getFriendlyDateOfMonth = (sipDate: number) => {
 export const getDifferenceInYearsFromNow = (date: Date | string) =>
     differenceInYears(new Date(), new Date(date))
 
-export const formatedDateAndTime = (isoString: string): { time: string, formattedDate: string, dayOfWeek: string } => {
+export const formatedDateAndTime = (isoString: string): { time: string, formattedDate: string, dayOfWeek: string} => {
     // This is for format of
     // Time: hh:mm am/pm e.g. 10:30 AM
     // Date: dd-MMM-yy e.g. 27-May-24
 
     const date = new Date(isoString);
-  
     const hours = date.getHours();
     const minutes = date.getMinutes();
     const ampm = hours >= 12 ? 'PM' : 'AM';
@@ -81,7 +80,8 @@ export const formatedDateAndTime = (isoString: string): { time: string, formatte
     const year = date.getFullYear().toString().slice(-2); // get last two digits of year
     const formattedDate = `${day}-${month}-${year}`;
     const dayOfWeek = dayNames[date.getDay()];
-    return { time, formattedDate, dayOfWeek  };
+
+    return { time, formattedDate, dayOfWeek };
   };
 
   export const getDayOfWeekFromDate = (dateString: string): string => {

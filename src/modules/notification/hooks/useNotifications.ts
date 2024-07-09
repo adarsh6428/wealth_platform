@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { authAxios, getApiUrl } from 'src/http';
@@ -20,24 +20,34 @@ interface Notification {
     deliverypriority: string;
 }
 
+interface iNotification {
+    userID: string;
+    notificationDate: string | null;
+    fromDate: string | null;
+    toDate: string | null;
+    notificationCode: string | null;
+    notificationStatus: string | null;
+}
+
 interface GroupedNotifications {
     [date: string]: Notification[];
 }
 
-const data = {
-    userID: "US654321",
-    notificationDate: "",
-    fromDate: null,
-    toDate: null,
-    notificationCode: null,
-    notificationStatus: "UNSEEN"
-  }
-
 export const useNotifications = () => {
     const [notifications, setNotifications] = useState<{[key: string]: Notification[]}[]>()
     const [notificationsCount, setNotificationsCount] = useState<Number>(0)
+    const [notificationData, setNotificationData] = useState<iNotification>({
+        userID: "US654321",
+        notificationDate: "",
+        fromDate: null,
+        toDate: null,
+        notificationCode: null,
+        notificationStatus: null
+      })
     const { pathname } = useLocation()
-
+      useEffect(()=>{
+        console.log("notificationData", notificationData)
+      },[notificationData])
     const groupNotificationsByDate = (notifications: Notification[]): { [key: string]: Notification[] }[] => {   
         // Group notifications by date
         const groupedNotifications: GroupedNotifications = notifications.reduce((acc: GroupedNotifications, notification: Notification) => {
@@ -58,10 +68,10 @@ export const useNotifications = () => {
     };
         
     const getNotificationDetails = useQuery(
-        ['getNotificationDetails'],
+        ['getNotificationDetails', notificationData],
         () =>
             authAxios.post(
-                getApiUrl('getNotificationDetails'), data
+                getApiUrl('getNotificationDetails'), notificationData
             ),
         {
             onSuccess: (res) => {
@@ -73,10 +83,10 @@ export const useNotifications = () => {
         }
     )
     const getNotificationCount = useQuery(
-        ['getNotificationCount'],
+        ['getNotificationCount', notificationData],
         () =>
             authAxios.post(
-                getApiUrl('getNotificationCount'), data
+                getApiUrl('getNotificationCount'), notificationData
             ),
         {
             onSuccess: (res) => {
@@ -84,5 +94,5 @@ export const useNotifications = () => {
             },
         }
     )
-    return { notifications, notificationsCount }
+    return { notifications, notificationsCount, getNotificationDetails, setNotificationData }
 }

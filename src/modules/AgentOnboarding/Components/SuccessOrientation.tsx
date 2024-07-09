@@ -17,6 +17,7 @@ export const SuccessOrientation = () => {
                 completed the orientation too!
             </Typography>
             <Button
+                sx={{ backgroundColor: 'common.lightGreen2' }}
                 onClick={() =>
                     navigate(
                         `/agent-onboarding/certificate/${userId}/appdownload`

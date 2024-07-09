@@ -70,7 +70,7 @@ export const DownloadApp = () => {
                     </Stack>
                 </Container>
             </Box>
-
+            <Box className="green-box" />
             <Container className="main-container">
                 <Stack className="card-one card">
                     <Stack p={0} className="flex-row" gap={1}>
@@ -121,16 +121,14 @@ export const DownloadApp = () => {
                             </Stack>
                         </Grid>
                         <Grid item xs={6} rowSpacing={2}>
-                            <Stack gap={2}>
+                            <Stack gap={2} alignItems="flex-start">
                                 <Typography variant="h5" className="card-title">
                                     Or, download from URLS.
                                 </Typography>
-
                                 <Link
-                                    to="https://www.wealth-right.com/about"
+                                    to="https://play.google.com/store/apps/details?id=com.prudelity.wealthright&hl=en-IN"
                                     target="_blank"
                                     style={{
-                                        width: '100%',
                                         textDecoration: 'none',
                                     }}
                                 >
@@ -144,21 +142,29 @@ export const DownloadApp = () => {
                                         <OpenInNewOutlined color="info" />
                                     </Stack>
                                 </Link>
-                                <Divider />
-                                <Typography
-                                    variant="body1"
-                                    className="card-title"
+                                <Divider flexItem />
+                                <Link
+                                    to="https://play.google.com/store/apps/details?id=com.prudelity.wealthright&hl=en-IN"
+                                    target="_blank"
+                                    style={{
+                                        textDecoration: 'none',
+                                    }}
                                 >
-                                    Visit App Store (Coming Soon)
-                                </Typography>
+                                    <Typography
+                                        color="common.white"
+                                        fontWeight={700}
+                                    >
+                                        Visit App Store (Coming Soon)
+                                    </Typography>
+                                </Link>
                             </Stack>
                         </Grid>
                     </Grid>
                 </Stack>
 
-                <Stack className="card-two card" p={4} gap={3}>
+                <Stack className="card-two card" p={4} mb={3} gap={3}>
                     <Stack p={0} className="flex-row" gap={1}>
-                        <IconButton>
+                        <IconButton sx={{ padding: 0 }} disableRipple>
                             <DraftsOutlined />
                         </IconButton>
                         <Typography variant="h5" className="card-title">
@@ -168,7 +174,7 @@ export const DownloadApp = () => {
                     </Stack>
                     <Box>
                         <Stack p={0} className="flex-row" gap={1}>
-                            <IconButton>
+                            <IconButton sx={{ padding: 0 }} disableRipple>
                                 <BadgeOutlined />
                             </IconButton>
                             <Typography variant="body1" className="card-title">
@@ -178,6 +184,7 @@ export const DownloadApp = () => {
                         <Typography
                             variant="body2"
                             color={theme.palette.common.lightgrey}
+                            mt={2}
                         >
                             This will be utilised for company purposes like
                             attendance records, service tickets, access to
@@ -187,7 +194,7 @@ export const DownloadApp = () => {
                     <Divider />
                     <Box>
                         <Stack p={0} className="flex-row" gap={1}>
-                            <IconButton>
+                            <IconButton sx={{ padding: 0 }} disableRipple>
                                 <FolderCopyOutlined />
                             </IconButton>
                             <Typography variant="body1" className="card-title">
@@ -195,7 +202,7 @@ export const DownloadApp = () => {
                             </Typography>
                         </Stack>
                         <OrderedList>
-                            {items.map((item, index) => (
+                            {items.map((item) => (
                                 <OrderedListItem key={item}>
                                     <ListItemText primary={item} />
                                 </OrderedListItem>
@@ -235,7 +242,7 @@ const AppDownloadStyle = styled(Stack)(({ theme }) => ({
         flexDirection: 'row',
     },
     '.main-container': {
-        marginTop: theme.spacing(4),
+        marginTop: theme.spacing(-20),
     },
     '.card': {
         borderRadius: theme.spacing(2.5),
@@ -257,6 +264,11 @@ const AppDownloadStyle = styled(Stack)(({ theme }) => ({
         // fontSize: '30px',
         padding: '0 !im',
     },
+    '.green-box': {
+        width: '100%',
+        height: '200px',
+        background: theme.palette.common.greenWarm,
+    },
 }))
 
 const OrderedList = styled(List)(({ theme }) => ({
@@ -266,7 +278,7 @@ const OrderedList = styled(List)(({ theme }) => ({
     color: theme.palette.common.lightgrey,
 }))
 
-const OrderedListItem = styled(ListItem)(({ theme }) => ({
+const OrderedListItem = styled(ListItem)(() => ({
     display: 'list-item',
     padding: 2,
 }))

@@ -630,6 +630,10 @@ export const useCustomiseHealth = () => {
             filteredData.filter((item) => item.Section === 'Rider') ?? [],
         addonsData:
             filteredData.filter((item) => item.Section === 'AddOns') ?? [],
+        optionalPackage:
+            filteredData.filter(
+                (item) => item.Section === 'Optional Package'
+            ) ?? [],
     }
 
     const calculateTotal = (filteredData: { value: number }[]) => {

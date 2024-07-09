@@ -45,7 +45,8 @@ export const PoliciesPayment = () => {
             <Header
                 options={{
                     text: {
-                        title: productMaster?.ProductName ?? title,
+                        title:
+                            quotationDataOutputStringObj?.ProductName ?? title,
                         subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
                     },
                     icon: {

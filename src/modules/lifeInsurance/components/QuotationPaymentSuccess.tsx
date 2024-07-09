@@ -73,7 +73,7 @@ export function QuotationPaymentSuccess({
                 options={{
                     text: {
                         title: productName,
-                        subtitle: `${paymentId} | ${
+                        subtitle: `#${proposalId} | ${
                             customerData?.firstName ?? 'Dummy Name'
                         }`,
                     },

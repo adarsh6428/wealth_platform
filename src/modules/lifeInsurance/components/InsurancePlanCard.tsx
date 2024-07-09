@@ -40,7 +40,7 @@ export const InsurancePlanCard = ({ product }: IInsurancePlanCardProps) => {
                 <Stack direction="row" gap={1.5}>
                     <Box
                         component="img"
-                        src="/assets/images/logo.svg"
+                        srcSet={`/assets/company-logos/${product.companyID}.png, /assets/images/logo.svg`}
                         height={50}
                         width={50}
                         sx={{ objectFit: 'contain', objectPosition: 'center' }}

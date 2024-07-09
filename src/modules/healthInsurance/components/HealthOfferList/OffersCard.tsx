@@ -108,7 +108,7 @@ export const OffersCard = ({
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            {`₹${basePrem.toLocaleString()}`}
+                            {`₹${basePrem.toLocaleString()}/-`}
                         </Typography>
                         {/* <Typography
                             variant="body2"

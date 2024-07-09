@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { Fragment, SetStateAction, useState } from 'react'
 import { Header } from 'src/components'
-import { IFinalPremium } from 'src/utilities'
+import { IFinalPremium, Nullable } from 'src/utilities'
 import { usePremiumBreakup } from '../hooks'
 
 interface IPremiumBreakup {
@@ -30,6 +30,7 @@ interface IPremiumBreakup {
     }
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productID: string
+    currentSelectPlanTermMode: Nullable<string>
 }
 
 export const PremiumBreakup = ({
@@ -39,6 +40,7 @@ export const PremiumBreakup = ({
     premiumTableData,
     setShowPremiumBreakup,
     productID,
+    currentSelectPlanTermMode,
 }: IPremiumBreakup) => {
     const [paymentOptionsOpen, setPaymentOptionsOpen] = useState(false)
 
@@ -208,7 +210,7 @@ export const PremiumBreakup = ({
                                 {`₹${totalValue?.toLocaleString('en-IN')}`}
                             </Typography>
                             <Typography variant="body2" fontSize="11px">
-                                Monthly
+                                {currentSelectPlanTermMode}
                             </Typography>
                         </Box>
                     </Stack>

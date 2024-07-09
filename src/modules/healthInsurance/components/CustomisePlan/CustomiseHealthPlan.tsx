@@ -46,6 +46,7 @@ export const CustomiseHealthPlan = () => {
         genrateQuotationLoading,
         filterChildAddOnsFields,
         InputKeywordDefaultValues,
+        currentSelectPlanTermMode,
         optionalPackageDefaultValue,
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
@@ -207,6 +208,9 @@ export const CustomiseHealthPlan = () => {
                     quotationId={quotationId ?? ''}
                     premiumTableData={premiumTableData}
                     productID={productID}
+                    currentSelectPlanTermMode={
+                        currentSelectPlanTermMode ?? null
+                    }
                 />
             </Dialog>
         </HealthCashlessHospitalStyle>

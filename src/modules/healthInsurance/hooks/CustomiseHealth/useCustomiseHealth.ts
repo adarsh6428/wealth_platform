@@ -654,6 +654,20 @@ export const useCustomiseHealth = () => {
         customProductSuggestion.isFetching ||
         isQuotationApiLoading
 
+    const currentSelectPlanTerm = getKeyValue(
+        defaultValues ?? [],
+        '@INPUT_MODE'
+    )
+
+    const currentSelectPlanTermMode =
+        currentSelectPlanTerm === '5'
+            ? 'Lumpsum'
+            : healthProductInput?.PolicyKeyword.find(
+                  (item) => item.Keyword === '@INPUT_MODE'
+              )?.KeywordValues?.find(
+                  (item) => item.ValueField === currentSelectPlanTerm
+              )?.TextField
+
     return {
         InputKeywordDefaultValues:
             healthProductInput?.InputKeywordDefaultValues ?? null,
@@ -663,6 +677,7 @@ export const useCustomiseHealth = () => {
 
         filterAddOnsFields,
         filterChildAddOnsFields,
+        currentSelectPlanTermMode,
 
         mainProduct,
         ridersInputs,

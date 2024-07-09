@@ -33,7 +33,7 @@ export const useGeneratedBIData = (
             ?.filter(
                 ({ key, value }) => key.startsWith('RD_FLAG_') && value === '1'
             )
-            .map(({ key }) => key)
+            .map(({ key }) => key.replace('RD_FLAG_', ''))
 
         const ridersData = riderIds?.map((id) => ({
             id,

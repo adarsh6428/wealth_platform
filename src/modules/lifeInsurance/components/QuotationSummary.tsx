@@ -22,6 +22,7 @@ import {
     useParams,
     useSearchParams,
 } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { Header } from 'src/components'
 import { GenderMap } from 'src/modules/addClient/constant'
 import {
@@ -118,9 +119,15 @@ export const QuotationSummary = () => {
                                 </IconButton>
                                 <Divider orientation="vertical" />
                                 <IconButton
-                                    onClick={() =>
+                                    onClick={() => {
+                                        if (!quotationId) {
+                                            toast.error(
+                                                'Quotation Id not found'
+                                            )
+                                            return
+                                        }
                                         generateQuotationPDF(quotationId ?? '')
-                                    }
+                                    }}
                                 >
                                     <Box
                                         component="img"

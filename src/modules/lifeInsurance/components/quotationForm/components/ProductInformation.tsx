@@ -21,7 +21,6 @@ export const ProductInformation = () => {
         staticFields,
         postGenerateBI,
         generateBIError,
-        handleShowSummary,
     } = useLifeInsuranceQuotationContext()
     const [searchParams, setSearchParams] = useSearchParams()
     const { lifeInsuranceOffers } = useLifePolicyContext()
@@ -39,8 +38,8 @@ export const ProductInformation = () => {
                 const { response }: { response: IGenerateBI } = res.data
                 if (response?.status === 'Success') {
                     searchParams.set('quotationId', response?.quotationId)
+                    searchParams.set('showSummary', 'true')
                     setSearchParams(searchParams)
-                    handleShowSummary(true)
                 }
             },
         })

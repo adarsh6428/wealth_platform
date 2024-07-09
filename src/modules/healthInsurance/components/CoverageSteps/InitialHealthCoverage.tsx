@@ -11,12 +11,7 @@ import {
 } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import {
-    AutoCompleteInput,
-    DateInput,
-    PLACEHOLDER_VALUE,
-    TextInput,
-} from 'src/components'
+import { AutoCompleteInput, DateInput, TextInput } from 'src/components'
 import { useHealthContext } from 'src/providers'
 import { diseases } from '../../health.constants'
 import { HealthHeader } from '../Common'
@@ -197,16 +192,18 @@ export function HealthCoverage() {
                         sx={{ flex: 1 }}
                         variant="contained"
                         color="info"
-                        disabled={
-                            form.watch('proposerInsured') ===
-                                PLACEHOLDER_VALUE ||
-                            !(form.watch('insuredMembersDiseases')?.length > 0)
-                        }
-                        onClick={() =>
-                            navigate(
-                                `/${customerId}/health-insurance/${insuranceType}/coverage-steps`
+                        onClick={async () => {
+                            const isProposerValid =
+                                await form.trigger('proposerInsured')
+                            const isDieseasesValid = await form.trigger(
+                                'insuredMembersDiseases'
                             )
-                        }
+                            if (isProposerValid && isDieseasesValid) {
+                                navigate(
+                                    `/${customerId}/health-insurance/${insuranceType}/coverage-steps`
+                                )
+                            }
+                        }}
                     >
                         Next Step
                     </Button>

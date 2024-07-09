@@ -160,7 +160,7 @@ export const HealthProvider = () => {
     )
 
     const form = useForm({
-        defaultValues: data ?? {
+        defaultValues: {
             insurerMemberGroup: insureGroup,
         },
         resolver: yupResolver(healthFormSetup),

@@ -26,6 +26,7 @@ interface IPremiumBreakup {
         taxData: IFinalPremium[]
         riderData: IFinalPremium[]
         addonsData: IFinalPremium[]
+        optionalPackage: IFinalPremium[]
     }
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productID: string
@@ -135,6 +136,36 @@ export const PremiumBreakup = ({
                                 ) : null}
                             </Fragment>
                         ))}
+                    </>
+                ) : null}
+
+                {/* Optional Package */}
+                {(premiumTableData?.optionalPackage?.length ?? 0) > 0 ? (
+                    <>
+                        <Typography className="breakup-title">
+                            Optional Package
+                        </Typography>
+                        {premiumTableData?.optionalPackage?.map(
+                            (opPackage, index) => (
+                                <Fragment key={opPackage.keyword}>
+                                    <Stack
+                                        key={opPackage.keyword}
+                                        className="breakup-price-detail"
+                                    >
+                                        <Typography variant="body2">
+                                            {opPackage.Name}
+                                        </Typography>
+                                        <Typography variant="h6">{`₹${(opPackage.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                    </Stack>
+                                    {index !==
+                                    (premiumTableData?.optionalPackage.length ??
+                                        0) -
+                                        1 ? (
+                                        <Divider className="divider" />
+                                    ) : null}
+                                </Fragment>
+                            )
+                        )}
                     </>
                 ) : null}
 

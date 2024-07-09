@@ -21,6 +21,7 @@ export const healthFormSetup = yup.object().shape({
     proposerInsured: yup
         .array()
         .of(yup.string())
+        .min(1, 'Select at least 1 Insured')
         .required('Proposer & Insured is required'),
     insuredMembersDiseases: yup
         .array()

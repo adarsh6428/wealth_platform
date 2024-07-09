@@ -85,13 +85,15 @@ export const DownloadApp = () => {
                     <Grid
                         container
                         rowSpacing={1}
+                        mt={0.5}
                         columnSpacing={{ xs: 1, sm: 2, md: 3 }}
                     >
                         <Grid item xs={6}>
                             <Typography
-                                variant="h5"
+                                variant="body1"
                                 className="card-title"
                                 mb={2}
+                                fontWeight={700}
                             >
                                 Scan to download.
                             </Typography>
@@ -122,7 +124,11 @@ export const DownloadApp = () => {
                         </Grid>
                         <Grid item xs={6} rowSpacing={2}>
                             <Stack gap={2} alignItems="flex-start">
-                                <Typography variant="h5" className="card-title">
+                                <Typography
+                                    variant="body1"
+                                    className="card-title"
+                                    fontWeight={700}
+                                >
                                     Or, download from URLS.
                                 </Typography>
                                 <Link
@@ -177,7 +183,11 @@ export const DownloadApp = () => {
                             <IconButton sx={{ padding: 0 }} disableRipple>
                                 <BadgeOutlined />
                             </IconButton>
-                            <Typography variant="body1" className="card-title">
+                            <Typography
+                                variant="body1"
+                                className="card-title"
+                                fontWeight={700}
+                            >
                                 WealthRight Agent ID
                             </Typography>
                         </Stack>
@@ -197,7 +207,11 @@ export const DownloadApp = () => {
                             <IconButton sx={{ padding: 0 }} disableRipple>
                                 <FolderCopyOutlined />
                             </IconButton>
-                            <Typography variant="body1" className="card-title">
+                            <Typography
+                                variant="body1"
+                                className="card-title"
+                                fontWeight={700}
+                            >
                                 Important Documents
                             </Typography>
                         </Stack>

@@ -1,7 +1,6 @@
 import {
     ArrowBack,
     CheckCircle,
-    ChevronRight,
     Close,
     FilterList,
     KeyboardArrowDown,
@@ -86,8 +85,12 @@ export const Notification = () => {
         );
     }
 
-    const tabClickHandler = (temp: string) => {
-        setNotificationData(prev => ({...prev, notificationStatus: "UNSEEN"}))
+    const notificationTypeHandler = (notificationType: string) => {
+        if(notificationType === "UNREAD")
+            setNotificationData(prev => ({...prev, notificationStatus: "UNSEEN"}))
+        else{
+            setNotificationData(prev => ({...prev, notificationStatus: null}))
+        }
     }
 
     return (
@@ -140,7 +143,7 @@ export const Notification = () => {
                         }}
                         onClick={() => {
                             setActiveBtn('ALL')
-                            tabClickHandler("ALL")
+                            notificationTypeHandler("ALL")
                         }}
                     >
                         ALL
@@ -152,7 +155,7 @@ export const Notification = () => {
                         }}
                         onClick={() => {
                             setActiveBtn('UNREAD')
-                            tabClickHandler("UNREAD")
+                            notificationTypeHandler("UNREAD")
                         }}
                     >
                         UNREAD
@@ -225,7 +228,7 @@ export const Notification = () => {
                                     return (
                                     <Card sx={{ p: 2, mb: 0.5 }} key={time+ i}>
                                         <Stack flexDirection="row">
-                                            <Box className="dot-point" />
+                                            {notification?.statuscode === "UNSEEN" ? <Box className="dot-point" /> : <Box className="no-dot-point" />}
                                             <Box>
                                                 <Stack
                                                     flexDirection="row"
@@ -242,9 +245,9 @@ export const Notification = () => {
                                                     <Typography>
                                                         {notification?.notificationcontent}
                                                     </Typography>
-                                                    <IconButton>
+                                                    {/* <IconButton>
                                                         {notification?.statuscode === "UNSEEN" ? <ChevronRight className="icon-color" />: null}
-                                                    </IconButton>
+                                                    </IconButton> */}
                                                 </Stack>
                                             </Box>
                                         </Stack>
@@ -443,6 +446,14 @@ const StyledNotification = styled(Stack)(({ theme }) => ({
         borderRadius: '100%',
         margin: '5px 10px',
     },
+    '.no-dot-point': {
+        // backgroundColor: theme.palette.info.light,
+        width: '22px',
+        height: '10px',
+        borderRadius: '100%',
+        margin: '5px 10px',
+    },
+
     '.sm-text-gray': {
         fontSize: '11px',
         fontWeight: '400',

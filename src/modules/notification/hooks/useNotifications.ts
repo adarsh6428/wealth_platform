@@ -83,7 +83,7 @@ export const useNotifications = () => {
         }
     )
     const getNotificationCount = useQuery(
-        ['getNotificationCount', notificationData],
+        ['getNotificationCount'],
         () =>
             authAxios.post(
                 getApiUrl('getNotificationCount'), notificationData

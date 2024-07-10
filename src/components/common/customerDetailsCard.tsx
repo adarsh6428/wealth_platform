@@ -5,6 +5,7 @@ import {
     EmailOutlined,
 } from '@mui/icons-material'
 import {
+    Box,
     Collapse,
     Divider,
     IconButton,
@@ -14,7 +15,7 @@ import {
 } from '@mui/material'
 import { differenceInYears, format } from 'date-fns'
 import { useInView } from 'react-intersection-observer'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
 
@@ -66,15 +67,17 @@ export const CustomerDetailsCard = ({
         dob,
     } = customerDetails
     const theme = useTheme()
+    const navigate = useNavigate()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const age = differenceInYears(new Date(), new Date(dob ?? new Date()))
     const { ref, inView, entry } = useInView({
         threshold: 0,
     })
     return (
-        <Link
+        <Box
             ref={ref}
-            to={redirectionUrl}
+            onClick={() => navigate(redirectionUrl)}
+            // to={redirectionUrl}
             style={{
                 textDecoration: 'none',
                 width: '100%',
@@ -198,6 +201,6 @@ export const CustomerDetailsCard = ({
                     </Collapse>
                 )}
             </Stack>
-        </Link>
+        </Box>
     )
 }

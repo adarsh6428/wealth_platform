@@ -112,7 +112,7 @@ export const useHealthQuotationData = (quotationId: string) => {
     const updateHealthObject = useHealthApiValues()
 
     const getHealthQuotationData = useQuery(
-        ['getAllBIValuesByQuotationId'],
+        ['getAllBIValuesByQuotationId', quotationId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAllBIValuesByQuotationId', {

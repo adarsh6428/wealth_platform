@@ -555,6 +555,7 @@ export const useCustomiseHealth = () => {
                                 `@${err.key}`
                             )
 
+                            // setting error on the field
                             if (
                                 keywordValue !== undefined &&
                                 keywordValue !== null
@@ -563,6 +564,7 @@ export const useCustomiseHealth = () => {
                                     message: err.value,
                                 })
                             } else {
+                                // setting the custom error
                                 customErr = [...(customErr ?? []), err]
                             }
 

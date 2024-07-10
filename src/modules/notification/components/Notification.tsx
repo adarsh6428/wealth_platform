@@ -218,15 +218,15 @@ export const Notification = () => {
                             {dayNotificationArray?.length > 0 ? <React.Fragment key={date}>
                                 <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
                                     <Box className="vertical-line" />
-                                    <Box sx={{ px: 2, mt: -1.2 }}>
-                                        <Typography>{isItToday(formattedDate) ? 'Today' : `${formattedDate} ${dayOfWeek}`}</Typography>
+                                    <Box sx={{ px: 2, mt: -1.2, width: 'max-content' }}>
+                                        <Typography sx={{ width: 'max-content' }}>{isItToday(formattedDate) ? 'Today' : `${formattedDate} ${dayOfWeek}`}</Typography>
                                     </Box>
                                     <Box className="vertical-line" />
                                 </Box>
                                 {dayNotifications?.map((notification, i)=>{
                                     const { time } = formatedDateAndTime(notification.notificationdate);
                                     return (
-                                    <Card sx={{ p: 2, mb: 0.5 }} key={time+ i}>
+                                    <Card sx={{ p: 2, mb: 0.5 }} key={time+ i} className={notification?.statuscode === "UNSEEN" ? "":"unset-bg"}>
                                         <Stack flexDirection="row">
                                             {notification?.statuscode === "UNSEEN" ? <Box className="dot-point" /> : <Box className="no-dot-point" />}
                                             <Box>
@@ -258,8 +258,8 @@ export const Notification = () => {
                              : <React.Fragment key={date}>
                                 <Box sx={{ display: 'flex', p: 2, textAlign: 'center' }}>
                                     <Box className="vertical-line" />
-                                    <Box sx={{ px: 2, mt: -1.2, width: '100%' }}>
-                                        <Typography>{isItToday(date) ? 'Today' : `${date} ${getDayOfWeekFromDate(date)}`}</Typography>
+                                    <Box sx={{ px: 2, mt: -1.2, width: 'max-content' }}>
+                                        <Typography sx={{ width: 'max-content' }}>{isItToday(date) ? 'Today' : `${date} ${getDayOfWeekFromDate(date)}`}</Typography>
                                     </Box>
                                     <Box className="vertical-line" />
                                 </Box>
@@ -453,7 +453,9 @@ const StyledNotification = styled(Stack)(({ theme }) => ({
         borderRadius: '100%',
         margin: '5px 10px',
     },
-
+    '.unset-bg':{
+        backgroundColor: 'unset !important',
+    },
     '.sm-text-gray': {
         fontSize: '11px',
         fontWeight: '400',

@@ -143,7 +143,7 @@ const RankMetrics = ({ agentMetrics, selectedMonth }: RankingMetricsProps) => {
                                     </Typography>
                                 </Stack>
                                 {agentMetrics?.map((data) => (
-                                    <Fragment key={data.agentid}>
+                                    <Fragment key={data.ratingcriteria}>
                                         <MetricsCard
                                             onInfoClick={() =>
                                                 handleInfoClick(data)

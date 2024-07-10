@@ -65,8 +65,7 @@ export const ProfilePortfolio = () => {
                                 '::-webkit-scrollbar': {
                                     display: 'none',
                                 },
-                                '-ms-overflow-style': 'none',
-                                'scrollbar-width': 'none',
+                                msOverflowStyle: 'none',
                             },
 
                             '.MuiTab-root': {

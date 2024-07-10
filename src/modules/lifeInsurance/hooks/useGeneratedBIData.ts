@@ -34,7 +34,7 @@ export const useGeneratedBIData = (
                 ({ key, value }) => key.startsWith('RD_FLAG_') && value === '1'
             )
             .map(({ key }) => key.replace('RD_FLAG_', ''))
-
+        // replacing RD_FLAG_ with empty string to get the rider ids needed for the riders data
         const ridersData = riderIds?.map((id) => ({
             id,
             name: quotationObj[`RD_NAME_${id}`],

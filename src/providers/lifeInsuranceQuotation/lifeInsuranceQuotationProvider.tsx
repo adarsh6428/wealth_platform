@@ -38,7 +38,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const quotationId = searchParams.get('quotationId')
     const { selectedProduct } = useLifePolicyContext()
-    const form = useForm<Record<string, string | number>>({
+    const form = useForm<Record<string, string | number | boolean>>({
         defaultValues: {
             '@INPUT_MODE': '',
         },
@@ -470,7 +470,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             const ptValue = form.getValues('@PR_PT')
             const PTselected =
                 ptValue === undefined || ptValue === '-1' ? 0 : ptValue
-
             let json =
                 masters[0]?.PtPptMaster?.filter(
                     ({ PTDisplay, PTFormula, OptionId }) =>
@@ -512,29 +511,41 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                         return a - b
                     }) ?? []
             // Filtering PTList for WealthUltima
+            // Check if the productId is '40009'
             if (productId === '40009') {
+                // Get the values of option1, option2, Age, and PT from the form
                 const option1 = form.getValues('@PR_OPTION_0')
                 const option2 = form.getValues('@PR_OPTION_1')
                 const Age = Number(form.getValues('#txtAge'))
                 const PT = Number(form.getValues('@PR_PT'))
+
+                // Apply different filters to the 'json' array based on the values of option1 and option2
                 if (option1 === 2 && option2 === 3) {
+                    // Filter the 'json' array to include only elements where the first value is less than or equal to 30 - Age
                     json = json.filter((el) => Number(el[0]) <= 30 - Age)
                 } else if (option1 === 2 && option2 === 4) {
+                    // Filter the 'json' array to include only elements where the first value is less than or equal to 30 or equal to PT
                     json = json.filter(
                         (el) => Number(el[0]) <= 30 || Number(el[0]) === PT
                     )
                 } else if (option1 === 1 && option2 === 4) {
+                    // Check if PT is greater than 30
                     if (PT > 30) {
+                        // Filter the 'json' array to include only elements where the first value is less than or equal to 30 or equal to PT
                         json = json.filter(
                             (el) => Number(el[0]) <= 30 || Number(el[0]) === PT
                         )
                     } else {
+                        // Filter the 'json' array to include only elements where the first value is less than or equal to PT
                         json = json.filter((el) => Number(el[0]) <= Number(PT))
                     }
                 } else if (PT > 30) {
+                    // Filter the 'json' array to include only elements where the first value is less than or equal to 30 - Age
                     json = json.filter((el) => Number(el[0]) <= 30 - Age)
                 } else {
+                    // Calculate the maximum PPT based on PT and 30 - Age
                     const maxPPT = PT > 30 - Age ? 30 - Age : PT
+                    // Filter the 'json' array to include only elements where the first value is less than or equal to the maximum PPT
                     json = json.filter((el) => Number(el[0]) <= Number(maxPPT))
                 }
             }
@@ -715,9 +726,31 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const prefillValuesInQuotationForm = useCallback(
         (BIValues: IProdInput[]) => {
             const values = getValues()
-            BIValues.forEach(({ key: field, value }) => {
-                // if we prefill the from productRecommendation's inputData, we need not map RD_ID_.. values in the form
-                if (field.startsWith('RD_ID_')) return
+
+            const prefillFields = [
+                '@CUSTOMER_ID',
+                '@LI_FNAME',
+                '@LI_MNAME',
+                '@LI_LNAME',
+                '@LI_ENTRY_AGE',
+                '@LI_DOB',
+                '@LI_GENDER',
+                '@PROPOSER_AGE',
+                '@PROPOSER_GENDER',
+                '@SameProposer',
+                '@FREEZEDATE',
+                ...sequencedFields.map((field) => field.id),
+                ...riderWithFields
+                    .map((field) => [
+                        field.id,
+                        ...field.fields.map((f) => f.id),
+                    ])
+                    .flat(),
+                ...(reverseCalcFields?.map((field) => field.id) ?? []),
+            ]
+
+            prefillFields.forEach((field) => {
+                const value = BIValues.find((item) => item.key === field)?.value
 
                 if (
                     getFieldState(field) &&
@@ -734,6 +767,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                         GetModeOnPPT()
                         LoadOptionMaster()
                         LoadDynamicField()
+                    } else if (field.startsWith('@RD_ID_')) {
+                        setValue(field, !!value.toString())
+                        return
                     }
 
                     setValue(field, value.toString())
@@ -747,6 +783,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             LoadOptionMaster,
             getFieldState,
             getValues,
+            reverseCalcFields,
+            riderWithFields,
+            sequencedFields,
             setValue,
         ]
     )

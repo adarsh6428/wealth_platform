@@ -135,6 +135,7 @@ export const AgentManagerActivities = () => {
                                             detailView.isOpen &&
                                             detailView.tab === 'TODO'
                                         }
+                                        sx={{ marginBottom: 2 }}
                                     >
                                         {todoActivities?.map(
                                             (activity, index) => (

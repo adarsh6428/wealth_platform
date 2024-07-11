@@ -183,12 +183,6 @@ function App() {
                                                         }
                                                     />
                                                     <Route
-                                                        path="/:agentId/customer-notes"
-                                                        element={
-                                                            <CustomerNotes />
-                                                        }
-                                                    />
-                                                    <Route
                                                         path="/:agentId/productivity"
                                                         element={
                                                             <Productivity />
@@ -272,6 +266,12 @@ function App() {
                                                         path="/:customerId/profile/details"
                                                         element={
                                                             <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/customer-notes"
+                                                        element={
+                                                            <CustomerNotes />
                                                         }
                                                     />
                                                     <Route

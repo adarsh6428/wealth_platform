@@ -8,14 +8,13 @@ import {
 } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
-import { useMotorInsuranceContext } from 'src/providers'
 import { ISaveApplication } from 'src/utilities'
 import { useMotorQuotationData } from '../hooks'
 
 interface AddonField {
-    keyName: string
+    key: string
     keyInput: null
-    keyOutput: string
+    value: string
     keyCaption: string
     keyTooltip: string
     keyCategory: string
@@ -29,19 +28,17 @@ export const PremiumBreakup = () => {
     const quotationId = searchParams.get('quotationId')
     const { quotationPremiumData } = useMotorQuotationData(quotationId ?? '')
     const { offer } = location.state || {}
-    const locationData = convertKeysToLowercase(quotationPremiumData) || offer
-
+    const locationData = quotationPremiumData || offer
     const addonFields = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'ADDON'
     )
 
-    const premiumCover = locationData?.additionalField.filter(
+    const premiumCover = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'PREMIUM'
     )
     const { customerId } = useParams()
     const navigate = useNavigate()
     const { postSaveApplication } = useGenerateProposalForm()
-    const { vehicleData } = useMotorInsuranceContext()
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -95,9 +92,9 @@ export const PremiumBreakup = () => {
                             <Typography variant="body2" fontWeight={700}>
                                 ₹
                                 {locationData?.additionalField?.find(
-                                    (field: { keyName: string }) =>
-                                        field.keyName === 'IDV'
-                                )?.keyOutput ?? 0}
+                                    (field: { key: string }) =>
+                                        field.key === 'IDV'
+                                )?.value ?? 0}
                             </Typography>
                         </Stack>
                         <Stack gap={0.5} flex={1}>
@@ -121,7 +118,7 @@ export const PremiumBreakup = () => {
                 </Typography>
                 {premiumCover?.map((ele: AddonField) => (
                     <Stack
-                        key={ele.keyName}
+                        key={ele.key}
                         gap={2}
                         flexDirection="row"
                         alignItems="center"
@@ -130,7 +127,7 @@ export const PremiumBreakup = () => {
                         <Typography variant="body1">
                             {ele.keyCaption}
                         </Typography>
-                        <Typography variant="h6">₹{ele.keyOutput}</Typography>
+                        <Typography variant="h6">₹{ele.value}</Typography>
                     </Stack>
                 ))}
 
@@ -151,7 +148,7 @@ export const PremiumBreakup = () => {
                                 <Typography variant="h6">
                                     {ele.isApplicable === '0'
                                         ? '-'
-                                        : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
+                                        : `₹${parseInt(ele.value, 10).toLocaleString('en-IN')}`}
                                 </Typography>
                             </Stack>
                             {index !== addonFields.length - 1 && <Divider />}
@@ -224,26 +221,4 @@ export const PremiumBreakup = () => {
             </ButtonContainer>
         </>
     )
-}
-
-function toLowerFirstLetter(str: string): string {
-    return str.charAt(0).toLowerCase() + str.slice(1)
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type JsonObject = { [key: string]: any }
-type JsonArray = []
-type JsonValue = JsonObject | JsonArray | string | number | boolean | null
-
-function convertKeysToLowercase(obj: JsonValue): JsonValue {
-    if (Array.isArray(obj)) {
-        return obj.map((item) => convertKeysToLowercase(item))
-    }
-    if (obj !== null && typeof obj === 'object') {
-        return Object.keys(obj).reduce((acc: JsonObject, key: string) => {
-            acc[toLowerFirstLetter(key)] = convertKeysToLowercase(obj[key])
-            return acc
-        }, {})
-    }
-    return obj
 }

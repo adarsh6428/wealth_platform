@@ -17,7 +17,7 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useGlobalContext, useLoginStore } from 'src/providers'
@@ -89,6 +89,10 @@ export const CustomerNotes = () => {
         }
         return format(new Date(createdOn), 'dd MMM')
     }
+
+    useEffect(() => {
+        setOpenMenu('')
+    }, [isAddCommentOpen, setOpenMenu])
 
     return (
         <>

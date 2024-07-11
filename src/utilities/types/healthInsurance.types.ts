@@ -38,7 +38,7 @@ export interface IProductSuggestionsData {
 }
 
 export interface IFinalPremium {
-    keyword: string
+    key: string
     Name: string
     Section: string
     value: number

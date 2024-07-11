@@ -219,11 +219,11 @@ export const useOffersList = () => {
             }
             if (sortCriteria === 'Premium - Low to High') {
                 return (
-                    (a.finalPremiumTable.find(
-                        (item) => item.keyword === 'BASE_PREM'
+                    (a.finalPremiumTable?.find(
+                        (item) => item.key === 'BASE_PREM'
                     )?.value ?? 0) -
-                    (b.finalPremiumTable.find(
-                        (item) => item.keyword === 'BASE_PREM'
+                    (b.finalPremiumTable?.find(
+                        (item) => item.key === 'BASE_PREM'
                     )?.value ?? 0)
                 )
             }

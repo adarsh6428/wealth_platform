@@ -154,6 +154,7 @@ export const insuranceTypeValue = {
     INDM: 'Indemnity',
 }
 
+// TODO: deprecated, to be removed.. waiting api update
 export const brochureMapping = {
     '10001': '10001 - Manipal Cigna ProHealth Prime',
     '10002': '10002 - Manipal Cigna Prime Senior',

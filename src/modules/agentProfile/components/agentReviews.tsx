@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import { Check, StarOutlineOutlined, StarOutlined } from '@mui/icons-material'
 import {
     Box,
@@ -11,98 +10,21 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { useMutation, useQuery } from 'react-query'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { authAxios, getApiUrl } from 'src/http'
-import { Nullable, yup } from 'src/utilities'
+import { useAgentReviews } from '../hooks'
 
 export const AgentReviews = () => {
     // const navigate = useNavigate()
     // const { loggedInData: userLoggedInData } = useLoginStore()
     const theme = useTheme()
-    const [value, setValue] = useState<number | null>(5)
-    const [transactionDetails, setTransactionDetails] =
-        useState<Nullable<IAgentData>>()
-    const [searchParams, setSearchParams] = useSearchParams()
-    const proposalUniqueId = searchParams.get('proposalUniqueId')
-    const { customerId } = useParams()
-    const [openSuccessDialog, setOpenSuccessDialog] = useState(false)
-
-    interface ISaveReviewLogData {
-        rating: string
-        reviewtext: string | undefined
-        idvalue: string
-        reviewfor: string
-        userid: string
-    }
-    interface IAgentData {
-        productLOB: string
-        productName: string
-        userId: string
-        userName: string
-    }
-    const agentReviewForm = useForm({
-        mode: 'all',
-        // defaultValues:{},
-        resolver: yupResolver(
-            yup.object({
-                starRating: yup
-                    .number()
-                    .required('Rating is required')
-                    .min(1, 'select star'),
-                remark: yup.string(),
-            })
-        ),
-    })
-
-    const getTransactionDetails = useQuery(
-        ['getTransactionDetails'],
-        () =>
-            authAxios.get(
-                getApiUrl('getTransactionDetails', {
-                    Proposaluniqueid: proposalUniqueId ?? 'P326128733257',
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                const resData = res.data.response
-                setTransactionDetails(resData)
-            },
-        }
-    )
-
-    const saveReviewLogData = useMutation(
-        ['saveReviewLog'],
-        (values: ISaveReviewLogData) =>
-            authAxios.post(getApiUrl('saveReviewLog'), values),
-        {
-            onSuccess: () => {
-                setOpenSuccessDialog(true)
-            },
-            // onError: () => {
-            // },
-        }
-    )
-
-    const handleSubmitReview = agentReviewForm.handleSubmit(
-        (data) => {
-            // console.log(values)
-            saveReviewLogData?.mutate({
-                rating: data.starRating.toString() ?? '',
-                reviewtext: data.remark ?? '',
-                idvalue: customerId ?? 'CUST00134891',
-                reviewfor: 'CUSTOMER',
-                userid: transactionDetails?.userId ?? 'US654321',
-            })
-        },
-        (err) => console.error(err)
-    )
-
-    // console.log(agentReviewForm.watch())
+    const {
+        transactionDetails,
+        handleSubmitReview,
+        agentReviewForm,
+        openSuccessDialog,
+    } = useAgentReviews()
 
     return (
         <Container sx={{ px: 0 }}>
@@ -215,12 +137,7 @@ export const AgentReviews = () => {
                             </Stack>
                         </FormProvider>
                     </Container>
-                    <ReviewSubmittedSuccess
-                        openDialog={openSuccessDialog}
-                        onClose={() => {
-                            setOpenSuccessDialog(false)
-                        }}
-                    />
+                    <ReviewSubmittedSuccess openDialog={openSuccessDialog} />
                 </Container>
             </AgentReviewStyles>
         </Container>
@@ -260,10 +177,9 @@ const AgentReviewStyles = styled(Box)(({ theme }) => ({
 
 interface IDialogProps {
     openDialog: boolean
-    onClose: () => void
 }
 
-function ReviewSubmittedSuccess({ openDialog, onClose }: IDialogProps) {
+function ReviewSubmittedSuccess({ openDialog }: IDialogProps) {
     const { isMobile } = useViewPort()
 
     return (

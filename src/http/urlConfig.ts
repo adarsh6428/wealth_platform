@@ -41,7 +41,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateBank: `${CUSTOMER_BASE_URL}/customers/bank/Updatebankdetail`,
     updateAddress: `${CUSTOMER_BASE_URL}/customers/UpdateCustomerAddress`,
     updateCustomerActionStatus: `${CUSTOMER_BASE_URL}/UpdateCustomerActionStatus`,
-    GetCustomerComment: `${CUSTOMER_BASE_URL}/GetCustomerComment/${apiArgs?.customerId}`,
+    GetCustomerComment: `${CUSTOMER_BASE_URL}/GetCustomerComment/${apiArgs?.customerId}?category=${apiArgs?.category}`,
     SaveCustomerComment: `${CUSTOMER_BASE_URL}/SaveCustomerComment`,
     DeleteCustomerCommentsAndDoc: `${CUSTOMER_BASE_URL}/DeleteCustomerCommentsAndDoc`,
     getCustomerDetailsByField: `${CUSTOMER_BASE_URL}/GetCustomerDetailsByField/CUSTOMER/${apiArgs?.customerId}`,

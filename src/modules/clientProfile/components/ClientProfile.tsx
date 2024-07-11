@@ -3,6 +3,7 @@ import {
     ArrowCircleRightOutlined,
     Check,
     Close,
+    DescriptionOutlined,
     Female,
     GroupOutlined,
     LocationOnOutlined,
@@ -416,6 +417,19 @@ export const ClientProfile = () => {
                         },
                         iconAction: {
                             primary: () => navigate(-1),
+                        },
+                        icon: {
+                            secondary: (
+                                <IconButton
+                                    onClick={() => {
+                                        navigate(
+                                            `/${customerData?.customerId}/customer-notes`
+                                        )
+                                    }}
+                                >
+                                    <DescriptionOutlined />
+                                </IconButton>
+                            ),
                         },
                     }}
                 />

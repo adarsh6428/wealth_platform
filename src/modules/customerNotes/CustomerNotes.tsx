@@ -1,78 +1,42 @@
 import {
-    AttachFile,
-    Delete,
     DeleteOutlineOutlined,
     FeedbackOutlined,
     MoreVert,
     OpenInFullOutlined,
-    SendOutlined,
     TextSnippetOutlined,
-    WestOutlined,
 } from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
-    Chip,
-    DialogTitle,
     Divider,
-    Drawer,
     IconButton,
     Menu,
     MenuItem,
     Stack,
-    TextField,
     Typography,
-    styled,
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useActivityComment } from 'src/AgentManagerModules'
 import { Header } from 'src/components'
-import { useAgentManagerStore, useGlobalContext } from 'src/providers'
-import { Nullable } from 'src/utilities'
-import { IDocFormat } from '../Home'
+import { useGlobalContext, useLoginStore } from 'src/providers'
+import {
+    DeleteCommentAttachmentDialog,
+    DeleteCommentDialog,
+    ViewDocBeforeUpload,
+} from '../Home'
+import { AddNewNotes } from './AddNewNotes'
+import { useCustomerNote } from './Hooks'
 
 export const CustomerNotes = () => {
     const navigate = useNavigate()
-    const [fillterDialogOpen, setFillterDialogOpen] = useState(false)
     const [readNotification, setReadNotification] = useState(false)
     const [activeBtn, setActiveBtn] = useState('ALL')
 
-    const [isAddCommentOpen, setIsAddCommentOpen] = useState<boolean>(false)
-    const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
-    const [activeComment, setActiveComment] = useState<string>('')
-    const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
-        useState<null | HTMLElement>(null)
-    const [openMenu, setOpenMenu] = useState<string>('')
-
-    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
-    const userId = agentLoggedInData?.userid
-
     const { openFilePreview } = useGlobalContext()
-
-    const {
-        activityComments,
-        getComments,
-        handleDeleteDoc,
-        postComment,
-        setCommentText,
-        handleDocs,
-        postActivityComment,
-        commentText,
-        AgentData,
-        handleDeleteCommentAttachment,
-        handleDeleteComment,
-    } = useActivityComment({
-        // activity,
-        setIsAddCommentOpen,
-        docs,
-        setDocs,
-        activeComment,
-        setActiveComment,
-    })
-
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
     const handleCommentMenuOpen = (
         event: React.MouseEvent<HTMLButtonElement>,
         menuId: string
@@ -80,13 +44,41 @@ export const CustomerNotes = () => {
         setCommentMenuAnchorEl(event.currentTarget)
         setOpenMenu(menuId)
     }
-
     const handleCommentMenuClose = () => {
+        setActiveComment('')
         setCommentMenuAnchorEl(null)
         setOpenMenu('')
         setCommentText('')
-        setActiveComment('')
     }
+
+    const {
+        prospectComments,
+        setIsAddCommentOpen,
+        setIsDeleteCommentAttachmentActive,
+        isDeleteCommentAttachmentActive,
+        setIsDeleteCommentActive,
+        isDeleteCommentActive,
+        setActiveComment,
+        activeComment,
+        setCommentText,
+        commentMenuAnchorEl,
+        setCommentMenuAnchorEl,
+        openMenu,
+        setOpenMenu,
+        currentViewDoc,
+        handleDeleteDoc,
+        isViewDocOpen,
+        setIsViewDocOpen,
+        handleDeleteCommentAttachment,
+        handleDeleteComment,
+        postComment,
+        isAddCommentOpen,
+        handleDocs,
+        postProspectComment,
+        commentText,
+        docs,
+        setCurrentViewDoc,
+    } = useCustomerNote()
 
     const dateFormat = (createdOn: string) => {
         if (new Date(createdOn).getDate() === new Date().getDate()) {
@@ -141,34 +133,33 @@ export const CustomerNotes = () => {
             </Box>
 
             {readNotification ? (
-                <Stack direction="column" gap={2}>
-                    {activityComments &&
-                        activityComments
-                            ?.sort((a, b) => {
-                                const dateA = new Date(
-                                    a.updatedon !== ''
-                                        ? a.updatedon
-                                        : a.createdOn
-                                ).getTime()
-                                const dateB = new Date(
-                                    b.updatedon !== ''
-                                        ? b.updatedon
-                                        : b.createdOn
-                                ).getTime()
-                                return dateB - dateA
-                            })
-                            ?.map((comment) => {
-                                const time = format(
-                                    new Date(
-                                        comment?.updatedon !== ''
-                                            ? comment?.updatedon
-                                            : comment?.createdOn
-                                    ),
-                                    'h:mm a'
-                                )
-                                return (
+                <Stack direction="column" gap={2} px={2.5}>
+                    {prospectComments
+                        ?.sort((a, b) => {
+                            const dateA = new Date(
+                                a.updatedon !== '' ? a.updatedon : a.createdOn
+                            ).getTime()
+                            const dateB = new Date(
+                                b.updatedon !== '' ? b.updatedon : b.createdOn
+                            ).getTime()
+                            return dateB - dateA
+                        })
+                        .map((comment) => {
+                            const time = format(
+                                new Date(
+                                    comment.updatedon !== ''
+                                        ? comment.updatedon
+                                        : comment.createdOn
+                                ),
+                                'h:mm a'
+                            )
+
+                            return (
+                                <>
                                     <Stack
-                                        key={`${comment?.createdOn}${comment?.comments}`}
+                                        key={
+                                            comment.createdOn + comment.comments
+                                        }
                                         direction="column"
                                         gap={0.5}
                                     >
@@ -177,9 +168,9 @@ export const CustomerNotes = () => {
                                             justifyContent="space-between"
                                         >
                                             <Typography variant="h6">
-                                                {comment?.createdBy === userId
+                                                {comment.createdBy === userId
                                                     ? 'You'
-                                                    : `${AgentData?.firstName} ${AgentData?.lastName}`}
+                                                    : comment.createdBy}
                                             </Typography>
                                             <Stack
                                                 gap={1}
@@ -192,10 +183,9 @@ export const CustomerNotes = () => {
                                                     variant="body2"
                                                 >
                                                     {dateFormat(
-                                                        comment?.updatedon !==
-                                                            ''
-                                                            ? comment?.updatedon
-                                                            : comment?.createdOn
+                                                        comment.updatedon !== ''
+                                                            ? comment.updatedon
+                                                            : comment.createdOn
                                                     )}
                                                     {', '}
                                                     {time}
@@ -204,7 +194,7 @@ export const CustomerNotes = () => {
                                                     onClick={(e) =>
                                                         handleCommentMenuOpen(
                                                             e,
-                                                            comment?.id
+                                                            comment.id
                                                         )
                                                     }
                                                     sx={{ p: 0 }}
@@ -220,23 +210,23 @@ export const CustomerNotes = () => {
                                                         commentMenuAnchorEl
                                                     }
                                                     open={
-                                                        openMenu === comment?.id
+                                                        openMenu === comment.id
                                                     }
                                                     onClose={
                                                         handleCommentMenuClose
                                                     }
-                                                    id={comment?.id}
+                                                    id={comment.id}
                                                 >
                                                     <MenuItem
                                                         onClick={() => {
                                                             setActiveComment(
-                                                                comment?.id
+                                                                comment.id
                                                             )
                                                             setIsAddCommentOpen(
                                                                 true
                                                             )
                                                             setCommentText(
-                                                                comment?.comments
+                                                                comment.comments
                                                             )
                                                         }}
                                                     >
@@ -245,8 +235,11 @@ export const CustomerNotes = () => {
                                                     <Divider />
                                                     <MenuItem
                                                         onClick={() => {
-                                                            handleDeleteComment(
-                                                                comment?.id
+                                                            setActiveComment(
+                                                                comment.id
+                                                            )
+                                                            setIsDeleteCommentActive(
+                                                                true
                                                             )
                                                         }}
                                                     >
@@ -259,9 +252,9 @@ export const CustomerNotes = () => {
                                             variant="body2"
                                             sx={{ wordWrap: 'break-word' }}
                                         >
-                                            {comment?.comments}
+                                            {comment.comments}
                                         </Typography>
-                                        {comment?.lstdocument?.length ? (
+                                        {comment.lstdocument?.length ? (
                                             <Stack
                                                 direction="row"
                                                 gap={1}
@@ -274,10 +267,13 @@ export const CustomerNotes = () => {
                                                     scrollbarWidth: 'none',
                                                 }}
                                             >
-                                                {comment?.lstdocument?.map(
+                                                {comment.lstdocument.map(
                                                     (doc) => (
                                                         <Stack
-                                                            key={`${doc?.docfile}${doc?.docname}`}
+                                                            key={
+                                                                doc.docfile +
+                                                                doc.docname
+                                                            }
                                                             direction="row"
                                                             gap={1}
                                                             bgcolor="primary.dark"
@@ -295,7 +291,7 @@ export const CustomerNotes = () => {
                                                                             files: [
                                                                                 {
                                                                                     id: 'userDocId',
-                                                                                    path: doc?.docfile,
+                                                                                    path: doc.docfile,
                                                                                 },
                                                                             ],
                                                                         }
@@ -308,26 +304,35 @@ export const CustomerNotes = () => {
                                                                 variant="h2"
                                                                 fontSize={11}
                                                             >
-                                                                {doc?.docname}
+                                                                {doc.docname}
                                                             </Typography>
-                                                            <DeleteOutlineOutlined
+                                                            <IconButton
+                                                                sx={{ p: 0 }}
                                                                 onClick={() => {
-                                                                    handleDeleteCommentAttachment(
-                                                                        doc?.id ??
+                                                                    setActiveComment(
+                                                                        doc.id ??
                                                                             ''
                                                                     )
+                                                                    setIsDeleteCommentAttachmentActive(
+                                                                        true
+                                                                    )
                                                                 }}
-                                                                color="info"
-                                                                fontSize="small"
-                                                            />
+                                                            >
+                                                                <DeleteOutlineOutlined
+                                                                    color="info"
+                                                                    fontSize="small"
+                                                                />
+                                                            </IconButton>
                                                         </Stack>
                                                     )
                                                 )}
                                             </Stack>
                                         ) : null}
                                     </Stack>
-                                )
-                            })}
+                                    <Divider />
+                                </>
+                            )
+                        })}
                 </Stack>
             ) : (
                 <Box sx={{ px: 2 }}>
@@ -367,186 +372,50 @@ export const CustomerNotes = () => {
                     <Button
                         fullWidth
                         sx={{ mt: 5 }}
-                        onClick={() => setFillterDialogOpen(true)}
+                        onClick={() => setIsAddCommentOpen(true)}
                     >
                         ADD NEW NOTE
                     </Button>
                 </Box>
             )}
 
-            <Drawer
-                anchor="right"
-                open={fillterDialogOpen}
-                onClose={() => setFillterDialogOpen(false)}
-                PaperProps={{
-                    sx: {
-                        width: '100%',
-                        maxWidth: '520px',
-                        background: '#09161C',
-                    },
-                }}
-            >
-                <Box sx={{ position: 'relative', height: '100Vh' }}>
-                    <DialogTitle
-                        component={Stack}
-                        direction="row"
-                        alignItems="center"
-                        gap={2}
-                        justifyContent="space-between"
-                        position="sticky"
-                        top={0}
-                        zIndex={100}
-                        border={0}
-                        sx={{ background: '#1A2A30' }}
-                    >
-                        <IconButton onClick={() => setFillterDialogOpen(false)}>
-                            <WestOutlined />
-                        </IconButton>
-                    </DialogTitle>
+            <AddNewNotes
+                postComment={postComment}
+                isAddCommentOpen={isAddCommentOpen}
+                setIsAddCommentOpen={setIsAddCommentOpen}
+                handleDocs={handleDocs}
+                postProspectComment={postProspectComment}
+                commentText={commentText}
+                setCommentText={setCommentText}
+                docs={docs}
+                setIsViewDocOpen={setIsViewDocOpen}
+                setCurrentViewDoc={setCurrentViewDoc}
+                handleDeleteDoc={handleDeleteDoc}
+            />
 
-                    <Box sx={{ p: 3 }}>
-                        <Typography variant="h4">Add New Note</Typography>
-                    </Box>
+            <ViewDocBeforeUpload
+                isViewDocOpen={isViewDocOpen}
+                setIsViewDocOpen={setIsViewDocOpen}
+                currentViewDoc={currentViewDoc}
+                handleDeleteDoc={handleDeleteDoc}
+            />
 
-                    <Box
-                        sx={{
-                            left: '0',
-                            right: '0',
-                            position: 'absolute',
-                            bottom: '0',
-                        }}
-                    >
-                        <Card sx={{ backgroundColor: 'transparent' }}>
-                            <TextField
-                                placeholder="Enter your comment here"
-                                InputProps={{
-                                    startAdornment: (
-                                        <Button
-                                            variant="text"
-                                            component="label"
-                                            color="secondary"
-                                            sx={{ minWidth: 'auto' }}
-                                        >
-                                            <AttachFile />
-                                            <VisuallyHiddenInput
-                                                type="file"
-                                                id="file"
-                                                multiple
-                                                accept="image/*,application/pdf"
-                                                onChange={(e) => {
-                                                    handleDocs({
-                                                        imgList:
-                                                            e.target.files ??
-                                                            ({} as FileList),
-                                                    })
-                                                }}
-                                            />
-                                        </Button>
-                                    ),
-                                    endAdornment: (
-                                        <Button
-                                            variant="text"
-                                            component="label"
-                                            color="secondary"
-                                            sx={{ minWidth: 'auto' }}
-                                            onClick={() =>
-                                                postActivityComment()
-                                            }
-                                            disabled={
-                                                commentText.length === 0 ||
-                                                commentText.trim() === ''
-                                            }
-                                        >
-                                            <SendOutlined />
-                                        </Button>
-                                    ),
-                                    sx: {
-                                        position: 'sticky',
-                                        border: 0,
-                                        backgroundColor: 'primary.dark',
-                                    },
-                                }}
-                                value={commentText}
-                                onChange={(e) => setCommentText(e.target.value)}
-                                fullWidth
-                                multiline
-                                maxRows={4}
-                                onKeyDown={(e) => {
-                                    if (
-                                        e.key === 'Enter' &&
-                                        commentText?.length > 0 &&
-                                        commentText.trim() !== ''
-                                    ) {
-                                        postActivityComment()
-                                    }
-                                }}
-                                sx={{
-                                    '& fieldset': {
-                                        border: 0,
-                                    },
-                                }}
-                            />
-                            {docs && docs.length > 0 ? (
-                                <Stack
-                                    bgcolor="transparent"
-                                    px={2}
-                                    py={1.5}
-                                    direction="row"
-                                    gap={1}
-                                    flexWrap="wrap"
-                                >
-                                    {docs?.map((doc) => (
-                                        <Chip
-                                            sx={{
-                                                backgroundColor:
-                                                    'background.default',
-                                                height: '40px',
-                                                borderRadius: 6,
-                                                px: 2,
-                                            }}
-                                            key={doc?.name}
-                                            label={doc?.name}
-                                            icon={
-                                                <OpenInFullOutlined
-                                                    onClick={() => {
-                                                        openFilePreview({
-                                                            files: [
-                                                                {
-                                                                    id: doc?.name,
-                                                                    path: doc?.image,
-                                                                },
-                                                            ],
-                                                        })
-                                                    }}
-                                                    sx={{
-                                                        color: 'common.redWarning',
-                                                    }}
-                                                />
-                                            }
-                                            deleteIcon={<Delete />}
-                                            onDelete={() =>
-                                                handleDeleteDoc(doc.name)
-                                            }
-                                        />
-                                    ))}
-                                </Stack>
-                            ) : null}
-                        </Card>
-                    </Box>
-                </Box>
-            </Drawer>
+            <DeleteCommentDialog
+                activeComment={activeComment}
+                isDeleteCommentActive={isDeleteCommentActive}
+                setIsDeleteCommentActive={setIsDeleteCommentActive}
+                handleDeleteComment={handleDeleteComment}
+            />
+            <DeleteCommentAttachmentDialog
+                activeComment={activeComment}
+                isDeleteCommentAttachmentActive={
+                    isDeleteCommentAttachmentActive
+                }
+                setIsDeleteCommentAttachmentActive={
+                    setIsDeleteCommentAttachmentActive
+                }
+                handleDeleteCommentAttachment={handleDeleteCommentAttachment}
+            />
         </>
     )
 }
-
-const VisuallyHiddenInput = styled('input')({
-    clip: 'rect(0 0 0 0)',
-    clipPath: 'inset(50%)',
-    height: 1,
-    overflow: 'hidden',
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    whiteSpace: 'nowrap',
-    width: 1,
-})

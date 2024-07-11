@@ -15,67 +15,58 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { PropsWithChildren, useMemo, useRef, useState } from 'react'
-import { useMutation } from 'react-query'
-import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
+import { PropsWithChildren, useMemo, useState } from 'react'
+import {
+    createSearchParams,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { Header } from 'src/components'
-import { authAxios, getApiUrl } from 'src/http'
 import { GenderMap } from 'src/modules/addClient/constant'
-import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     useCountryContext,
     useCustomerContext,
     useLifeInsuranceQuotationContext,
+    useLifePolicyContext,
 } from 'src/providers'
-import {
-    ISaveApplication,
-    getDifferenceInYearsFromNow,
-    handleDownloadFile,
-} from 'src/utilities'
+import { ISaveApplication, getDifferenceInYearsFromNow } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
+import {
+    useGenerateProposalForm,
+    useGenerateQuotationPDFMutation,
+    useGeneratedBIData,
+} from '../hooks'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
     const [openPayOptionsDialog, setOpenPayOptionsDialog] = useState(false)
-    const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
+    const { handleShowSummary, quotationDetails } =
+        useLifeInsuranceQuotationContext()
+    const { selectedProduct } = useLifePolicyContext()
+
     const {
         planData,
         ridersData,
         totalPremium,
         totalSumAssured,
         amountIncludingTaxes,
-    } = useGeneratedBIData()
-    const { quotationId } = useCustomerStore()
-    const { setShowSummary } = useLifeInsuranceQuotationContext()
+    } = useGeneratedBIData(
+        JSON.parse(
+            quotationDetails?.quotationdetailList?.[0]?.outputstring ?? 'null'
+        )
+    )
+    const [searchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
 
     const handleCloseSummary = () => {
-        setShowSummary(false)
+        handleShowSummary(false)
     }
     const { customerData } = useCustomerContext()
-    const linkRef = useRef<HTMLAnchorElement>(null)
-    const { mutate: generateQuotationPDF } = useMutation(
-        ['generateQuotationPDF'],
-        (quotationId: string) =>
-            authAxios.post<{
-                response: { docpath: string }[]
-            }>(
-                getApiUrl('generateQuotationPDF', {
-                    quotationId,
-                })
-            ),
-        {
-            onSuccess: async ({ data }) => {
-                const pdfUrl = data.response[0].docpath
-                const blob = await fetch(pdfUrl).then((res) => res.blob())
-                handleDownloadFile(blob, 'quotation.pdf')
-            },
-            onError: (error) => {
-                console.error(error)
-            },
-        }
-    )
+
+    const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
     return (
@@ -111,7 +102,11 @@ export const QuotationSummary = () => {
                         >
                             <Box
                                 component="img"
-                                src="/assets/images/logo.svg"
+                                src={
+                                    selectedProduct?.companyID
+                                        ? `/assets/company-logos/${selectedProduct?.companyID}.png`
+                                        : `/assets/images/logo.svg`
+                                }
                                 height={50}
                                 width={100}
                                 sx={{
@@ -130,9 +125,15 @@ export const QuotationSummary = () => {
                                 </IconButton>
                                 <Divider orientation="vertical" />
                                 <IconButton
-                                    onClick={() =>
+                                    onClick={() => {
+                                        if (!quotationId) {
+                                            toast.error(
+                                                'Quotation Id not found'
+                                            )
+                                            return
+                                        }
                                         generateQuotationPDF(quotationId ?? '')
-                                    }
+                                    }}
                                 >
                                     <Box
                                         component="img"
@@ -261,7 +262,7 @@ const PlanDetail = ({
                     </Typography>
                 </Stack>
                 <Grid container>
-                    <Grid item xs={4} direction="column">
+                    <Grid item container xs={4} direction="column">
                         <Typography
                             mb={0.5}
                             variant="body2"
@@ -274,7 +275,7 @@ const PlanDetail = ({
                             {getValueToDisplay(policyTerm)} Years
                         </Typography>
                     </Grid>
-                    <Grid item xs={4} direction="column">
+                    <Grid item container xs={4} direction="column">
                         <Typography
                             mb={0.5}
                             variant="body2"
@@ -287,7 +288,7 @@ const PlanDetail = ({
                             {getValueToDisplay(premiumPaymentTerm)} Years
                         </Typography>
                     </Grid>
-                    <Grid item xs={4} direction="column">
+                    <Grid item container xs={4} direction="column">
                         <Typography
                             mb={0.5}
                             variant="body2"
@@ -368,7 +369,9 @@ const ClientDetail = () => {
                     </Typography>
                     <Typography variant="h6">
                         {format(
-                            new Date(customerData?.dob ?? ''),
+                            customerData?.dob
+                                ? new Date(customerData?.dob)
+                                : new Date(),
                             'dd/mm/yyyy'
                         )}
                     </Typography>
@@ -471,6 +474,7 @@ const PayOptionsDialog = ({
 }: IPayOptionsDialogProps) => {
     const { postSaveApplication } = useGenerateProposalForm()
     const { productMaster } = useLifeInsuranceQuotationContext()
+    const [searchParams] = useSearchParams()
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -492,7 +496,7 @@ const PayOptionsDialog = ({
     }
     const navigate = useNavigate()
     const { customerId, productId } = useParams()
-    const { quotationId } = useCustomerStore()
+    const quotationId = searchParams.get('quotationId')
     return (
         <Dialog
             open={openPayOptionsDialog}

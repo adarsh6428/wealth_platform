@@ -101,7 +101,8 @@ export const VehicleRegistration = () => {
                                 }
                                 sx={{
                                     border:
-                                        ele.rtoname === vehicleData.rtoname
+                                        ele.rtoname === vehicleData.rtoname &&
+                                        ele.rtocode === vehicleData.rtocode
                                             ? `1px solid ${theme.palette.info.light}`
                                             : 'none',
                                 }}

@@ -1,3 +1,4 @@
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
@@ -179,10 +180,10 @@ export const useVehicle = () => {
     const getMotorPremiumMaster = useMutation(
         ['getMotorPremium'],
         (data: { productid: string; isFinalQuoteProceed: boolean }) => {
-            const addonInput = addOnsFeature.map((keyName) => ({
-                keyName,
+            const addonInput = addOnsFeature.map((key) => ({
+                key,
                 keyInput: '',
-                keyOutput: '',
+                value: '',
                 keyCaption: '',
                 keyTooltip: '',
                 keyCategory: '',
@@ -234,4 +235,73 @@ export const useVehicle = () => {
         filterCarInsurance,
         getMotorPremiumMaster,
     }
+}
+
+interface QuotationPremiumDataObjectType {
+    productName: string
+    quotationNo: string
+    productID: number
+    netPremium: number
+    gst: number
+    grossPremium: number
+    finalPremium: number
+    additionalField: JsonValue
+}
+
+export const useMotorQuotationData = (quotationId: string) => {
+    const [quotationPremiumData, setQuotationPremiumData] =
+        useState<QuotationPremiumDataObjectType>()
+
+    const getMotorQuotationData = useQuery(
+        ['getAllBIValuesByQuotationId'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId,
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const Quotation = res.data.response.quotationdetailList?.[0]
+                const newDataObj = {
+                    productName: Quotation?.prodschemename,
+                    quotationNo: Quotation?.quotationid,
+                    productID: Quotation?.productid,
+                    netPremium: Quotation?.netpremium,
+                    gst: Quotation?.tax,
+                    grossPremium: Quotation?.grossPremium,
+                    finalPremium: Quotation?.premiumtocollect,
+                    additionalField: convertKeysToLowercase(
+                        JSON.parse(Quotation?.outputstring)
+                    ),
+                }
+                setQuotationPremiumData(newDataObj)
+            },
+            enabled: !!quotationId && quotationId !== 'null',
+        }
+    )
+
+    return {
+        quotationPremiumData,
+    }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type JsonObject = { [key: string]: any }
+type JsonArray = []
+type JsonValue = JsonObject | JsonArray | string | number | boolean | null
+function toLowerFirstLetter(str: string): string {
+    return str.charAt(0).toLowerCase() + str.slice(1)
+}
+function convertKeysToLowercase(obj: JsonValue): JsonValue {
+    if (Array.isArray(obj)) {
+        return obj.map((item) => convertKeysToLowercase(item))
+    }
+    if (obj !== null && typeof obj === 'object') {
+        return Object.keys(obj).reduce((acc: JsonObject, key: string) => {
+            acc[toLowerFirstLetter(key)] = convertKeysToLowercase(obj[key])
+            return acc
+        }, {})
+    }
+    return obj
 }

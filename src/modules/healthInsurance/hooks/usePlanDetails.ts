@@ -81,7 +81,7 @@ export const usePlanDetails = () => {
         (feature) => feature.UIHead === 'AddFeatures'
     )
     const valueAddedFeaturesList = featuresToDisplayData?.filter(
-        (feature) => feature.UIHead === 'ValueAdded'
+        (feature) => feature.UIHead === 'valueAdded'
     )
     const coveredFeatureList = featuresToDisplayData?.filter(
         (feature) => feature.UIHead === 'Covered'

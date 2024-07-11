@@ -179,7 +179,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
-    emailOrMobileVarifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
+    emailOrMobileVerifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
     saveReviewLog: `${COMMON_BASE_URL}/SaveReviewLog`,
     getReviewLogs: `${COMMON_BASE_URL}/GetReviewLogs`,
     // TRANSACTION
@@ -190,8 +190,9 @@ const routes = (apiArgs?: ApiArgs) => ({
     getProposalFormData: `${TRANSACTION_BASE_URL}/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
     savePaymentDetails: `${TRANSACTION_BASE_URL}/SavePaymentDetails`,
-    getAllProductValuesByProposalUniqueid: `${TRANSACTION_BASE_URL}/GetQuoteWithPaymentDetails/${apiArgs?.Proposaluniqueid}`,
     getTransactionDetails: `${TRANSACTION_BASE_URL}/GetTransactionDetails/${apiArgs?.Proposaluniqueid}`,
+    updateJourneyStatus: `${TRANSACTION_BASE_URL}/UpdateJourneyStatus/${apiArgs?.proposalUniqueId}/${apiArgs?.stage}/${apiArgs?.status}`,
+    getAllProductValuesByProposalUniqueId: `${TRANSACTION_BASE_URL}/GetQuoteWithPaymentDetails/${apiArgs?.proposalUniqueId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

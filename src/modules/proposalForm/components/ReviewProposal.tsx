@@ -13,9 +13,10 @@ import {
 import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
-import * as React from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import { UploadDocumentsPage } from 'src/modules/uploadDocument'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import { ControlTypeEnum } from 'src/providers/proposal/types'
@@ -71,6 +72,7 @@ export function ReviewProposal() {
         redirectToGroup,
         pagesGroupedByStepId,
     } = useReviewProposalForm()
+    const { proposalId } = useParams()
     const [searchParams, setSearchParams] = useSearchParams()
     const productId = searchParams.get('productId') ?? ''
     const quotationId = searchParams.get('quotationId') ?? ''
@@ -78,6 +80,9 @@ export function ReviewProposal() {
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
+    const [openPaymentSuccessDialog, setOpenPaymentSuccessDialog] =
+        useState<boolean>(false)
 
     const { customerData } = useCustomerContext()
 
@@ -340,11 +345,28 @@ export function ReviewProposal() {
                     title={`${symbol + (6504).toLocaleString()} /M`}
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
-                    onClick={() =>
-                        navigate(
-                            `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}?isProposalFormSubmitted=true`
+                    onClick={() => {
+                        if (currentTab !== 1) {
+                            return handleTabChange(null, 1)
+                        }
+                        if (!proposalId) return
+                        updateJourneyStatusMutation.mutate(
+                            {
+                                proposalUniqueId: proposalId,
+                                stage: 'DOC',
+                                status: 'CMPL',
+                            },
+                            {
+                                onSuccess: () => {
+                                    searchParams.set('isPFSubmitted', 'true')
+                                    navigate({
+                                        pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`,
+                                        search: searchParams.toString(),
+                                    })
+                                },
+                            }
                         )
-                    }
+                    }}
                 />
             </Stack>
         </Container>

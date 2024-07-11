@@ -1,16 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import useRazorpay from 'react-razorpay'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import {
     IOptions,
     IQuotationDetailList,
     IQuotationDetails,
     ISaveApplication,
     ISavePayment,
-    Nullable,
 } from 'src/utilities'
 import { useLifeInsuranceQuotationContext } from '../context'
 
@@ -19,6 +19,7 @@ export const usePoliciesPayment = () => {
     const { customerId, productId, insuranceType, quotationId } = useParams()
     const { setPaymentStatus } = useCustomerStore()
     const { generatedBI } = useLifeInsuranceQuotationContext()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
@@ -35,12 +36,13 @@ export const usePoliciesPayment = () => {
         useState(false)
     // const [LifeProductValuePairs, setLifeProductValuePairs] =
     //     useState<Nullable<{ Key: string; Value: string }[]>>(null)
-    const [productValuePairs, setProductValuePairs] = useState()
-    const [searchParams] = useSearchParams()
+    const [productValuePairs, setProductValuePairs] = useState<
+        Array<{ Key: string; Value: string }>
+    >([])
+    const [searchParams, setSearchParams] = useSearchParams()
     const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
-    const [proposalUniqueId, setproposalUniqueId] = useState<
-        Nullable<string> | undefined
-    >(null)
+    const proposalUniqueId = searchParams.get('proposalId')
+
     const navigate = useNavigate()
 
     // const idvField = productValuePairs?.AdditionalField.find(
@@ -67,8 +69,8 @@ export const usePoliciesPayment = () => {
             enabled: !!quotationId,
         }
     )
-    const getProposalUniqueId = useQuery(
-        ['postSaveApplication', quotationId],
+    useQuery(
+        ['postSaveApplication'],
         () =>
             authAxios.post(
                 getApiUrl('postSaveApplication', {
@@ -81,27 +83,12 @@ export const usePoliciesPayment = () => {
                 const proposalId = response?.find(
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
-                setproposalUniqueId(proposalId)
+                if (proposalId) {
+                    searchParams.set('proposalId', proposalId)
+                    setSearchParams(searchParams)
+                }
             },
-            enabled: !!quotationId,
-        }
-    )
-
-    const getAllProductValuesByProposalUniqueid = useMutation(
-        ['getAllProductValuesByProposalUniqueid', proposalUniqueId],
-        () =>
-            authAxios.get(
-                getApiUrl('getAllProductValuesByProposalUniqueid', {
-                    Proposaluniqueid: proposalUniqueId ?? '',
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                const outputString: string = res.data.response?.outputstring
-                const outputData = JSON.parse(outputString)
-                setProductValuePairs(outputData)
-            },
-            onError: (error) => console.error(error),
+            enabled: !!quotationId && !proposalUniqueId,
         }
     )
 
@@ -112,22 +99,27 @@ export const usePoliciesPayment = () => {
         {
             onSuccess: (result) => {
                 if (result.data.statusMsg === 'Success') {
-                    getAllProductValuesByProposalUniqueid.mutate(undefined)
+                    searchParams.delete('isPaying')
+                    updateJourneyStatusMutation.mutate({
+                        proposalUniqueId:
+                            proposalUniqueId ?? 'proposalUniqueId',
+                        stage: 'PYMT',
+                        status: 'CMPL',
+                    })
 
-                    if (insuranceType === 'life-insurance') {
-                        if (isProposalFormSubmitted === 'true') {
-                            setOpenPaymenSuccessDialog(true)
-                        } else {
-                            setOpenPaymentDialog(true)
-                        }
+                    searchParams.set('isPaymentDone', 'true')
+                    // if (insuranceType === 'life-insurance') {
+                    if (searchParams.get('isPFSubmitted') === 'true') {
+                        searchParams.set('isPayedVia', 'later')
                     }
-                    if (insuranceType === 'motor-insurance') {
-                        setOpenMotorPaymenSuccessDialog(true)
-                    }
-                    if (insuranceType === 'health-insurance') {
-                        setOpenHealthPaymenSuccessDialog(true)
-                    }
-                    setPaymentStatus('paid')
+                    // }
+                    // if (insuranceType === 'motor-insurance') {
+                    //     setOpenMotorPaymenSuccessDialog(true)
+                    // }
+                    // if (insuranceType === 'health-insurance') {
+                    //     setOpenHealthPaymenSuccessDialog(true)
+                    // }
+                    setSearchParams(searchParams)
                 } else {
                     navigate(
                         `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
@@ -137,6 +129,29 @@ export const usePoliciesPayment = () => {
             onError: (error) => {
                 console.error('Error creating order:', error)
             },
+        }
+    )
+
+    useQuery(
+        ['getAllProductValuesByProposalUniqueId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllProductValuesByProposalUniqueId', {
+                    proposalUniqueId: String(proposalUniqueId),
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const outputString: string = res.data.response?.outputstring
+                const outputData = JSON.parse(outputString)
+                setProductValuePairs(outputData)
+                searchParams.set('paymentId', res.data.response?.paymentid)
+                setSearchParams(searchParams)
+            },
+            onError: (error) => console.error(error),
+            enabled:
+                !!proposalUniqueId &&
+                searchParams.get('isPaymentDone') === 'true',
         }
     )
 
@@ -217,8 +232,24 @@ export const usePoliciesPayment = () => {
         }
     }
 
+    const quotationDataOutputStringObj: Record<string, string> = useMemo(() => {
+        if (insuranceType === 'motor-insurance')
+            return JSON.parse(quotationDetailsList?.outputstring ?? '{}') ?? {}
+        return (
+            JSON.parse(quotationDetailsList?.outputstring ?? '[]') as Array<{
+                Key: string
+                Value: string
+            }>
+        ).reduce(
+            (acc, { Key, Value }) => {
+                acc[Key] = Value
+                return acc
+            },
+            {} as Record<string, string>
+        )
+    }, [insuranceType, quotationDetailsList?.outputstring])
+
     return {
-        getQuotationDetails,
         quotationDetailsList,
         displayRazorpay,
         openPaymentDialog,
@@ -227,5 +258,7 @@ export const usePoliciesPayment = () => {
         setOpenPaymenSuccessDialog,
         openMotorPaymenSuccessDialog,
         setOpenMotorPaymenSuccessDialog,
+        productValuePairs,
+        quotationDataOutputStringObj,
     }
 }

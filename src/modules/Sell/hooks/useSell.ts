@@ -19,7 +19,7 @@ export interface ILead {
     smokingstatus: Nullable<boolean>
     lastInteracted: Nullable<string>
     planName: string
-    category: Nullable<string>
+    category: Nullable<'HLTH' | 'MOTOR' | 'LIFE'>
     status: Nullable<string>
     tag: Nullable<string>
     createdOn: Nullable<string>
@@ -30,6 +30,7 @@ export interface ILead {
     statuscode: string
     quotationId: Nullable<string>
     proposalUniqueId: Nullable<string>
+    productId: Nullable<string>
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>
@@ -128,9 +129,9 @@ export const useSell = () => {
             'IN FINANCIAL ASSESSMENT': 'FinancialAssessment',
             'PRODUCT CHOSEN': 'ProductChosen',
             'QUOTATION PREPARED': 'Quotation Prepared',
-            'PAYMENT PENDING': 'PAYMENT PENDING',
-            'APPLICATION FORM': 'APPLICATION FORM',
-            'DOCUMENTS PENDING': 'DOCUMENTS PENDING',
+            'APPLICATION FORM': 'Application Form',
+            'DOCUMENTS PENDING': 'Document Pending',
+            'PAYMENT PENDING': 'Payment Pending',
             'IN SUBMISSION': 'In Submission',
         }
 

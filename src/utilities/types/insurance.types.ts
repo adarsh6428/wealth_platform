@@ -301,10 +301,12 @@ export interface IQuotationDetailList {
     pt: number
     ppt: number
     coveramount: number
+    outputstring: string
     netpremium: number
     tax: number
     grosspremium: number
     partnerquoteid: string
+    premiumtocollect: number
     lob: string
     status: string
 }

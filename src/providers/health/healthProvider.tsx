@@ -4,13 +4,12 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useClientFamily } from 'src/modules/clientProfile'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
     IFeatureList,
     IHealthApiSetObjectState,
-    ISelectedCheckbox,
     Nullable,
-    calculateAge,
     healthFormSetup,
 } from 'src/utilities'
 import { useCustomerContext } from '../customer'
@@ -21,6 +20,7 @@ import { parseData } from './healthProvider.helper'
 export const HealthProvider = () => {
     const insureGroup = useInsureGroup()
     const { customerData } = useCustomerContext()
+    const { familyDetails } = useClientFamily()
     const { healthInitialApiObject } = useHealthInitialApiObject()
     const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
         EHealthInsuranceMemberSteps.insureMember
@@ -87,28 +87,20 @@ export const HealthProvider = () => {
 
     // To get the data from URL & store in the healthAPI object
     const urlParams = new URLSearchParams(window.location.search)
-    const data = parseData(urlParams.toString(), 'serializeData')
+    const data = parseData(urlParams.toString(), 'insurerData')
 
     const updatedPolicyDetails = useMemo(() => {
         if (!data || !apiHealthData) return
 
-        const updatedValueCoverage = data.coverType
-        let details = apiHealthData.PolicyDetails.map((entry) =>
-            entry.key === '@COVERAGETYPE'
-                ? { ...entry, value: updatedValueCoverage }
-                : entry
-        )
-
-        const isHavingDiseases = data.insuredMembersDiseases?.find(
-            (item: { diseaseName: string }) =>
-                item.diseaseName === 'None of Above'
-        )
-            ? 'N'
-            : 'Y'
-
-        details = details.map((entry) => {
+        const updatedValueCoverage = searchParams?.get('coverType') ?? ''
+        const isHavingDiseases = searchParams?.get('diseases') ?? ''
+        const sumAssured = searchParams.get('sumAssured') ?? ''
+        const details = apiHealthData.PolicyDetails.map((entry) => {
+            if (entry.key === '@COVERAGETYPE') {
+                return { ...entry, value: updatedValueCoverage }
+            }
             if (entry.key === '@PR_SA') {
-                return { ...entry, value: searchParams.get('sumAssured') ?? '' }
+                return { ...entry, value: sumAssured }
             }
             if (entry.key === '@PED') {
                 return { ...entry, value: isHavingDiseases }
@@ -128,59 +120,14 @@ export const HealthProvider = () => {
         return details
     }, [data, apiHealthData, customerPinCode, searchParams, isIndianNational])
 
-    const selectedCheckboxes = useMemo(() => {
-        if (!data) return []
-
-        const checkboxes: ISelectedCheckbox[] = []
-
-        ;(data.insurerMemberGroup as typeof insureGroup)?.forEach((group) => {
-            group.insurerMember?.forEach((member) => {
-                if (member.isActive) {
-                    const dob = member.dob ? new Date(member.dob) : null
-                    const formattedDOB = dob
-                        ? `${dob.getDate()}-${dob.getMonth() + 1}-${dob.getFullYear()}`
-                        : ''
-                    const gender = [
-                        'gmother',
-                        'mother',
-                        'daughter',
-                        'motherinlaw',
-                    ].includes(member.memberType ?? '')
-                        ? 'F'
-                        : 'M'
-                    const category =
-                        calculateAge(member.dob ?? '') < 18 ? 'C' : 'A'
-
-                    const insuredInputs = [
-                        { key: '@INSUREDDOB', value: formattedDOB },
-                        { key: '@INSUREDGENDER', value: gender },
-                        { key: '@INSUREDCATEGORY', value: category },
-                        {
-                            key: '@INSURED_RD_CI_SA',
-                            value: '',
-                        },
-                        {
-                            key: '@INSUREDRELATIONSHIP',
-                            value: member.memberType?.toUpperCase(),
-                        },
-                    ]
-
-                    checkboxes.push({ InsuredInputs: insuredInputs })
-                }
-            })
-        })
-
-        return checkboxes
-    }, [data])
-
     const updatedApiHealthData = useMemo(() => {
         if (!apiHealthData || !updatedPolicyDetails) return
         return {
             ...apiHealthData,
             PolicyDetails: updatedPolicyDetails,
-            InsuredDetails: selectedCheckboxes,
+            InsuredDetails: data,
         }
-    }, [apiHealthData, updatedPolicyDetails, selectedCheckboxes])
+    }, [apiHealthData, updatedPolicyDetails, data])
 
     useEffect(() => {
         if (data && updatedApiHealthData) {
@@ -196,8 +143,24 @@ export const HealthProvider = () => {
         }
     }, [data, updatedApiHealthData, apiHealthData, setApiHealthData])
 
+    const proposerInsuredOptions = useMemo(
+        () => [
+            {
+                label: `${customerData?.firstName} (Self)`,
+                value: customerData?.customerId ?? '',
+            },
+            ...(familyDetails ?? []).flatMap((memberType) =>
+                memberType.value.map((memberInfo) => ({
+                    label: memberInfo.name,
+                    value: memberInfo.customerId,
+                }))
+            ),
+        ],
+        [customerData?.customerId, customerData?.firstName, familyDetails]
+    )
+
     const form = useForm({
-        defaultValues: data ?? {
+        defaultValues: {
             insurerMemberGroup: insureGroup,
         },
         resolver: yupResolver(healthFormSetup),
@@ -213,6 +176,7 @@ export const HealthProvider = () => {
             setApiHealthData,
             healthFeaturesPreferencesList,
             setHealthFeaturesPreferencesList,
+            proposerInsuredOptions,
         }),
         [
             activeStep,
@@ -220,6 +184,7 @@ export const HealthProvider = () => {
             handleFeaturePreferenceChange,
             apiHealthData,
             healthFeaturesPreferencesList,
+            proposerInsuredOptions,
         ]
     )
     return (

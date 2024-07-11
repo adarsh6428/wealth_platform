@@ -4,16 +4,17 @@ import {
     useLocation,
     useNavigate,
     useParams,
+    useSearchParams,
 } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
-import { useMotorInsuranceContext } from 'src/providers'
 import { ISaveApplication } from 'src/utilities'
+import { useMotorQuotationData } from '../hooks'
 
 interface AddonField {
-    keyName: string
+    key: string
     keyInput: null
-    keyOutput: string
+    value: string
     keyCaption: string
     keyTooltip: string
     keyCategory: string
@@ -23,19 +24,21 @@ interface AddonField {
 }
 export const PremiumBreakup = () => {
     const location = useLocation()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
+    const { quotationPremiumData } = useMotorQuotationData(quotationId ?? '')
     const { offer } = location.state || {}
-
-    const addonFields = offer?.additionalField.filter(
+    const locationData = quotationPremiumData || offer
+    const addonFields = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'ADDON'
     )
 
-    const premiumCover = offer?.additionalField.filter(
+    const premiumCover = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'PREMIUM'
     )
     const { customerId } = useParams()
     const navigate = useNavigate()
     const { postSaveApplication } = useGenerateProposalForm()
-    const { vehicleData } = useMotorInsuranceContext()
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -49,8 +52,10 @@ export const PremiumBreakup = () => {
                 navigate({
                     pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
-                        productId: (offer.productID ?? '').toString(),
-                        quotationId: (offer.quotationNo ?? '').toString(),
+                        productId: (locationData.productID ?? '').toString(),
+                        quotationId: (
+                            locationData.quotationNo ?? ''
+                        ).toString(),
                     })?.toString(),
                 })
             },
@@ -64,7 +69,7 @@ export const PremiumBreakup = () => {
                     <Stack flexDirection="row" gap={2}>
                         <Box
                             component="img"
-                            src={`/assets/images/MotorInsurance/${offer.productID}.jpg`}
+                            src={`/assets/images/MotorInsurance/${locationData?.productID}.jpg`}
                             sx={{
                                 width: '100px',
                                 height: '60px',
@@ -72,7 +77,7 @@ export const PremiumBreakup = () => {
                             }}
                         />
                         <Typography variant="h6" sx={{ pt: 2.3 }}>
-                            {offer?.productName}
+                            {locationData?.productName}
                         </Typography>
                     </Stack>
 
@@ -86,10 +91,10 @@ export const PremiumBreakup = () => {
                             </Typography>
                             <Typography variant="body2" fontWeight={700}>
                                 ₹
-                                {offer?.additionalField?.find(
-                                    (field: { keyName: string }) =>
-                                        field.keyName === 'IDV'
-                                )?.keyOutput ?? 0}
+                                {locationData?.additionalField?.find(
+                                    (field: { key: string }) =>
+                                        field.key === 'IDV'
+                                )?.value ?? 0}
                             </Typography>
                         </Stack>
                         <Stack gap={0.5} flex={1}>
@@ -113,7 +118,7 @@ export const PremiumBreakup = () => {
                 </Typography>
                 {premiumCover?.map((ele: AddonField) => (
                     <Stack
-                        key={ele.keyName}
+                        key={ele.key}
                         gap={2}
                         flexDirection="row"
                         alignItems="center"
@@ -122,7 +127,7 @@ export const PremiumBreakup = () => {
                         <Typography variant="body1">
                             {ele.keyCaption}
                         </Typography>
-                        <Typography variant="h6">₹{ele.keyOutput}</Typography>
+                        <Typography variant="h6">₹{ele.value}</Typography>
                     </Stack>
                 ))}
 
@@ -143,7 +148,7 @@ export const PremiumBreakup = () => {
                                 <Typography variant="h6">
                                     {ele.isApplicable === '0'
                                         ? '-'
-                                        : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
+                                        : `₹${parseInt(ele.value, 10).toLocaleString('en-IN')}`}
                                 </Typography>
                             </Stack>
                             {index !== addonFields.length - 1 && <Divider />}
@@ -169,7 +174,7 @@ export const PremiumBreakup = () => {
                     justifyContent="space-between"
                 >
                     <Typography variant="body1">GST (18%)</Typography>
-                    <Typography variant="h6">₹{offer.gst}</Typography>
+                    <Typography variant="h6">₹{locationData?.gst}</Typography>
                 </Stack>
                 <Divider />
                 <Stack
@@ -179,7 +184,9 @@ export const PremiumBreakup = () => {
                     justifyContent="space-between"
                 >
                     <Typography variant="h5">Total Payable</Typography>
-                    <Typography variant="h5">₹{offer.finalPremium}</Typography>
+                    <Typography variant="h5">
+                        ₹{locationData?.finalPremium}
+                    </Typography>
                 </Stack>
             </Stack>
 
@@ -206,7 +213,7 @@ export const PremiumBreakup = () => {
                 </Button>
                 <Button
                     variant="contained"
-                    href={`/${customerId}/motor-insurance/products/${offer.productID}/pay-premium/${offer.quotationNo}?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
+                    href={`/${customerId}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
                     fullWidth
                 >
                     PAY NOW

@@ -83,7 +83,7 @@ export function PlanDetails() {
                             <Box className="header">
                                 <Box
                                     component="img"
-                                    src="/assets/images/logo.svg"
+                                    srcSet={`/assets/company-logos/${selectedProduct?.companyID}.png, /assets/images/logo.svg`}
                                     height={50}
                                     width={100}
                                     sx={{

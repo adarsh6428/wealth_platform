@@ -104,8 +104,8 @@ const QuickLinksStyled = styled(Stack)(({ theme }) => ({
         '::-webkit-scrollbar': {
             display: 'none',
         },
-        '-ms-overflow-style': 'none',
-        'scrollbar-width': 'none',
+        msOverflowStyle: 'none',
+        scrollbarWidth: 'none',
         width: '100%',
         overflowX: 'auto',
     },

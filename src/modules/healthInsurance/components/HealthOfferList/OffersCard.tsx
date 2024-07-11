@@ -27,26 +27,33 @@ export const OffersCard = ({
     const maxItems = 4 // for features show
     const limitedFeatures = data.features?.slice(0, maxItems)
     const [searchParams] = useSearchParams()
-    const currentInfo = encodeURIComponent(
-        searchParams.get('serializeData') ?? ''
-    )
+    const insurerData = searchParams.get('insurerData') ?? ''
+    const coverType = searchParams.get('coverType') ?? ''
+    const diseases = searchParams.get('diseases') ?? ''
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
         premiumData.find((item) => item.keyword === 'BASE_PREM')?.value ?? 0
 
     const handleProductSelection = () => {
-        const params = `productID=${data.productID}&suggestionCode=${data.suggestionCode}&prVariant=${data.suggestionName}&sumAssured=${data.sumAssured}&insuranceType=${insuranceType}&serializeData=${currentInfo}`
-
+        const params = new URLSearchParams({
+            productID: data.productID.toString(),
+            suggestionCode: data.suggestionCode,
+            ...(data.suggestionName && { prVariant: data.suggestionName }),
+            sumAssured: data.sumAssured,
+            insuranceType: insuranceType ?? '',
+            diseases,
+            coverType,
+            insurerData,
+        })
         navigate(
-            `/${customerId}/health-insurance/health-plan-details?${params}`
+            `/${customerId}/health-insurance/health-plan-details?${params.toString()}`
         )
     }
 
     return (
         <OffersCardStyles key={data.productID}>
             <Stack className="card-title-block">
-                {/* // TODO: Fix the rest of images */}
                 <Stack gap={2} alignItems="center" flexDirection="row">
                     <Box
                         component="img"
@@ -101,7 +108,7 @@ export const OffersCard = ({
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            {`₹${basePrem.toLocaleString()}`}
+                            {`₹${basePrem.toLocaleString()}/-`}
                         </Typography>
                         {/* <Typography
                             variant="body2"

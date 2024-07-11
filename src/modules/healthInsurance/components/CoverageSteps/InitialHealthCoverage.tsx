@@ -9,44 +9,20 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import {
-    DateInput,
-    DropDown,
-    PLACEHOLDER_VALUE,
-    TextInput,
-} from 'src/components'
-import { useClientFamily } from 'src/modules/clientProfile'
-import { useCustomerContext } from 'src/providers'
+import { AutoCompleteInput, DateInput, TextInput } from 'src/components'
+import { useHealthContext } from 'src/providers'
 import { diseases } from '../../health.constants'
 import { HealthHeader } from '../Common'
 
 export function HealthCoverage() {
     const navigate = useNavigate()
     const { customerId, insuranceType } = useParams()
-    const { customerData } = useCustomerContext()
-    const { familyDetails } = useClientFamily()
+    const { proposerInsuredOptions } = useHealthContext()
 
     const form = useFormContext()
     const formStatus = form.watch('insuredMembersDiseases')
-
-    const proposerInsuredOptions = useMemo(
-        () => [
-            {
-                label: `${customerData?.firstName} (Self)`,
-                value: customerData?.customerId ?? '',
-            },
-            ...(familyDetails ?? []).flatMap((memberType) =>
-                memberType.value.map((memberInfo) => ({
-                    label: memberInfo.name,
-                    value: memberInfo.customerId,
-                }))
-            ),
-        ],
-        [customerData?.customerId, customerData?.firstName, familyDetails]
-    )
 
     const handleDiseasesSelect = (value: string) => {
         const currentObj = formStatus?.find(
@@ -77,12 +53,15 @@ export function HealthCoverage() {
             <HealthHeader />
             <Container>
                 <Stack gap={2}>
-                    <DropDown
+                    <AutoCompleteInput
                         name="proposerInsured"
                         label="Proposer & Insured"
                         options={proposerInsuredOptions}
                         placeholder="Proposer & Insured"
+                        variant="light"
+                        multiple
                     />
+
                     <Box>
                         <Typography variant="body1" fontWeight={700}>
                             To-be insured member suffering from any of the
@@ -213,16 +192,18 @@ export function HealthCoverage() {
                         sx={{ flex: 1 }}
                         variant="contained"
                         color="info"
-                        disabled={
-                            form.watch('proposerInsured') ===
-                                PLACEHOLDER_VALUE ||
-                            !(form.watch('insuredMembersDiseases')?.length > 0)
-                        }
-                        onClick={() =>
-                            navigate(
-                                `/${customerId}/health-insurance/${insuranceType}/coverage-steps`
+                        onClick={async () => {
+                            const isProposerValid =
+                                await form.trigger('proposerInsured')
+                            const isDieseasesValid = await form.trigger(
+                                'insuredMembersDiseases'
                             )
-                        }
+                            if (isProposerValid && isDieseasesValid) {
+                                navigate(
+                                    `/${customerId}/health-insurance/${insuranceType}/coverage-steps`
+                                )
+                            }
+                        }}
                     >
                         Next Step
                     </Button>

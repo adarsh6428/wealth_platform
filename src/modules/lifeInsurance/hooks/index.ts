@@ -2,3 +2,4 @@
 export * from './useGenerateProposalForm'
 export * from './useGeneratedBIData'
 export * from './useMultipleQuotes'
+export * from './useGenerateQuotationPDFMutation'

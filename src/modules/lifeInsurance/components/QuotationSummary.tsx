@@ -29,6 +29,7 @@ import {
     useCountryContext,
     useCustomerContext,
     useLifeInsuranceQuotationContext,
+    useLifePolicyContext,
 } from 'src/providers'
 import { ISaveApplication, getDifferenceInYearsFromNow } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
@@ -44,6 +45,7 @@ export const QuotationSummary = () => {
     const { formatCurrency } = useCountryContext()
     const { handleShowSummary, quotationDetails } =
         useLifeInsuranceQuotationContext()
+    const { selectedProduct } = useLifePolicyContext()
 
     const {
         planData,
@@ -100,7 +102,11 @@ export const QuotationSummary = () => {
                         >
                             <Box
                                 component="img"
-                                src="/assets/images/logo.svg"
+                                src={
+                                    selectedProduct?.companyID
+                                        ? `/assets/company-logos/${selectedProduct?.companyID}.png`
+                                        : `/assets/images/logo.svg`
+                                }
                                 height={50}
                                 width={100}
                                 sx={{

@@ -135,7 +135,7 @@ export function PaymentSuccessForInsurance({
                     {currentComponentType ===
                         COMPONENT_TYPE_ENUM.completed_by_later && (
                         <Stack>
-                            <Typography>
+                            <Typography variant="h6">
                                 {`Amount: ${symbol} ${quotationData?.premiumtocollect}`}{' '}
                                 paid
                             </Typography>
@@ -145,7 +145,7 @@ export function PaymentSuccessForInsurance({
                                 justifyContent="center"
                                 m={2}
                             >
-                                <Typography>{`Payment Id: #${paymentId}`}</Typography>
+                                <Typography variant="h6">{`Payment Id: #${paymentId}`}</Typography>
                                 <CopyAllOutlined />
                             </Stack>
                         </Stack>

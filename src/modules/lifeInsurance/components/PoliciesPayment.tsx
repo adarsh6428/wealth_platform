@@ -39,6 +39,11 @@ export const PoliciesPayment = () => {
         productValuePairs,
         quotationDataOutputStringObj,
     } = usePoliciesPayment()
+    const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
+        insuranceType !== 'motor-insurance'
+            ? ` - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`
+            : ''
+    }`
 
     return (
         <Container sx={{ px: 0 }}>
@@ -47,7 +52,7 @@ export const PoliciesPayment = () => {
                     text: {
                         title:
                             quotationDataOutputStringObj?.ProductName ?? title,
-                        subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
+                        subtitle: headerSubTitle,
                     },
                     icon: {
                         secondary: <InfoOutlined />,

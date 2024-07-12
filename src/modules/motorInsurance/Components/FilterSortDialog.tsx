@@ -139,7 +139,7 @@ export const FilterMotorDialog = ({
         label: company.companyname,
         value: company.companyid,
     }))
-    console.log(motorPremiumMasterList)
+
     const idvValues = motorPremiumMasterList?.map((offer) =>
         parseFloat(
             offer.additionalField.find((field) => field.key === 'IDV')?.value ??

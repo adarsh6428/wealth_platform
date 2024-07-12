@@ -35,6 +35,7 @@ export interface IProductSuggestionsData {
     policyTerm: string
     sumAssured: string
     finalPremiumTable: IFinalPremium[]
+    waiting: number // in months
 }
 
 export interface IFinalPremium {

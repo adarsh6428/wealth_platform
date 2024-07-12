@@ -124,8 +124,7 @@ export const useOffersList = () => {
         // Sum Assured - end
 
         // Waiting Period
-        // TODO: Add Waiting Period Filter
-        // logic is on Frontend & we will get a waiting period in months & filter the data which has waiting period less than selected option
+        // Waiting Period is done on -> filteredAndSortedData
 
         // Insurer
         // Insurer filter is done on -> filteredAndSortedData
@@ -206,11 +205,19 @@ export const useOffersList = () => {
                           .some((item) => item)
                     : true
 
+            // waiting period filter
+            const waiting = healthFilterForm.watch('waitingPeriod')
+            const isWaitingPeriodSuccess =
+                waiting === 'Any'
+                    ? true
+                    : offer.waiting <= parseInt(waiting, 10) * 12
+
             // Only include the offer if all conditions are met
             return (
                 matchesSearchValue &&
                 matchesSelectedFeatures &&
-                isInsurerMataching
+                isInsurerMataching &&
+                isWaitingPeriodSuccess
             )
         })
         .sort((a, b) => {

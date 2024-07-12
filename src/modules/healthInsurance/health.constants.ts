@@ -21,8 +21,24 @@ export const SumAssuredOptions = [
     },
 ]
 
-// TODO: Integrate waiting Period Options
-export const WaitingPeriodOptions = ['Any', '1Y', '2Y', '3Y']
+export const WaitingPeriodOptions = [
+    {
+        label: 'Any',
+        value: 'Any',
+    },
+    {
+        label: '1Y',
+        value: '0.08',
+    },
+    {
+        label: '2Y',
+        value: '0.2',
+    },
+    {
+        label: '3Y',
+        value: '0.5',
+    },
+]
 
 export const diseases = [
     {

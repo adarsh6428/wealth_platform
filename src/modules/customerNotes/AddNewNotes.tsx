@@ -18,6 +18,7 @@ import {
     styled,
     TextField,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { SetStateAction } from 'react'
@@ -30,7 +31,7 @@ export const AddNewNotes = ({
     isAddCommentOpen,
     setIsAddCommentOpen,
     handleDocs,
-    postProspectComment,
+    postCustomerNote,
     commentText,
     setCommentText,
     docs,
@@ -58,7 +59,7 @@ export const AddNewNotes = ({
     isAddCommentOpen: boolean
     setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
     handleDocs: ({ imgList }: { imgList: FileList }) => void
-    postProspectComment: () => void
+    postCustomerNote: () => void
     commentText: string
     setCommentText: React.Dispatch<SetStateAction<string>>
     docs: Nullable<IDocFormat[]>
@@ -67,180 +68,183 @@ export const AddNewNotes = ({
         SetStateAction<{ name: string; file: string }>
     >
     handleDeleteDoc: (docName: string) => void
-}) => (
-    <Drawer
-        anchor="right"
-        open={isAddCommentOpen}
-        onClose={() => setIsAddCommentOpen(false)}
-        PaperProps={{
-            sx: {
-                width: '100%',
-                maxWidth: '520px',
-                background: '#09161C',
-            },
-        }}
-    >
-        <Box sx={{ position: 'relative', height: '100Vh' }}>
-            <DialogTitle
-                component={Stack}
-                direction="row"
-                alignItems="center"
-                gap={2}
-                justifyContent="space-between"
-                position="sticky"
-                top={0}
-                zIndex={100}
-                border={0}
-                sx={{ background: '#1A2A30' }}
-            >
-                <IconButton onClick={() => setIsAddCommentOpen(false)}>
-                    <WestOutlined />
-                </IconButton>
-            </DialogTitle>
+}) => {
+    const theme = useTheme()
+    return (
+        <Drawer
+            anchor="right"
+            open={isAddCommentOpen}
+            onClose={() => setIsAddCommentOpen(false)}
+            PaperProps={{
+                sx: {
+                    width: '100%',
+                    maxWidth: '520px',
+                    background: theme.palette.background.default,
+                },
+            }}
+        >
+            <Box sx={{ position: 'relative', height: '100Vh' }}>
+                <DialogTitle
+                    component={Stack}
+                    direction="row"
+                    alignItems="center"
+                    gap={2}
+                    justifyContent="space-between"
+                    position="sticky"
+                    top={0}
+                    zIndex={100}
+                    border={0}
+                    sx={{ background: theme.palette.background.paper }}
+                >
+                    <IconButton onClick={() => setIsAddCommentOpen(false)}>
+                        <WestOutlined />
+                    </IconButton>
+                </DialogTitle>
 
-            <Box sx={{ p: 3 }}>
-                <Typography variant="h4">Add New Note</Typography>
-            </Box>
+                <Box sx={{ p: 3 }}>
+                    <Typography variant="h4">Add New Note</Typography>
+                </Box>
 
-            <Box
-                sx={{
-                    left: '0',
-                    right: '0',
-                    position: 'absolute',
-                    bottom: '0',
-                }}
-            >
-                {postComment.isLoading ? (
-                    <CircularProgress
-                        size={40}
-                        color="secondary"
-                        sx={{ alignSelf: 'center', p: 2 }}
-                    />
-                ) : (
-                    <Card
-                        sx={{
-                            backgroundColor: 'transparent',
-                        }}
-                    >
-                        <TextField
-                            placeholder="Enter your comment here"
-                            InputProps={{
-                                startAdornment: (
-                                    <Button
-                                        variant="text"
-                                        component="label"
-                                        color="secondary"
-                                        sx={{
-                                            minWidth: 'auto',
-                                        }}
-                                    >
-                                        <AttachFile />
-                                        <VisuallyHiddenInput
-                                            type="file"
-                                            id="file"
-                                            accept="image/*,application/pdf"
-                                            multiple
-                                            onChange={(e) => {
-                                                handleDocs({
-                                                    imgList:
-                                                        e.target.files ??
-                                                        ({} as FileList),
-                                                })
-                                            }}
-                                        />
-                                    </Button>
-                                ),
-                                endAdornment: (
-                                    <Button
-                                        variant="text"
-                                        component="label"
-                                        color="secondary"
-                                        sx={{
-                                            minWidth: 'auto',
-                                        }}
-                                        onClick={() => postProspectComment()}
-                                        disabled={
-                                            commentText.length === 0 ||
-                                            commentText.trim() === ''
-                                        }
-                                    >
-                                        <SendOutlined />
-                                    </Button>
-                                ),
-                                sx: {
-                                    position: 'sticky',
-                                    border: 0,
-                                    backgroundColor: 'primary.dark',
-                                },
-                            }}
-                            value={commentText}
-                            onChange={(e) => setCommentText(e.target.value)}
-                            fullWidth
-                            multiline
-                            maxRows={4}
-                            onKeyDown={(e) => {
-                                if (
-                                    e.key === 'Enter' &&
-                                    commentText.length > 0 &&
-                                    commentText.trim() !== ''
-                                ) {
-                                    postProspectComment()
-                                }
-                            }}
-                            sx={{
-                                '& fieldset': {
-                                    border: 0,
-                                },
-                            }}
+                <Box
+                    sx={{
+                        left: '0',
+                        right: '0',
+                        position: 'absolute',
+                        bottom: '0',
+                    }}
+                >
+                    {postComment.isLoading ? (
+                        <CircularProgress
+                            size={40}
+                            color="secondary"
+                            sx={{ alignSelf: 'center', p: 2 }}
                         />
-                        {docs && docs.length > 0 ? (
-                            <Stack
-                                bgcolor="transparent"
-                                px={2}
-                                py={1.5}
-                                direction="row"
-                                gap={1}
-                                flexWrap="wrap"
-                            >
-                                {docs?.map((doc) => (
-                                    <Chip
-                                        sx={{
-                                            backgroundColor:
-                                                'background.default',
-                                            height: '40px',
-                                            borderRadius: 6,
-                                            px: 2,
-                                        }}
-                                        key={doc.name}
-                                        label={doc.name}
-                                        icon={
-                                            <OpenInFullOutlined
-                                                onClick={() => {
-                                                    setIsViewDocOpen(true)
-                                                    setCurrentViewDoc({
-                                                        name: doc.name,
-                                                        file: doc.image,
+                    ) : (
+                        <Card
+                            sx={{
+                                backgroundColor: 'transparent',
+                            }}
+                        >
+                            <TextField
+                                placeholder="Enter your comment here"
+                                InputProps={{
+                                    startAdornment: (
+                                        <Button
+                                            variant="text"
+                                            component="label"
+                                            color="secondary"
+                                            sx={{
+                                                minWidth: 'auto',
+                                            }}
+                                        >
+                                            <AttachFile />
+                                            <VisuallyHiddenInput
+                                                type="file"
+                                                id="file"
+                                                accept="image/*,application/pdf"
+                                                multiple
+                                                onChange={(e) => {
+                                                    handleDocs({
+                                                        imgList:
+                                                            e.target.files ??
+                                                            ({} as FileList),
                                                     })
                                                 }}
-                                                sx={{
-                                                    color: 'common.redWarning',
-                                                }}
                                             />
-                                        }
-                                        deleteIcon={<Delete />}
-                                        onDelete={() =>
-                                            handleDeleteDoc(doc.name)
-                                        }
-                                    />
-                                ))}
-                            </Stack>
-                        ) : null}
-                    </Card>
-                )}
+                                        </Button>
+                                    ),
+                                    endAdornment: (
+                                        <Button
+                                            variant="text"
+                                            component="label"
+                                            color="secondary"
+                                            sx={{
+                                                minWidth: 'auto',
+                                            }}
+                                            onClick={() => postCustomerNote()}
+                                            disabled={
+                                                commentText.length === 0 ||
+                                                commentText.trim() === ''
+                                            }
+                                        >
+                                            <SendOutlined />
+                                        </Button>
+                                    ),
+                                    sx: {
+                                        position: 'sticky',
+                                        border: 0,
+                                        backgroundColor: 'primary.dark',
+                                    },
+                                }}
+                                value={commentText}
+                                onChange={(e) => setCommentText(e.target.value)}
+                                fullWidth
+                                multiline
+                                maxRows={4}
+                                onKeyDown={(e) => {
+                                    if (
+                                        e.key === 'Enter' &&
+                                        commentText.length > 0 &&
+                                        commentText.trim() !== ''
+                                    ) {
+                                        postCustomerNote()
+                                    }
+                                }}
+                                sx={{
+                                    '& fieldset': {
+                                        border: 0,
+                                    },
+                                }}
+                            />
+                            {docs && docs.length > 0 ? (
+                                <Stack
+                                    bgcolor="transparent"
+                                    px={2}
+                                    py={1.5}
+                                    direction="row"
+                                    gap={1}
+                                    flexWrap="wrap"
+                                >
+                                    {docs?.map((doc) => (
+                                        <Chip
+                                            sx={{
+                                                backgroundColor:
+                                                    'background.default',
+                                                height: '40px',
+                                                borderRadius: 6,
+                                                px: 2,
+                                            }}
+                                            key={doc.name}
+                                            label={doc.name}
+                                            icon={
+                                                <OpenInFullOutlined
+                                                    onClick={() => {
+                                                        setIsViewDocOpen(true)
+                                                        setCurrentViewDoc({
+                                                            name: doc.name,
+                                                            file: doc.image,
+                                                        })
+                                                    }}
+                                                    sx={{
+                                                        color: 'common.redWarning',
+                                                    }}
+                                                />
+                                            }
+                                            deleteIcon={<Delete />}
+                                            onDelete={() =>
+                                                handleDeleteDoc(doc.name)
+                                            }
+                                        />
+                                    ))}
+                                </Stack>
+                            ) : null}
+                        </Card>
+                    )}
+                </Box>
             </Box>
-        </Box>
-    </Drawer>
-)
+        </Drawer>
+    )
+}
 
 const VisuallyHiddenInput = styled('input')({
     clip: 'rect(0 0 0 0)',

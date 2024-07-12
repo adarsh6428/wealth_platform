@@ -78,7 +78,6 @@ export const AddProspectPage = () => {
         formState: { isValid },
     } = prospectInputForm
     const { isMobile, isDesktop } = useViewPort()
-    console.log(prospectInputForm.watch())
     return (
         <Container sx={{ px: 0 }}>
             <Stack>

@@ -32,7 +32,7 @@ import { useCustomerNote } from './Hooks'
 export const CustomerNotes = () => {
     const navigate = useNavigate()
     const [readNotification, setReadNotification] = useState(false)
-    const [activeBtn, setActiveBtn] = useState('ALL')
+    const [activeBtn, setActiveBtn] = useState('UNREAD')
 
     const { openFilePreview } = useGlobalContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
@@ -74,7 +74,7 @@ export const CustomerNotes = () => {
         postComment,
         isAddCommentOpen,
         handleDocs,
-        postProspectComment,
+        postCustomerNote,
         commentText,
         docs,
         setCurrentViewDoc,
@@ -388,7 +388,7 @@ export const CustomerNotes = () => {
                 isAddCommentOpen={isAddCommentOpen}
                 setIsAddCommentOpen={setIsAddCommentOpen}
                 handleDocs={handleDocs}
-                postProspectComment={postProspectComment}
+                postCustomerNote={postCustomerNote}
                 commentText={commentText}
                 setCommentText={setCommentText}
                 docs={docs}

@@ -27,7 +27,7 @@ export const useCustomerNote = () => {
 
     const { customerData } = useCustomerContext()
 
-    // Get prospect Comments
+    // Get Customer Notes
     const getComments = useQuery(
         ['GetCustomerComment', customerData?.customerId],
         () =>
@@ -110,7 +110,7 @@ export const useCustomerNote = () => {
 
     const { loggedInData: userLoggedInData } = useLoginStore()
 
-    const postProspectComment = () => {
+    const postCustomerNote = () => {
         postComment.mutate({
             ...(activeComment && { id: activeComment }), // Edit Comment
             comments: commentText,
@@ -188,7 +188,7 @@ export const useCustomerNote = () => {
         isAddCommentOpen,
         postComment,
         handleDocs,
-        postProspectComment,
+        postCustomerNote,
         commentText,
         docs,
         setIsViewDocOpen,

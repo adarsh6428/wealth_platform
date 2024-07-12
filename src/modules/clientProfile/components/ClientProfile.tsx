@@ -417,19 +417,13 @@ export const ClientProfile = () => {
                         },
                         iconAction: {
                             primary: () => navigate(-1),
+                            secondary: () =>
+                                navigate(
+                                    `/${customerData?.customerId}/customer-notes`
+                                ),
                         },
                         icon: {
-                            secondary: (
-                                <IconButton
-                                    onClick={() => {
-                                        navigate(
-                                            `/${customerData?.customerId}/customer-notes`
-                                        )
-                                    }}
-                                >
-                                    <DescriptionOutlined />
-                                </IconButton>
-                            ),
+                            secondary: <DescriptionOutlined />,
                         },
                     }}
                 />

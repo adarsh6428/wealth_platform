@@ -22,11 +22,12 @@ export function HealthMemberStepper() {
                 variant="primary"
                 activeStep={activeStep}
                 onChange={(step) => setActiveStep(step)}
-                // showControls
+                showControls
                 steps={HealthInsuranceMemberSteps.map((step) => ({
                     label: step,
                     value: step,
                 }))}
+                disableNext
             />
             {activeStep === EHealthInsuranceMemberSteps.insureMember && (
                 <HealthMemberCover />

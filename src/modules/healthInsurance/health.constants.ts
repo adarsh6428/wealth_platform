@@ -21,8 +21,24 @@ export const SumAssuredOptions = [
     },
 ]
 
-// TODO: Integrate waiting Period Options
-export const WaitingPeriodOptions = ['Any', '1Y', '2Y', '3Y']
+export const WaitingPeriodOptions = [
+    {
+        label: 'Any',
+        value: 'Any',
+    },
+    {
+        label: '1Y',
+        value: '1',
+    },
+    {
+        label: '2Y',
+        value: '2',
+    },
+    {
+        label: '3Y',
+        value: '3',
+    },
+]
 
 export const diseases = [
     {
@@ -154,6 +170,7 @@ export const insuranceTypeValue = {
     INDM: 'Indemnity',
 }
 
+// TODO: deprecated, to be removed.. waiting api update
 export const brochureMapping = {
     '10001': '10001 - Manipal Cigna ProHealth Prime',
     '10002': '10002 - Manipal Cigna Prime Senior',

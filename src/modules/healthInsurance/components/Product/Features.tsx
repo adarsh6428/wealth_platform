@@ -131,13 +131,17 @@ export const TopFeatures = ({
                                                 variant="body1"
                                                 className="product-feature-subtitle"
                                             >
-                                                {addFeat?.FeaturesName}
+                                                {decodeUnicode(
+                                                    addFeat?.FeaturesName
+                                                )}
                                             </Typography>
                                             <Typography
                                                 variant="body1"
                                                 className="product-feature-description"
                                             >
-                                                {addFeat?.Description}
+                                                {decodeUnicode(
+                                                    addFeat?.Description
+                                                )}
                                             </Typography>
                                         </Box>
                                     </Stack>
@@ -189,13 +193,17 @@ export const TopFeatures = ({
                                                 variant="body1"
                                                 className="product-feature-subtitle"
                                             >
-                                                {valueFeat.FeaturesName}
+                                                {decodeUnicode(
+                                                    valueFeat.FeaturesName
+                                                )}
                                             </Typography>
                                             <Typography
                                                 variant="body1"
                                                 className="product-feature-description"
                                             >
-                                                {valueFeat.Description}
+                                                {decodeUnicode(
+                                                    valueFeat.Description
+                                                )}
                                             </Typography>
                                         </Box>
                                     </Stack>

@@ -255,7 +255,7 @@ export const useCustomiseHealth = () => {
         healthProductDataList?.flatMap((card) => ({
             value:
                 card.finalPremiumTable?.filter(
-                    (item) => item.keyword === 'MODAL_PREM'
+                    (item) => item.key === 'MODAL_PREM'
                 )?.[0]?.value ?? 0,
             // ?.map((item) => item.Value),
             year: card.policyTerm,

@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { Fragment, SetStateAction, useState } from 'react'
 import { Header } from 'src/components'
-import { IFinalPremium } from 'src/utilities'
+import { IFinalPremium, Nullable } from 'src/utilities'
 import { usePremiumBreakup } from '../hooks'
 
 interface IPremiumBreakup {
@@ -30,6 +30,7 @@ interface IPremiumBreakup {
     }
     setShowPremiumBreakup: React.Dispatch<SetStateAction<boolean>>
     productID: string
+    currentSelectPlanTermMode: Nullable<string>
 }
 
 export const PremiumBreakup = ({
@@ -39,6 +40,7 @@ export const PremiumBreakup = ({
     premiumTableData,
     setShowPremiumBreakup,
     productID,
+    currentSelectPlanTermMode,
 }: IPremiumBreakup) => {
     const [paymentOptionsOpen, setPaymentOptionsOpen] = useState(false)
 
@@ -78,7 +80,7 @@ export const PremiumBreakup = ({
                             <Typography variant="body2">
                                 {productName}
                             </Typography>
-                            <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.keyword === 'MODAL_PREM')?.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                            <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.key === 'MODAL_PREM')?.value ?? 0).toLocaleString('en-IN')}`}</Typography>
                         </Stack>
                     </>
                 ) : null}
@@ -90,9 +92,9 @@ export const PremiumBreakup = ({
                             Riders
                         </Typography>
                         {premiumTableData?.riderData?.map((rider, index) => (
-                            <Fragment key={rider.keyword}>
+                            <Fragment key={rider.key}>
                                 <Stack
-                                    key={rider.keyword}
+                                    key={rider.key}
                                     className="breakup-price-detail"
                                 >
                                     <Typography variant="body2">
@@ -118,9 +120,9 @@ export const PremiumBreakup = ({
                             Addons
                         </Typography>
                         {premiumTableData?.addonsData?.map((addOn, index) => (
-                            <Fragment key={addOn.keyword}>
+                            <Fragment key={addOn.key}>
                                 <Stack
-                                    key={addOn.keyword}
+                                    key={addOn.key}
                                     className="breakup-price-detail"
                                 >
                                     <Typography variant="body2">
@@ -147,9 +149,9 @@ export const PremiumBreakup = ({
                         </Typography>
                         {premiumTableData?.optionalPackage?.map(
                             (opPackage, index) => (
-                                <Fragment key={opPackage.keyword}>
+                                <Fragment key={opPackage.key}>
                                     <Stack
-                                        key={opPackage.keyword}
+                                        key={opPackage.key}
                                         className="breakup-price-detail"
                                     >
                                         <Typography variant="body2">
@@ -174,9 +176,9 @@ export const PremiumBreakup = ({
                     <>
                         <Typography className="breakup-title">Taxes</Typography>
                         {premiumTableData?.taxData?.map((tax, index) => (
-                            <Fragment key={tax.keyword}>
+                            <Fragment key={tax.key}>
                                 <Stack
-                                    key={tax.keyword}
+                                    key={tax.key}
                                     className="breakup-price-detail"
                                 >
                                     <Typography variant="body2">GST</Typography>
@@ -208,7 +210,7 @@ export const PremiumBreakup = ({
                                 {`₹${totalValue?.toLocaleString('en-IN')}`}
                             </Typography>
                             <Typography variant="body2" fontSize="11px">
-                                Monthly
+                                {currentSelectPlanTermMode}
                             </Typography>
                         </Box>
                     </Stack>

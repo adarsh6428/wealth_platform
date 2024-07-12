@@ -34,9 +34,9 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                     ) ?? []
 
                 const parsedCardsData = filteredCardsData.map(
-                    (card: { finalPremiumTable: string; params: string }) => ({
+                    (card: { params: string }) => ({
                         ...card,
-                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
+                        // finalPremiumTable: JSON.parse(card.finalPremiumTable),
                         params:
                             card.params !== null
                                 ? (JSON.parse(
@@ -112,7 +112,7 @@ export const useHealthQuotationData = (quotationId: string) => {
     const updateHealthObject = useHealthApiValues()
 
     const getHealthQuotationData = useQuery(
-        ['getAllBIValuesByQuotationId'],
+        ['getAllBIValuesByQuotationId', quotationId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAllBIValuesByQuotationId', {

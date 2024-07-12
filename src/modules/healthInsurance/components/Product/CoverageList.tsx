@@ -123,13 +123,17 @@ export const CoverageList = ({
                                                 variant="body1"
                                                 className="product-feature-subtitle"
                                             >
-                                                {notCoverFeat.FeaturesName}
+                                                {decodeUnicode(
+                                                    notCoverFeat.FeaturesName
+                                                )}
                                             </Typography>
                                             <Typography
                                                 variant="body1"
                                                 className="product-feature-description"
                                             >
-                                                {notCoverFeat.Description}
+                                                {decodeUnicode(
+                                                    notCoverFeat.Description
+                                                )}
                                             </Typography>
                                         </Box>
                                     </Stack>

@@ -33,7 +33,7 @@ export const OffersCard = ({
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
-        premiumData.find((item) => item.keyword === 'BASE_PREM')?.value ?? 0
+        premiumData.find((item) => item.key === 'BASE_PREM')?.value ?? 0
 
     const handleProductSelection = () => {
         const params = new URLSearchParams({
@@ -108,7 +108,7 @@ export const OffersCard = ({
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            {`₹${basePrem.toLocaleString()}`}
+                            {`₹${basePrem.toLocaleString()}/-`}
                         </Typography>
                         {/* <Typography
                             variant="body2"

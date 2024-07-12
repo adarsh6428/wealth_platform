@@ -71,6 +71,7 @@ export const HealthPlanDetails = () => {
                 <Container sx={{ px: 0 }}>
                     <Box sx={{ padding: 2.5 }}>
                         <Stack className="product-header-img">
+                            {/* // TODO: Update the logo to use company id rather than company name */}
                             <Box
                                 component="img"
                                 src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
@@ -133,6 +134,7 @@ export const HealthPlanDetails = () => {
                             sx={{ backgroundColor: 'divider' }}
                             flexItem
                         />
+                        {/* // TODO: Integrate all plans PDFs */}
                         <IconButton
                             className="action-buttons"
                             component="a"
@@ -235,7 +237,7 @@ export const HealthPlanDetails = () => {
                                 )
                             }}
                         >
-                            {`Purchase at ₹${(basePremium?.value ?? 0).toLocaleString('en-IN').toLocaleString()}`}
+                            {`Purchase at ₹${(basePremium?.value ?? 0).toLocaleString('en-IN').toLocaleString()}/-`}
                         </Button>
                         {/* <Typography variant="body2" className="footersubtitle">
                             {`₹${((basePremium?.Value ?? 0) * 12).toLocaleString('en-IN')} / Y`}

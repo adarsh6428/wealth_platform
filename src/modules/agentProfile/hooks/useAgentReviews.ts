@@ -4,7 +4,13 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { ITokenDetails, Nullable, yup } from 'src/utilities'
+import {
+    IAgentData,
+    ISaveReviewLogData,
+    ITokenDetails,
+    Nullable,
+    yup,
+} from 'src/utilities'
 
 export const useAgentReviews = () => {
     const [transactionDetails, setTransactionDetails] =
@@ -15,20 +21,6 @@ export const useAgentReviews = () => {
     const [openSuccessDialog, setOpenSuccessDialog] = useState(false)
     const [tokenDetails, setTokenDetails] =
         useState<Nullable<ITokenDetails>>(null)
-
-    interface ISaveReviewLogData {
-        rating: string
-        reviewtext: string | undefined
-        idvalue: string
-        reviewfor: string
-        userid: string
-    }
-    interface IAgentData {
-        productLOB: string
-        productName: string
-        userId: string
-        userName: string
-    }
 
     const agentReviewForm = useForm({
         mode: 'all',

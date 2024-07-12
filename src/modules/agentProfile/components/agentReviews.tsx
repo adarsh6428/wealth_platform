@@ -117,7 +117,6 @@ export const AgentReviews = () => {
                                 placeholder="Enter remarks (optional)"
                                 type="text"
                                 fullWidth
-                                maxLength={40}
                                 sx={{
                                     backgroundColor: 'background.paper',
                                     borderRadius: 3,

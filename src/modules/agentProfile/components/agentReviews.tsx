@@ -82,6 +82,7 @@ export const AgentReviews = () => {
                                         'starRating',
                                         newValue ?? 0
                                     )
+                                    agentReviewForm.clearErrors('starRating')
                                 }}
                             />
                             <Stack

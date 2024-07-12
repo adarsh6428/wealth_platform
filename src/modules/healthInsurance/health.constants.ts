@@ -28,15 +28,15 @@ export const WaitingPeriodOptions = [
     },
     {
         label: '1Y',
-        value: '0.08',
+        value: '1',
     },
     {
         label: '2Y',
-        value: '0.2',
+        value: '2',
     },
     {
         label: '3Y',
-        value: '0.5',
+        value: '3',
     },
 ]
 

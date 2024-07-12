@@ -68,9 +68,9 @@ export interface IAddOnMasterList {
 }
 
 export interface AdditionalField {
-    keyName: string
+    key: string
     keyInput: string | null
-    keyOutput: string
+    value: string
     keyCaption: string
     keyTooltip: string
     keyCategory: string

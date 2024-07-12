@@ -84,8 +84,8 @@ export const MotorOfferCard = ({
                         <Typography variant="body1" fontWeight="700">
                             ₹
                             {offer?.additionalField?.find(
-                                (field) => field.keyName === 'IDV'
-                            )?.keyOutput ?? 0}
+                                (field) => field.key === 'IDV'
+                            )?.value ?? 0}
                         </Typography>
                     </Stack>
                 </Stack>
@@ -141,7 +141,7 @@ export const MotorOfferCard = ({
                             <Typography variant="body2">
                                 {ele.isApplicable === '0'
                                     ? '-'
-                                    : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
+                                    : `₹${parseInt(ele.value, 10).toLocaleString('en-IN')}`}
                             </Typography>
                         </Stack>
                     ))}

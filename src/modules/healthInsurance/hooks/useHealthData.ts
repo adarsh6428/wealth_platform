@@ -33,10 +33,9 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                         (card: { status: string }) => card.status === 'Success'
                     ) ?? []
 
-                const parsedCardsData = filteredCardsData.map(
+                const parsedCardsData = filteredCardsData?.map(
                     (card: { params: string }) => ({
                         ...card,
-                        // finalPremiumTable: JSON.parse(card.finalPremiumTable),
                         params:
                             card.params !== null
                                 ? (JSON.parse(
@@ -46,7 +45,34 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                     })
                 )
 
-                setHealthProductDataList(parsedCardsData)
+                const updatedFinalPremiumTableParseCardsData =
+                    parsedCardsData?.map(
+                        (card: {
+                            finalPremiumTable: {
+                                key: string
+                                name: string
+                                section: string
+                                value: string
+                            }[]
+                        }) => ({
+                            ...card,
+                            finalPremiumTable: card.finalPremiumTable.map(
+                                (premium: {
+                                    key: string
+                                    name: string
+                                    section: string
+                                    value: string
+                                }) => ({
+                                    Key: premium.key,
+                                    Name: premium.name,
+                                    Section: premium.section,
+                                    Value: premium.value,
+                                })
+                            ),
+                        })
+                    )
+
+                setHealthProductDataList(updatedFinalPremiumTableParseCardsData)
                 setCompleteResp(res.data.response)
             },
             onError: (error: AxiosError) => {

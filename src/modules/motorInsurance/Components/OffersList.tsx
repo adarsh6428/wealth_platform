@@ -83,14 +83,12 @@ export const MotorOffersList = () => {
             if (sortValue === 'IDV - High to Low') {
                 return (
                     parseFloat(
-                        b?.additionalField?.find(
-                            (field) => field.keyName === 'IDV'
-                        )?.keyOutput ?? '0'
+                        b?.additionalField?.find((field) => field.key === 'IDV')
+                            ?.value ?? '0'
                     ) -
                     parseFloat(
-                        a?.additionalField?.find(
-                            (field) => field.keyName === 'IDV'
-                        )?.keyOutput ?? '0'
+                        a?.additionalField?.find((field) => field.key === 'IDV')
+                            ?.value ?? '0'
                     )
                 )
             }

@@ -1,10 +1,6 @@
-import { Grid, SelectChangeEvent, Typography } from '@mui/material'
+import { Grid, SelectChangeEvent } from '@mui/material'
 import { useCallback } from 'react'
-import {
-    ControllerRenderProps,
-    FieldValues,
-    useFormContext,
-} from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
     DropDown,
@@ -39,7 +35,7 @@ const GET_FIELD_WIDTH_PARAMS = (FieldSize: ILocalPForm['FieldSize']) => {
 }
 
 export const GenericProposalField = (props: ILocalPForm) => {
-    const { pValueOptionsByControlId, allPFControls } = useProposalContext()
+    const { pValueOptionsByControlId } = useProposalContext()
     const {
         ControlType,
         VisibleCondition,
@@ -150,7 +146,6 @@ export const GenericProposalField = (props: ILocalPForm) => {
             md={fieldWithParams.md}
             lg={fieldWithParams.lg}
         >
-            {/* <Typography variant="body2">{`(${name} + ${ControlType})`}</Typography> */}
             {fieldType === 'dropdown' && (
                 <DropDown
                     disabled={!!disabled}

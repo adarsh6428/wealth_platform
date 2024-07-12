@@ -255,8 +255,8 @@ export const useCustomiseHealth = () => {
         healthProductDataList?.flatMap((card) => ({
             value:
                 card.finalPremiumTable?.filter(
-                    (item) => item.key === 'MODAL_PREM'
-                )?.[0]?.value ?? 0,
+                    (item) => item.Key === 'MODAL_PREM'
+                )?.[0]?.Value ?? 0,
             // ?.map((item) => item.Value),
             year: card.policyTerm,
         })) ?? []
@@ -572,27 +572,46 @@ export const useCustomiseHealth = () => {
                         })
 
                         if (customErr.length > 0) {
+                            // bind the rest errors at last
                             setCustomErros(customErr)
                             window.scrollTo(0, document.body.scrollHeight)
                         }
-                        // Find the already fitted inputs & show errors
-                        // bind the rest errors at last
 
                         return
                     }
 
-                    const parsedCardsData = cardsData.map(
-                        (card: { finalPremiumTable: string }) => ({
-                            ...card,
-                            finalPremiumTable: JSON.parse(
-                                card.finalPremiumTable
-                            ),
-                        })
-                    )
+                    const updatedFinalPremiumTableParseCardsData =
+                        cardsData?.map(
+                            (card: {
+                                finalPremiumTable: {
+                                    key: string
+                                    name: string
+                                    section: string
+                                    value: string
+                                }[]
+                            }) => ({
+                                ...card,
+                                finalPremiumTable: card.finalPremiumTable.map(
+                                    (premium: {
+                                        key: string
+                                        name: string
+                                        section: string
+                                        value: string
+                                    }) => ({
+                                        Key: premium.key,
+                                        Name: premium.name,
+                                        Section: premium.section,
+                                        Value: premium.value,
+                                    })
+                                ),
+                            })
+                        )
 
                     setCustomErros([])
                     setShowPremiumBreakup(true)
-                    setHealthProductQuotationDataList(parsedCardsData)
+                    setHealthProductQuotationDataList(
+                        updatedFinalPremiumTableParseCardsData
+                    )
                     setCompleteResp(res.data.response)
 
                     searchParams.set(
@@ -621,7 +640,7 @@ export const useCustomiseHealth = () => {
 
     const filteredData =
         premiumData
-            ?.filter((item) => item.value !== 0)
+            ?.filter((item) => item.Value !== 0)
             ?.filter((item) => item.Section !== 'NotToDisplay') ?? []
 
     const premiumTableData = {
@@ -638,10 +657,10 @@ export const useCustomiseHealth = () => {
             ) ?? [],
     }
 
-    const calculateTotal = (filteredData: { value: number }[]) => {
+    const calculateTotal = (filteredData: { Value: number }[]) => {
         let total = 0
         filteredData.forEach((item) => {
-            total += item.value
+            total += item.Value
         })
         return total
     }

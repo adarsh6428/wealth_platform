@@ -22,6 +22,7 @@ export interface IProductSuggestionsData {
     productID: number
     productName: string
     companyName: string
+    companyId: string
     addOns: IKeyValue[]
     riders: IKeyValue[]
     params: IHealthApiSetObjectState
@@ -39,10 +40,10 @@ export interface IProductSuggestionsData {
 }
 
 export interface IFinalPremium {
-    key: string
+    Key: string
     Name: string
     Section: string
-    value: number
+    Value: number
 }
 
 export interface IInsuredInput {

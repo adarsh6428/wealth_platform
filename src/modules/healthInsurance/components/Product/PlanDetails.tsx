@@ -71,10 +71,9 @@ export const HealthPlanDetails = () => {
                 <Container sx={{ px: 0 }}>
                     <Box sx={{ padding: 2.5 }}>
                         <Stack className="product-header-img">
-                            {/* // TODO: Update the logo to use company id rather than company name */}
                             <Box
                                 component="img"
-                                src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
+                                src={`/assets/company-logos/${mainProduct?.companyId}.png`}
                                 sx={{
                                     borderRadius: 2,
                                     width: '100px',
@@ -237,7 +236,7 @@ export const HealthPlanDetails = () => {
                                 )
                             }}
                         >
-                            {`Purchase at ₹${(basePremium?.value ?? 0).toLocaleString('en-IN').toLocaleString()}/-`}
+                            {`Purchase at ₹${(basePremium?.Value ?? 0).toLocaleString('en-IN').toLocaleString()}/-`}
                         </Button>
                         {/* <Typography variant="body2" className="footersubtitle">
                             {`₹${((basePremium?.Value ?? 0) * 12).toLocaleString('en-IN')} / Y`}

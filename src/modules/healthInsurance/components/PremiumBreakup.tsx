@@ -80,7 +80,7 @@ export const PremiumBreakup = ({
                             <Typography variant="body2">
                                 {productName}
                             </Typography>
-                            <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.key === 'MODAL_PREM')?.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                            <Typography variant="h6">{`₹${(premiumTableData.productData.find((item) => item.Key === 'MODAL_PREM')?.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
                         </Stack>
                     </>
                 ) : null}
@@ -92,15 +92,15 @@ export const PremiumBreakup = ({
                             Riders
                         </Typography>
                         {premiumTableData?.riderData?.map((rider, index) => (
-                            <Fragment key={rider.key}>
+                            <Fragment key={rider.Key}>
                                 <Stack
-                                    key={rider.key}
+                                    key={rider.Key}
                                     className="breakup-price-detail"
                                 >
                                     <Typography variant="body2">
                                         {rider.Name}
                                     </Typography>
-                                    <Typography variant="h6">{`₹${(rider.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                    <Typography variant="h6">{`₹${(rider.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                 </Stack>
 
                                 {index !==
@@ -120,15 +120,15 @@ export const PremiumBreakup = ({
                             Addons
                         </Typography>
                         {premiumTableData?.addonsData?.map((addOn, index) => (
-                            <Fragment key={addOn.key}>
+                            <Fragment key={addOn.Key}>
                                 <Stack
-                                    key={addOn.key}
+                                    key={addOn.Key}
                                     className="breakup-price-detail"
                                 >
                                     <Typography variant="body2">
                                         {addOn.Name}
                                     </Typography>
-                                    <Typography variant="h6">{`₹${(addOn.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                    <Typography variant="h6">{`₹${(addOn.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                 </Stack>
 
                                 {index !==
@@ -149,15 +149,15 @@ export const PremiumBreakup = ({
                         </Typography>
                         {premiumTableData?.optionalPackage?.map(
                             (opPackage, index) => (
-                                <Fragment key={opPackage.key}>
+                                <Fragment key={opPackage.Key}>
                                     <Stack
-                                        key={opPackage.key}
+                                        key={opPackage.Key}
                                         className="breakup-price-detail"
                                     >
                                         <Typography variant="body2">
                                             {opPackage.Name}
                                         </Typography>
-                                        <Typography variant="h6">{`₹${(opPackage.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                        <Typography variant="h6">{`₹${(opPackage.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                     </Stack>
                                     {index !==
                                     (premiumTableData?.optionalPackage.length ??
@@ -176,13 +176,13 @@ export const PremiumBreakup = ({
                     <>
                         <Typography className="breakup-title">Taxes</Typography>
                         {premiumTableData?.taxData?.map((tax, index) => (
-                            <Fragment key={tax.key}>
+                            <Fragment key={tax.Key}>
                                 <Stack
-                                    key={tax.key}
+                                    key={tax.Key}
                                     className="breakup-price-detail"
                                 >
                                     <Typography variant="body2">GST</Typography>
-                                    <Typography variant="h6">{`₹${(tax.value ?? 0).toLocaleString('en-IN')}`}</Typography>
+                                    <Typography variant="h6">{`₹${(tax.Value ?? 0).toLocaleString('en-IN')}`}</Typography>
                                 </Stack>
 
                                 {index !==

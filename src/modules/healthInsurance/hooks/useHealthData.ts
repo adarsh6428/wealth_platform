@@ -34,9 +34,9 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                     ) ?? []
 
                 const parsedCardsData = filteredCardsData.map(
-                    (card: { finalPremiumTable: string; params: string }) => ({
+                    (card: { params: string }) => ({
                         ...card,
-                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
+                        // finalPremiumTable: JSON.parse(card.finalPremiumTable),
                         params:
                             card.params !== null
                                 ? (JSON.parse(

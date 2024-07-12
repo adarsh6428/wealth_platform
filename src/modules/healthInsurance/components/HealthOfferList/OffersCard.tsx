@@ -33,7 +33,7 @@ export const OffersCard = ({
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
-        premiumData.find((item) => item.keyword === 'BASE_PREM')?.value ?? 0
+        premiumData.find((item) => item.key === 'BASE_PREM')?.value ?? 0
 
     const handleProductSelection = () => {
         const params = new URLSearchParams({

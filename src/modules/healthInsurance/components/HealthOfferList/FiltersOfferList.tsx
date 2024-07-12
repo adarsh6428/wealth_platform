@@ -101,10 +101,7 @@ export const OfferListFilters = ({
                                 name="waitingPeriod"
                                 label="Waiting Period"
                                 variant="light"
-                                options={WaitingPeriodOptions.map((item) => ({
-                                    label: item,
-                                    value: item,
-                                }))}
+                                options={WaitingPeriodOptions}
                             />
                             <AutoCompleteInput
                                 multiple

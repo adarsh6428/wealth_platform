@@ -98,7 +98,7 @@ export const usePlanDetails = () => {
     ]
 
     const basePremium = mainProduct?.finalPremiumTable.find(
-        (item) => item.keyword === 'BASE_PREM'
+        (item) => item.key === 'BASE_PREM'
     )
 
     return {

@@ -171,6 +171,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             mainProduct?.Value?.Riders,
         ]
     )
+    const PtPptMasters = masters[0].PtPptMaster
 
     // EnableDisable functionality
 
@@ -789,6 +790,11 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             setValue,
         ]
     )
+
+    useEffect(() => {
+        if (form.getValues('@PR_PT') === undefined) return
+        GetPPTList(Number(form.getValues('@PR_PT')) ?? 0)
+    }, [GetPPTList, PtPptMasters, form])
 
     useEffect(() => {
         let BIValues: IProdInput[] = []

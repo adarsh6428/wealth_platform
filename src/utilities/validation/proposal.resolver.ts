@@ -42,7 +42,6 @@ export const getProposalFormSchema = (
                         ? format(new Date(value), 'dd-MM-yyyy')
                         : value
                 })
-                // .trim() // TODO: trim DrdPState is not working as it's value is " "
                 .when({
                     is: () => field.RequiredFieldCondition,
                     then: (schema) =>

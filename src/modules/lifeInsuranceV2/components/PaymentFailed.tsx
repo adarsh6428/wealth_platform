@@ -23,6 +23,13 @@ export function PaymentFailed() {
     } else {
         title = 'Health Insurance'
     }
+
+    const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
+        insuranceType !== 'motor-insurance'
+            ? ` - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`
+            : ''
+    }`
+
     return (
         <Container sx={{ height: '100%', padding: 0, margin: 0 }}>
             {/* <Header
@@ -39,7 +46,7 @@ export function PaymentFailed() {
                 options={{
                     text: {
                         title: productMaster?.ProductName ?? title,
-                        subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
+                        subtitle: headerSubTitle,
                     },
                 }}
                 disableBack

@@ -108,17 +108,9 @@ export const usePoliciesPayment = () => {
                     })
 
                     searchParams.set('isPaymentDone', 'true')
-                    // if (insuranceType === 'life-insurance') {
                     if (searchParams.get('isPFSubmitted') === 'true') {
                         searchParams.set('isPayedVia', 'later')
                     }
-                    // }
-                    // if (insuranceType === 'motor-insurance') {
-                    //     setOpenMotorPaymenSuccessDialog(true)
-                    // }
-                    // if (insuranceType === 'health-insurance') {
-                    //     setOpenHealthPaymenSuccessDialog(true)
-                    // }
                     setSearchParams(searchParams)
                 } else {
                     navigate(

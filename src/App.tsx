@@ -103,6 +103,7 @@ import {
 } from './modules/mutualFunds'
 import { Proposal } from './modules/proposalForm'
 
+import { InsuranceAuthorisation } from './modules/InsuranceAuthorisation'
 import { CustomerNotes } from './modules/customerNotes'
 import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
@@ -162,6 +163,10 @@ function App() {
                                 <Route
                                     path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
                                     element={<CustomerAuthorisation />}
+                                />
+                                <Route
+                                    path="/InsuranceAuthorisation/:customerId/:proposalId"
+                                    element={<InsuranceAuthorisation />}
                                 />
                                 <Route
                                     path="/"

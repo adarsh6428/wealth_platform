@@ -108,46 +108,53 @@ export const AgentRatings = () => {
                     Client Reviews
                 </Typography>
                 <Stack mb={4}>
-                    {agentReviewData?.lstReviewLogs?.map((item, index) => (
-                        <Stack
-                            className="client-review-card"
-                            key={item.reviewid}
-                        >
-                            <Rating
-                                name="rating1"
-                                // defaultValue={2}
-                                value={parseInt(item.rating, 10)}
-                                max={5}
-                                size="small"
-                                icon={
-                                    <StarOutlined
-                                        sx={{
-                                            color: theme.palette.common.white,
-                                        }}
-                                    />
-                                }
-                                emptyIcon={
-                                    <StarOutlineOutlined
-                                        sx={{
-                                            color: theme.palette.common.white,
-                                        }}
-                                    />
-                                }
-                                readOnly
-                            />
+                    {agentReviewData?.lstReviewLogs
+                        ?.sort(
+                            (a, b) =>
+                                new Date(b.createdon).getTime() -
+                                new Date(a.createdon).getTime()
+                        )
+                        ?.map((item, index) => (
+                            <Stack
+                                className="client-review-card"
+                                key={item.reviewid}
+                            >
+                                <Rating
+                                    name="rating1"
+                                    // defaultValue={2}
+                                    value={parseInt(item.rating, 10)}
+                                    max={5}
+                                    size="small"
+                                    icon={
+                                        <StarOutlined
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    }
+                                    emptyIcon={
+                                        <StarOutlineOutlined
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    }
+                                    readOnly
+                                />
 
-                            <Stack sx={{ mt: 1.5 }}>
-                                <Typography variant="body2" sx={{ mt: 1 }}>
-                                    {item?.reviewtext}
-                                </Typography>
+                                <Stack sx={{ mt: 1.5 }}>
+                                    <Typography variant="body2" sx={{ mt: 1 }}>
+                                        {item?.reviewtext}
+                                    </Typography>
+                                </Stack>
+
+                                {index !==
+                                    agentReviewData.lstReviewLogs.length -
+                                        1 && <Divider sx={{ my: 3 }} />}
                             </Stack>
-
-                            {index !==
-                                agentReviewData.lstReviewLogs.length - 1 && (
-                                <Divider sx={{ my: 3 }} />
-                            )}
-                        </Stack>
-                    ))}
+                        ))}
                 </Stack>
             </Container>
         </Container>

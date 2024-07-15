@@ -40,6 +40,7 @@ export const MotorOffersList = () => {
     const [searchValue, setSearchValue] = useState<string>('')
 
     const {
+        getProductMaster,
         motorPremiumMasterList,
         setMotorPremiumMasterList,
         addOnDialogOpen,
@@ -78,8 +79,15 @@ export const MotorOffersList = () => {
         setIsFilterDialogOpen((p) => !p)
     }
 
-    const sortedOffersList = [...(motorPremiumMasterList ?? [])].sort(
-        (a, b) => {
+    const sortedOffersList = [...(motorPremiumMasterList ?? [])]
+        .filter(
+            (card) =>
+                card.companyName
+                    .toLowerCase()
+                    .includes(searchValue.toLowerCase()) ||
+                card.productID.toLowerCase().includes(searchValue.toLowerCase())
+        )
+        .sort((a, b) => {
             if (sortValue === 'IDV - High to Low') {
                 return (
                     parseFloat(
@@ -96,9 +104,12 @@ export const MotorOffersList = () => {
                 parseFloat(a?.finalPremium ?? '0') -
                 parseFloat(b?.finalPremium ?? '0')
             )
-        }
-    )
+        })
     const { vehicleData } = useMotorInsuranceContext()
+
+    if (getProductMaster.isLoading)
+        return <CircularProgress sx={{ alignSelf: 'center' }} />
+
     return (
         <>
             <Header
@@ -276,7 +287,9 @@ export const MotorOffersList = () => {
                             />
                         ))
                     ) : (
-                        <CircularProgress sx={{ alignSelf: 'center' }} />
+                        <Typography variant="body2" textAlign="center">
+                            Found no result
+                        </Typography>
                     )}
                 </Stack>
 

@@ -80,6 +80,8 @@ export interface AdditionalField {
 }
 
 export interface IMotorPremiumMasterList {
+    companyName: string
+    productName: string
     productID: string
     idvAmout: string | null
     finalPremium: string | null

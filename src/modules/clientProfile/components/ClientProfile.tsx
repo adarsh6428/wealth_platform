@@ -24,9 +24,12 @@ import {
     IconButton,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
+import { ScriptableContext } from 'chart.js'
 import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
+import { Line } from 'react-chartjs-2'
 import { useMutation } from 'react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -301,6 +304,112 @@ const FnaProfile = ({
                 </Stack>
             </Stack>
         </Stack>
+    )
+}
+
+const FnaScoreHistory = () => {
+    const theme = useTheme()
+    const backgroundGradient = (context: ScriptableContext<'line'>) => {
+        const { ctx, height } = context.chart
+        const gradient = ctx.createLinearGradient(0, 0, 0, height)
+        gradient.addColorStop(0, 'rgba(0, 156, 197, .2)')
+        gradient.addColorStop(1, 'rgba(0, 156, 197, 0.00)')
+        return gradient
+    }
+
+    // TODO: set the target condition
+    const isBelowTarget = true
+
+    // TODO: set the graph data
+    const fnaGraphData = {
+        data: [2, 9, 4, 5, 1],
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+    }
+
+    return (
+        <>
+            <Typography variant="h4">FNA Score History</Typography>
+            <Stack
+                direction="column"
+                gap={2}
+                p={2}
+                width="100%"
+                bgcolor="background.paper"
+                borderRadius={4}
+                alignItems="center"
+            >
+                <Stack
+                    direction="row"
+                    width="100%"
+                    minHeight={250}
+                    maxHeight={300}
+                >
+                    <Line
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                        }}
+                        options={{
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    display: true,
+                                },
+                                y: {
+                                    display: true,
+                                    title: {
+                                        display: false,
+                                    },
+                                    // grid: {
+                                    //     color: '#485559',
+                                    // },
+                                },
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false,
+                                },
+                            },
+                            elements: {
+                                point: {
+                                    pointStyle: 'circle',
+                                    hitRadius: 5,
+                                },
+                            },
+                        }}
+                        data={{
+                            labels: fnaGraphData.labels,
+                            datasets: [
+                                {
+                                    data: fnaGraphData.data,
+                                    fill: 'origin',
+                                    borderColor: isBelowTarget
+                                        ? `${theme.palette.common.redWarning}`
+                                        : `${theme.palette.common.incomeLeft}`,
+                                    // borderColor: `${theme.palette.common.incomeLeft}`,
+                                    tension: 0,
+                                    pointRadius: 1,
+                                    borderWidth: 1.5,
+                                    backgroundColor: backgroundGradient,
+                                },
+                            ],
+                        }}
+                    />
+                </Stack>
+                <Typography
+                    sx={{
+                        // TODO: condition for rendering the bg
+                        backgroundColor: 'common.darkGreen',
+                        padding: theme.spacing(1, 2),
+                        width: '100%',
+                        borderRadius: 3,
+                    }}
+                    variant="body1"
+                >
+                    Financial Score is improving
+                </Typography>
+            </Stack>
+        </>
     )
 }
 
@@ -610,6 +719,7 @@ export const ClientProfile = () => {
                                 }
                                 score={getCustomerFnaScore()}
                             />
+                            <FnaScoreHistory />
                         </>
                     )}
 

@@ -14,34 +14,14 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { useQuery } from 'react-query'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { authAxios, getApiUrl } from 'src/http'
-import { IGetReviewLogData, Nullable } from 'src/utilities'
+import { useAgentProfile } from '../hooks'
 
 export const AgentRatings = () => {
     const navigate = useNavigate()
     const theme = useTheme()
-    const { agentId } = useParams()
-    const [agentReviewData, setAgentReviewData] =
-        useState<Nullable<IGetReviewLogData>>(null)
-
-    const getReviewLogsData = useQuery(
-        ['getReviewLogs'],
-        () =>
-            authAxios.post(getApiUrl('getReviewLogs'), {
-                userID: agentId ?? '',
-            }),
-        {
-            onSuccess: (res) => {
-                const response = res.data?.response as IGetReviewLogData
-                setAgentReviewData(response)
-            },
-            enabled: !!agentId,
-        }
-    )
+    const { agentReviewData } = useAgentProfile()
 
     return (
         <Container sx={{ px: 0 }}>

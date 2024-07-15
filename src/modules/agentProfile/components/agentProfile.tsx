@@ -54,7 +54,8 @@ export const AgentMainProfile = () => {
     // TODO: To integrate for showing additional info on perf
     // const [contentShow, setContentShow] = useState<boolean>(false)
     // const { profilePerformanceRes } = useAgentProfile()
-    const { productivityRank, totalAgents, prospectCount } = useAgentProfile()
+    const { productivityRank, totalAgents, prospectCount, agentReviewData } =
+        useAgentProfile()
     const { apiBeltData, beltNameMap } = useAgentProfileBeltPerformance()
 
     const handleProfileDialogOpen = () => {
@@ -536,7 +537,10 @@ export const AgentMainProfile = () => {
                 </Stack>
                 <Card sx={{ p: 2, borderRadius: 3 }}>
                     <Stack flexDirection="row" justifyContent="space-between">
-                        <Typography variant="h5">Excellent!</Typography>
+                        <Typography variant="h5">
+                            {' '}
+                            {agentReviewData?.ratingCategory}!
+                        </Typography>
                         <Stack
                             flexDirection="row"
                             alignItems="flex-end"
@@ -544,8 +548,12 @@ export const AgentMainProfile = () => {
                             gap={0.5}
                         >
                             <StarRate sx={{ color: '#75FF93' }} />
-                            <Typography variant="h5">4.7</Typography>
-                            <Typography variant="body2">/ 5</Typography>
+                            <Typography variant="h5">
+                                {agentReviewData?.ratingPer}
+                            </Typography>
+                            <Typography variant="body2">
+                                / {agentReviewData?.ratingTotalPer}
+                            </Typography>
                         </Stack>
                     </Stack>
                     <Stack flexDirection="row" justifyContent="space-between">
@@ -553,10 +561,11 @@ export const AgentMainProfile = () => {
                             variant="body2"
                             color={theme.palette.common.lightgrey}
                         >
-                            4 more reviews this month.
+                            {agentReviewData?.totalRatingThisMonth} more reviews
+                            this month.
                         </Typography>
                         <Chip
-                            label="0.4"
+                            label={agentReviewData?.ratingGraph}
                             variant="outlined"
                             icon={
                                 <ArrowOutward

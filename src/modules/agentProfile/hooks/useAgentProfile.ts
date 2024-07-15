@@ -1,17 +1,20 @@
 import { getMonth } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
+import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useLoginStore } from 'src/providers'
-import { Nullable } from 'src/utilities'
+import { IGetReviewLogData, Nullable } from 'src/utilities'
 import { IAgentPerformanceData } from '../productivity/types'
 
 export const useAgentProfile = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
-
+    const { agentId } = useParams()
     const [agentPerformanceData, setAgentPerformanceData] =
         useState<Nullable<IAgentPerformanceData>>(null)
     const [prospectCount, setProspectCount] = useState<number>(0)
+    const [agentReviewData, setAgentReviewData] =
+        useState<Nullable<IGetReviewLogData>>(null)
 
     const getAgentPerformance = useQuery(
         ['getAgentPerformance'],
@@ -60,9 +63,25 @@ export const useAgentProfile = () => {
         return productivity
     }, [agentPerformanceData?.agentPerformances])
 
+    const getReviewLogsData = useQuery(
+        ['getReviewLogs'],
+        () =>
+            authAxios.post(getApiUrl('getReviewLogs'), {
+                userID: agentId ?? '',
+            }),
+        {
+            onSuccess: (res) => {
+                const response = res.data?.response as IGetReviewLogData
+                setAgentReviewData(response)
+            },
+            enabled: !!agentId,
+        }
+    )
+
     return {
         productivityRank,
         totalAgents: agentPerformanceData?.totalAgents ?? 0,
         prospectCount,
+        agentReviewData,
     }
 }

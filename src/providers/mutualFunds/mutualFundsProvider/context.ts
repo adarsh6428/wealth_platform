@@ -28,6 +28,8 @@ export interface IMutualFundsContext {
     filterOptions: IFilterOptions
     setFilterOptions: React.Dispatch<React.SetStateAction<IFilterOptions>>
     fundDetails: Nullable<IFundInfo>
+    productRecommendationId: number
+    setProductRecommendationId: React.Dispatch<React.SetStateAction<number>>
 }
 
 export const MutualFundsContext = createContext<IMutualFundsContext>({
@@ -49,6 +51,8 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
     >,
     filterOptions: {} as IFilterOptions,
     setFilterOptions: () => {},
+    productRecommendationId: 0,
+    setProductRecommendationId: () => {},
 })
 
 export const useMutualFundsContext = () => useContext(MutualFundsContext)

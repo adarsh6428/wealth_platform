@@ -191,6 +191,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     savePaymentDetails: `${TRANSACTION_BASE_URL}/SavePaymentDetails`,
     updateJourneyStatus: `${TRANSACTION_BASE_URL}/UpdateJourneyStatus/${apiArgs?.proposalUniqueId}/${apiArgs?.stage}/${apiArgs?.status}`,
     getAllProductValuesByProposalUniqueId: `${TRANSACTION_BASE_URL}/GetQuoteWithPaymentDetails/${apiArgs?.proposalUniqueId}`,
+    updateProductSuggestionLog: `${TRANSACTION_BASE_URL}/UpdateProductSuggestionLog`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

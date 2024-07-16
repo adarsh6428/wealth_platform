@@ -76,8 +76,9 @@ export const VehiclePolicy = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make} {vehicleData.model}{' '}
-                        {vehicleData.fueltype} {vehicleData.rtocode}
+                        {vehicleData.make}, {vehicleData.model},{' '}
+                        {vehicleData.fueltype}, {vehicleData.rtocode}{' '}
+                        {vehicleData.rtoname}
                     </Typography>
                 </Box>
 

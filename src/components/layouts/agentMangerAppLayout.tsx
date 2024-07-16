@@ -54,7 +54,6 @@ const AgentManagerHeader = () => {
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
-    const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
@@ -385,7 +384,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/dashboard')
             },
-            disabled: false,
+            disabled: true,
         },
         {
             value: 'Approvals',

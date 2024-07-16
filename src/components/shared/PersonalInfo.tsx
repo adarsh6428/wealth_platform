@@ -230,6 +230,17 @@ export const PersonalInfo = ({
         ]
     }
 
+    const emailAndMobile: { label: string; value: string | undefined }[] = []
+    const otherFields: { label: string; value: string | undefined }[] = []
+
+    personalInfo.forEach((item) => {
+        if (item.label === 'Email' || item.label === 'Mobile') {
+            emailAndMobile.push(item)
+        } else {
+            otherFields.push(item)
+        }
+    })
+
     return (
         <Container sx={{ px: 0 }}>
             <Stack direction="column" gap={2}>
@@ -269,18 +280,58 @@ export const PersonalInfo = ({
                         </Button>
                     ) : null}
                 </Stack>
-                {personalInfo.map(({ label, value }) => (
-                    <Stack direction="column" gap={0.8} key={value}>
-                        <Typography variant="body1" color="common.lightgrey">
-                            {label}
-                        </Typography>
-                        <Typography variant="h6">{value}</Typography>
+
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Basic Details
+                </Typography>
+
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
+                    {otherFields?.map(({ label, value }) => (
+                        <Stack direction="column" gap={0.8} key={value}>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                {label}
+                            </Typography>
+                            <Typography variant="h6">{value}</Typography>
+                        </Stack>
+                    ))}
+                </Card>
+
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Contact Details
+                </Typography>
+
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
+                    <Stack spacing={1}>
+                        {emailAndMobile?.map(({ label, value }) => (
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="space-between"
+                                key={label}
+                            >
+                                <Stack direction="column" gap={0.5}>
+                                    <Typography
+                                        variant="body1"
+                                        color="common.lightgrey"
+                                    >
+                                        {label}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {value}
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                        ))}
                     </Stack>
-                ))}
+                </Card>
+
                 <Typography mt={2} variant="h4" fontWeight={800}>
                     Addresses
                 </Typography>
-                <Card sx={{ p: 2 }}>
+
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack gap={2}>
                         <Typography variant="h5">Permanent Address</Typography>
                         {addressList('Permanent').map(({ label, value }) => (
@@ -298,7 +349,7 @@ export const PersonalInfo = ({
                         ))}
                     </Stack>
                 </Card>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack gap={2}>
                         <Typography variant="h5">
                             Communication Address
@@ -328,7 +379,7 @@ export const PersonalInfo = ({
                 <Typography mt={2} variant="h4" fontWeight={800}>
                     Document Related Info
                 </Typography>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: '18px' }}>
                     <Stack gap={2}>
                         {docInfo.map(({ label, value }) => (
                             <Stack direction="column" gap={0.8} key={value}>

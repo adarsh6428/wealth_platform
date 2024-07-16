@@ -194,7 +194,7 @@ export const Comments = ({
                                             '::-webkit-scrollbar': {
                                                 display: 'none',
                                             },
-                                            'msOverflow-style': 'none',
+                                            msOverflowStyle: 'none',
                                             scrollbarWidth: 'none',
                                         }}
                                     >

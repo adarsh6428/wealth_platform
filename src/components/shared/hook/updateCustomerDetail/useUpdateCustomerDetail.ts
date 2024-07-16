@@ -60,5 +60,8 @@ export const useUpdateCustomerDetails = () => {
         }
     )
 
-    return { handleDefaultBankAcount, handleDeleteBankAccount }
+    return {
+        handleDefaultBankAcount,
+        handleDeleteBankAccount,
+    }
 }

@@ -103,6 +103,7 @@ import {
 } from './modules/mutualFunds'
 import { Proposal } from './modules/proposalForm'
 
+import { CustomerNotes } from './modules/customerNotes'
 import { ReviewProposal } from './modules/proposalForm/components'
 import { AuthStatus } from './modules/static'
 import {
@@ -265,6 +266,12 @@ function App() {
                                                         path="/:customerId/profile/details"
                                                         element={
                                                             <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/customer-notes"
+                                                        element={
+                                                            <CustomerNotes />
                                                         }
                                                     />
                                                     <Route

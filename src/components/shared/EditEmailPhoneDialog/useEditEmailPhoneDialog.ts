@@ -1,0 +1,157 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { SetStateAction, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useMutation } from 'react-query'
+import { toast } from 'react-toastify'
+import { useUpdateAgent } from 'src/AgentManagerModules'
+import { authAxios, getApiUrl } from 'src/http'
+import { useLoginStore } from 'src/providers'
+import {
+    emailRegex,
+    indianPhoneNumberRegex,
+    Nullable,
+    yup,
+} from 'src/utilities'
+
+export interface IEmailMobilePayloadType {
+    userId: string
+    email?: string
+    mobileNumber?: string
+}
+
+export interface IVerifyPayload {
+    messageId: string
+    otp: string
+}
+
+export interface IUserDetailsOtpUpdate {
+    refId: string
+    mobileNumber: string
+    emailid: string
+    userid: string
+    expiryTimer: string
+}
+
+export const useEditEmailPhoneDialog = ({
+    currentEditPhoneDialog,
+    setCurrentEditPhoneDialog,
+}: {
+    currentEditPhoneDialog: Nullable<string>
+    setCurrentEditPhoneDialog: React.Dispatch<SetStateAction<Nullable<string>>>
+}) => {
+    const [otp, setOtp] = useState('')
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { updateAgentDetail } = useUpdateAgent()
+
+    const [emailMobileChangeRes, setEmailMobileChangeRes] =
+        useState<Nullable<IUserDetailsOtpUpdate>>()
+    const [isEditSuccessDialogOpen, setIsEditSuccessDialogOpen] =
+        useState(false)
+    const [timeRemaining, setTimeRemaining] = useState(0)
+    const [isOtpSent, setIsOtpSent] = useState(false)
+
+    const editEmailPhoneForm = useForm({
+        defaultValues: {
+            mobileNumber: '',
+            emailId: '',
+        },
+        resolver: yupResolver(
+            yup.object({
+                mobileNumber:
+                    currentEditPhoneDialog === 'Mobile'
+                        ? yup
+                              .string()
+                              .required('Phone number is required')
+                              .matches(
+                                  indianPhoneNumberRegex,
+                                  'Phone number is not valid'
+                              )
+                        : yup.string(),
+                emailId:
+                    currentEditPhoneDialog === 'Email'
+                        ? yup
+                              .string()
+                              .required('Email is required')
+                              .matches(emailRegex, 'Email is not valid')
+                        : yup.string(),
+            })
+        ),
+    })
+
+    const handleSendOtp = editEmailPhoneForm.handleSubmit((data) => {
+        setOtp('')
+        const payload: IEmailMobilePayloadType = {
+            ...(currentEditPhoneDialog === 'Email'
+                ? { emailId: data.emailId }
+                : { mobileNumber: data.mobileNumber }),
+            userId: userLoggedInData?.userid ?? '', // Condition for CustomerId
+        }
+        requestMobileEmailChange.mutate(payload, {
+            onSuccess: (res) => {
+                setEmailMobileChangeRes(res.data.response)
+                setIsOtpSent(true)
+                setTimeRemaining(parseInt(res.data.response.expiryTimer, 10))
+            },
+        })
+    })
+
+    const handleVerifyOtp = () => {
+        const payload: IVerifyPayload = {
+            messageId: emailMobileChangeRes?.refId ?? '',
+            otp,
+        }
+        emailOrMobileChangeVerifyOtp.mutate(payload, {
+            onSuccess: () => {
+                setIsEditSuccessDialogOpen(true)
+
+                updateAgentDetail.mutate(
+                    {
+                        ...(currentEditPhoneDialog === 'Email'
+                            ? {
+                                  emailId:
+                                      editEmailPhoneForm.watch('emailId') ?? '',
+                              }
+                            : {
+                                  mobileNumber:
+                                      editEmailPhoneForm.watch(
+                                          'mobileNumber'
+                                      ) ?? '',
+                              }),
+                        userId: userLoggedInData?.userid ?? '',
+                        loggedUserID: userLoggedInData?.userid ?? '',
+                    },
+                    {
+                        onSuccess: () => {
+                            setCurrentEditPhoneDialog(null)
+                            toast('Updated Details Successfully')
+                        },
+                    }
+                )
+            },
+        })
+    }
+
+    const requestMobileEmailChange = useMutation(
+        (values: IEmailMobilePayloadType) =>
+            authAxios.post(getApiUrl('updateEmailOrMobileNumber'), values)
+    )
+
+    const emailOrMobileChangeVerifyOtp = useMutation((values: IVerifyPayload) =>
+        authAxios.post(getApiUrl('emailOrMobileVerifyOtp'), values)
+    )
+
+    return {
+        otp,
+        setOtp,
+        isOtpSent,
+        handleSendOtp,
+        timeRemaining,
+        handleVerifyOtp,
+        setTimeRemaining,
+        userLoggedInData,
+        editEmailPhoneForm,
+        emailMobileChangeRes,
+        isEditSuccessDialogOpen,
+        setIsEditSuccessDialogOpen,
+    }
+}

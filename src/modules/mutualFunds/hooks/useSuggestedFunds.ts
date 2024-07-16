@@ -1,6 +1,6 @@
 import { AxiosResponse } from 'axios'
 import { useMemo } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers'
@@ -23,11 +23,23 @@ export interface IMFFiltersRequest {
     customerId: string
 }
 
+export interface IProductSuggestionLog {
+    productSuggestionLogId: number
+    selectedProductId: string
+    updateby: string
+}
+
 export const useSuggestedFunds = (
     setLimit: React.Dispatch<React.SetStateAction<number>>
 ) => {
     const [searchParam] = useSearchParams()
-    const { funds, filterOptions, setFunds } = useMutualFundsContext()
+    const {
+        funds,
+        filterOptions,
+        setFunds,
+        productRecommendationId,
+        setProductRecommendationId,
+    } = useMutualFundsContext()
     const filters = useMFFilterParams()
     const { customerId } = useParams()
 
@@ -65,6 +77,7 @@ export const useSuggestedFunds = (
             onSuccess: (res) => {
                 const resData = res.data.response
                 setFunds(resData.mFRecommendations)
+                setProductRecommendationId(resData.productSuggestionLogId)
             },
             onError: (err) => console.log(err),
             enabled: !searchParam.get('recommended'),
@@ -105,5 +118,16 @@ export const useSuggestedFunds = (
         return sortedData
     }, [funds, searchParam])
 
-    return { filteredFunds, applyMFFilters }
+    const updateProductSuggestionsLog = useMutation(
+        ['updateProductSuggestionLog'],
+        (values: IProductSuggestionLog) =>
+            authAxios.put(getApiUrl('updateProductSuggestionLog'), values)
+    )
+
+    return {
+        filteredFunds,
+        applyMFFilters,
+        productRecommendationId,
+        updateProductSuggestionsLog,
+    }
 }

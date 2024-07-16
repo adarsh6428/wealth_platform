@@ -12,7 +12,9 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
+import { UseMutationResult } from 'react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
     ButtonContainer,
@@ -21,13 +23,14 @@ import {
     LoadingAnimation,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useAgentContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IFilterOptionsProps, IFundDetails } from 'src/utilities'
 import { GoalsSchema } from '../goalsV2/goals.constants'
 import { FundCard } from './FundCard'
 import { sortOptions } from './dummyData'
 import { AppliedFilters, Filters, SortBy } from './filters'
-import { useSuggestedFunds } from './hooks'
+import { IProductSuggestionLog, useSuggestedFunds } from './hooks'
 
 const FilterOptions = ({
     showFilters,
@@ -98,8 +101,22 @@ const FilterOptions = ({
     )
 }
 
-const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
+const RenderFunds = ({
+    fund,
+    productRecommendationId,
+    updateProductSuggestionsLog,
+}: {
+    fund: IFundDetails
+    productRecommendationId: number
+    updateProductSuggestionsLog: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IProductSuggestionLog,
+        unknown
+    >
+}) => {
     // const { index, style } = props
+    const { agentDetails } = useAgentContext()
     const { customerId, goalId } = useParams()
     return (
         <Link
@@ -108,6 +125,13 @@ const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
             }/${fund?.mStarID}/details`}
             key={fund?.mStarID}
             style={{ textDecoration: 'none' }}
+            onClick={() =>
+                updateProductSuggestionsLog.mutate({
+                    productSuggestionLogId: productRecommendationId,
+                    selectedProductId: fund.mStarID,
+                    updateby: agentDetails?.userId ?? '',
+                })
+            }
         >
             <FundCard fund={fund} cardProps={{ className: 'fund-card' }} />
         </Link>
@@ -127,7 +151,12 @@ export function SuggestedMutualFunds() {
     const { getRecommendedMutualFunds, filterOptions, setFilterOptions } =
         useMutualFundsContext()
     const [limit, setLimit] = useState(20)
-    const { filteredFunds, applyMFFilters } = useSuggestedFunds(setLimit)
+    const {
+        filteredFunds,
+        applyMFFilters,
+        productRecommendationId,
+        updateProductSuggestionsLog,
+    } = useSuggestedFunds(setLimit)
     const paginatedFunds = useMemo(
         () => filteredFunds.slice(0, limit),
         [filteredFunds, limit]
@@ -324,6 +353,12 @@ export function SuggestedMutualFunds() {
                                     <RenderFunds
                                         key={fund?.mStarID ?? ''}
                                         fund={fund}
+                                        productRecommendationId={
+                                            productRecommendationId
+                                        }
+                                        updateProductSuggestionsLog={
+                                            updateProductSuggestionsLog
+                                        }
                                     />
                                 ))}
                                 {paginatedFunds.length !==

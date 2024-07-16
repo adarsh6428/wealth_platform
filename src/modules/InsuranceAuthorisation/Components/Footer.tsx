@@ -1,26 +1,36 @@
-import { Box, Button, Stack, styled, Typography, useTheme } from '@mui/material'
+import { Box, Button, Stack, styled, Typography } from '@mui/material'
 
-export const InsuranceAuthFooter = () => {
-    const theme = useTheme()
-
-    return (
-        <CustomerAuthFooterStyled>
-            <Stack className="footer-container">
-                <Stack>
-                    <Typography variant="h6" className="text-content">
-                        From &lt;Agent&apos;s Name&gt;
-                    </Typography>
-                    <Typography variant="caption" className="light-grey-color">
-                        WealthRight ID: 9865232
-                    </Typography>
-                </Stack>
-                <Button className="" variant="contained">
+export const InsuranceAuthFooter = ({
+    isOtpSent,
+    handleSendOTP,
+    handleVerifyOTP,
+}: {
+    isOtpSent: boolean
+    handleSendOTP: () => void
+    handleVerifyOTP: () => void
+}) => (
+    <CustomerAuthFooterStyled>
+        <Stack className="footer-container">
+            <Stack>
+                <Typography variant="h6" className="text-content">
+                    From &lt;Agent&apos;s Name&gt;
+                </Typography>
+                <Typography variant="caption" className="light-grey-color">
+                    WealthRight ID: 9865232
+                </Typography>
+            </Stack>
+            {isOtpSent ? (
+                <Button variant="contained" onClick={() => handleVerifyOTP()}>
+                    Confirm
+                </Button>
+            ) : (
+                <Button variant="contained" onClick={() => handleSendOTP()}>
                     Next
                 </Button>
-            </Stack>
-        </CustomerAuthFooterStyled>
-    )
-}
+            )}
+        </Stack>
+    </CustomerAuthFooterStyled>
+)
 
 const CustomerAuthFooterStyled = styled(Box)(({ theme }) => ({
     position: 'fixed',

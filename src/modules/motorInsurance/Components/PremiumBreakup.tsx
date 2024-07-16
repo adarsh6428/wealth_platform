@@ -105,7 +105,7 @@ export const PremiumBreakup = () => {
                                 No Claim Bonus
                             </Typography>
                             <Typography variant="body2" fontWeight={700}>
-                                ₹ 0
+                                0%
                             </Typography>
                         </Stack>
                     </Stack>

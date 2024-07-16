@@ -220,12 +220,14 @@ export const MotorOffersList = () => {
                                 flexDirection="row"
                                 alignItems="center"
                                 justifyContent="space-between"
+                                gap={1}
                             >
-                                <IconButton>
-                                    <Category />
-                                </IconButton>
+                                <Box
+                                    component="img"
+                                    src="/assets/icons/emergency_home.svg"
+                                />
                                 <Stack gap={0.5}>
-                                    <Typography variant="body2">
+                                    <Typography variant="h6" fontSize={14}>
                                         Vehicle inspection required as previous
                                         policy is expired.
                                     </Typography>

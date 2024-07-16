@@ -208,8 +208,7 @@ export const AgentManagerEfficiency = () => {
                                                             .score,
                                                         total: data.details
                                                             .total,
-                                                    }).toFixed(2)}
-                                                    %)`}
+                                                    }).toFixed(2)}%)`}
                                                         </Typography>
                                                     </Stack>
                                                 </Stack>

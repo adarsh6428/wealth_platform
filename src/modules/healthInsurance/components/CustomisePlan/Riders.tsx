@@ -1,0 +1,351 @@
+import {
+    Box,
+    Card,
+    Checkbox,
+    Divider,
+    FormControlLabel,
+    Stack,
+    Typography,
+} from '@mui/material'
+import { useCallback } from 'react'
+import { useFormContext } from 'react-hook-form'
+import { PLACEHOLDER_VALUE } from 'src/components'
+import {
+    ICurrentSelectedOptionsWithId,
+    IInputKeywordDefaultValues,
+    IKeyValue,
+    IProductRiderMap,
+    IRiderInputs,
+    IRiderInputsValue,
+    Nullable,
+    decodeUnicode,
+    getKeyValue,
+    updateDependencyArr,
+} from 'src/utilities'
+import { DrawInput } from './DrawInput'
+
+const getControlType = (field: IRiderInputs) => {
+    const controlType = field.KeywordValues.every(
+        (option: { ValueField: string }) =>
+            option.ValueField === 'Y' || option.ValueField === 'N'
+    )
+        ? 'YesNo'
+        : (field.ControlType as
+              | 'Dropdown'
+              | 'Number'
+              | 'DOB'
+              | 'Text'
+              | 'Radio')
+
+    return controlType
+}
+
+const RenderInputs = ({
+    fields,
+    riderFieldName,
+    currentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
+}: {
+    fields: IRiderInputs[]
+    riderFieldName: string
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
+}) => {
+    const form = useFormContext()
+    const { watch, unregister } = useFormContext()
+
+    const handleFieldOnChange = (fieldName: string) => {
+        const OptionValue = watch(fieldName)
+        const OptionId =
+            InputKeywordDefaultValues?.find(
+                (item) =>
+                    item.Keyword === fieldName &&
+                    item.ValueField === OptionValue
+            )?.Id ?? -1
+
+        const updatedArr =
+            updateDependencyArr(
+                fieldName,
+                currentSelectedOptionsKeywordId,
+                OptionId
+            ) ?? []
+
+        // Reset the sub dependent fields
+        const currentSelectedObj = updatedArr.find(
+            (item) => item.field === fieldName
+        )
+        const childDependentFields = fields?.filter((field) =>
+            field.KeywordValues?.some((option) =>
+                option.Dependencies?.split(',').includes(
+                    currentSelectedObj?.id.toString() ?? 'fallback'
+                )
+            )
+        )
+        childDependentFields?.forEach((field) => unregister(field.Keyword))
+
+        // Update the arr with InputKeywordDefaultValues
+        setCurrentSelectedOptionsKeywordId(updatedArr)
+    }
+
+    const hasMatchingDependency = useCallback(
+        (dependenciesArr: string[]) =>
+            dependenciesArr?.some((item) =>
+                currentSelectedOptionsKeywordId
+                    ?.map((item) => item.id)
+                    ?.includes(parseInt(item, 10))
+            ),
+        [currentSelectedOptionsKeywordId]
+    )
+
+    const cleanFields = fields?.filter((field) => {
+        if (field.Dependencies === '' || field.Dependencies === null) {
+            return true // include the field if Dependencies is empty
+        }
+        const dependenciesArr = field.Dependencies?.split(',')
+
+        return hasMatchingDependency(dependenciesArr)
+    })
+
+    if (fields?.length !== cleanFields?.length) {
+        const difference = fields?.filter(
+            (obj2) =>
+                !cleanFields?.some((obj1) => obj1.Keyword === obj2.Keyword)
+        )
+        difference?.forEach((field) => {
+            if (watch(field.Keyword)) {
+                unregister(field.Keyword)
+            }
+        })
+    }
+
+    const sortedField = cleanFields?.sort((a, b) => a.Sequence - b.Sequence)
+
+    return (
+        <Stack gap={1}>
+            {sortedField?.map((field) => {
+                // get the unique data of ValueField
+                const options = field.KeywordValues?.reduce(
+                    (uniqueObjects, currentObject) => {
+                        const isDuplicate = uniqueObjects.some(
+                            (obj) => obj.ValueField === currentObject.ValueField
+                        )
+                        if (!isDuplicate) {
+                            uniqueObjects.push(currentObject)
+                        }
+                        return uniqueObjects
+                    },
+                    [] as IRiderInputsValue[]
+                )
+
+                return (
+                    <DrawInput
+                        key={field.Keyword}
+                        type={getControlType(field)}
+                        label={field.FieldCaption}
+                        options={options
+                            ?.filter((option) => {
+                                if (
+                                    option.Dependencies === '' ||
+                                    option.Dependencies === null
+                                ) {
+                                    return true // include the field if Dependencies is empty
+                                }
+                                const dependenciesArr =
+                                    option.Dependencies?.split(',')
+
+                                return hasMatchingDependency(dependenciesArr)
+                            })
+                            ?.map((option) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            }))}
+                        required={form.watch(riderFieldName) === 'Y'}
+                        fieldName={field.Keyword}
+                        handleFieldOnChange={handleFieldOnChange}
+                    />
+                )
+            })}
+        </Stack>
+    )
+}
+
+const InputFieldsSection = ({
+    riderData,
+    fields,
+    riderDescription,
+    currentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
+    defaultValues,
+}: {
+    riderData: IProductRiderMap
+    fields: IRiderInputs[]
+    riderDescription: string
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
+    defaultValues: Nullable<IKeyValue[]>
+}) => {
+    const form = useFormContext()
+    const riderFieldName = `@RD_${riderData.ShortForm}_FLAG`
+
+    if (form.watch(riderFieldName) === 'N') {
+        fields?.map((field) => {
+            const keywordValue = form.watch(field.Keyword)
+            if (keywordValue !== undefined && keywordValue !== null) {
+                form.unregister(field.Keyword)
+            }
+            return true
+        })
+    }
+
+    const handleCheckboxChange = (val: boolean) => {
+        if (val) {
+            form.setValue(riderFieldName, 'Y', { shouldDirty: true })
+
+            // set the radiobuttons as default values from param
+            fields.forEach((item) => {
+                const options = item.KeywordValues?.map(
+                    (options) => options.ValueField
+                )
+                const defaultValue =
+                    getKeyValue(defaultValues ?? [], item.Keyword) ??
+                    PLACEHOLDER_VALUE
+
+                const isIncluded = options?.includes(defaultValue)
+
+                if (isIncluded) {
+                    form.setValue(item.Keyword, defaultValue)
+                } else {
+                    const values = form.watch()
+                    form.unregister(item.Keyword as keyof typeof values)
+                }
+            })
+        } else {
+            form.setValue(riderFieldName, 'N', { shouldDirty: true })
+            fields.forEach((field) => {
+                form.unregister(field.Keyword)
+            })
+        }
+    }
+
+    return (
+        <>
+            <Stack className="card-checkbox-grid" alignItems="flex-start">
+                <FormControlLabel
+                    control={
+                        <Checkbox
+                            color="secondary"
+                            id={`riders-${riderData.ProductName.replace(/\s+/g, '')}`}
+                            name={riderFieldName}
+                            checked={form.watch(riderFieldName) === 'Y'}
+                            onChange={(e, val) => {
+                                handleCheckboxChange(val)
+                            }}
+                        />
+                    }
+                    checked={form.watch(riderFieldName) === 'Y'}
+                    sx={{
+                        '& .MuiButtonBase-root': {
+                            color: 'common.white',
+                        },
+                    }}
+                    label={undefined}
+                />
+                <Typography variant="body2" className="price-text">
+                    TO BE CALCULATED
+                </Typography>
+            </Stack>
+            <label
+                htmlFor={`riders-${riderData.ProductName.replace(/\s+/g, '')}`}
+            >
+                <Typography variant="body1" fontWeight={700}>
+                    {decodeUnicode(riderData.ProductName)}
+                </Typography>
+                {riderDescription.length > 0 && (
+                    <Typography variant="body2" fontWeight={400} mt={0.5}>
+                        {decodeUnicode(riderDescription)}
+                    </Typography>
+                )}
+            </label>
+            {form.watch(riderFieldName) === 'Y' &&
+                fields.length > 0 &&
+                RenderInputs({
+                    fields,
+                    riderFieldName,
+                    currentSelectedOptionsKeywordId,
+                    setCurrentSelectedOptionsKeywordId,
+                    InputKeywordDefaultValues,
+                })}
+        </>
+    )
+}
+
+export const Riders = ({
+    uniqueRiderCover,
+    ridersInputs,
+    ridersData,
+    currentSelectedOptionsKeywordId,
+    setCurrentSelectedOptionsKeywordId,
+    InputKeywordDefaultValues,
+    defaultValues,
+}: {
+    uniqueRiderCover: Nullable<IProductRiderMap[]>
+    ridersInputs: Nullable<IRiderInputs[]>
+    ridersData: Nullable<IKeyValue[]>
+    currentSelectedOptionsKeywordId: Nullable<ICurrentSelectedOptionsWithId[]>
+    setCurrentSelectedOptionsKeywordId: React.Dispatch<
+        React.SetStateAction<Nullable<ICurrentSelectedOptionsWithId[]>>
+    >
+    InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
+    defaultValues: Nullable<IKeyValue[]>
+}) => (
+    <Card className="customise-plan-card">
+        <Typography variant="h4" className="customise-plan-card-title">
+            Riders
+        </Typography>
+
+        <Stack gap={2}>
+            {uniqueRiderCover?.map((rider, index) => {
+                if (!ridersData?.some((item) => item.key === rider.ProductName))
+                    return null
+
+                const inputs =
+                    ridersInputs?.filter(
+                        (input) => input.ProductId === rider.RiderId
+                    ) ?? []
+
+                const currentRider =
+                    getKeyValue(ridersData ?? [], rider.ProductName) ?? ''
+
+                return (
+                    <Box key={rider.RiderId}>
+                        {index !== 0 ? <Divider sx={{ mt: 2 }} /> : null}
+
+                        <InputFieldsSection
+                            riderData={rider}
+                            riderDescription={currentRider}
+                            fields={inputs}
+                            currentSelectedOptionsKeywordId={
+                                currentSelectedOptionsKeywordId
+                            }
+                            setCurrentSelectedOptionsKeywordId={
+                                setCurrentSelectedOptionsKeywordId
+                            }
+                            InputKeywordDefaultValues={
+                                InputKeywordDefaultValues
+                            }
+                            defaultValues={defaultValues}
+                        />
+                    </Box>
+                )
+            })}
+        </Stack>
+    </Card>
+)

@@ -139,7 +139,7 @@ export const ExistingRecord = () => {
                         </Stack>
                         <IconButton
                             sx={{
-                                bgcolor: 'common.themeBgBlue',
+                                bgcolor: 'common.themeBgGreen',
                                 width: '44px',
                                 height: '44px',
                             }}

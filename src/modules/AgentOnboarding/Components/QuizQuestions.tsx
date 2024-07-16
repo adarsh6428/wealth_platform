@@ -280,7 +280,7 @@ export const QuizQuestion = () => {
 
 export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
     const theme = useTheme()
-    const { AgentData } = useAddAgentContext()
+    const { AgentData, AgentManagerData } = useAddAgentContext()
 
     return (
         <Dialog
@@ -312,9 +312,10 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                 </Typography>
 
                 <Typography variant="body2" sx={{ textAlign: 'center' }}>
-                    Manager: {AgentData?.fullname},{' '}
-                    {AgentData?.userAddresses?.[0]?.cityname} |{' '}
-                    {AgentData?.mobileNumber}
+                    Manager: {AgentManagerData?.firstName}{' '}
+                    {AgentManagerData?.lastName},{' '}
+                    {AgentManagerData?.userAddresses?.[0]?.cityname} |{' '}
+                    {AgentManagerData?.mobileNumber}
                 </Typography>
 
                 <Divider className="dialog-divider" />

@@ -40,6 +40,12 @@ type ITextInputProps = OutlinedInputProps & {
     alphaNumericOnly?: boolean
     allowDecimal?: boolean
     decimalPlaces?: number
+    isPinCode?: boolean
+    isDate?: boolean
+    isAadhaar?: boolean
+    isPhone?: boolean
+    isPAN?: boolean
+    isNumber?: boolean
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -56,6 +62,12 @@ export const TextInput: FC<ITextInputProps> = ({
     alphabetsnospaceOnly = false,
     alphaNumericOnly = false,
     addressInput = false,
+    isPinCode = false,
+    isPhone = false,
+    isDate = false,
+    isAadhaar = false,
+    isPAN = false,
+    isNumber = false,
     allowDecimal,
     decimalPlaces,
     ...props
@@ -105,7 +117,7 @@ export const TextInput: FC<ITextInputProps> = ({
                     let value = e.target.value.trimStart()
 
                     if (
-                        type === 'number' &&
+                        (type === 'number' || isNumber) &&
                         (allowDecimal
                             ? !getDecimalRegex(decimalPlaces).test(value)
                             : !numberRegex.test(value)) &&
@@ -134,6 +146,20 @@ export const TextInput: FC<ITextInputProps> = ({
                     }
                     if (addressInput) {
                         value = value.replace(addressInputLineRegex, '')
+                    }
+                    if (isPinCode && !/^[a-zA-Z0-9]+$/.test(value)) return
+                    if (isPhone && !/^\+?\d{0,10}$/.test(value)) return
+                    if (isDate) {
+                        value = value.toString().replace(/[^0-9 -]/g, '')
+                    }
+                    if (isPAN && !/^[a-zA-Z0-9]+$/.test(value)) return
+                    if (isAadhaar) {
+                        value = value
+                            .toString()
+                            .replace(/\D/g, '')
+                            .split(/(?:([\d]{4}))/g)
+                            .filter((s) => s.length > 0)
+                            .join('-')
                     }
                     field.onChange(value)
                     onChangeAction?.(value, { onChange: field.onChange })

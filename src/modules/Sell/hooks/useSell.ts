@@ -19,7 +19,7 @@ export interface ILead {
     smokingstatus: Nullable<boolean>
     lastInteracted: Nullable<string>
     planName: string
-    category: Nullable<string>
+    category: Nullable<'HLTH' | 'MOTOR' | 'LIFE'>
     status: Nullable<string>
     tag: Nullable<string>
     createdOn: Nullable<string>
@@ -28,6 +28,9 @@ export interface ILead {
     fnacompleted: null | '0' | '1'
     goalcompleted: null | '0' | '1'
     statuscode: string
+    quotationId: Nullable<string>
+    proposalUniqueId: Nullable<string>
+    productId: Nullable<string>
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>
@@ -121,48 +124,29 @@ export const useSell = () => {
                 )
             })
 
-        const formattedLeads = [
-            {
-                label: 'OPEN LEADS',
-                lead:
-                    searchedLeads?.filter((lead) => lead.tag === 'OpenLeads') ??
-                    [],
+        const obj = {
+            'OPEN LEADS': 'OpenLeads',
+            'IN FINANCIAL ASSESSMENT': 'FinancialAssessment',
+            'PRODUCT CHOSEN': 'ProductChosen',
+            'QUOTATION PREPARED': 'Quotation Prepared',
+            'APPLICATION FORM': 'Application Form',
+            'DOCUMENTS PENDING': 'Document Pending',
+            'PAYMENT PENDING': 'Payment Pending',
+            'IN SUBMISSION': 'In Submission',
+        }
+
+        const formattedLeads = Object.entries(obj).reduce(
+            (acc, [key, value]) => {
+                acc.push({
+                    label: key,
+                    lead:
+                        searchedLeads?.filter((lead) => lead.tag === value) ??
+                        [],
+                })
+                return acc
             },
-            {
-                label: 'IN FINANCIAL ASSESSMENT',
-                lead:
-                    searchedLeads?.filter(
-                        (lead) => lead.tag === 'FinancialAssessment'
-                    ) ?? [],
-            },
-            {
-                label: 'PRODUCT CHOSEN',
-                lead:
-                    searchedLeads?.filter(
-                        (lead) => lead.tag === 'ProductChosen'
-                    ) ?? [],
-            },
-            // {
-            //     label: 'QUOTATION PREPARED',
-            //     lead:[],
-            // },
-            // {
-            //     label: 'PAYMENT PENDING',
-            //     lead: [],
-            // },
-            // {
-            //     label: 'APPLICATION FORM',
-            //     lead: [],
-            // },
-            // {
-            //     label: 'DOCUMENTS PENDING',
-            //     lead: [],
-            // },
-            // {
-            //     label: 'IN SUBMISSION',
-            //     lead: [],
-            // },
-        ]
+            [] as { label: string; lead: ILead[] }[]
+        )
 
         return { formattedLeads, searchedLeads }
     }, [leadData, searchOngoingValue])

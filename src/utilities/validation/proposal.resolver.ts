@@ -42,10 +42,10 @@ export const getProposalFormSchema = (
                         ? format(new Date(value), 'dd-MM-yyyy')
                         : value
                 })
-                // .trim() // TODO: trim DrdPState is not working as it's value is " "
                 .when({
                     is: () => field.RequiredFieldCondition,
-                    then: (schema) => schema.required('Required field'),
+                    then: (schema) =>
+                        schema.required(field.RequiredMessage || ''),
                     otherwise: (schema) => schema.nullable(),
                 })
                 .test((value, { createError, path }) => {
@@ -95,7 +95,8 @@ export const getProposalFormSchema = (
                 .typeError('')
                 .when({
                     is: () => field.RequiredFieldCondition,
-                    then: (schema) => schema.required('Required field'),
+                    then: (schema) =>
+                        schema.required(field.RequiredMessage || ''),
                     otherwise: (schema) => schema.nullable(),
                 })
                 .test((value, { createError, path }) => {
@@ -103,11 +104,13 @@ export const getProposalFormSchema = (
                     if (field.ControlType === ControlTypeEnum.Text) {
                         if (
                             field.MinLength &&
-                            field.MinLength > value.toString().length
+                            field.MinLength >= value.toString().length
                         ) {
                             return createError({
                                 path,
-                                message: `Minimum length can be ${field.MinLength}`,
+                                message:
+                                    field.MinValueMessage ||
+                                    `Minimum length can be ${field.MinLength}`,
                             })
                         }
                         if (
@@ -116,7 +119,9 @@ export const getProposalFormSchema = (
                         ) {
                             return createError({
                                 path,
-                                message: `Maximum length can be ${field.MaxLength}`,
+                                message:
+                                    field.MaxValueMessage ||
+                                    `Maximum length can be ${field.MaxLength}`,
                             })
                         }
                     }
@@ -167,20 +172,45 @@ export const getProposalFormSchema = (
                 }
             }
 
-            const nonFreeTextSchema = yup.string().when({
-                is: () => field.RequiredFieldCondition,
-                then: (schema) => schema.required('Required field'),
-                otherwise: (schema) => schema.nullable(),
-            })
+            const nonFreeTextSchema = yup
+                .string()
+                .transform((value) => {
+                    if (field.Keyword === 'number') {
+                        // eslint-disable-next-line no-nested-ternary
+                        return value === PLACEHOLDER_VALUE
+                            ? ''
+                            : Number.isNaN(value)
+                              ? ''
+                              : value
+                    }
+                    if (
+                        !value ||
+                        value?.toString() === '-1' ||
+                        value === PLACEHOLDER_VALUE
+                    ) {
+                        return null
+                    }
+                    if (Array.isArray(value)) {
+                        return value?.join(',')
+                    }
+                    return value &&
+                        (field.ControlType?.toUpperCase() === 'DOB' ||
+                            field.ControlType?.toUpperCase() === 'DATE')
+                        ? format(new Date(value), 'dd-MM-yyyy')
+                        : value
+                })
+
+                .when({
+                    is: () => field.RequiredFieldCondition,
+                    then: (schema) =>
+                        schema.required(field.RequiredMessage || ''),
+                    otherwise: (schema) => schema.nullable(),
+                })
 
             if (field.ControlType !== ControlTypeEnum.Text) {
                 return {
                     ...acc,
                     [field.ControlId]: nonFreeTextSchema,
-                    // [field.ControlId]:
-                    //     field.Keyword === 'number'
-                    //         ? numberSchema
-                    //         : stringSchema,
                 }
             }
             return {
@@ -207,49 +237,3 @@ export const getProposalFormSchema = (
 export type TProposalFormSchema = yup.InferType<
     ReturnType<typeof getProposalFormSchema>
 >
-// export const getProposalFormSchema = (pForm: IPForm[] | undefined) =>
-//     yup.lazy((value: Record<string, string | number>) => {
-//         if (value && pForm) {
-//             const newEntries = Object.entries(value).reduce(
-//                 (acc, [key, val]) => {
-//                     const field = pForm.find((f) => f.ControlId === key)
-//                     return {
-//                         ...acc,
-//                         [key]: yup
-//                             .string()
-//                             .when({
-//                                 is: () => field?.RequiredFieldCondition === 1,
-//                                 then: (schema) =>
-//                                     schema.required('Required field'),
-//                             })
-//                             .when({
-//                                 is: () => field?.MinLength == null,
-//                                 then: (schema) =>
-//                                     schema.min(
-//                                         field?.MinLength ?? 0,
-//                                         field?.MinValueMessage ?? ''
-//                                     ),
-//                             })
-//                             .when({
-//                                 is: () => field?.MaxLength == null,
-//                                 then: (schema) =>
-//                                     schema.min(
-//                                         field?.MaxLength ?? 0,
-//                                         field?.MaxValueMessage ?? ''
-//                                     ),
-//                             })
-//                             // .min(field?.MinLength)
-//                             // .max(field?.MaxLength)
-//                             .matches(
-//                                 new RegExp(field?.RegEx ?? '.*'),
-//                                 field?.RegexFailedMessage ?? 'Invalid value'
-//                             ),
-//                     }
-//                 },
-//                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//                 {} as Record<string, any>
-//             )
-//             return yup.object().shape(newEntries)
-//         }
-//         return yup.object().shape({})
-//     })

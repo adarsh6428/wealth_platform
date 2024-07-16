@@ -144,7 +144,6 @@ const Score = ({ score }: { score: number }) => {
 export const FnaScore = ({ open, setOpen }: IFnaScoreProps) => {
     const { clientFnaData, getClientFna, postUserFNA, isGeneratingPdf } =
         useFnaGoalContext()
-
     return (
         <Dialog
             onClose={

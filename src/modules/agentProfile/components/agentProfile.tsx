@@ -1,8 +1,16 @@
-import { Close, ContentCopy, East, Star } from '@mui/icons-material'
+import {
+    ArrowOutward,
+    Close,
+    ContentCopy,
+    East,
+    Star,
+    StarRate,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
+    Chip,
     Container,
     Dialog,
     IconButton,
@@ -46,7 +54,8 @@ export const AgentMainProfile = () => {
     // TODO: To integrate for showing additional info on perf
     // const [contentShow, setContentShow] = useState<boolean>(false)
     // const { profilePerformanceRes } = useAgentProfile()
-    const { productivityRank, totalAgents, prospectCount } = useAgentProfile()
+    const { productivityRank, totalAgents, prospectCount, agentReviewData } =
+        useAgentProfile()
     const { apiBeltData, beltNameMap } = useAgentProfileBeltPerformance()
 
     const handleProfileDialogOpen = () => {
@@ -150,7 +159,6 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Stack>
                 </Box> */}
-
                 <Stack>
                     <Stack className="content-between">
                         <Typography variant="h5">
@@ -215,7 +223,6 @@ export const AgentMainProfile = () => {
                         />
                     </Stack>
                 </Stack>
-
                 {/*
                 // TODO: Sales to be integrated
                 <Stack className="content-between">
@@ -340,7 +347,6 @@ export const AgentMainProfile = () => {
                         You&apos;ve collected 3 so far
                     </Typography>
                 </Card> */}
-
                 <Stack className="content-between">
                     <Typography variant="h5">Productivity Rank</Typography>
                     <Typography variant="body2">
@@ -349,7 +355,6 @@ export const AgentMainProfile = () => {
                         </Link>
                     </Typography>
                 </Stack>
-
                 <Card sx={{ p: 2, borderRadius: 3 }} className="overview-card">
                     <Stack className="small-progress-item">
                         <Star
@@ -389,7 +394,6 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Box> */}
                 </Card>
-
                 {/*
                 // TODO: Integrate the Targets 
                 <Stack
@@ -497,7 +501,6 @@ export const AgentMainProfile = () => {
                         </Card>
                     </Box>
                 </Grid> */}
-
                 <Stack className="content-between">
                     <Typography variant="h5">Prospects</Typography>
                     <Typography
@@ -519,23 +522,25 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Stack>
                 </Card>
-                {/* 
                 <Stack
                     className="content-between"
-                    // onClick={() =>
-                    //     navigate(
-                    //         `/${userLoggedInData?.userid}/agent-profile/ratings`
-                    //     )
-                    // }
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/ratings`
+                        )
+                    }
                 >
                     <Typography variant="h5">Rating From Clients</Typography>
                     <Typography variant="body2">
                         <East className="east-icon" />
                     </Typography>
                 </Stack>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: 3 }}>
                     <Stack flexDirection="row" justifyContent="space-between">
-                        <Typography variant="h5">Excellent!</Typography>
+                        <Typography variant="h5">
+                            {' '}
+                            {agentReviewData?.ratingCategory}!
+                        </Typography>
                         <Stack
                             flexDirection="row"
                             alignItems="flex-end"
@@ -543,8 +548,12 @@ export const AgentMainProfile = () => {
                             gap={0.5}
                         >
                             <StarRate sx={{ color: '#75FF93' }} />
-                            <Typography variant="h5">4.7</Typography>
-                            <Typography variant="body2">/ 5</Typography>
+                            <Typography variant="h5">
+                                {agentReviewData?.ratingPer}
+                            </Typography>
+                            <Typography variant="body2">
+                                / {agentReviewData?.ratingTotalPer}
+                            </Typography>
                         </Stack>
                     </Stack>
                     <Stack flexDirection="row" justifyContent="space-between">
@@ -552,10 +561,11 @@ export const AgentMainProfile = () => {
                             variant="body2"
                             color={theme.palette.common.lightgrey}
                         >
-                            4 more reviews this month.
+                            {agentReviewData?.totalRatingThisMonth} more reviews
+                            this month.
                         </Typography>
                         <Chip
-                            label="0.4"
+                            label={agentReviewData?.ratingGraph}
                             variant="outlined"
                             icon={
                                 <ArrowOutward
@@ -566,7 +576,7 @@ export const AgentMainProfile = () => {
                         />
                     </Stack>
                 </Card>
-
+                {/* 
                 <Stack
                     className="content-between"
                     // onClick={() =>
@@ -599,7 +609,6 @@ export const AgentMainProfile = () => {
                         Auto-generated 23rd Sep, 23
                     </Typography>
                 </Card> */}
-
                 {/* <Stack className="content-between">
                     <Typography variant="h5">
                         Sales / Earnings Reports

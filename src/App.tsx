@@ -23,6 +23,7 @@ import { AgentManagerLayout, AppLayout } from './components'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
+    DownloadApp,
     OnboardingStepperForm,
 } from './modules/AgentOnboarding'
 import { HomePage } from './modules/Home'
@@ -42,6 +43,7 @@ import {
     AgentProspectFunnel,
     AgentRatings,
     AgentReports,
+    AgentReviews,
     AgentSales,
     Productivity,
 } from './modules/agentProfile'
@@ -170,6 +172,10 @@ function App() {
                                     element={<CustomerAuthorisation />}
                                 />
                                 <Route
+                                    path="/:customerId/agent-profile/reviews"
+                                    element={<AgentReviews />}
+                                />
+                                <Route
                                     path="/"
                                     element={<UserLoginAuthProvider />}
                                 >
@@ -218,6 +224,7 @@ function App() {
                                                             <AgentGoalDetails />
                                                         }
                                                     />
+
                                                     <Route
                                                         path="/:agentId/agent-profile/ratings"
                                                         element={
@@ -763,6 +770,10 @@ function App() {
                                             <Route
                                                 path="/agent-onboarding/certificate/:userId"
                                                 element={<AddKycCertiticates />}
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/certificate/:userId/appdownload"
+                                                element={<DownloadApp />}
                                             />
                                             <Route path="/agent-onboarding/logout" />
                                         </Route>

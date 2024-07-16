@@ -60,7 +60,10 @@ export const VehicleRegistration = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>{vehicleData.make}</Typography>
+                    <Typography>
+                        {vehicleData.make}, {vehicleData.model},{' '}
+                        {vehicleData.fueltype}
+                    </Typography>
                 </Box>
 
                 <Box>

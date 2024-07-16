@@ -100,8 +100,8 @@ export const useAgentReviews = () => {
         (data) => {
             // console.log(values)
             saveReviewLogData?.mutate({
-                rating: data.starRating.toString() ?? '',
-                reviewtext: data.remark ?? '',
+                rating: data?.starRating.toString() ?? '',
+                reviewtext: data?.remark ?? '',
                 idvalue: customerId ?? '',
                 reviewfor: 'CUSTOMER',
                 userid: transactionDetails?.userId ?? '',

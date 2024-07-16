@@ -23,17 +23,12 @@ import {
 import { Link } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useAddAgentContext } from 'src/providers/addAgent'
+import { DocListItems, redirections } from '../Constant'
 
 export const DownloadApp = () => {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
     const { AgentData } = useAddAgentContext()
-    const items = [
-        'Welcome Kit',
-        'Compensation & Benefits Terms',
-        'Work Agreement & Contract',
-        'Other Terms & Conditions',
-    ]
 
     return (
         <AppDownloadStyle>
@@ -50,7 +45,7 @@ export const DownloadApp = () => {
                         <Stack className="header-links">
                             <Button
                                 variant="text"
-                                href="https://www.wealth-right.com/contact"
+                                href={redirections.WealthRightContactPage}
                             >
                                 CONTACT SUPPORT
                             </Button>
@@ -62,7 +57,7 @@ export const DownloadApp = () => {
                             />
                             <Button
                                 variant="text"
-                                href="/agent-onboarding/logout"
+                                href={redirections.AgentOnboardingLogout}
                             >
                                 LOG OUT
                             </Button>
@@ -132,7 +127,7 @@ export const DownloadApp = () => {
                                     Or, download from URLS.
                                 </Typography>
                                 <Link
-                                    to="https://play.google.com/store/apps/details?id=com.prudelity.wealthright&hl=en-IN"
+                                    to={redirections.PlayStore}
                                     target="_blank"
                                     style={{
                                         textDecoration: 'none',
@@ -150,7 +145,7 @@ export const DownloadApp = () => {
                                 </Link>
                                 <Divider flexItem />
                                 <Link
-                                    to="https://play.google.com/store/apps/details?id=com.prudelity.wealthright&hl=en-IN"
+                                    to={redirections.AppStore}
                                     target="_blank"
                                     style={{
                                         textDecoration: 'none',
@@ -216,7 +211,7 @@ export const DownloadApp = () => {
                             </Typography>
                         </Stack>
                         <OrderedList>
-                            {items.map((item) => (
+                            {DocListItems.map((item) => (
                                 <OrderedListItem key={item}>
                                     <ListItemText primary={item} />
                                 </OrderedListItem>

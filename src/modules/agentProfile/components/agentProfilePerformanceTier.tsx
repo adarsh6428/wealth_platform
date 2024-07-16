@@ -58,7 +58,6 @@ export const AgentProfilePerformanceTier = () => {
     } = useAgentProfileBeltPerformance()
 
     const beltName = beltNameMap[currentMenuItem].name
-    console.log(performanceMarks)
 
     useMemo(() => {
         setCurrentMenuItem(apiBeltData ?? 'White-Belt')

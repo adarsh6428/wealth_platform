@@ -135,10 +135,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ),
         {
             onSuccess: (res) => {
-                const data = JSON.parse(res.data.response)
-                const response = data?.Responce as IInitialProposalData
-                console.log('proposalFormData', response)
-                setProposalFormDataResponse(response)
+                const data: IInitialProposalData = JSON.parse(res.data.response)
+                setProposalFormDataResponse(data)
             },
             onError: (error) => console.error(error),
             enabled: !!proposalId && !!quotationId,

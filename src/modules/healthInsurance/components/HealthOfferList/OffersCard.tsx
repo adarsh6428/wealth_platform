@@ -33,7 +33,7 @@ export const OffersCard = ({
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
-        premiumData.find((item) => item.key === 'BASE_PREM')?.value ?? 0
+        premiumData.find((item) => item.Key === 'BASE_PREM')?.Value ?? 0
 
     const handleProductSelection = () => {
         const params = new URLSearchParams({
@@ -57,7 +57,7 @@ export const OffersCard = ({
                 <Stack gap={2} alignItems="center" flexDirection="row">
                     <Box
                         component="img"
-                        src={`/assets/HealthLogos/${data.companyName}.png`}
+                        src={`/assets/company-logos/${data.companyId}.png`}
                         sx={{
                             borderRadius: 2,
                             width: '100px',

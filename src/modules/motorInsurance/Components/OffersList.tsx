@@ -17,6 +17,7 @@ import {
     OutlinedInput,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -38,8 +39,10 @@ export const MotorOffersList = () => {
     const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
     const { isDesktop } = useViewPort()
     const [searchValue, setSearchValue] = useState<string>('')
-
+    const [vehicleInspection, setVehicleInspection] = useState(false)
+    const theme = useTheme()
     const {
+        getProductMaster,
         motorPremiumMasterList,
         setMotorPremiumMasterList,
         addOnDialogOpen,
@@ -78,19 +81,24 @@ export const MotorOffersList = () => {
         setIsFilterDialogOpen((p) => !p)
     }
 
-    const sortedOffersList = [...(motorPremiumMasterList ?? [])].sort(
-        (a, b) => {
+    const sortedOffersList = [...(motorPremiumMasterList ?? [])]
+        .filter(
+            (card) =>
+                card.companyName
+                    .toLowerCase()
+                    .includes(searchValue.toLowerCase()) ||
+                card.productID.toLowerCase().includes(searchValue.toLowerCase())
+        )
+        .sort((a, b) => {
             if (sortValue === 'IDV - High to Low') {
                 return (
                     parseFloat(
-                        b?.additionalField?.find(
-                            (field) => field.keyName === 'IDV'
-                        )?.keyOutput ?? '0'
+                        b?.additionalField?.find((field) => field.key === 'IDV')
+                            ?.value ?? '0'
                     ) -
                     parseFloat(
-                        a?.additionalField?.find(
-                            (field) => field.keyName === 'IDV'
-                        )?.keyOutput ?? '0'
+                        a?.additionalField?.find((field) => field.key === 'IDV')
+                            ?.value ?? '0'
                     )
                 )
             }
@@ -98,9 +106,12 @@ export const MotorOffersList = () => {
                 parseFloat(a?.finalPremium ?? '0') -
                 parseFloat(b?.finalPremium ?? '0')
             )
-        }
-    )
+        })
     const { vehicleData } = useMotorInsuranceContext()
+
+    if (getProductMaster.isLoading)
+        return <CircularProgress sx={{ alignSelf: 'center' }} />
+
     return (
         <>
             <Header
@@ -114,6 +125,8 @@ export const MotorOffersList = () => {
                     },
                     iconAction: {
                         primary: () => navigate(-1),
+                        secondary: () =>
+                            setVehicleInspection(!vehicleInspection),
                     },
                 }}
             />
@@ -194,6 +207,34 @@ export const MotorOffersList = () => {
                             </Typography>
                         </Stack>
                     </Card> */}
+
+                    {vehicleInspection && (
+                        <Card
+                            sx={{
+                                p: 2,
+                                borderRadius: 2,
+                                backgroundColor: theme.palette.common.warning,
+                            }}
+                        >
+                            <Stack
+                                flexDirection="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                gap={1}
+                            >
+                                <Box
+                                    component="img"
+                                    src="/assets/icons/emergency_home.svg"
+                                />
+                                <Stack gap={0.5}>
+                                    <Typography variant="h6" fontSize={14}>
+                                        Vehicle inspection required as previous
+                                        policy is expired.
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                        </Card>
+                    )}
 
                     <Card
                         sx={{
@@ -278,7 +319,9 @@ export const MotorOffersList = () => {
                             />
                         ))
                     ) : (
-                        <CircularProgress sx={{ alignSelf: 'center' }} />
+                        <Typography variant="body2" textAlign="center">
+                            Found no result
+                        </Typography>
                     )}
                 </Stack>
 

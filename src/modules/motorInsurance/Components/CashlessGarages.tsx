@@ -1,5 +1,6 @@
 import { Search } from '@mui/icons-material'
 import {
+    Box,
     Button,
     Divider,
     OutlinedInput,
@@ -8,11 +9,10 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useParams } from 'react-router-dom'
 import { ButtonContainer, InputWrapper } from 'src/components'
+import { garageData } from './cashlessgarageData'
 
 export const CashlessGarages = () => {
-    const { customerId } = useParams()
     const [searchValue, setSearchValue] = useState<string>('')
     const theme = useTheme()
     const handleSearchInput = (event: {
@@ -21,6 +21,9 @@ export const CashlessGarages = () => {
         setSearchValue(event.target.value)
     }
 
+    const filteredGarage = garageData?.filter((vehicle) =>
+        vehicle.title.toLowerCase().includes(searchValue.toLowerCase())
+    )
     return (
         <>
             <Stack gap={2.5} sx={{ mb: 12 }}>
@@ -36,18 +39,20 @@ export const CashlessGarages = () => {
                         placeholder="Garages Name"
                     />
                 </InputWrapper>
-
-                <Stack gap={0.5}>
-                    <Typography variant="h6">Misa Garage</Typography>
-                    <Typography variant="body1" sx={{ opacity: 0.5 }}>
-                        Shop No 1,Bismillah Residency,Sir JJ Road,Near JJ Signal
-                        Juntion, Near JJ Signal Juntion, Shop No 1,Bismillah
-                        Residency, Sir Jamshedji Jeejeebhoy Rd, near JJ,
-                        Nagpada, Mumbai, Maharashtra 400008, India. It has a
-                        rating of 4.2 stars on Google Maps.
-                    </Typography>
-                </Stack>
-                <Divider />
+                {filteredGarage?.map((ele) => (
+                    <>
+                        <Stack gap={0.5}>
+                            <Typography variant="h6">{ele.title}</Typography>
+                            <Typography variant="body1" sx={{ opacity: 0.5 }}>
+                                {ele.discription}
+                            </Typography>
+                        </Stack>
+                        <Divider />
+                    </>
+                ))}
+                <Box sx={{ textAlign: 'center' }}>
+                    <Typography>Last updated 23rd June, 2023</Typography>
+                </Box>
             </Stack>
 
             <ButtonContainer

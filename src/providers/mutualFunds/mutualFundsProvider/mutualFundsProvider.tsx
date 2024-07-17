@@ -33,6 +33,9 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
 
+    const [productRecommendationId, setProductRecommendationId] =
+        useState<number>(0)
+
     const [searchParam, setSearchParam] = useSearchParams()
     const [investmentOptionsDetails, setInvestmentOptionsDetails] =
         useState<IInvestmentOptionsDetails>()
@@ -224,24 +227,30 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             ),
         {
             onSuccess: (res) => {
-                const resData: IFundDetails[] = res?.data.response
+                const resData = res?.data.response
                 //  setFundDetails(resData)
-                setFunds(resData)
+                const fundsData: IFundDetails[] = resData.mFRecommendations
+                setFunds(fundsData)
+                setProductRecommendationId(resData.productSuggestionLogId)
                 const appliedAMCOptions = Array.from(
-                    new Set(resData?.map((fund) => fund.providerCompanyName))
+                    new Set(fundsData?.map((fund) => fund.providerCompanyName))
                 )
                 const appliedCategoryOptions = Array.from(
-                    new Set(resData?.map((fund) => fund.broadCategoryGroup))
+                    new Set(fundsData?.map((fund) => fund.broadCategoryGroup))
                 )
                 const appliedSubCategoryOptions = Array.from(
-                    new Set(resData?.map((fund) => fund.fundLevelCategoryName))
+                    new Set(
+                        fundsData?.map((fund) => fund.fundLevelCategoryName)
+                    )
                 )
                 const appliedRatingOptions = Array.from(
-                    new Set(resData?.map((fund) => Number(fund.ratingOverall)))
+                    new Set(
+                        fundsData?.map((fund) => Number(fund.ratingOverall))
+                    )
                 )
 
                 const appliedRiskOptions = Array.from(
-                    new Set(resData?.map((fund) => fund.indianRiskLevel))
+                    new Set(fundsData?.map((fund) => fund.indianRiskLevel))
                 )
 
                 if (searchParam.get('recommended') === 'true')
@@ -414,6 +423,8 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             getRecommendedMutualFunds,
             filterOptions,
             setFilterOptions,
+            productRecommendationId,
+            setProductRecommendationId,
         }),
         [
             fundDetails,
@@ -430,6 +441,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             investmentOptionsDetails,
             getRecommendedMutualFunds,
             filterOptions,
+            productRecommendationId,
         ]
     )
 

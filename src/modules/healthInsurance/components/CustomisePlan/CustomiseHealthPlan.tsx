@@ -70,7 +70,7 @@ export const CustomiseHealthPlan = () => {
                             <Stack className="page-title-block">
                                 <Box
                                     component="img"
-                                    src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
+                                    src={`/assets/company-logos/${mainProduct?.companyId}.png`}
                                     sx={{
                                         borderRadius: 2,
                                         width: '100px',
@@ -82,8 +82,8 @@ export const CustomiseHealthPlan = () => {
                                 />
 
                                 <Typography variant="h6" flex={1}>
-                                    {(mainProduct?.suggestionName.length ?? 0) >
-                                    0
+                                    {(mainProduct?.suggestionName?.length ??
+                                        0) > 0
                                         ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
                                         : mainProduct?.productName ?? ''}
                                 </Typography>
@@ -200,7 +200,7 @@ export const CustomiseHealthPlan = () => {
                 <PremiumBreakup
                     setShowPremiumBreakup={setShowPremiumBreakup}
                     productName={
-                        (mainProduct?.suggestionName.length ?? 0) > 0
+                        (mainProduct?.suggestionName?.length ?? 0) > 0
                             ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
                             : mainProduct?.productName ?? ''
                     }

@@ -81,12 +81,9 @@ export function PaymentSuccessForInsurance({
                 return ''
         }
     }, [currentComponentType])
-    const productName = useMemo(
-        () => quotationDataOutputStringObj.ProductName ?? 'product name',
-        [quotationDataOutputStringObj]
-    )
 
     if (currentComponentType === COMPONENT_TYPE_ENUM.only_amount_paid) {
+        //  when user chose pay now and payment is successful
         return <QuotationPaymentSuccess openDialog onClose={() => {}} />
     }
 

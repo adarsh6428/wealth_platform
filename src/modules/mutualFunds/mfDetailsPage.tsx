@@ -384,79 +384,94 @@ export function MFDetails() {
                                             width: '100%',
                                         }}
                                     >
-                                        {transactions?.map(
-                                            (
-                                                {
-                                                    allotmentAmount,
-                                                    orderDate,
-                                                    orderType,
-                                                },
-                                                index
-                                            ) => (
-                                                <Fragment
-                                                    key={
-                                                        allotmentAmount +
-                                                        orderDate +
-                                                        orderType
-                                                    }
-                                                >
-                                                    <Stack
-                                                        justifyContent="space-between"
-                                                        direction="row"
+                                        {transactions
+                                            ?.slice()
+                                            ?.sort(
+                                                (a, b) =>
+                                                    new Date(
+                                                        b.orderDate
+                                                    ).getTime() -
+                                                    new Date(
+                                                        a.orderDate
+                                                    ).getTime()
+                                            )
+                                            ?.map(
+                                                (
+                                                    {
+                                                        allotmentAmount,
+                                                        orderDate,
+                                                        orderType,
+                                                    },
+                                                    index
+                                                ) => (
+                                                    <Fragment
                                                         key={
                                                             allotmentAmount +
                                                             orderDate +
                                                             orderType
                                                         }
                                                     >
-                                                        <Stack>
-                                                            <Typography variant="overline">
-                                                                {orderType}
-                                                            </Typography>
-                                                            <Typography
-                                                                fontSize={11}
-                                                            >
-                                                                FOLIO{' '}
-                                                                {folioNumber}
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Stack textAlign="right">
-                                                            <Typography variant="caption">
-                                                                {format(
-                                                                    new Date(
-                                                                        orderDate
-                                                                    ),
-                                                                    'dd MMM, yy'
-                                                                )}
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {formatCurrency(
-                                                                    Math.trunc(
-                                                                        (allotmentAmount ??
-                                                                            0) *
-                                                                            100
-                                                                    ) / 100,
-                                                                    {
-                                                                        minimumFractionDigits: 2,
-                                                                        maximumFractionDigits: 2,
+                                                        <Stack
+                                                            justifyContent="space-between"
+                                                            direction="row"
+                                                            key={
+                                                                allotmentAmount +
+                                                                orderDate +
+                                                                orderType
+                                                            }
+                                                        >
+                                                            <Stack>
+                                                                <Typography variant="overline">
+                                                                    {orderType}
+                                                                </Typography>
+                                                                <Typography
+                                                                    fontSize={
+                                                                        11
                                                                     }
-                                                                )}
-                                                            </Typography>
+                                                                >
+                                                                    FOLIO{' '}
+                                                                    {
+                                                                        folioNumber
+                                                                    }
+                                                                </Typography>
+                                                            </Stack>
+                                                            <Stack textAlign="right">
+                                                                <Typography variant="caption">
+                                                                    {format(
+                                                                        new Date(
+                                                                            orderDate
+                                                                        ),
+                                                                        'dd MMM, yy'
+                                                                    )}
+                                                                </Typography>
+                                                                <Typography variant="overline">
+                                                                    {formatCurrency(
+                                                                        Math.trunc(
+                                                                            (allotmentAmount ??
+                                                                                0) *
+                                                                                100
+                                                                        ) / 100,
+                                                                        {
+                                                                            minimumFractionDigits: 2,
+                                                                            maximumFractionDigits: 2,
+                                                                        }
+                                                                    )}
+                                                                </Typography>
+                                                            </Stack>
                                                         </Stack>
-                                                    </Stack>
-                                                    {index !==
-                                                        transactions.length && (
-                                                        <Divider
-                                                            sx={{
-                                                                my: theme.spacing(
-                                                                    1
-                                                                ),
-                                                            }}
-                                                        />
-                                                    )}
-                                                </Fragment>
-                                            )
-                                        )}
+                                                        {index !==
+                                                            transactions.length && (
+                                                            <Divider
+                                                                sx={{
+                                                                    my: theme.spacing(
+                                                                        1
+                                                                    ),
+                                                                }}
+                                                            />
+                                                        )}
+                                                    </Fragment>
+                                                )
+                                            )}
                                         <Link
                                             to={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                                         >

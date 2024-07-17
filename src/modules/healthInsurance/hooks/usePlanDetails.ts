@@ -97,8 +97,8 @@ export const usePlanDetails = () => {
         'Sum Assured',
     ]
 
-    const basePremium = mainProduct?.finalPremiumTable.find(
-        (item) => item.key === 'BASE_PREM'
+    const basePremium = mainProduct?.finalPremiumTable?.find(
+        (item) => item.Key === 'BASE_PREM'
     )
 
     return {

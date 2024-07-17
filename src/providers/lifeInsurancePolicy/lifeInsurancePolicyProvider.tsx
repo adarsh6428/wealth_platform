@@ -13,6 +13,8 @@ import { LabelWithValue, Nullable } from 'src/utilities'
 import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
+const API_KEY = 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA'
+
 export const LifeInsurancePolicyProvider: FC = () => {
     const [searchParams, setSearchparams] = useSearchParams()
     const [lifeCoverValueOptions, setLifeCoverValueOptions] =
@@ -113,7 +115,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 {
                     // regId: 225,
                     customerid: String(customerId),
-                    apikey: 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA',
+                    apikey: API_KEY,
                     AnnualIncome,
                     Education,
                     IncomeStability,
@@ -128,7 +130,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
         },
         {
             onSuccess: (res) => {
-                const getUnnfriendlyValueForMode = (val: number) => {
+                const getUnfriendlyValueForMode = (val: number) => {
                     switch (val) {
                         case 1:
                             return 'annual'
@@ -157,7 +159,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 newParams.set(
                     'paymentTerm',
                     newParams.get('paymentTerm') ??
-                        getUnnfriendlyValueForMode(requestInput.mode) ??
+                        getUnfriendlyValueForMode(requestInput.mode) ??
                         'annual'
                 )
                 setLifeCoverValueOptions((prev) => {
@@ -193,7 +195,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 setInitialDefaultFilters({
                     lifeCover: requestInput.amount,
                     coverageYears: requestInput.pt,
-                    paymentTerm: getUnnfriendlyValueForMode(requestInput.mode),
+                    paymentTerm: getUnfriendlyValueForMode(requestInput.mode),
                 })
             },
             onError: (error) => console.error(error),

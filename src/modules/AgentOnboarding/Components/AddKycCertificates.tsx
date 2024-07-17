@@ -1,4 +1,10 @@
-import { Check, Delete, Done, NavigateNextOutlined } from '@mui/icons-material'
+import {
+    Check,
+    Delete,
+    Done,
+    DownloadForOfflineOutlined,
+    NavigateNextOutlined,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -411,12 +417,7 @@ export const AddKycCertiticates = () => {
                             </Icon>
                         ) : (
                             <IconButton className="step-icon">
-                                <Box
-                                    width="100%"
-                                    height="92px"
-                                    component="img"
-                                    src="/assets/icons/course-book.svg"
-                                />
+                                <DownloadForOfflineOutlined />
                             </IconButton>
                         )}
                         <Stack className="steps-title-container">

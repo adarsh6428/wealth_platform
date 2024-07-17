@@ -1,9 +1,12 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import { IconButton, Stack, Typography, styled } from '@mui/material'
+import { Button, IconButton, Stack, Typography, styled } from '@mui/material'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useAgentBoardingContext } from 'src/providers'
 
 export const SuccessOrientation = () => {
     const { agentDetailAPI } = useAgentBoardingContext()
+    const navigate = useNavigate()
+    const { userId } = useParams()
     return (
         <SuccessOrientationStyles>
             <IconButton>
@@ -13,6 +16,16 @@ export const SuccessOrientation = () => {
                 👋 Congratulations {agentDetailAPI?.firstName}, you have
                 completed the orientation too!
             </Typography>
+            <Button
+                sx={{ backgroundColor: 'common.lightGreen2' }}
+                onClick={() =>
+                    navigate(
+                        `/agent-onboarding/certificate/${userId}/appdownload`
+                    )
+                }
+            >
+                NEXT STEP
+            </Button>
         </SuccessOrientationStyles>
     )
 }

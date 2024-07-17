@@ -17,6 +17,7 @@ import {
     OutlinedInput,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -38,7 +39,8 @@ export const MotorOffersList = () => {
     const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
     const { isDesktop } = useViewPort()
     const [searchValue, setSearchValue] = useState<string>('')
-
+    const [vehicleInspection, setVehicleInspection] = useState(false)
+    const theme = useTheme()
     const {
         getProductMaster,
         motorPremiumMasterList,
@@ -123,6 +125,8 @@ export const MotorOffersList = () => {
                     },
                     iconAction: {
                         primary: () => navigate(-1),
+                        secondary: () =>
+                            setVehicleInspection(!vehicleInspection),
                     },
                 }}
             />
@@ -203,6 +207,34 @@ export const MotorOffersList = () => {
                             </Typography>
                         </Stack>
                     </Card> */}
+
+                    {vehicleInspection && (
+                        <Card
+                            sx={{
+                                p: 2,
+                                borderRadius: 2,
+                                backgroundColor: theme.palette.common.warning,
+                            }}
+                        >
+                            <Stack
+                                flexDirection="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                gap={1}
+                            >
+                                <Box
+                                    component="img"
+                                    src="/assets/icons/emergency_home.svg"
+                                />
+                                <Stack gap={0.5}>
+                                    <Typography variant="h6" fontSize={14}>
+                                        Vehicle inspection required as previous
+                                        policy is expired.
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                        </Card>
+                    )}
 
                     <Card
                         sx={{

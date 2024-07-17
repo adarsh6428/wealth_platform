@@ -18,6 +18,10 @@ export const ActivityTimelineSchedule = ({
     const theme = useTheme()
     const data = scheduleData?.split('|')
 
+    if (data?.some((item) => item === '')) {
+        return false
+    }
+
     let restructuredData: {
         rescheduleTime: string
         activityUpdated: string
@@ -29,11 +33,11 @@ export const ActivityTimelineSchedule = ({
     for (let i = 0; i < (data?.length ?? 0) / 2; i += 1) {
         const meetingData = {
             rescheduleTime: format(
-                new Date(data?.[i * 2].replace('Z', '') ?? ''),
+                new Date(data?.[i * 2]?.replace('Z', '') ?? ''),
                 'dd-MMM-yy, hh:mm a'
             ), // time for rescheduled activity
             activityUpdated: format(
-                new Date(data?.[i * 2 + 1].replace('Z', '') ?? ''),
+                new Date(data?.[i * 2 + 1]?.replace('Z', '') ?? ''),
                 'dd-MMM-yy'
             ), // when activity was updated by agent
             info: getLabelForActivitySchedule(dataLength, i),

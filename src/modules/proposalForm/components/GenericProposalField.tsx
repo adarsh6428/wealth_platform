@@ -1,4 +1,5 @@
-import { SelectChangeEvent, Typography } from '@mui/material'
+import { Grid, SelectChangeEvent } from '@mui/material'
+import { useCallback } from 'react'
 import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
@@ -8,10 +9,30 @@ import {
     TextInput,
 } from 'src/components'
 import { CheckboxInput } from 'src/components/inputs/checkboxInput'
+import { DocumentCard } from 'src/modules/uploadDocument/components/DocumentCard'
 import { useProposalContext } from 'src/providers/proposal'
 import { ILocalPForm } from 'src/providers/proposal/types'
-import { ArrayElement } from 'src/utilities'
+import { ArrayElement, Nullable } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
+
+const GET_FIELD_WIDTH_PARAMS = (FieldSize: ILocalPForm['FieldSize']) => {
+    switch (FieldSize) {
+        case 1:
+            return { xs: 12, md: 3, lg: 3 }
+        case 2:
+            return { xs: 12, md: 6, lg: 6 }
+        case 3:
+            return { xs: 12, md: 9, lg: 9 }
+        case 4:
+            return { xs: 12, md: 12, lg: 12 }
+        case 5:
+            return { xs: 12, md: 4, lg: 4 }
+        case 6:
+            return { xs: 12, md: 8, lg: 8 }
+        default:
+            return { xs: 12, md: 12, lg: 12 }
+    }
+}
 
 export const GenericProposalField = (props: ILocalPForm) => {
     const { pValueOptionsByControlId } = useProposalContext()
@@ -51,8 +72,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
 
     const placeholder = PlaceHolder ?? undefined
     const disabled = EnableCondition === 0
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handleChange = (e: any) => {
+    const handleChange = (e: SelectChangeEvent<unknown>) => {
         form.register(name).onChange(e)
         if (fieldType === 'radio') {
             form.setValue(name, e.target.value) // Radio buttons checked
@@ -67,6 +87,48 @@ export const GenericProposalField = (props: ILocalPForm) => {
         form.setValue(name, value)
         onChange(e)
     }
+
+    const eventHandlers = useCallback(
+        (keyword: Nullable<string>): Record<string, boolean> => {
+            // this eventHandlers function is used to return the flag which handles some kind of validation checks on the textInput based on the keyword
+            switch (keyword) {
+                case 'number':
+                    return {
+                        isNumber: true,
+                    }
+                case 'pincode':
+                    return { isPinCode: true }
+                case 'mobileno':
+                    return {
+                        isPhone: true,
+                    }
+                case 'DOB':
+                    return {
+                        isDate: true,
+                    }
+                case 'DATE':
+                    return {
+                        isDate: true,
+                    }
+                case 'string':
+                    return {
+                        alphabetsOnly: true,
+                    }
+                case 'Aadhar':
+                    return {
+                        isAadhaar: true,
+                    }
+                case 'PAN':
+                    return {
+                        isPAN: true,
+                    }
+                default:
+                    return {}
+            }
+        },
+        []
+    )
+
     if (!ControlType || VisibleCondition === 0) return
     if (
         ['dropdown', 'multiseldropdown', 'radio'].includes(fieldType) &&
@@ -74,9 +136,16 @@ export const GenericProposalField = (props: ILocalPForm) => {
         !RequiredFieldCondition
     )
         return
+
+    const fieldWithParams = GET_FIELD_WIDTH_PARAMS(props.FieldSize)
     return (
-        <>
-            <Typography variant="body2">{`(${name} + ${ControlType})`}</Typography>
+        <Grid
+            container
+            item
+            xs={fieldWithParams.xs}
+            md={fieldWithParams.md}
+            lg={fieldWithParams.lg}
+        >
             {fieldType === 'dropdown' && (
                 <DropDown
                     disabled={!!disabled}
@@ -147,11 +216,11 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="number"
-                    // onChange={handleChange}
                     onBlur={(e) => {
                         form.register(name).onBlur?.(e)
                         onChange()
                     }}
+                    {...eventHandlers(Keyword)}
                 />
             )}
             {fieldType === 'mobile' && (
@@ -161,11 +230,11 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="number"
-                    // onChange={handleChange}
                     onBlur={(e) => {
                         form.register(name).onBlur?.(e)
                         onChange()
                     }}
+                    {...eventHandlers(Keyword)}
                 />
             )}
             {fieldType === 'text' && Keyword !== 'number' && (
@@ -175,33 +244,14 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="text"
-                    // onChange={handleChange}
                     onBlur={(e) => {
                         form.register(name).onBlur?.(e)
                         onChange()
                     }}
+                    {...eventHandlers(Keyword)}
                 />
             )}
-            {/* {fieldType === 'repeater' && <Repeater {...props} />} */}
-            {/* {fieldType === 'number' && (
-                    <TextInput
-                        disabled={!!disabled}
-                        label={label}
-                        name={name}
-                        type="number"
-                    />
-                )} */}
-        </>
+            {fieldType === 'fileupload' && <DocumentCard field={props} />}
+        </Grid>
     )
 }
-
-// const dummyOptions = [
-//     {
-//         label: 'Yes',
-//         value: 'Y',
-//     },
-//     {
-//         label: 'No',
-//         value: 'N',
-//     },
-// ]

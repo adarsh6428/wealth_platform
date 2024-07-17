@@ -2,6 +2,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import { Breadcrumbs, Stack, Typography } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
+import { useLifeInsuranceQuotationContext } from 'src/providers'
 import { useProposalContext } from 'src/providers/proposal'
 import { FormCard } from './FormCard'
 import { InfoBottomBar } from './InfoBottomBar'
@@ -21,6 +22,7 @@ export const RenderForm = () => {
         currentStepGroupPagesSorted,
         activeStepIndex,
     } = useProposalContext()
+    const { quotationDetails } = useLifeInsuranceQuotationContext()
     const form = useFormContext()
 
     const currentStepFormFieldsForValidation: string[] = useMemo(() => {
@@ -84,6 +86,12 @@ export const RenderForm = () => {
 
         onPartialSaveForm({ activeStepGroup })
     }
+
+    const productName: string =
+        JSON.parse(
+            quotationDetails?.quotationdetailList?.[0]?.outputstring ?? '[]'
+        ).find(({ key }: { key: string }) => key === 'ProductName')?.value ??
+        'product Name'
 
     return (
         <>
@@ -183,7 +191,7 @@ export const RenderForm = () => {
             </Stack>
             <InfoBottomBar
                 title="Plan Summary"
-                subtitle="Protect Super Life"
+                subtitle={productName}
                 onClick={handleNext}
                 loading={isSaveFormLoading}
             />

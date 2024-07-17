@@ -327,7 +327,7 @@ export const ActivityDetails = ({
                                             sx={{
                                                 alignItems: 'center',
                                                 backgroundColor:
-                                                    'common.themeBgBlue',
+                                                    'common.themeBgGreen',
                                                 width: '45px',
                                                 height: '45px',
                                             }}
@@ -367,7 +367,7 @@ export const ActivityDetails = ({
                                             sx={{
                                                 alignItems: 'center',
                                                 backgroundColor:
-                                                    'common.themeBgBlue',
+                                                    'common.themeBgGreen',
                                                 width: '45px',
                                                 height: '45px',
                                             }}

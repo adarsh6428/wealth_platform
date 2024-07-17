@@ -3,10 +3,12 @@ import { API_BASE_URL, BASE_URL } from './constants'
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
 const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
+const MOTOR_INSURANCE_BASE_URL = API_BASE_URL.motorInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
 const TRANSACTION_BASE_URL = API_BASE_URL.transaction
+const HEALTH_BASE_URL = API_BASE_URL.health
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
@@ -16,6 +18,9 @@ const routes = (apiArgs?: ApiArgs) => ({
     verifyUserOtpV2: `${BASE_URL}/api/verifyuserotp`,
     getTokenUser: `${BASE_URL}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
     getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
+
+    getPaymentOrder: `${BASE_URL}/Payment/CreateOrder?UniqueID=${apiArgs?.UniqueID}`,
+
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
@@ -33,6 +38,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getFetchedDocuments: `${CUSTOMER_BASE_URL}/GetDocs/${apiArgs?.customerId}`,
     getRequiredDocuments: `${CUSTOMER_BASE_URL}/GetDocsRequired`,
     submitDocs: `${CUSTOMER_BASE_URL}/SubmitDocs`,
+    getDocsByRefId: `${CUSTOMER_BASE_URL}/GetDocsByRefId/${apiArgs?.refId}`,
     deleteDocs: `${CUSTOMER_BASE_URL}/DeleteDocs/${apiArgs?.id}`,
     getCustomerFNAs: `${CUSTOMER_BASE_URL}/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `${CUSTOMER_BASE_URL}/GetcustomerbyId/${apiArgs?.customerId}`,
@@ -100,13 +106,29 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
     getSTPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSTPdatabySchemeCode/${apiArgs?.schemeCode}`,
     getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
+
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
+    generateQuotationPDF: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBIPDF/${apiArgs?.quotationId}/BI_PDF`,
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
-    getProposalFormData: `${LIFE_INSURANCE_BASE_URL}/ProposalForm/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
+
+    // Health
+    healthGetProductSuggestion: `${HEALTH_BASE_URL}/GetProductSuggestion`,
+    healthProductInput: `${HEALTH_BASE_URL}/ProductInput?ProductID=${apiArgs?.productID}`,
+    getProductFeaturesList: `${HEALTH_BASE_URL}/GetFeatureMaster`,
+
+    // MOTOR INSURANCE
+    getProductMaster: `${MOTOR_INSURANCE_BASE_URL}/GetProductMaster/${apiArgs?.vehicleTypeId}`,
+    getMakeMaster: `${MOTOR_INSURANCE_BASE_URL}/GetMakeMaster`,
+    getVehicleMaster: `${MOTOR_INSURANCE_BASE_URL}/GetVehicleMaster`,
+    getRTOMaster: `${MOTOR_INSURANCE_BASE_URL}/GetRTOMaster/${apiArgs?.searchText}`,
+    getAddOnMaster: `${MOTOR_INSURANCE_BASE_URL}/GetAddonMaster/${apiArgs?.vehicleTypeId}`,
+    getMotorPremium: `${MOTOR_INSURANCE_BASE_URL}/GetMotorPremium`,
+    getPreviousInsure: `${MOTOR_INSURANCE_BASE_URL}/GetCompanyMaster/PREV_INSURER`,
+
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,
@@ -158,12 +180,20 @@ const routes = (apiArgs?: ApiArgs) => ({
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
     emailOrMobileVerifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
+    saveReviewLog: `${COMMON_BASE_URL}/SaveReviewLog`,
+    getReviewLogs: `${COMMON_BASE_URL}/GetReviewLogs`,
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
     saveProposalForm: `${TRANSACTION_BASE_URL}/SavePfProposalForm`,
     getAllBIValuesByQuotationId: `${TRANSACTION_BASE_URL}/GetQuotationDetailsDataOnQuotationId/${apiArgs?.quotationId}`,
     getAllPFProposalFormData: `${TRANSACTION_BASE_URL}/GetAllPFProposalFormData/${apiArgs?.proposalId}`,
+    getProposalFormData: `${TRANSACTION_BASE_URL}/GetProposalFormData?quotationId=${apiArgs?.quotationId}&userId=${apiArgs?.userId}`,
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
+    savePaymentDetails: `${TRANSACTION_BASE_URL}/SavePaymentDetails`,
+    getTransactionDetails: `${TRANSACTION_BASE_URL}/GetTransactionDetails/${apiArgs?.Proposaluniqueid}`,
+    updateJourneyStatus: `${TRANSACTION_BASE_URL}/UpdateJourneyStatus/${apiArgs?.proposalUniqueId}/${apiArgs?.stage}/${apiArgs?.status}`,
+    getAllProductValuesByProposalUniqueId: `${TRANSACTION_BASE_URL}/GetQuoteWithPaymentDetails/${apiArgs?.proposalUniqueId}`,
+    updateProductSuggestionLog: `${TRANSACTION_BASE_URL}/UpdateProductSuggestionLog`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

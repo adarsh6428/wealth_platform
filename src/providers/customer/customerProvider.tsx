@@ -13,14 +13,16 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
     const { customerId } = useParams()
-    const { customerId: clientId } = useCustomerStore()
+    const { customerId: clientId, isAddClientOpen } = useCustomerStore()
     const id = clientId
     const getCustomer = useQuery(
-        ['getCustomerAllDetails', customerId],
+        ['getCustomerAllDetails', customerId, id, isAddClientOpen],
         () =>
             authAxios.get(
                 getApiUrl('getCustomerAllDetails', {
-                    customerId: customerId ?? id ?? '',
+                    customerId: isAddClientOpen
+                        ? id ?? customerId ?? ''
+                        : customerId ?? id ?? '',
                 })
             ),
         {

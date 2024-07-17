@@ -34,13 +34,13 @@ export function PlanDetailsForm() {
     } = usePaymentPlanDetails()
     const { lifeInsuranceOffers } = useLifePolicyContext()
     const { symbol } = useCountryContext()
-    const { policyId } = useParams()
+    const { productId } = useParams()
     const selectedPolicy = useMemo(
         () =>
             lifeInsuranceOffers.find(
-                (policy) => policy.productId.toString() === policyId
+                (policy) => policy.productId.toString() === productId
             ),
-        [lifeInsuranceOffers, policyId]
+        [lifeInsuranceOffers, productId]
     )
     return (
         <>

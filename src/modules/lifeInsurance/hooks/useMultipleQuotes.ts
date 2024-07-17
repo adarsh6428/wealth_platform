@@ -26,7 +26,7 @@ export const useMultipleQuotes = () => {
     const { GetModeOnPPT, GetPPTList, inputFieldsMaster } =
         useLifeInsuranceQuotationContext()
 
-    const { policyId } = useParams()
+    const { productId } = useParams()
 
     const valuesToOmit = [
         '@PR_PT',
@@ -52,7 +52,7 @@ export const useMultipleQuotes = () => {
     }
 
     const payload = {
-        ProductId: policyId ?? '',
+        ProductId: productId ?? '',
         Inputs: [
             {
                 key: '@LI_ENTRY_AGE',
@@ -69,7 +69,7 @@ export const useMultipleQuotes = () => {
     }
 
     const postGenerateMultipleQuote = useQuery(
-        ['postGenerateMultipleQuote', policyId],
+        ['postGenerateMultipleQuote', productId],
         () => authAxios.post(getApiUrl('postGenerateMultipleQuote'), payload),
         {
             select: (data) => data?.data?.response as IMultipleQuoteResponse[],

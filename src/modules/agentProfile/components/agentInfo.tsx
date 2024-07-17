@@ -23,13 +23,13 @@ import {
 import { format } from 'date-fns'
 import { ChangeEvent, Fragment, useState } from 'react'
 import { Document, Page } from 'react-pdf'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs } from 'src/AgentManagerModules'
 import { Header } from 'src/components'
 import { EditEmailPhoneNoDialog } from 'src/components/shared'
 import { useAgentContext } from 'src/providers'
-import { documentName, isPDF, Nullable } from 'src/utilities'
+import { documentName, isPDF } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
@@ -42,6 +42,7 @@ interface TabPanelProps {
 export function AgentInfo() {
     const navigate = useNavigate()
     const [value, setValue] = useState(0)
+    const [searchParams, setSearchParams] = useSearchParams()
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
@@ -122,9 +123,6 @@ export function AgentInfo() {
     const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue)
     }
-
-    const [currentEditPhoneDialog, setCurrentEditPhoneDialog] =
-        useState<Nullable<string>>(null)
 
     const personalInfo = [
         {
@@ -335,11 +333,20 @@ export function AgentInfo() {
                                             </Typography>
                                         </Stack>
                                         <IconButton
-                                            onClick={() =>
-                                                setCurrentEditPhoneDialog(
+                                            onClick={() => {
+                                                const params =
+                                                    new URLSearchParams(
+                                                        searchParams
+                                                    )
+                                                params.set(
+                                                    'update-mobile-address',
                                                     item.label
                                                 )
-                                            }
+                                                setSearchParams(params)
+                                                // setCurrentEditPhoneDialog(
+                                                //     item.label
+                                                // )
+                                            }}
                                         >
                                             <BorderColorOutlined
                                                 sx={{
@@ -385,12 +392,7 @@ export function AgentInfo() {
                             ))}
                         </Stack>
 
-                        <EditEmailPhoneNoDialog
-                            currentEditPhoneDialog={currentEditPhoneDialog}
-                            setCurrentEditPhoneDialog={
-                                setCurrentEditPhoneDialog
-                            }
-                        />
+                        <EditEmailPhoneNoDialog />
                     </CustomTabPanel>
 
                     <CustomTabPanel value={value} index={1}>

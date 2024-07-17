@@ -23,15 +23,15 @@ import {
     Grid,
     IconButton,
     LinearProgress,
+    linearProgressClasses,
     Link,
     List,
     ListItem,
     ListItemIcon,
     ListItemText,
     Stack,
-    Typography,
-    linearProgressClasses,
     styled,
+    Typography,
     useTheme,
 } from '@mui/material'
 import { differenceInDays } from 'date-fns'
@@ -43,7 +43,7 @@ import {
     SemiPerformanceProgress,
 } from 'src/components'
 import { useAgentContext, useLoginStore } from 'src/providers'
-import { IagentDetails, Nullable } from 'src/utilities'
+import { IagentDetails, IGetReviewLogData, Nullable } from 'src/utilities'
 import {
     BeltStars,
     EditorChoiceIcon,
@@ -666,17 +666,23 @@ const PromotionalRewards = () => (
     </Stack>
 )
 
-const ClientsRatingForAgent = () => {
+const ClientsRatingForAgent = ({
+    agentReviewData,
+}: {
+    agentReviewData: Nullable<IGetReviewLogData>
+}) => {
     const theme = useTheme()
+    const navigate = useNavigate()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     return (
         <Stack>
             <Stack
                 className="content-between"
-                // onClick={() =>
-                //     navigate(
-                //         `/${userLoggedInData?.userid}/agent-profile/ratings`
-                //     )
-                // }
+                onClick={() =>
+                    navigate(
+                        `/${userLoggedInData?.userid}/agent-profile/ratings`
+                    )
+                }
             >
                 <Typography variant="h5">Rating From Clients</Typography>
                 <Typography variant="body2">
@@ -684,6 +690,46 @@ const ClientsRatingForAgent = () => {
                 </Typography>
             </Stack>
             <Card sx={{ p: 2, borderRadius: 3 }}>
+                <Stack flexDirection="row" justifyContent="space-between">
+                    <Typography variant="h5">
+                        {agentReviewData?.ratingCategory}!
+                    </Typography>
+                    <Stack
+                        flexDirection="row"
+                        alignItems="flex-end"
+                        justifyContent="space-between"
+                        gap={0.5}
+                    >
+                        <StarRate sx={{ color: '#75FF93' }} />
+                        <Typography variant="h5">
+                            {agentReviewData?.ratingPer}
+                        </Typography>
+                        <Typography variant="body2">
+                            / {agentReviewData?.ratingTotalPer}
+                        </Typography>
+                    </Stack>
+                </Stack>
+                <Stack flexDirection="row" justifyContent="space-between">
+                    <Typography
+                        variant="body2"
+                        color={theme.palette.common.lightgrey}
+                    >
+                        {agentReviewData?.totalRatingThisMonth} more reviews
+                        this month.
+                    </Typography>
+                    <Chip
+                        label={agentReviewData?.ratingGraph}
+                        variant="outlined"
+                        icon={
+                            <ArrowOutward
+                                sx={{ color: theme.palette.common.white }}
+                            />
+                        }
+                        sx={{ mt: 1 }}
+                    />
+                </Stack>
+            </Card>
+            {/* <Card sx={{ p: 2, borderRadius: 3 }}>
                 <Stack flexDirection="row" justifyContent="space-between">
                     <Typography variant="h5">Excellent!</Typography>
                     <Stack
@@ -715,7 +761,7 @@ const ClientsRatingForAgent = () => {
                         sx={{ mt: 1 }}
                     />
                 </Stack>
-            </Card>
+            </Card> */}
         </Stack>
     )
 }
@@ -898,6 +944,7 @@ export const AgentMainProfile = () => {
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
+    const { agentReviewData } = useAgentProfile()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
@@ -974,10 +1021,12 @@ export const AgentMainProfile = () => {
 
                     {/*
                     // TODO: Integrate client's rating for agent
-                    <Grid item xs={12} md={6}>
-                        <ClientsRatingForAgent />
-                    </Grid>
                     */}
+                    <Grid item xs={12} md={6}>
+                        <ClientsRatingForAgent
+                            agentReviewData={agentReviewData}
+                        />
+                    </Grid>
 
                     {/*
                     // TODO: Promotional Rewards to be integrated

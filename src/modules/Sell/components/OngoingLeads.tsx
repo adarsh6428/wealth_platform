@@ -13,6 +13,8 @@ import { useNavigate } from 'react-router-dom'
 import { TextInput } from 'src/components'
 import { ILead } from '..'
 
+const CATEGORIES = ['', 'LIFE', 'HLTH', 'MOTOR']
+
 interface IOngoingLeadsProps {
     formattedLeads: {
         label: string
@@ -23,6 +25,46 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
     const theme = useTheme()
     const navigate = useNavigate()
     const [detailView, setDetailView] = useState({ isOpen: false, index: 0 })
+
+    const handleOngoingLeadNavigate = (lead: ILead) => {
+        const obj = {
+            HLTH: 'health-insurance',
+            LIFE: 'life-insurance',
+            MOTOR: 'motor-insurance',
+        }
+        const categoryMap = (category: ILead['category']) => {
+            if (!category) return ''
+            return obj[category]
+        }
+
+        let redirectUrl = ''
+        switch (lead.tag) {
+            case 'Quotation Prepared':
+                if (lead.category === 'LIFE') {
+                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/products/${lead.productId}/quotation-form?quotationId=${lead.quotationId}&productId=${lead.productId}&showSummary=true`
+                } else if (lead.category === 'HLTH') {
+                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/customise-health-plan?quotationId=${lead.quotationId}`
+                } else if (lead.category === 'MOTOR') {
+                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
+                }
+                break
+            case 'Application Form':
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}`
+                break
+            case 'Document Pending':
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
+                break
+            case 'Payment Pending':
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isPFSubmitted=true&isPaying=true`
+                break
+            case 'In Submission':
+                redirectUrl = `#`
+                break
+            default:
+                redirectUrl = `/${lead.customerId}/profile/?type=lead`
+        }
+        navigate(redirectUrl)
+    }
 
     return (
         <Stack direction="column" gap={2} p={2}>
@@ -108,21 +150,23 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                 )}
                                 pl={2}
                             >
-                                {item?.lead?.map(
-                                    ({
+                                {item?.lead?.map((currLead, index) => {
+                                    const {
                                         category,
                                         createdOn,
+                                        customerId,
                                         fullName,
                                         planName,
-                                        customerId,
-                                    }) => (
+                                    } = currLead
+                                    return (
                                         <Stack
                                             key={
                                                 (category ?? '') +
                                                 (createdOn ?? '') +
                                                 fullName +
                                                 planName +
-                                                customerId
+                                                customerId +
+                                                String(index)
                                             }
                                             p={2}
                                             borderRadius={5}
@@ -132,8 +176,8 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                             width="100%"
                                             mb={2}
                                             onClick={() =>
-                                                navigate(
-                                                    `/${customerId}/profile/?type=lead`
+                                                handleOngoingLeadNavigate(
+                                                    currLead
                                                 )
                                             }
                                         >
@@ -181,7 +225,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                             </Typography> */}
                                         </Stack>
                                     )
-                                )}
+                                })}
                             </Stack>
                         </Collapse>
                     </Stack>

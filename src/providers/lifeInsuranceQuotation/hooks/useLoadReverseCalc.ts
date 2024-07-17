@@ -15,7 +15,6 @@ export const useLoadReverseCalc = ({
 
     const reverseCalcFields = useMemo(() => {
         // const ReverseCalcIO = mockData
-        console.log({ ReverseCalcIO })
 
         if (ReverseCalcIO.length) {
             const OutputKeys = ReverseCalcIO[0].Output.split(',')
@@ -56,7 +55,6 @@ export const useLoadReverseCalc = ({
             }
         }
     }, [DynamicKeywordList?.Keywords, ReverseCalcIO])
-    console.log({ reverseCalcFields })
 
     return reverseCalcFields
 }

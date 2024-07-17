@@ -171,6 +171,7 @@ const KYCForm = () => {
                                                     !!watch('panNotAvailable')
                                                 }
                                                 uppercaseOnly
+                                                inputType="PAN"
                                             />
                                             <Stack
                                                 direction="row"

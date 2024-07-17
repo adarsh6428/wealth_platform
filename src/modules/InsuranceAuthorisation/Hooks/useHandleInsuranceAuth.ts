@@ -1,12 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { yup } from 'src/utilities'
 
 export const useHandleInsuranceAuth = () => {
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState(false)
     const [timeRemaining, setTimeRemaining] = useState(0)
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const authForm = useForm({
         defaultValues: {
@@ -47,7 +49,12 @@ export const useHandleInsuranceAuth = () => {
     }
 
     const handleVerifyOTP = () => {
-        authForm.handleSubmit((values) => console.log(values))()
+        authForm.handleSubmit(() => {
+            // console.log(values)
+            searchParams.set('success', 'true')
+            setSearchParams(searchParams)
+            setIsOtpSent(false)
+        })()
     }
 
     return {

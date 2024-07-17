@@ -1,24 +1,28 @@
 import { Box, Button, Stack, styled, Typography } from '@mui/material'
 
 export const InsuranceAuthFooter = ({
+    otp,
+    agentId,
+    agentName,
     isOtpSent,
     handleSendOTP,
     handleVerifyOTP,
-    otp,
 }: {
+    otp: string
+    agentId: string
+    agentName: string
     isOtpSent: boolean
     handleSendOTP: () => void
     handleVerifyOTP: () => void
-    otp: string
 }) => (
     <CustomerAuthFooterStyled>
         <Stack className="footer-container">
             <Stack>
                 <Typography variant="h6" className="text-content">
-                    From &lt;Agent&apos;s Name&gt;
+                    From {agentName}
                 </Typography>
                 <Typography variant="caption" className="light-grey-color">
-                    WealthRight ID: 9865232
+                    WealthRight ID: {agentId}
                 </Typography>
             </Stack>
             {isOtpSent ? (

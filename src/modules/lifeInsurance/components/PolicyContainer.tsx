@@ -66,8 +66,6 @@ export const ProductContainer = () => {
         productRecommendationId,
     } = useLifePolicyContext()
 
-    console.log(productRecommendationId)
-
     const { customerData } = useCustomerContext()
 
     const getFriendlyValueOfFilter = (key: string) => {

@@ -11,6 +11,7 @@ export const API_BASE_URL = {
     lifeInsurance: `${BASE_URL}/Life/api`,
     health: `${BASE_URL_HEALTH}`,
     motorInsurance: `https://dev.nvest.in:45698/api`,
+    notification: `https://dev.nvest.in:45695/api`,
     userManagement: `${BASE_URL}/Usermgt/api`,
     customer: `${BASE_URL}/Customer/api`,
     common: `${BASE_URL}/Common/api`,

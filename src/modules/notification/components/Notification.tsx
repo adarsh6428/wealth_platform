@@ -89,8 +89,9 @@ export const Notification = () => {
                                 Last refreshed just now
                             </Typography>
                         </Box>
-                        <IconButton onClick={() => setFillterDialogOpen(true)}>
-                            <FilterList />
+                        <IconButton > 
+                        {/* onClick={() => setFillterDialogOpen(true)} */}
+                            {/* <FilterList /> */}
                         </IconButton>
                     </Box>
                 ) : (

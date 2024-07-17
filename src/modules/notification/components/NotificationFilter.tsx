@@ -1,25 +1,25 @@
-import { yupResolver } from "@hookform/resolvers/yup"
 import { Close } from "@mui/icons-material"
 import { Box, Button, DialogTitle, Drawer, IconButton, Stack, Typography } from "@mui/material"
 import { SetStateAction } from "react"
 import { FormProvider, useForm } from "react-hook-form"
 import { DateInput, DropDown } from "src/components"
-import { formatDate, yup } from "src/utilities"
+import { formatDate } from "src/utilities"
 import { useNotifications } from "../hooks/useNotifications"
 
 export const NotificationFilter = ({ open ,setFillterDialogOpen }:{open: boolean, setFillterDialogOpen: React.Dispatch<SetStateAction<boolean>> }) => {
     const { setNotificationData, notificationsMaster } = useNotifications();
     const form = useForm({
-        resolver: yupResolver(
-            yup.object({
-                fromDate: yup.date().required('Required Field'),
-                toDate: yup.date().required('Required Field'),
-            })
-        ),
+        // resolver: yupResolver(
+        //     yup.object({
+        //         fromDate: yup.date().required('Required Field'),
+        //         toDate: yup.date().required('Required Field'),
+        //     })
+        // ),
     }) 
     
     const applyFilterHandler = form.handleSubmit((values)=>{
-        setNotificationData(prev => ({...prev, fromDate: formatDate(values.fromDate), toDate: formatDate(values.toDate)}))
+        // console.log("values", values)
+        setNotificationData(prev => ({...prev, notificationCode: values.notificationType ,fromDate: !!values.fromDate ? formatDate(values.fromDate):null, toDate: !!values.toDate ? formatDate(values.toDate): null}))
         // setNotificationData(prev => ({...prev, notificationCode: notificationType, fromDate: formatDate(fromDate), toDate: formatDate(toDate)}))
     })
 

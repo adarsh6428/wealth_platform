@@ -100,5 +100,5 @@ export const useNotifications = () => {
         ()=> authAxios.get(getApiUrl('UpdateNotificationASSeen', {userId: userId?? ''})),
     )
 
-    return { notifications, notificationsCount, getNotificationDetails, setNotificationData , getNotificationMaster, notificationsMaster, UpdateNotificationASSeen, totalnewnotification, UpdateNotificationdetail }
+    return { notifications, notificationsCount, getNotificationDetails, notificationData, setNotificationData , getNotificationMaster, notificationsMaster, UpdateNotificationASSeen, totalnewnotification, UpdateNotificationdetail }
 }

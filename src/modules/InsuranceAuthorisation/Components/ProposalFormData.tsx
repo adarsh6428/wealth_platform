@@ -1,9 +1,12 @@
+import { ExpandLess } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     alpha,
     Box,
     Card,
     CircularProgress,
+    Collapse,
+    IconButton,
     Stack,
     Tab,
     Typography,
@@ -68,7 +71,7 @@ const CustomerDetailsCard = ({
 
     return (
         <Card sx={{ p: 2, borderRadius: 3 }}>
-            <Typography variant="h4">Personal Information</Typography>
+            <Typography variant="h5">Personal Information</Typography>
             <Stack gap={2} mt={2}>
                 {customerDetails?.map((info) => (
                     <Stack key={info.name} gap={0.25}>
@@ -85,11 +88,69 @@ const CustomerDetailsCard = ({
     )
 }
 
+const AdditionalInformationCard = () => {
+    const [isCollapseOpen, setIsCollapseOpen] = useState(false)
+
+    const additionalData = [
+        {
+            name: 'title 1',
+            value: 'value 1',
+        },
+        {
+            name: 'title 2',
+            value: 'value 2',
+        },
+        {
+            name: 'title 3',
+            value: 'value 3',
+        },
+    ]
+
+    return (
+        <Card sx={{ p: 2, borderRadius: 3 }}>
+            <Stack
+                flexDirection="row"
+                alignItems="center"
+                justifyContent="space-between"
+                onClick={() => setIsCollapseOpen(!isCollapseOpen)}
+            >
+                <Typography variant="h5">Additional Information</Typography>
+                <IconButton>
+                    <ExpandLess
+                        sx={{
+                            transform: isCollapseOpen ? '' : 'rotate(180deg)',
+                            transition: '0.3s',
+                        }}
+                    />
+                </IconButton>
+            </Stack>
+            <Collapse in={isCollapseOpen}>
+                <Stack gap={2} mt={2}>
+                    {additionalData?.map((info) => (
+                        <Stack key={info.name} gap={0.25}>
+                            <Typography
+                                variant="body1"
+                                sx={{ color: '#8c9597' }}
+                            >
+                                {info.name}
+                            </Typography>
+                            <Typography variant="body1" fontWeight={700}>
+                                {info.value ?? '-'}
+                            </Typography>
+                        </Stack>
+                    ))}
+                </Stack>
+            </Collapse>
+        </Card>
+    )
+}
+
 const AgentDetailsCard = ({
     agentDetails,
 }: {
     agentDetails: Nullable<IagentDetails>
 }) => {
+    const [isCollapseOpen, setIsCollapseOpen] = useState(false)
     const agentData = [
         {
             name: 'Sales Agent',
@@ -107,19 +168,39 @@ const AgentDetailsCard = ({
 
     return (
         <Card sx={{ p: 2, borderRadius: 3 }}>
-            <Typography variant="h4">Personal Information</Typography>
-            <Stack gap={2} mt={2}>
-                {agentData.map((info) => (
-                    <Stack key={info.name} gap={0.25}>
-                        <Typography variant="body1" sx={{ color: '#8c9597' }}>
-                            {info.name}
-                        </Typography>
-                        <Typography variant="body1" fontWeight={700}>
-                            {info.value ?? '-'}
-                        </Typography>
-                    </Stack>
-                ))}
+            <Stack
+                flexDirection="row"
+                alignItems="center"
+                justifyContent="space-between"
+                onClick={() => setIsCollapseOpen(!isCollapseOpen)}
+            >
+                <Typography variant="h5">Agent Information</Typography>
+                <IconButton>
+                    <ExpandLess
+                        sx={{
+                            transform: isCollapseOpen ? '' : 'rotate(180deg)',
+                            transition: '0.3s',
+                        }}
+                    />
+                </IconButton>
             </Stack>
+            <Collapse in={isCollapseOpen}>
+                <Stack gap={2} mt={2}>
+                    {agentData?.map((info) => (
+                        <Stack key={info.name} gap={0.25}>
+                            <Typography
+                                variant="body1"
+                                sx={{ color: '#8c9597' }}
+                            >
+                                {info.name}
+                            </Typography>
+                            <Typography variant="body1" fontWeight={700}>
+                                {info.value ?? '-'}
+                            </Typography>
+                        </Stack>
+                    ))}
+                </Stack>
+            </Collapse>
         </Card>
     )
 }
@@ -194,6 +275,7 @@ export const ProposalDocumentFormData = () => {
                 ) : (
                     <Stack gap={2} mb={10}>
                         <CustomerDetailsCard customerData={customerData} />
+                        <AdditionalInformationCard />
                         <AgentDetailsCard agentDetails={agentDetails} />
                     </Stack>
                 )}

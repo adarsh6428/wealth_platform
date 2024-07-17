@@ -39,6 +39,7 @@ export const InsuranceAuthorisation = () => {
                 isOtpSent={isOtpSent}
                 handleSendOTP={handleSendOTP}
                 handleVerifyOTP={handleVerifyOTP}
+                otp={otp}
             />
         </Box>
     )

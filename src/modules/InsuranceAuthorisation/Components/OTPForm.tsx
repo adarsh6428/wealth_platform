@@ -1,7 +1,7 @@
 import { West } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Dialog,
     DialogTitle,
@@ -73,6 +73,8 @@ export const OTPForm = ({
                 onClick={() => {
                     setTimeRemaining(0)
                     setIsOtpSent(false)
+                    setOtp('')
+                    authForm.reset()
                 }}
                 sx={{ padding: 0 }}
             >
@@ -115,13 +117,13 @@ export const OTPForm = ({
                             />
                         </InputWrapper>
                         {timeRemaining === 0 ? (
-                            <Button
+                            <LoadingButton
                                 variant="text"
                                 onClick={handleSendOTP}
                                 sx={{ p: 0 }}
                             >
                                 Resend OTP
-                            </Button>
+                            </LoadingButton>
                         ) : (
                             <Typography variant="body2">
                                 Resend available in {timeRemaining} seconds

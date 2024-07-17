@@ -4,10 +4,12 @@ export const InsuranceAuthFooter = ({
     isOtpSent,
     handleSendOTP,
     handleVerifyOTP,
+    otp,
 }: {
     isOtpSent: boolean
     handleSendOTP: () => void
     handleVerifyOTP: () => void
+    otp: string
 }) => (
     <CustomerAuthFooterStyled>
         <Stack className="footer-container">
@@ -20,7 +22,11 @@ export const InsuranceAuthFooter = ({
                 </Typography>
             </Stack>
             {isOtpSent ? (
-                <Button variant="contained" onClick={() => handleVerifyOTP()}>
+                <Button
+                    variant="contained"
+                    disabled={otp.length !== 6}
+                    onClick={() => handleVerifyOTP()}
+                >
                     Confirm
                 </Button>
             ) : (

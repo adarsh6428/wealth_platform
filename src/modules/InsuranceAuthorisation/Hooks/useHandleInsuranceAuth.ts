@@ -1,12 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
 import { yup } from 'src/utilities'
 
 export const useHandleInsuranceAuth = () => {
-    const [searchParams, setSearchParams] = useSearchParams()
-
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState(false)
     const [timeRemaining, setTimeRemaining] = useState(0)
@@ -17,7 +14,14 @@ export const useHandleInsuranceAuth = () => {
         },
         resolver: yupResolver(
             yup.object({
-                confirmation: yup.boolean().required(),
+                confirmation: yup
+                    .boolean()
+                    .required()
+                    .test(
+                        'requiredTrue',
+                        'Please select the confirmation',
+                        (value) => !!value
+                    ),
             })
         ),
     })

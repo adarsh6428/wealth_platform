@@ -64,7 +64,9 @@ export const VehicleModel = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>{searchParams.get('make')}</Typography>
+                    <Typography>
+                        {vehicleData.model ?? 'Car details will appear here..'}
+                    </Typography>
                 </Box>
 
                 <Box>

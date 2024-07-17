@@ -162,8 +162,8 @@ export const PremiumBreakup = () => {
                     alignItems="center"
                     justifyContent="space-between"
                 >
-                    <Typography variant="body1">Discounts</Typography>
-                    <Typography variant="h6">₹0</Typography>
+                    <Typography variant="body1">No Discounts</Typography>
+                    {/* <Typography variant="h6">₹0</Typography> */}
                 </Stack>
 
                 <Typography variant="h5">Taxes</Typography>

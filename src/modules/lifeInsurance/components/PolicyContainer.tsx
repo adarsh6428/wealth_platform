@@ -64,6 +64,7 @@ export const ProductContainer = () => {
         setShowFilters,
         postLifeInsuranceOffers,
         productRecommendationId,
+        updateProductSuggestionsLog,
     } = useLifePolicyContext()
 
     const { customerData } = useCustomerContext()
@@ -193,6 +194,9 @@ export const ProductContainer = () => {
                                 product={policy}
                                 productRecommendationId={
                                     productRecommendationId
+                                }
+                                updateProductSuggestionsLog={
+                                    updateProductSuggestionsLog
                                 }
                             />
                         ))}

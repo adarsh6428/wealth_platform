@@ -8,42 +8,41 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { Fragment, useCallback } from 'react'
-import { useMutation } from 'react-query'
+import { UseMutationResult } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
-import { authAxios, getApiUrl } from 'src/http'
 import { useCountryContext, useLoginStore } from 'src/providers'
-import { ILifeInsuranceOffer } from '../lifeInsurance.type'
+import {
+    ILifeInsuranceOffer,
+    IProductSuggestionLog,
+} from '../lifeInsurance.type'
 
 interface IInsurancePlanCardProps {
     product: ILifeInsuranceOffer
     productRecommendationId: number
-}
-interface IProductSuggestionLog {
-    productSuggestionLogId: number
-    selectedProductId: string
-    updateby: string
+    updateProductSuggestionsLog?: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IProductSuggestionLog,
+        unknown
+    >
 }
 
 export const InsurancePlanCard = ({
     product,
     productRecommendationId,
+    updateProductSuggestionsLog,
 }: IInsurancePlanCardProps) => {
     const [searchParams, setSearchParams] = useSearchParams()
     const { loggedInData: userLoggedInData } = useLoginStore()
-
-    const updateProductSuggestionsLog = useMutation(
-        ['updateProductSuggestionLog'],
-        (values: IProductSuggestionLog) =>
-            authAxios.put(getApiUrl('updateProductSuggestionLog'), values)
-    )
 
     const updateParams = useCallback(() => {
         const np = new URLSearchParams(searchParams)
         np.set('productId', product.productId.toString())
         setSearchParams(np)
 
-        updateProductSuggestionsLog.mutate({
+        updateProductSuggestionsLog?.mutate({
             productSuggestionLogId: productRecommendationId ?? 0,
             selectedProductId: product.productId.toString(),
             updateby: userLoggedInData?.userid ?? '',

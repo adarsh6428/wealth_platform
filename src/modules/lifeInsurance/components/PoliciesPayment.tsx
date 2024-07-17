@@ -1,29 +1,49 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { PaymentSuccessForInsurance } from 'src/modules/lifeInsuranceV2'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
 import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
-import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
+
+const TitleMap = {
+    'motor-insurance': 'Motor Insurance',
+    'life-insurance': 'Life Insurance',
+    'health-insurance': 'Health Insurance',
+}
 
 export const PoliciesPayment = () => {
     const navigate = useNavigate()
     const { customerData, userAge } = useCustomerContext()
-    // const { quotationId } = useCustomerStore()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
+    const { insuranceType } = useParams()
+    const title =
+        TitleMap[insuranceType as keyof typeof TitleMap] ?? 'Insurance'
+
     const {
         quotationDetailsList,
         displayRazorpay,
         openPaymentDialog,
         setOpenPaymentDialog,
+        openPaymenSuccessDialog,
+        setOpenPaymenSuccessDialog,
+        openMotorPaymenSuccessDialog,
+        setOpenMotorPaymenSuccessDialog,
+        productValuePairs,
+        quotationDataOutputStringObj,
     } = usePoliciesPayment()
+    const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
+        insuranceType !== 'motor-insurance'
+            ? ` - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`
+            : ''
+    }`
 
     return (
         <Container sx={{ px: 0 }}>
@@ -31,8 +51,8 @@ export const PoliciesPayment = () => {
                 options={{
                     text: {
                         title:
-                            productMaster?.ProductName ?? 'Life insurance Plan',
-                        subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
+                            quotationDataOutputStringObj?.ProductName ?? title,
+                        subtitle: headerSubTitle,
                     },
                     icon: {
                         secondary: <InfoOutlined />,
@@ -56,7 +76,7 @@ export const PoliciesPayment = () => {
                     }}
                 >
                     Payment Amount: ₹{' '}
-                    {Math.ceil(quotationDetailsList?.netpremium ?? 0)}
+                    {Math.ceil(quotationDetailsList?.premiumtocollect ?? 0)}
                 </Typography>
                 <LoadingButton
                     sx={{
@@ -66,7 +86,6 @@ export const PoliciesPayment = () => {
                         p: 2,
                         color: 'white',
                     }}
-                    // loading={}
                     variant="text"
                     onClick={displayRazorpay}
                 >
@@ -74,11 +93,9 @@ export const PoliciesPayment = () => {
                 </LoadingButton>
             </Stack>
 
-            <QuotationPaymentSuccess
-                openDialog={openPaymentDialog}
-                onClose={() => {
-                    setOpenPaymentDialog(false)
-                }}
+            <PaymentSuccessForInsurance
+                quotationData={quotationDetailsList}
+                quotationDataOutputStringObj={quotationDataOutputStringObj}
             />
         </Container>
     )

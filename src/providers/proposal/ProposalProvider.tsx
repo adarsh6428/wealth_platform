@@ -12,6 +12,7 @@ import {
 } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -58,6 +59,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         useState<Record<string, string | number>>()
     const [pValueOptionsByControlId, setPValueOptionsByControlId] =
         useState<Record<string, ILocalPValue[]>>()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
 
     const { loggedInData } = useLoginStore()
     const { proposalId } = useParams()
@@ -133,10 +135,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ),
         {
             onSuccess: (res) => {
-                const data = JSON.parse(res.data.response)
-                const response = data?.Responce as IInitialProposalData
-                console.log('proposalFormData', response)
-                setProposalFormDataResponse(response)
+                const data: IInitialProposalData = JSON.parse(res.data.response)
+                setProposalFormDataResponse(data)
             },
             onError: (error) => console.error(error),
             enabled: !!proposalId && !!quotationId,
@@ -369,7 +369,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         pages?.[pages.length - 1]?.StepGroupID
 
                     if (isOnLastStepGroup) {
-                        return redirectToReviewForm()
+                        if (!proposalId) return
+                        updateJourneyStatusMutation.mutate(
+                            {
+                                proposalUniqueId: proposalId,
+                                stage: 'PFSD',
+                                status: 'CMPL',
+                            },
+                            { onSuccess: redirectToReviewForm }
+                        )
+                        return
                     }
                     setActiveStepGroup((p) => p + 1)
                     setActiveStepIndex(0)
@@ -388,7 +397,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             currentStepGroupPagesSorted.length,
             navigate,
             pages,
+            proposalId,
             searchParams,
+            updateJourneyStatusMutation,
         ]
     )
 

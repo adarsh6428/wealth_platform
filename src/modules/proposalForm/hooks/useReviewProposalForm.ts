@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useProposalContext } from 'src/providers/proposal'
 import { IPForm } from 'src/providers/proposal/types'
+import { Nullable } from 'src/utilities'
 
 export const useReviewProposalForm = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const navigate = useNavigate()
-    const location = useLocation()
     const {
         pages,
         groupAndRepeaterByPage,
@@ -33,7 +33,10 @@ export const useReviewProposalForm = () => {
         })
     }
     const currentTab = Number(searchParams.get('tab'))
-    const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleTabChange = (
+        _: Nullable<React.SyntheticEvent>,
+        newValue: number
+    ) => {
         const np = new URLSearchParams(searchParams)
         if (np.get('tab') === newValue.toString()) return
         np.set('tab', newValue.toString())

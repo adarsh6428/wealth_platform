@@ -1,5 +1,6 @@
 import { Close } from '@mui/icons-material'
 import {
+    Box,
     Button,
     Checkbox,
     Dialog,
@@ -8,6 +9,7 @@ import {
     IconButton,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { SetStateAction } from 'react'
 import { ButtonContainer, DarkPaper } from 'src/components'
@@ -29,7 +31,7 @@ export const AddOnsDialog = ({
 }) => {
     const { addOnsFeature, handleCheckboxChange } = useMotorInsuranceContext()
     const { addOnMasterList } = useVehicleAddOn()
-
+    const theme = useTheme()
     return (
         <Dialog
             open={open}
@@ -63,7 +65,18 @@ export const AddOnsDialog = ({
                     <Close />
                 </IconButton>
             </Stack>
-
+            <Box
+                mx={2}
+                sx={{
+                    background: theme.palette.common.others,
+                    py: 1,
+                    px: 2,
+                    borderRadius: 12,
+                    width: 'fit-content',
+                }}
+            >
+                <Typography variant="h6">Mandatory</Typography>
+            </Box>
             <Stack sx={{ p: 2, gap: 2 }}>
                 {addOnMasterList?.map((item, index) => (
                     <>

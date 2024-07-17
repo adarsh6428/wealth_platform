@@ -36,7 +36,10 @@ export const VehicleFuel = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>{vehicleData.model}</Typography>
+                    <Typography>
+                        {vehicleData.make}, {vehicleData.model},{' '}
+                        {vehicleData.fueltype}
+                    </Typography>
                 </Box>
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>

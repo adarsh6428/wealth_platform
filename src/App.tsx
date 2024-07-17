@@ -23,6 +23,7 @@ import { AgentManagerLayout, AppLayout } from './components'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
+    DownloadApp,
     OnboardingStepperForm,
 } from './modules/AgentOnboarding'
 import { HomePage } from './modules/Home'
@@ -42,6 +43,7 @@ import {
     AgentProspectFunnel,
     AgentRatings,
     AgentReports,
+    AgentReviews,
     AgentSales,
     Productivity,
 } from './modules/agentProfile'
@@ -51,6 +53,7 @@ import {
     DirectSale,
 } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
+import { CustomerNotes } from './modules/customerNotes'
 import {
     FdDetails,
     FdInvestStepper,
@@ -77,14 +80,9 @@ import {
     PoliciesPayment,
     ProductsRecommendationPage,
 } from './modules/lifeInsurance'
-import {
-    AdditionalDocument,
-    PaymentFailed,
-    PaymentSuccess,
-} from './modules/lifeInsuranceV2'
+import { AdditionalDocument, PaymentFailed } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
-    MotorInsurancePayment,
     MotorOffersList,
     NewVehicleDetails,
     PlanDetails,
@@ -173,6 +171,10 @@ function App() {
                                     element={<CustomerAuthorisation />}
                                 />
                                 <Route
+                                    path="/:customerId/agent-profile/reviews"
+                                    element={<AgentReviews />}
+                                />
+                                <Route
                                     path="/"
                                     element={<UserLoginAuthProvider />}
                                 >
@@ -227,6 +229,7 @@ function App() {
                                                             <AgentGoalDetails />
                                                         }
                                                     />
+
                                                     <Route
                                                         path="/:agentId/agent-profile/ratings"
                                                         element={
@@ -281,6 +284,12 @@ function App() {
                                                         path="/:customerId/profile/details"
                                                         element={
                                                             <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/customer-notes"
+                                                        element={
+                                                            <CustomerNotes />
                                                         }
                                                     />
                                                     <Route
@@ -417,12 +426,12 @@ function App() {
                                                                 <PlanDetails />
                                                             }
                                                         />
-                                                        <Route
+                                                        {/* <Route
                                                             path="/:customerId/motor-insurance/payment"
                                                             element={
                                                                 <MotorInsurancePayment />
                                                             }
-                                                        />
+                                                        /> */}
                                                     </Route>
 
                                                     <Route
@@ -597,19 +606,13 @@ function App() {
                                                                     }
                                                                 />
                                                                 <Route
-                                                                    path="/:customerId/:insuranceType/policies/:policyId/pay-premium/:quotationId"
+                                                                    path="/:customerId/:insuranceType/products/:productId/pay-premium/:quotationId"
                                                                     element={
                                                                         <PoliciesPayment />
                                                                     }
                                                                 />
                                                                 <Route
-                                                                    path="/life-insurance/payment-success"
-                                                                    element={
-                                                                        <PaymentSuccess />
-                                                                    }
-                                                                />
-                                                                <Route
-                                                                    path="/:customerId/life-insurance/:policyId/:quotationId/payment-fail"
+                                                                    path="/:customerId/:insuranceType/:productId/:quotationId/payment-fail"
                                                                     element={
                                                                         <PaymentFailed />
                                                                     }
@@ -620,7 +623,7 @@ function App() {
                                                                     }
                                                                 >
                                                                     <Route
-                                                                        path="/:customerId/proposal-form/:proposalId"
+                                                                        path="/:customerId/:insuranceType/proposal-form/:proposalId"
                                                                         element={
                                                                             <Proposal />
                                                                         }
@@ -772,6 +775,10 @@ function App() {
                                             <Route
                                                 path="/agent-onboarding/certificate/:userId"
                                                 element={<AddKycCertiticates />}
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/certificate/:userId/appdownload"
+                                                element={<DownloadApp />}
                                             />
                                             <Route path="/agent-onboarding/logout" />
                                         </Route>

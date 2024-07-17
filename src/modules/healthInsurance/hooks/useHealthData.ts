@@ -4,6 +4,7 @@ import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
 import {
+    ICompleteHealthProductResp,
     IFinalPremium,
     IHealthApiSetObjectState,
     IProductInputApiMaster,
@@ -12,19 +13,12 @@ import {
 } from 'src/utilities'
 import { useHealthApiValues } from './useUpdateHealthObj'
 
-interface ICompleteResp {
-    quotationId: string
-    statusCode: number
-    errorMessage: string
-    card: IProductSuggestionsData[]
-}
-
 export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
     const { apiHealthData } = useHealthContext()
     const [healthProductDataList, setHealthProductDataList] =
         useState<Nullable<IProductSuggestionsData[]>>(null)
     const [completeResp, setCompleteResp] =
-        useState<Nullable<ICompleteResp>>(null)
+        useState<Nullable<ICompleteHealthProductResp>>(null)
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion', apiHealthData],
@@ -33,17 +27,15 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
         {
             onSuccess: (res) => {
                 const cardsData = res.data.response.card
-                // console.log(cardsData)
 
                 const filteredCardsData =
                     cardsData.filter(
                         (card: { status: string }) => card.status === 'Success'
                     ) ?? []
 
-                const parsedCardsData = filteredCardsData.map(
-                    (card: { finalPremiumTable: string; params: string }) => ({
+                const parsedCardsData = filteredCardsData?.map(
+                    (card: { params: string }) => ({
                         ...card,
-                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
                         params:
                             card.params !== null
                                 ? (JSON.parse(
@@ -53,9 +45,34 @@ export const useHealthApiRequest = (apiObj: IHealthApiSetObjectState) => {
                     })
                 )
 
-                // console.log(parsedCardsData)
+                const updatedFinalPremiumTableParseCardsData =
+                    parsedCardsData?.map(
+                        (card: {
+                            finalPremiumTable: {
+                                key: string
+                                name: string
+                                section: string
+                                value: string
+                            }[]
+                        }) => ({
+                            ...card,
+                            finalPremiumTable: card.finalPremiumTable.map(
+                                (premium: {
+                                    key: string
+                                    name: string
+                                    section: string
+                                    value: string
+                                }) => ({
+                                    Key: premium.key,
+                                    Name: premium.name,
+                                    Section: premium.section,
+                                    Value: premium.value,
+                                })
+                            ),
+                        })
+                    )
 
-                setHealthProductDataList(parsedCardsData)
+                setHealthProductDataList(updatedFinalPremiumTableParseCardsData)
                 setCompleteResp(res.data.response)
             },
             onError: (error: AxiosError) => {
@@ -101,7 +118,6 @@ export const useCustomHealthProductRequest = (productID: string) => {
                 setHealthProductInput(
                     parseCustomInputsData.Responce as IProductInputApiMaster
                 )
-                // console.log(parseCustomInputsData.Responce)
             },
             onError: (err: AxiosError) => {
                 console.log(err)
@@ -122,7 +138,7 @@ export const useHealthQuotationData = (quotationId: string) => {
     const updateHealthObject = useHealthApiValues()
 
     const getHealthQuotationData = useQuery(
-        ['getAllBIValuesByQuotationId'],
+        ['getAllBIValuesByQuotationId', quotationId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAllBIValuesByQuotationId', {
@@ -131,7 +147,6 @@ export const useHealthQuotationData = (quotationId: string) => {
             ),
         {
             onSuccess: (res) => {
-                // TODO: test the API
                 const inputString: string =
                     res.data.response.quotationdetailList?.[0]?.inputstring
                 const outputString: string =
@@ -174,7 +189,6 @@ export const useHealthQuotationData = (quotationId: string) => {
                     InsuredDetails: filteredInsuredInputDetails,
                 } as IHealthApiSetObjectState
 
-                // console.log(apiObj) // Need API key here on the response
                 setQuotationData(apiObj)
             },
             enabled: !!quotationId && quotationId !== 'null',
@@ -187,6 +201,5 @@ export const useHealthQuotationData = (quotationId: string) => {
         isQuotationApiLoading:
             getHealthQuotationData.isLoading ||
             getHealthQuotationData.isFetching,
-        // isQuotationFetched: getHealthQuotationData.isFetched,
     }
 }

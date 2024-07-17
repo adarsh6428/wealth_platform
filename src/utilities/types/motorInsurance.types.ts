@@ -68,9 +68,9 @@ export interface IAddOnMasterList {
 }
 
 export interface AdditionalField {
-    keyName: string
+    key: string
     keyInput: string | null
-    keyOutput: string
+    value: string
     keyCaption: string
     keyTooltip: string
     keyCategory: string
@@ -80,6 +80,8 @@ export interface AdditionalField {
 }
 
 export interface IMotorPremiumMasterList {
+    companyName: string
+    productName: string
     productID: string
     idvAmout: string | null
     finalPremium: string | null
@@ -89,6 +91,7 @@ export interface IMotorPremiumMasterList {
     gst: string
     grossPremium: string
     uniqueTransationID: string | null
+    productSuggestionLogId: number
     additionalField: AdditionalField[]
 }
 
@@ -132,5 +135,12 @@ export interface IOfferMotor {
     grossPremium: string
     uniqueTransationID: string | null
     finalPremium: string | null
+    productSuggestionLogId: number
     additionalField: AdditionalField[]
+}
+
+export interface IProductSuggestionLog {
+    productSuggestionLogId: number
+    selectedProductId: string
+    updateby: string
 }

@@ -142,8 +142,8 @@ export const FilterMotorDialog = ({
 
     const idvValues = motorPremiumMasterList?.map((offer) =>
         parseFloat(
-            offer.additionalField.find((field) => field.keyName === 'IDV')
-                ?.keyOutput ?? '0'
+            offer.additionalField.find((field) => field.key === 'IDV')?.value ??
+                '0'
         )
     )
 
@@ -279,6 +279,7 @@ export const FilterMotorDialog = ({
                                         sx={{
                                             backgroundColor: 'primary.dark',
                                         }}
+                                        type="number"
                                     />
                                 </Box>
                             )}

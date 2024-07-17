@@ -29,3 +29,38 @@ export interface IFundsTableData {
         fundUIN: string
     }[]
 }
+
+export interface IQuotationDetails {
+    quotationdetailList: QuotationdetailList[]
+    quotationidmappingList: unknown[]
+}
+export interface QuotationdetailList {
+    id: number
+    quotationid: string
+    customerid: string
+    productid: number
+    parentproductid: number
+    mode: string
+    pt: number
+    ppt: number
+    coveramount: number
+    netpremium: number
+    tax: number
+    grosspremium: number
+    partnerquoteid: string
+    inputstring: string
+    outputstring: string
+    lob: string
+    userid: string
+    status: string
+    updatedate: Date
+    createdby: string
+    createddate: string
+    isdeleted: boolean
+    updatedby: string
+    schemecode: unknown
+    referenceid: string
+    premiumtocollect: number
+    prodschemename: unknown
+    clientcode: unknown
+}

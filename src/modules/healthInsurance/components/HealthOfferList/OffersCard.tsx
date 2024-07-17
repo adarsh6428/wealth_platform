@@ -33,7 +33,7 @@ export const OffersCard = ({
 
     const premiumData: IFinalPremium[] = data.finalPremiumTable
     const basePrem =
-        premiumData.find((item) => item.keyword === 'BASE_PREM')?.value ?? 0
+        premiumData.find((item) => item.Key === 'BASE_PREM')?.Value ?? 0
 
     const handleProductSelection = () => {
         const params = new URLSearchParams({
@@ -54,11 +54,10 @@ export const OffersCard = ({
     return (
         <OffersCardStyles key={data.productID}>
             <Stack className="card-title-block">
-                {/* // TODO: Fix the rest of images */}
                 <Stack gap={2} alignItems="center" flexDirection="row">
                     <Box
                         component="img"
-                        src={`/assets/HealthLogos/${data.companyName}.png`}
+                        src={`/assets/company-logos/${data.companyId}.png`}
                         sx={{
                             borderRadius: 2,
                             width: '100px',
@@ -109,7 +108,7 @@ export const OffersCard = ({
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
                         <Typography variant="body2" fontWeight={700}>
-                            {`₹${basePrem.toLocaleString()}`}
+                            {`₹${basePrem.toLocaleString()}/-`}
                         </Typography>
                         {/* <Typography
                             variant="body2"

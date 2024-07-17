@@ -1,15 +1,20 @@
+import { AxiosResponse } from 'axios'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { PLACEHOLDER_VALUE } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
 import {
+    ICompleteHealthProductResp,
     ICurrentSelectedOptionsWithId,
     IHealthApiSetObjectState,
     IKeyValue,
     IPolicyKeyword,
     IPolicyKeywordValue,
     IProductRiderMap,
+    IProductSuggestionsData,
     IRiderInputs,
     Nullable,
     getKeyValue,
@@ -22,9 +27,16 @@ import {
 } from '../useHealthData'
 
 export const useCustomiseHealth = () => {
-    const [searchParams, setSearchParams] = useSearchParams()
-    const quotationId = searchParams.get('quotationId')
     const { apiHealthData } = useHealthContext()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [healthProductQuotationDataList, setHealthProductQuotationDataList] =
+        useState<Nullable<IProductSuggestionsData[]>>(null)
+    const [completeResp, setCompleteResp] =
+        useState<Nullable<ICompleteHealthProductResp>>(null)
+    const [customErrors, setCustomErros] = useState<Nullable<IKeyValue[]>>(null)
+
+    const quotationId =
+        searchParams.get('quotationId') ?? completeResp?.quotationId
 
     // premium breakup table (initially active if we have quotationId in URL)
     const [showPremiumBreakup, setShowPremiumBreakup] =
@@ -38,7 +50,6 @@ export const useCustomiseHealth = () => {
 
     const { quotationData, isQuotationApiLoading, quotationPremiumData } =
         useHealthQuotationData(quotationId ?? '')
-    // console.log(quotationData)
 
     // get the quotation data & store in variables
     const { productID, prVariant, prId, suggestionCode, sumAssured, prPt } =
@@ -103,7 +114,6 @@ export const useCustomiseHealth = () => {
             (keyword.AddOnsType === null || keyword.AddOnsType === 'NA') &&
             keyword.ControlGivenTo === 'AGNT'
     ) as IPolicyKeyword[]
-    // console.log(filterDependencyFields)
 
     const filterKeywordValues = (keywordValues: IPolicyKeywordValue[]) =>
         keywordValues
@@ -198,6 +208,7 @@ export const useCustomiseHealth = () => {
     // Riders
     const ridersInputs: Nullable<IRiderInputs[]> =
         healthProductInput?.RiderInputs ?? null
+
     const coverageType =
         getKeyValue(apiHealthData?.PolicyDetails ?? [], '@COVERAGETYPE') ?? ''
 
@@ -220,7 +231,6 @@ export const useCustomiseHealth = () => {
             coverageType
         )
     }
-    // console.log(uniqueRiderCover)
 
     // Addons
     const addOnsInputs = healthProductInput?.PolicyKeyword.filter(
@@ -245,8 +255,8 @@ export const useCustomiseHealth = () => {
         healthProductDataList?.flatMap((card) => ({
             value:
                 card.finalPremiumTable?.filter(
-                    (item) => item.keyword === 'MODAL_PREM'
-                )?.[0]?.value ?? 0,
+                    (item) => item.Key === 'MODAL_PREM'
+                )?.[0]?.Value ?? 0,
             // ?.map((item) => item.Value),
             year: card.policyTerm,
         })) ?? []
@@ -255,13 +265,16 @@ export const useCustomiseHealth = () => {
     const customInputsForm = useForm({
         // defaultValues: convertedPolicyDetails, // {} - Empty Initial State
     })
-    // console.log(customInputsForm.watch())
+    const formData = customInputsForm.watch()
+
+    // API values
+    const defaultValues =
+        quotationData?.PolicyDetails ||
+        healthProductDataList?.[0]?.params?.PolicyDetails
 
     useEffect(() => {
         customInputsForm.setValue('@PR_PT', prPt)
-        if (optionalPackage) {
-            customInputsForm.setValue('@OPTIONALPACKAGE', optionalPackage)
-        }
+        // customInputsForm.setValue('@OPTIONALPACKAGE', optionalPackage)
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const getOptionId = (fieldName: string, OptionValue: any) =>
@@ -282,8 +295,9 @@ export const useCustomiseHealth = () => {
                 )
                 return true
             })
+
             // Set the flag values
-            uniqueRiderCover?.forEach((rider) => {
+            uniqueRiderCover?.map((rider) => {
                 if (
                     !mainProduct?.riders.some(
                         (item) => item.key === rider.ProductName
@@ -294,18 +308,39 @@ export const useCustomiseHealth = () => {
                 const riderFlag = `@RD_${rider.ShortForm}_FLAG`
                 const valueItem = getKeyValue(keyWordsList, riderFlag)
                 customInputsForm.setValue(riderFlag, valueItem)
-            })
 
-            ridersInputs?.map((item) => {
-                const valueItem = getKeyValue(keyWordsList, item.Keyword)
-                customInputsForm.setValue(item.Keyword, valueItem)
-                currentDependencyArr = updateDependencyArr(
-                    item.Keyword,
-                    currentDependencyArr,
-                    getOptionId(item.Keyword, valueItem)
-                )
                 return true
             })
+
+            uniqueRiderCover
+                ?.filter((rider) =>
+                    mainProduct?.riders.find(
+                        (item) => item.key === rider.ProductName
+                    )
+                )
+                ?.map((rider) => {
+                    const childRiderFields = ridersInputs?.filter(
+                        (input) => input.ProductId === rider.RiderId
+                    )
+                    childRiderFields?.map((subRider) => {
+                        const valueItem = getKeyValue(
+                            keyWordsList,
+                            subRider.Keyword
+                        )
+                        customInputsForm.setValue(
+                            subRider.Keyword,
+                            valueItem ?? PLACEHOLDER_VALUE
+                        )
+                        currentDependencyArr = updateDependencyArr(
+                            subRider.Keyword,
+                            currentDependencyArr,
+                            getOptionId(subRider.Keyword, valueItem)
+                        )
+
+                        return true
+                    })
+                    return true
+                })
 
             // addons
             filterAddOnsFields?.map((item) => {
@@ -320,23 +355,41 @@ export const useCustomiseHealth = () => {
                 return true
             })
 
-            // redudant-- prefilling the data in from addons file on checkbox select, depends if we need this on page load?
-            // filterChildAddOnsFields?.map((item) => {
-            //     const valueItem = getKeyValue(keyWordsList, item.Keyword)
-            //      keyWordsList.find(
-            //         (field) => field.key === item.Keyword
-            //     )?.value
-            //     customInputsForm.setValue(item.Keyword, valueItem)
-            //     currentDependencyArr = updateDependencyArr(
-            //         item.Keyword,
-            //         currentDependencyArr,
-            //         getOptionId(item.Keyword, valueItem)
-            //     )
-            //     return true
-            // })
+            // bind the values for fields that are to be binded on screen
+            filterAddOnsFields
+                ?.filter(
+                    (field) =>
+                        field.FieldCaption ===
+                        mainProduct?.addOns?.find(
+                            (item) => item.key === field.FieldCaption
+                        )?.key
+                )
+                .map((addOn) => {
+                    const subChildAddonFields = filterChildAddOnsFields?.filter(
+                        (field) => field.ParentControl === addOn.Keyword
+                    )
+                    subChildAddonFields?.map((subChild) => {
+                        const valueItem = getKeyValue(
+                            keyWordsList,
+                            addOn.Keyword
+                        )
+                        customInputsForm.setValue(
+                            subChild.Keyword,
+                            valueItem ?? PLACEHOLDER_VALUE
+                        )
+                        currentDependencyArr = updateDependencyArr(
+                            subChild.Keyword,
+                            currentDependencyArr,
+                            getOptionId(subChild.Keyword, valueItem)
+                        )
+
+                        return true
+                    })
+
+                    return true
+                })
         }
 
-        // ...(activeComment && { id: activeComment }),
         let currentDependencyArr: ICurrentSelectedOptionsWithId[] = [
             ...(getCurrentVariantId !== -1
                 ? [
@@ -396,15 +449,13 @@ export const useCustomiseHealth = () => {
                 keysToHold.includes(item.key)
             ) ?? []
 
-        const formData = customInputsForm.watch()
-
-        // remove non required things from form data
+        // check for if there is some data on form missing to fill
         Object.keys(formData).forEach((key) => {
             if (
                 formData[key as keyof typeof formData] === undefined ||
                 formData[key as keyof typeof formData] === PLACEHOLDER_VALUE
             ) {
-                delete formData[key as keyof typeof formData]
+                return false
             }
         })
 
@@ -443,13 +494,23 @@ export const useCustomiseHealth = () => {
         return apiObj
     }
 
+    const isQuoteGenerated =
+        !!quotationId &&
+        Object.keys(formData).every(
+            (field) =>
+                getKeyValue(defaultValues ?? [], field) ===
+                formData[field as keyof typeof formData]
+        )
+
     const handleCustomiseSubmit = async () => {
         const formData = customInputsForm.watch()
+
         const isValid =
-            (await customInputsForm.trigger()) ||
+            (await customInputsForm.trigger()) &&
             !Object.keys(formData).some(
                 (key) =>
-                    formData[key as keyof typeof formData] === PLACEHOLDER_VALUE
+                    formData[key as keyof typeof formData] ===
+                        PLACEHOLDER_VALUE || !formData[key]
             )
 
         if (!isValid) {
@@ -459,27 +520,153 @@ export const useCustomiseHealth = () => {
                     (val) =>
                         formData[val] === PLACEHOLDER_VALUE || !formData[val]
                 )
-                .forEach((item) => {
-                    customInputsForm.setError(item, {
+                .forEach((field) => {
+                    customInputsForm.setError(field, {
                         message: `Field is required`,
                     })
                 })
             return false
         }
 
-        const isHavingQuotationIDUpdate =
-            !!quotationId &&
-            Object.keys(customInputsForm.formState?.dirtyFields).length !== 0
-        if (isHavingQuotationIDUpdate) {
+        if (!isQuoteGenerated) {
             // Delete the previous quotation Id from URL & reset the form
             const params = new URLSearchParams(searchParams)
             params.delete('quotationId')
             setSearchParams(params)
             searchParams.delete('quotationId')
+
+            // reset the form but hold values
             customInputsForm.reset({}, { keepValues: true })
+
+            // setShowPremiumBreakup(true)
+            generateQuotationId.mutate(getQuotationFormData(), {
+                onSuccess: (res) => {
+                    const cardsData = res.data.response.card
+                    const filteredCardsData: IProductSuggestionsData[] =
+                        cardsData.filter(
+                            (card: { status: string }) =>
+                                card.status !== 'Success'
+                        ) ?? []
+
+                    if (filteredCardsData?.length > 0) {
+                        let customErr: IKeyValue[] = []
+                        filteredCardsData[0].errorMessage?.map((err) => {
+                            const keywordValue = customInputsForm.watch(
+                                `@${err.key}`
+                            )
+
+                            // setting error on the field
+                            if (
+                                keywordValue !== undefined &&
+                                keywordValue !== null
+                            ) {
+                                customInputsForm.setError(keywordValue, {
+                                    message: err.value,
+                                })
+                            } else {
+                                // setting the custom error
+                                customErr = [...(customErr ?? []), err]
+                            }
+
+                            return false
+                        })
+
+                        if (customErr.length > 0) {
+                            // bind the rest errors at last
+                            setCustomErros(customErr)
+                            window.scrollTo(0, document.body.scrollHeight)
+                        }
+
+                        return
+                    }
+
+                    const updatedFinalPremiumTableParseCardsData =
+                        cardsData?.map(
+                            (card: {
+                                finalPremiumTable: {
+                                    key: string
+                                    name: string
+                                    section: string
+                                    value: string
+                                }[]
+                            }) => ({
+                                ...card,
+                                finalPremiumTable: card.finalPremiumTable.map(
+                                    (premium: {
+                                        key: string
+                                        name: string
+                                        section: string
+                                        value: string
+                                    }) => ({
+                                        Key: premium.key,
+                                        Name: premium.name,
+                                        Section: premium.section,
+                                        Value: premium.value,
+                                    })
+                                ),
+                            })
+                        )
+
+                    setCustomErros([])
+                    setShowPremiumBreakup(true)
+                    setHealthProductQuotationDataList(
+                        updatedFinalPremiumTableParseCardsData
+                    )
+                    setCompleteResp(res.data.response)
+
+                    searchParams.set(
+                        'quotationId',
+                        res.data.response?.quotationId
+                    )
+                    setSearchParams(searchParams)
+                },
+            })
+
+            return
         }
+
         setShowPremiumBreakup(true)
     }
+
+    const generateQuotationId = useMutation(
+        ['healthGetProductSuggestion1'],
+        (data: IHealthApiSetObjectState): Promise<AxiosResponse> =>
+            authAxios.post(getApiUrl('healthGetProductSuggestion'), data)
+    )
+
+    const premiumData = searchParams.get('quotationId')
+        ? quotationPremiumData
+        : healthProductQuotationDataList?.[0]?.finalPremiumTable
+
+    const filteredData =
+        premiumData
+            ?.filter((item) => item.Value !== 0)
+            ?.filter((item) => item.Section !== 'NotToDisplay') ?? []
+
+    const premiumTableData = {
+        productData:
+            filteredData.filter((item) => item.Section === 'Product') ?? [],
+        taxData: filteredData.filter((item) => item.Section === 'Tax') ?? [],
+        riderData:
+            filteredData.filter((item) => item.Section === 'Rider') ?? [],
+        addonsData:
+            filteredData.filter((item) => item.Section === 'AddOns') ?? [],
+        optionalPackage:
+            filteredData.filter(
+                (item) => item.Section === 'Optional Package'
+            ) ?? [],
+    }
+
+    const calculateTotal = (filteredData: { Value: number }[]) => {
+        let total = 0
+        filteredData.forEach((item) => {
+            total += item.Value
+        })
+        return total
+    }
+
+    // Get total value
+    const totalValue = calculateTotal(filteredData)
 
     const isInputsApiLoading =
         customHealthProductRequest.isFetching ||
@@ -488,33 +675,50 @@ export const useCustomiseHealth = () => {
         customProductSuggestion.isFetching ||
         isQuotationApiLoading
 
-    const defaultValues =
-        quotationData?.PolicyDetails ??
-        healthProductDataList?.[0]?.params?.PolicyDetails
+    const currentSelectPlanTerm = getKeyValue(
+        defaultValues ?? [],
+        '@INPUT_MODE'
+    )
+
+    const currentSelectPlanTermMode =
+        currentSelectPlanTerm === '5'
+            ? 'Lumpsum'
+            : healthProductInput?.PolicyKeyword.find(
+                  (item) => item.Keyword === '@INPUT_MODE'
+              )?.KeywordValues?.find(
+                  (item) => item.ValueField === currentSelectPlanTerm
+              )?.TextField
 
     return {
         InputKeywordDefaultValues:
             healthProductInput?.InputKeywordDefaultValues ?? null,
         filteredInputFields: filterDependencyFieldsOptions,
+        genrateQuotationLoading: generateQuotationId.isLoading,
+        optionalPackageDefaultValue: optionalPackage,
 
         filterAddOnsFields,
         filterChildAddOnsFields,
+        currentSelectPlanTermMode,
 
-        quotationId,
         mainProduct,
         ridersInputs,
+        customErrors,
+        productID,
 
         defaultValues,
+        isQuoteGenerated,
         modalValuesPrPt,
         uniqueRiderCover,
         customInputsForm,
         showPremiumBreakup,
         isInputsApiLoading,
-        quotationPremiumData,
-        getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
+
+        totalValue,
+        quotationId,
+        premiumTableData,
     }
 }

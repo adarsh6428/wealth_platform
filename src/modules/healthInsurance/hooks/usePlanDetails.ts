@@ -81,7 +81,7 @@ export const usePlanDetails = () => {
         (feature) => feature.UIHead === 'AddFeatures'
     )
     const valueAddedFeaturesList = featuresToDisplayData?.filter(
-        (feature) => feature.UIHead === 'ValueAdded'
+        (feature) => feature.UIHead === 'valueAdded'
     )
     const coveredFeatureList = featuresToDisplayData?.filter(
         (feature) => feature.UIHead === 'Covered'
@@ -97,8 +97,8 @@ export const usePlanDetails = () => {
         'Sum Assured',
     ]
 
-    const basePremium = mainProduct?.finalPremiumTable.find(
-        (item) => item.keyword === 'BASE_PREM'
+    const basePremium = mainProduct?.finalPremiumTable?.find(
+        (item) => item.Key === 'BASE_PREM'
     )
 
     return {

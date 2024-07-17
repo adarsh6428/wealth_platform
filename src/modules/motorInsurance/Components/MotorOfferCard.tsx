@@ -12,13 +12,17 @@ import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { UseMutationResult } from 'react-query'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useMotorInsuranceContext } from 'src/providers'
-import { IOfferMotor } from 'src/utilities/types/motorInsurance.types'
+import { useAgentContext, useMotorInsuranceContext } from 'src/providers'
+import {
+    IOfferMotor,
+    IProductSuggestionLog,
+} from 'src/utilities/types/motorInsurance.types'
 import { useVehicleAddOn } from '../hooks'
 
 export const MotorOfferCard = ({
     offer,
     getMotorPremiumMaster,
+    updateProductSuggestionsLog,
 }: {
     offer: IOfferMotor
     getMotorPremiumMaster: UseMutationResult<
@@ -28,6 +32,12 @@ export const MotorOfferCard = ({
             productid: string
             isFinalQuoteProceed: boolean
         },
+        unknown
+    >
+    updateProductSuggestionsLog: UseMutationResult<
+        AxiosResponse<unknown, unknown>,
+        unknown,
+        IProductSuggestionLog,
         unknown
     >
 }) => {
@@ -40,6 +50,7 @@ export const MotorOfferCard = ({
     const { vehicleData } = useMotorInsuranceContext()
     const [isApiFetching, setIsApiFetching] = useState(false)
     const { addOnMasterList } = useVehicleAddOn()
+    const { agentDetails } = useAgentContext()
 
     const handleButtonClick = () => {
         setIsApiFetching(true)
@@ -84,8 +95,8 @@ export const MotorOfferCard = ({
                         <Typography variant="body1" fontWeight="700">
                             ₹
                             {offer?.additionalField?.find(
-                                (field) => field.keyName === 'IDV'
-                            )?.keyOutput ?? 0}
+                                (field) => field.key === 'IDV'
+                            )?.value ?? 0}
                         </Typography>
                     </Stack>
                 </Stack>
@@ -141,7 +152,7 @@ export const MotorOfferCard = ({
                             <Typography variant="body2">
                                 {ele.isApplicable === '0'
                                     ? '-'
-                                    : `₹${parseInt(ele.keyOutput, 10).toLocaleString('en-IN')}`}
+                                    : `₹${parseInt(ele.value, 10).toLocaleString('en-IN')}`}
                             </Typography>
                         </Stack>
                     ))}
@@ -152,7 +163,15 @@ export const MotorOfferCard = ({
                     variant="contained"
                     fullWidth
                     sx={{ mt: 2, backgroundColor: 'primary.dark' }}
-                    onClick={handleButtonClick}
+                    onClick={() => {
+                        handleButtonClick()
+                        updateProductSuggestionsLog.mutate({
+                            productSuggestionLogId:
+                                offer?.productSuggestionLogId,
+                            selectedProductId: offer?.productID,
+                            updateby: agentDetails?.userId ?? '',
+                        })
+                    }}
                     disabled={isApiFetching}
                 >
                     <Stack

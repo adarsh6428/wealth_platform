@@ -27,10 +27,7 @@ export function HealthMemberStepper() {
                     label: step,
                     value: step,
                 }))}
-                disableNext={
-                    activeStep !== EHealthInsuranceMemberSteps.insureMember ||
-                    !HealthInsuranceMemberSteps?.length
-                }
+                disableNext
             />
             {activeStep === EHealthInsuranceMemberSteps.insureMember && (
                 <HealthMemberCover />

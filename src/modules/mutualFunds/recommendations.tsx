@@ -86,7 +86,6 @@ export function Recommendations() {
         (acc, item) => acc + item.newInvestmentValue,
         0
     )
-    console.log(selectedGoal)
     return (
         <Stack height="100dvh">
             {selectedGoal ? (

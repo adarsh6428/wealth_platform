@@ -7,28 +7,77 @@ import {
 } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Card,
     Container,
+    Dialog,
     Divider,
     IconButton,
     Stack,
     Typography,
 } from '@mui/material'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import {
+    createSearchParams,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from 'react-router-dom'
 import { Header } from 'src/components'
-import { useCustomerContext } from 'src/providers'
+import { useViewPort } from 'src/hooks'
+import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
+import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
+import { ISaveApplication } from 'src/utilities'
 
-export const MotorInsurancePayment = () => {
+interface IPaymentDialogProps {
+    openDialog: boolean
+    onClose: () => void
+}
+
+export const MotorInsurancePayment = ({
+    openDialog,
+    onClose,
+}: IPaymentDialogProps) => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
+    const { customerId, productId, quotationId } = useParams()
     const [searchParams] = useSearchParams()
+    const { postSaveApplication } = useGenerateProposalForm()
+    const { isMobile } = useViewPort()
+    const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
+    const { vehicleData } = useMotorInsuranceContext()
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+                if (!proposalId) return
+                navigate({
+                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
+                    search: createSearchParams({
+                        productId: (productId ?? '').toString(),
+                        quotationId: (quotationId ?? '').toString(),
+                    })?.toString(),
+                })
+            },
+        })
+    }
+
     return (
-        <>
+        <Dialog
+            open={openDialog}
+            fullScreen={isMobile}
+            PaperProps={{ sx: { bgcolor: 'background.default' } }}
+        >
             <Header
                 disableBack
                 options={{
                     text: {
-                        title: 'Proposal Form',
+                        title: !isProposalFormSubmitted
+                            ? 'Motor Insurance'
+                            : 'Proposal Form',
                         subtitle: `#249829-39401 | ${customerData?.firstName} ${customerData?.lastName}`,
                     },
                     icon: {
@@ -65,12 +114,12 @@ export const MotorInsurancePayment = () => {
                             <ContentCopy sx={{ color: 'info.light' }} />
                         </Stack>
                     </Stack>
-
                     <Card sx={{ p: 2, borderRadius: 4 }}>
                         <Stack gap={1.5}>
                             <Box
                                 component="img"
-                                src={`/assets/images/MotorInsurance/${searchParams.get('productId')}.jpg`}
+                                // src={`/assets/images/MotorInsurance/${searchParams.get('productId')}.jpg`}
+                                src={`/assets/images/MotorInsurance/${productId}.jpg`}
                                 sx={{ width: '100px', borderRadius: 3 }}
                             />
                             <Stack direction="row" gap={0.5}>
@@ -114,7 +163,15 @@ export const MotorInsurancePayment = () => {
                             </Stack>
                         </Stack>
                     </Card>
-
+                    {!isProposalFormSubmitted && (
+                        <Button
+                            onClick={onProposalFill}
+                            variant="contained"
+                            fullWidth
+                        >
+                            Fill Proposal Form
+                        </Button>
+                    )}
                     <Card sx={{ p: 2, borderRadius: 4 }}>
                         <Stack gap={2}>
                             <Stack
@@ -150,6 +207,6 @@ export const MotorInsurancePayment = () => {
                     </Card>
                 </Stack>
             </Container>
-        </>
+        </Dialog>
     )
 }

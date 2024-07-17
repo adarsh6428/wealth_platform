@@ -1,4 +1,4 @@
-import { FileDownloadOutlined, Share, Slideshow } from '@mui/icons-material'
+import { FileDownloadOutlined, Slideshow } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -57,8 +57,7 @@ export const HealthPlanDetails = () => {
             <HealthHeader
                 customTitle="Plan Details"
                 customSubTitle={`${customerData?.firstName}'s Health Coverage`}
-                secondary={<Share />}
-                // TODO: What's on Share icon?
+                // secondary={<Share />}
             />
             {isApiLoading ? (
                 <Box className="loader">
@@ -74,7 +73,7 @@ export const HealthPlanDetails = () => {
                         <Stack className="product-header-img">
                             <Box
                                 component="img"
-                                src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
+                                src={`/assets/company-logos/${mainProduct?.companyId}.png`}
                                 sx={{
                                     borderRadius: 2,
                                     width: '100px',
@@ -134,6 +133,7 @@ export const HealthPlanDetails = () => {
                             sx={{ backgroundColor: 'divider' }}
                             flexItem
                         />
+                        {/* // TODO: Integrate all plans PDFs */}
                         <IconButton
                             className="action-buttons"
                             component="a"
@@ -236,7 +236,7 @@ export const HealthPlanDetails = () => {
                                 )
                             }}
                         >
-                            {`Purchase at ₹${(basePremium?.value ?? 0).toLocaleString('en-IN').toLocaleString()}`}
+                            {`Purchase at ₹${(basePremium?.Value ?? 0).toLocaleString('en-IN').toLocaleString()}/-`}
                         </Button>
                         {/* <Typography variant="body2" className="footersubtitle">
                             {`₹${((basePremium?.Value ?? 0) * 12).toLocaleString('en-IN')} / Y`}
@@ -315,7 +315,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         gap: theme.spacing(2),
     },
     '.plan-desc-title': {
-        // marginTop: theme.spacing(3),
         fontSize: theme.spacing(2.5),
         fontWeight: '700',
     },

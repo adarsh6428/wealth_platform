@@ -40,8 +40,7 @@ export const Leaderboard = ({
                     '::-webkit-scrollbar': {
                         display: 'none',
                     },
-                    '-ms-overflow-style': 'none',
-                    'scrollbar-width': 'none',
+                    msOverflowStyle: 'none',
                 }}
             >
                 {filterOptions.map((option, index) => (

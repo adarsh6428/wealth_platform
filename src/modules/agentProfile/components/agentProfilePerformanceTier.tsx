@@ -484,7 +484,7 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
         height: '16px',
         backgroundColor: '#33BADD',
     },
-    '.MuiSlider-mark:nth-child(3)': {
+    '.MuiSlider-mark:nth-of-type(3)': {
         display: 'none',
     },
 

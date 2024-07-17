@@ -8,6 +8,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { useCallback } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { PLACEHOLDER_VALUE } from 'src/components'
 import {
@@ -92,12 +93,36 @@ const RenderInputs = ({
         setCurrentSelectedOptionsKeywordId(updatedArr)
     }
 
-    const hasMatchingDependency = (dependenciesArr: string[]) =>
-        dependenciesArr?.some((item) =>
-            currentSelectedOptionsKeywordId
-                ?.map((item) => item.id)
-                ?.includes(parseInt(item, 10))
+    const hasMatchingDependency = useCallback(
+        (dependenciesArr: string[]) =>
+            dependenciesArr?.some((item) =>
+                currentSelectedOptionsKeywordId
+                    ?.map((item) => item.id)
+                    ?.includes(parseInt(item, 10))
+            ),
+        [currentSelectedOptionsKeywordId]
+    )
+
+    const cleanFields = subChildAddonFields?.filter((field) => {
+        if (field.Dependencies === '' || field.Dependencies === null) {
+            return true // include the field if Dependencies is empty
+        }
+        const dependenciesArr = field.Dependencies?.split(',')
+
+        return hasMatchingDependency(dependenciesArr)
+    })
+
+    if (subChildAddonFields?.length !== cleanFields?.length) {
+        const difference = subChildAddonFields?.filter(
+            (obj2) =>
+                !cleanFields?.some((obj1) => obj1.Keyword === obj2.Keyword)
         )
+        difference?.forEach((field) => {
+            if (watch(field.Keyword)) {
+                unregister(field.Keyword)
+            }
+        })
+    }
 
     const sortedFields = subChildAddonFields?.sort(
         (a, b) => a.Sequence - b.Sequence
@@ -105,65 +130,48 @@ const RenderInputs = ({
 
     return (
         <Stack gap={1}>
-            {sortedFields
-                ?.filter((field) => {
-                    if (
-                        field.Dependencies === '' ||
-                        field.Dependencies === null
-                    ) {
-                        return true // include the field if Dependencies is empty
-                    }
-                    const dependenciesArr = field.Dependencies?.split(',')
+            {sortedFields?.map((field) => {
+                const options = field.KeywordValues?.reduce(
+                    (uniqueObjects, currentObject) => {
+                        const isDuplicate = uniqueObjects.some(
+                            (obj) => obj.ValueField === currentObject.ValueField
+                        )
+                        if (!isDuplicate) {
+                            uniqueObjects.push(currentObject)
+                        }
+                        return uniqueObjects
+                    },
+                    [] as IPolicyKeywordValue[]
+                )
 
-                    return hasMatchingDependency(dependenciesArr)
-                })
-                ?.map((field) => {
-                    const options = field.KeywordValues?.reduce(
-                        (uniqueObjects, currentObject) => {
-                            const isDuplicate = uniqueObjects.some(
-                                (obj) =>
-                                    obj.ValueField === currentObject.ValueField
-                            )
-                            if (!isDuplicate) {
-                                uniqueObjects.push(currentObject)
-                            }
-                            return uniqueObjects
-                        },
-                        [] as IPolicyKeywordValue[]
-                    )
+                return (
+                    <DrawInput
+                        key={field.Keyword}
+                        type={getControlType(field)}
+                        label={field.FieldCaption}
+                        options={options
+                            ?.filter((option) => {
+                                if (
+                                    option.Dependencies === '' ||
+                                    option.Dependencies === null
+                                ) {
+                                    return true // include the field if Dependencies is empty
+                                }
+                                const dependenciesArr =
+                                    option.Dependencies?.split(',')
 
-                    return (
-                        <DrawInput
-                            key={field.Keyword}
-                            // type="Text"
-                            type={getControlType(field)}
-                            // label={field.Keyword}
-                            label={field.FieldCaption}
-                            options={options
-                                ?.filter((option) => {
-                                    if (
-                                        option.Dependencies === '' ||
-                                        option.Dependencies === null
-                                    ) {
-                                        return true // include the field if Dependencies is empty
-                                    }
-                                    const dependenciesArr =
-                                        option.Dependencies?.split(',')
-
-                                    return hasMatchingDependency(
-                                        dependenciesArr
-                                    )
-                                })
-                                .map((option) => ({
-                                    label: option.TextField,
-                                    value: option.ValueField,
-                                }))}
-                            required={form.watch(addOnName) === 'Y'}
-                            fieldName={field.Keyword}
-                            handleFieldOnChange={handleFieldOnChange}
-                        />
-                    )
-                })}
+                                return hasMatchingDependency(dependenciesArr)
+                            })
+                            .map((option) => ({
+                                label: option.TextField,
+                                value: option.ValueField,
+                            }))}
+                        required={form.watch(addOnName) === 'Y'}
+                        fieldName={field.Keyword}
+                        handleFieldOnChange={handleFieldOnChange}
+                    />
+                )
+            })}
         </Stack>
     )
 }
@@ -194,10 +202,19 @@ const InputFieldsSection = ({
         (field) => field.ParentControl === addOnFieldName
     )
 
+    if (form.watch(addOnFieldName) === 'N') {
+        subChildAddonFields?.forEach((field) => {
+            const keywordValue = form.watch(field.Keyword)
+            if (keywordValue !== undefined && keywordValue !== null) {
+                form.unregister(field.Keyword)
+            }
+        })
+    }
+
     const handleCheckboxChange = (val: boolean) => {
         if (val) {
-            form.setValue(addOnFieldName, 'Y')
-            // set the radiobuttons as false on inital rider select
+            form.setValue(addOnFieldName, 'Y', { shouldDirty: true })
+            // set the default values
             subChildAddonFields?.forEach((item) => {
                 const options = item.KeywordValues?.map(
                     (options) => options.ValueField
@@ -216,7 +233,7 @@ const InputFieldsSection = ({
                 }
             })
         } else {
-            form.setValue(addOnFieldName, 'N')
+            form.setValue(addOnFieldName, 'N', { shouldDirty: true })
 
             // reset the selected rider fields
             const values = form.getValues()
@@ -240,7 +257,6 @@ const InputFieldsSection = ({
                             }}
                         />
                     }
-                    // {...form.register(addOnFieldName)}
                     checked={form.watch(addOnFieldName) === 'Y'}
                     sx={{
                         '& .MuiButtonBase-root': {
@@ -294,11 +310,6 @@ export const Addons = ({
     InputKeywordDefaultValues: Nullable<IInputKeywordDefaultValues[]>
     defaultValues: Nullable<IKeyValue[]>
 }) => {
-    // console.log(filterAddonsFields)
-    // console.log(filterChildAddOnsFields)
-    // console.log(addOnsData)
-    // console.log(currentSelectedOptionsKeywordId)
-
     const parentFields = filterAddonsFields?.filter(
         (field) =>
             field.FieldCaption ===

@@ -126,6 +126,7 @@ const KYCForm = () => {
                                                                     'readonly'
                                                                 )
                                                             }
+                                                            inputType="PAN"
                                                         />
                                                         <FormControlLabel
                                                             label="NOT AVAILABLE?"

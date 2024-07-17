@@ -9,12 +9,27 @@ import {
 
 export function PaymentFailed() {
     const navigate = useNavigate()
-    const { customerId, policyId, quotationId } = useParams()
+    const { customerId, productId, quotationId, insuranceType } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData, userAge } = useCustomerContext()
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
+    let title
+    if (insuranceType === 'motor-insurance') {
+        title = 'Motor Insurance'
+    } else if (insuranceType === 'life-insurance') {
+        title = 'Life Insurance'
+    } else {
+        title = 'Health Insurance'
+    }
+
+    const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
+        insuranceType !== 'motor-insurance'
+            ? ` - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`
+            : ''
+    }`
+
     return (
         <Container sx={{ height: '100%', padding: 0, margin: 0 }}>
             {/* <Header
@@ -30,9 +45,8 @@ export function PaymentFailed() {
             <Header
                 options={{
                     text: {
-                        title:
-                            productMaster?.ProductName ?? 'Life insurance Plan',
-                        subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus} - 20L`,
+                        title: productMaster?.ProductName ?? title,
+                        subtitle: headerSubTitle,
                     },
                 }}
                 disableBack
@@ -74,7 +88,7 @@ export function PaymentFailed() {
                         variant="contained"
                         onClick={() => {
                             navigate(
-                                `/${customerId}/life-insurance/policies/${policyId}/pay-premium/${quotationId}`
+                                `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`
                             )
                         }}
                     >

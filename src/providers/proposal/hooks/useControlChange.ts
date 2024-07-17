@@ -98,6 +98,19 @@ export const useControlChange = ({
             const { show, enable, required, val, options } = pFormObj
 
             const IsProposerSame = true
+
+            console.info(
+                JSON.stringify({
+                    show,
+                    enable,
+                    required,
+                    val,
+                    options,
+                    IsProposerSame,
+                    removeerroroncontrol,
+                })
+            )
+
             let result = false
             try {
                 const formattedQuery = IOReplace(query, BIvaluePairs)

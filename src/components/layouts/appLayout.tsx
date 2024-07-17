@@ -319,6 +319,7 @@ const modulesWithNoAppBarInMobile = [
     '/motor-insurance',
     '/productivity',
     '/notification',
+    '/customer-notes',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {

@@ -1,37 +1,54 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import useRazorpay from 'react-razorpay'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import {
     IOptions,
     IQuotationDetailList,
     IQuotationDetails,
     ISaveApplication,
     ISavePayment,
-    Nullable,
 } from 'src/utilities'
 import { useLifeInsuranceQuotationContext } from '../context'
 
 export const usePoliciesPayment = () => {
     // const { quotationId } = useCustomerStore()
-    const { quotationId } = useParams()
+    const { customerId, productId, insuranceType, quotationId } = useParams()
     const { setPaymentStatus } = useCustomerStore()
     const { generatedBI } = useLifeInsuranceQuotationContext()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
     const [quotationDetailsList, setQuotationDetailsList] =
         useState<IQuotationDetailList | null>(null)
     const [Razorpay] = useRazorpay()
     // const amount = quotationDetailsList?.grosspremium ?? 1234 * 100
-    const amount = Math.round(quotationDetailsList?.netpremium ?? 0) * 100
+    const amount = Math.round(quotationDetailsList?.grosspremium ?? 0) * 100
 
     // const UniqueID = quotationDetailsList?.productid ?? '123456789'
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
-    const [proposalUniqueId, setproposalUniqueId] = useState<
-        Nullable<string> | undefined
-    >(null)
+    const [openPaymenSuccessDialog, setOpenPaymenSuccessDialog] =
+        useState(false)
+    const [openMotorPaymenSuccessDialog, setOpenMotorPaymenSuccessDialog] =
+        useState(false)
+    const [openHealthPaymenSuccessDialog, setOpenHealthPaymenSuccessDialog] =
+        useState(false)
+    // const [LifeProductValuePairs, setLifeProductValuePairs] =
+    //     useState<Nullable<{ Key: string; Value: string }[]>>(null)
+    const [productValuePairs, setProductValuePairs] = useState<
+        Array<{ Key: string; Value: string }>
+    >([])
+    const [searchParams, setSearchParams] = useSearchParams()
+    const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
+    const proposalUniqueId = searchParams.get('proposalId')
+
     const navigate = useNavigate()
-    const { customerId, policyId } = useParams()
+
+    // const idvField = productValuePairs?.AdditionalField.find(
+    //     (field) => field.KeyName === 'IDV'
+    // )
+    // const idvKeyOutput = idvField ? idvField.KeyOutput : null
 
     const getQuotationDetails = useQuery(
         ['quotationdetails', quotationId],
@@ -52,8 +69,8 @@ export const usePoliciesPayment = () => {
             enabled: !!quotationId,
         }
     )
-    const getProposalUniqueId = useQuery(
-        ['postSaveApplication', quotationId],
+    useQuery(
+        ['postSaveApplication'],
         () =>
             authAxios.post(
                 getApiUrl('postSaveApplication', {
@@ -66,9 +83,12 @@ export const usePoliciesPayment = () => {
                 const proposalId = response?.find(
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
-                setproposalUniqueId(proposalId)
+                if (proposalId) {
+                    searchParams.set('proposalId', proposalId)
+                    setSearchParams(searchParams)
+                }
             },
-            enabled: !!quotationId,
+            enabled: !!quotationId && !proposalUniqueId,
         }
     )
 
@@ -79,17 +99,51 @@ export const usePoliciesPayment = () => {
         {
             onSuccess: (result) => {
                 if (result.data.statusMsg === 'Success') {
-                    setOpenPaymentDialog(true)
-                    setPaymentStatus('paid')
+                    searchParams.delete('isPaying')
+                    updateJourneyStatusMutation.mutate({
+                        proposalUniqueId:
+                            proposalUniqueId ?? 'proposalUniqueId',
+                        stage: 'PYMT',
+                        status: 'CMPL',
+                    })
+
+                    searchParams.set('isPaymentDone', 'true')
+                    if (searchParams.get('isPFSubmitted') === 'true') {
+                        searchParams.set('isPayedVia', 'later')
+                    }
+                    setSearchParams(searchParams)
                 } else {
                     navigate(
-                        `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+                        `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
                     )
                 }
             },
             onError: (error) => {
                 console.error('Error creating order:', error)
             },
+        }
+    )
+
+    useQuery(
+        ['getAllProductValuesByProposalUniqueId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllProductValuesByProposalUniqueId', {
+                    proposalUniqueId: String(proposalUniqueId),
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const outputString: string = res.data.response?.outputstring
+                const outputData = JSON.parse(outputString)
+                setProductValuePairs(outputData)
+                searchParams.set('paymentId', res.data.response?.paymentid)
+                setSearchParams(searchParams)
+            },
+            onError: (error) => console.error(error),
+            enabled:
+                !!proposalUniqueId &&
+                searchParams.get('isPaymentDone') === 'true',
         }
     )
 
@@ -134,7 +188,7 @@ export const usePoliciesPayment = () => {
                     ondismiss: () => {
                         // If the payment is dismissed or fails, navigate to failure screen
                         navigate(
-                            `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+                            `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
                         )
                     },
                 },
@@ -160,7 +214,7 @@ export const usePoliciesPayment = () => {
 
             paymentObject.on('payment.failed', () => {
                 navigate(
-                    `/${customerId}/life-insurance/${policyId}/${quotationId}/payment-fail`
+                    `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
                 )
             })
 
@@ -170,11 +224,33 @@ export const usePoliciesPayment = () => {
         }
     }
 
+    const quotationDataOutputStringObj: Record<string, string> = useMemo(() => {
+        if (insuranceType === 'motor-insurance')
+            return JSON.parse(quotationDetailsList?.outputstring ?? '{}') ?? {}
+        return (
+            JSON.parse(quotationDetailsList?.outputstring ?? '[]') as Array<{
+                Key: string
+                Value: string
+            }>
+        ).reduce(
+            (acc, { Key, Value }) => {
+                acc[Key] = Value
+                return acc
+            },
+            {} as Record<string, string>
+        )
+    }, [insuranceType, quotationDetailsList?.outputstring])
+
     return {
-        getQuotationDetails,
         quotationDetailsList,
         displayRazorpay,
         openPaymentDialog,
         setOpenPaymentDialog,
+        openPaymenSuccessDialog,
+        setOpenPaymenSuccessDialog,
+        openMotorPaymenSuccessDialog,
+        setOpenMotorPaymenSuccessDialog,
+        productValuePairs,
+        quotationDataOutputStringObj,
     }
 }

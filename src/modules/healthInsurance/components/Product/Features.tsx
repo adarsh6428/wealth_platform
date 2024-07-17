@@ -10,15 +10,17 @@ import {
 import { useState } from 'react'
 import { IFeaturestoDisplay, Nullable, decodeUnicode } from 'src/utilities'
 
+interface ITopFeatures {
+    topFeaturesList: Nullable<IFeaturestoDisplay[]>
+    additionalFeaturesList: Nullable<IFeaturestoDisplay[]>
+    valueAddedFeaturesList: Nullable<IFeaturestoDisplay[]>
+}
+
 export const TopFeatures = ({
     topFeaturesList,
     additionalFeaturesList,
     valueAddedFeaturesList,
-}: {
-    topFeaturesList: Nullable<IFeaturestoDisplay[]>
-    additionalFeaturesList: Nullable<IFeaturestoDisplay[]>
-    valueAddedFeaturesList: Nullable<IFeaturestoDisplay[]>
-}) => {
+}: ITopFeatures) => {
     const [openMenu, setOpenMenu] = useState<
         'Top Features' | 'Additional Features' | 'Value Added Services' | ''
     >('Top Features')
@@ -129,13 +131,17 @@ export const TopFeatures = ({
                                                 variant="body1"
                                                 className="product-feature-subtitle"
                                             >
-                                                {addFeat?.FeaturesName}
+                                                {decodeUnicode(
+                                                    addFeat?.FeaturesName
+                                                )}
                                             </Typography>
                                             <Typography
                                                 variant="body1"
                                                 className="product-feature-description"
                                             >
-                                                {addFeat?.Description}
+                                                {decodeUnicode(
+                                                    addFeat?.Description
+                                                )}
                                             </Typography>
                                         </Box>
                                     </Stack>
@@ -187,13 +193,17 @@ export const TopFeatures = ({
                                                 variant="body1"
                                                 className="product-feature-subtitle"
                                             >
-                                                {valueFeat.FeaturesName}
+                                                {decodeUnicode(
+                                                    valueFeat.FeaturesName
+                                                )}
                                             </Typography>
                                             <Typography
                                                 variant="body1"
                                                 className="product-feature-description"
                                             >
-                                                {valueFeat.Description}
+                                                {decodeUnicode(
+                                                    valueFeat.Description
+                                                )}
                                             </Typography>
                                         </Box>
                                     </Stack>

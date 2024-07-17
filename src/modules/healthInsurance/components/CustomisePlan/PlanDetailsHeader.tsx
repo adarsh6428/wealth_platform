@@ -27,7 +27,7 @@ const RadioOptionLabel = ({
             {`₹${parseInt(premium, 10).toLocaleString('en-IN')}`}
         </Typography>
         <Typography variant="body2" sx={{ fontSize: '11px' }}>
-            yearly
+            Lumpsum
         </Typography>
         {discount ? (
             <Typography variant="body2" sx={{ fontSize: '11px' }}>
@@ -37,14 +37,14 @@ const RadioOptionLabel = ({
     </>
 )
 
-export const PlanDetailsHeader = ({
-    modalValuesPrPt,
-}: {
+interface IPlanDetailsHeader {
     modalValuesPrPt: {
         value: number
         year: string
     }[]
-}) => {
+}
+
+export const PlanDetailsHeader = ({ modalValuesPrPt }: IPlanDetailsHeader) => {
     const theme = useTheme()
     const form = useFormContext()
 

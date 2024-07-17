@@ -41,7 +41,7 @@ export const useLogin = () => {
             yup.object({
                 mobileNumber: yup
                     .string()
-                    .required()
+                    .required('Mobile Number is required')
                     .matches(
                         indianPhoneNumberRegex,
                         'Phone number is not valid'
@@ -131,7 +131,6 @@ export const useLogin = () => {
         window.flutter_inappwebview
             ?.callHandler('initiateTouchId')
             .then((res: boolean) => {
-                console.log('initiateTouchIdRes', res)
                 if (res) {
                     getToken.mutate()
                 }
@@ -142,7 +141,6 @@ export const useLogin = () => {
         window.flutter_inappwebview
             ?.callHandler('InitiateFaceId')
             .then((res: boolean) => {
-                console.log('InitiateFaceIdRes', res)
                 if (res) {
                     getToken.mutate()
                 }

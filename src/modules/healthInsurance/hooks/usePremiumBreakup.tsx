@@ -1,105 +1,19 @@
-import { AxiosError, AxiosResponse } from 'axios'
-import { useState } from 'react'
-import { useMutation, useQuery } from 'react-query'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useMutation } from 'react-query'
+import { useNavigate, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import {
-    ICompleteHealthProductResp,
-    IFinalPremium,
-    IHealthApiSetObjectState,
-    IProductSuggestionsData,
-    ISaveApplication,
-    Nullable,
-} from 'src/utilities'
+import { ISaveApplication } from 'src/utilities'
+
+interface IusePremiumBreakup {
+    quotationId: string
+    productID: string
+}
 
 export const usePremiumBreakup = ({
-    formData,
-    quotationPremiumData,
-    currentQuotationId,
-}: {
-    formData: IHealthApiSetObjectState
-    quotationPremiumData: Nullable<IFinalPremium[]>
-    currentQuotationId: Nullable<string>
-}) => {
+    quotationId,
+    productID,
+}: IusePremiumBreakup) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const [searchParams, setSearchParams] = useSearchParams()
-    const [healthProductDataList, setHealthProductDataList] =
-        useState<Nullable<IProductSuggestionsData[]>>(null)
-    const [completeResp, setCompleteResp] =
-        useState<Nullable<ICompleteHealthProductResp>>(null)
-
-    const generateQuoteInitialData = currentQuotationId
-        ? ({} as IHealthApiSetObjectState)
-        : formData
-
-    // Generate the Quotation ID
-    const customProductSuggestion = useQuery(
-        ['healthGetProductSuggestion1'], // keep it unique
-        (): Promise<AxiosResponse> =>
-            authAxios.post(
-                getApiUrl('healthGetProductSuggestion'),
-                generateQuoteInitialData
-            ),
-        {
-            onSuccess: (res) => {
-                const cardsData = res.data.response.card
-
-                const parsedCardsData = cardsData.map(
-                    (card: { finalPremiumTable: string }) => ({
-                        ...card,
-                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
-                    })
-                )
-
-                setHealthProductDataList(parsedCardsData)
-                setCompleteResp(res.data.response)
-
-                searchParams.set('quotationId', res.data.response?.quotationId)
-                setSearchParams(searchParams)
-            },
-            onError: (error: AxiosError) => {
-                console.error(error)
-            },
-            enabled:
-                !!generateQuoteInitialData &&
-                Object.keys(generateQuoteInitialData).length !== 0 &&
-                generateQuoteInitialData?.InsuredDetails?.length !== 0 &&
-                generateQuoteInitialData?.PolicyDetails?.length !== 0,
-        }
-    )
-
-    const quotationId = currentQuotationId ?? completeResp?.quotationId
-
-    const premiumData = currentQuotationId
-        ? quotationPremiumData
-        : healthProductDataList?.[0].finalPremiumTable
-    const filteredData =
-        premiumData
-            ?.filter((item) => item.value !== 0)
-            ?.filter((item) => item.Section !== 'NotToDisplay') ?? []
-
-    // Product
-    const premiumTableData = {
-        productData:
-            filteredData.filter((item) => item.Section === 'Product') ?? [],
-        taxData: filteredData.filter((item) => item.Section === 'Tax') ?? [],
-        riderData:
-            filteredData.filter((item) => item.Section === 'Rider') ?? [],
-        addonsData:
-            filteredData.filter((item) => item.Section === 'AddOns') ?? [],
-    }
-
-    const calculateTotal = (filteredData: { value: number }[]) => {
-        let total = 0
-        filteredData.forEach((item) => {
-            total += item.value
-        })
-        return total
-    }
-
-    // Get total value
-    const totalValue = calculateTotal(filteredData)
 
     // Get the proposalId
     const postSaveApplication = useMutation(
@@ -117,7 +31,7 @@ export const usePremiumBreakup = ({
 
     const handlePayNow = () => {
         navigate(
-            `/${customerId}/health-insurance/products/${searchParams.get('productID')}/pay-premium/${quotationId}`
+            `/${customerId}/health-insurance/products/${productID}/pay-premium/${quotationId}`
         )
     }
 
@@ -130,7 +44,7 @@ export const usePremiumBreakup = ({
                 )?.proposaluniqueid
                 if (!proposalId) return
                 navigate(
-                    `/${customerId}/proposal-form/${proposalId}?productId=${searchParams.get('productID')}&quotationId=${quotationId}`
+                    `/${customerId}/health-insurance/proposal-form/${proposalId}?productId=${productID}&quotationId=${quotationId}`
                 )
             },
         })
@@ -140,13 +54,7 @@ export const usePremiumBreakup = ({
 
     return {
         isQuotaionRedirectLoading,
-        premiumTableData,
-        isApiLoading:
-            customProductSuggestion.isFetching ||
-            customProductSuggestion.isLoading,
         handlePayLater,
         handlePayNow,
-        quotationId,
-        totalValue,
     }
 }

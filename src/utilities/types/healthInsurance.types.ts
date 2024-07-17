@@ -22,26 +22,28 @@ export interface IProductSuggestionsData {
     productID: number
     productName: string
     companyName: string
+    companyId: string
     addOns: IKeyValue[]
     riders: IKeyValue[]
     params: IHealthApiSetObjectState
+    errorMessage?: IKeyValue[]
     featuresToDisplay: string
     optionalPackage: Nullable<IKeyValue[]>
     productFeatures: string | null
     features: string[]
-    errorMessage: string[]
     suggestionCode: string
     suggestionName: string
     policyTerm: string
     sumAssured: string
     finalPremiumTable: IFinalPremium[]
+    waiting: number // in months
 }
 
 export interface IFinalPremium {
-    keyword: string
+    Key: string
     Name: string
     Section: string
-    value: number
+    Value: number
 }
 
 export interface IInsuredInput {

@@ -4,6 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useClientFamily } from 'src/modules/clientProfile'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
     IFeatureList,
@@ -19,6 +20,7 @@ import { parseData } from './healthProvider.helper'
 export const HealthProvider = () => {
     const insureGroup = useInsureGroup()
     const { customerData } = useCustomerContext()
+    const { familyDetails } = useClientFamily()
     const { healthInitialApiObject } = useHealthInitialApiObject()
     const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
         EHealthInsuranceMemberSteps.insureMember
@@ -141,8 +143,24 @@ export const HealthProvider = () => {
         }
     }, [data, updatedApiHealthData, apiHealthData, setApiHealthData])
 
+    const proposerInsuredOptions = useMemo(
+        () => [
+            {
+                label: `${customerData?.firstName} (Self)`,
+                value: customerData?.customerId ?? '',
+            },
+            ...(familyDetails ?? []).flatMap((memberType) =>
+                memberType.value.map((memberInfo) => ({
+                    label: memberInfo.name,
+                    value: memberInfo.customerId,
+                }))
+            ),
+        ],
+        [customerData?.customerId, customerData?.firstName, familyDetails]
+    )
+
     const form = useForm({
-        defaultValues: data ?? {
+        defaultValues: {
             insurerMemberGroup: insureGroup,
         },
         resolver: yupResolver(healthFormSetup),
@@ -158,6 +176,7 @@ export const HealthProvider = () => {
             setApiHealthData,
             healthFeaturesPreferencesList,
             setHealthFeaturesPreferencesList,
+            proposerInsuredOptions,
         }),
         [
             activeStep,
@@ -165,6 +184,7 @@ export const HealthProvider = () => {
             handleFeaturePreferenceChange,
             apiHealthData,
             healthFeaturesPreferencesList,
+            proposerInsuredOptions,
         ]
     )
     return (

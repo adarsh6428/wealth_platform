@@ -1,6 +1,6 @@
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     CircularProgress,
     Container,
     Dialog,
@@ -25,23 +25,29 @@ export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
 
     const {
+        productID,
+        totalValue,
         quotationId,
         mainProduct,
+        customErrors,
         ridersInputs,
         defaultValues,
+        isQuoteGenerated,
         modalValuesPrPt,
         uniqueRiderCover,
+        premiumTableData,
         customInputsForm,
         filterAddOnsFields,
         showPremiumBreakup,
         isInputsApiLoading,
         filteredInputFields,
-        quotationPremiumData,
-        getQuotationFormData,
         handleCustomiseSubmit,
         setShowPremiumBreakup,
+        genrateQuotationLoading,
         filterChildAddOnsFields,
         InputKeywordDefaultValues,
+        currentSelectPlanTermMode,
+        optionalPackageDefaultValue,
         currentSelectedOptionsKeywordId,
         setCurrentSelectedOptionsKeywordId,
     } = useCustomiseHealth()
@@ -51,7 +57,7 @@ export const CustomiseHealthPlan = () => {
             <HealthHeader customTitle="Customise Plan" />
             <Container
                 sx={{
-                    marginBottom: isDesktop ? 0 : 10,
+                    marginBottom: isDesktop ? 0 : 14,
                 }}
             >
                 {isInputsApiLoading ? (
@@ -64,7 +70,7 @@ export const CustomiseHealthPlan = () => {
                             <Stack className="page-title-block">
                                 <Box
                                     component="img"
-                                    src={`/assets/HealthLogos/${mainProduct?.companyName}.png`}
+                                    src={`/assets/company-logos/${mainProduct?.companyId}.png`}
                                     sx={{
                                         borderRadius: 2,
                                         width: '100px',
@@ -76,8 +82,8 @@ export const CustomiseHealthPlan = () => {
                                 />
 
                                 <Typography variant="h6" flex={1}>
-                                    {(mainProduct?.suggestionName.length ?? 0) >
-                                    0
+                                    {(mainProduct?.suggestionName?.length ??
+                                        0) > 0
                                         ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
                                         : mainProduct?.productName ?? ''}
                                 </Typography>
@@ -149,23 +155,36 @@ export const CustomiseHealthPlan = () => {
                                     packages={
                                         mainProduct?.optionalPackage ?? null
                                     }
+                                    defaultValue={
+                                        optionalPackageDefaultValue ?? ''
+                                    }
                                 />
                             )}
                         </Box>
 
+                        {(customErrors?.length ?? 0) > 0
+                            ? customErrors?.map((err) => (
+                                  <Typography
+                                      key={err.key}
+                                      variant="body2"
+                                      className="error-text"
+                                  >
+                                      {err.value}
+                                  </Typography>
+                              ))
+                            : null}
+
                         <Stack className="footer-container">
-                            <Button
+                            <LoadingButton
+                                loading={genrateQuotationLoading}
                                 variant="contained"
                                 color="info"
                                 onClick={() => handleCustomiseSubmit()}
                             >
-                                {!!quotationId &&
-                                Object.keys(
-                                    customInputsForm.formState?.dirtyFields
-                                ).length === 0
+                                {isQuoteGenerated
                                     ? 'View Quote'
                                     : 'Generate Quote'}
-                            </Button>
+                            </LoadingButton>
                         </Stack>
                     </FormProvider>
                 )}
@@ -181,29 +200,22 @@ export const CustomiseHealthPlan = () => {
                 <PremiumBreakup
                     setShowPremiumBreakup={setShowPremiumBreakup}
                     productName={
-                        (mainProduct?.suggestionName.length ?? 0) > 0
+                        (mainProduct?.suggestionName?.length ?? 0) > 0
                             ? `${mainProduct?.productName} - ${mainProduct?.suggestionName}`
                             : mainProduct?.productName ?? ''
                     }
-                    getQuotationFormData={getQuotationFormData}
-                    // If have quotationId & form is not updated then sent the quotationId
-                    // not sending the quotationId will prevent the api call
-                    currentQuotationId={
-                        !!quotationId &&
-                        Object.keys(customInputsForm.formState?.dirtyFields)
-                            .length === 0
-                            ? quotationId ?? null
-                            : null
+                    totalValue={totalValue}
+                    quotationId={quotationId ?? ''}
+                    premiumTableData={premiumTableData}
+                    productID={productID}
+                    currentSelectPlanTermMode={
+                        currentSelectPlanTermMode ?? null
                     }
-                    quotationPremiumData={quotationPremiumData}
                 />
             </Dialog>
         </HealthCashlessHospitalStyle>
     )
 }
-
-// !!quotationId &&
-//     Object.keys(customInputsForm.formState?.dirtyFields).length === 0
 
 const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
     '.customise-plan-card': {
@@ -266,5 +278,10 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+    },
+    '.error-text': {
+        marginTop: theme.spacing(1),
+        color: theme.palette.error.main,
+        fontSize: theme.spacing(1.75),
     },
 }))

@@ -1,4 +1,5 @@
 export * from './AddKycCertificates'
 export * from './AgentOnboardingLogin'
+export * from './DownloadApp'
 export * from './OnboardingStepperForm'
 export * from './SuccessOrientation'

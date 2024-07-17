@@ -1,56 +1,36 @@
-import { useEffect, useState } from 'react';
-import { useQuery } from 'react-query';
+import { useState } from 'react';
+import { useMutation, useQuery } from 'react-query';
 import { useLocation } from 'react-router-dom';
 import { authAxios, getApiUrl } from 'src/http';
+import { useLoginStore } from 'src/providers';
 import { formatedDateAndTime } from 'src/utilities';
-
-interface Notification {
-    notificationId: number;
-    notificationcode: string | null;
-    notificationtitle: string;
-    notificationcontent: string;
-    notificationdate: string;
-    notificationexpirydate: string | null;
-    notificationmode: string;
-    userid: string;
-    customerid: string | null;
-    otherkeyid: string | null;
-    tablecategory: string;
-    statuscode: string;
-    deliverypriority: string;
-}
-
-interface iNotification {
-    userID: string;
-    notificationDate: string | null;
-    fromDate: string | null;
-    toDate: string | null;
-    notificationCode: string | null;
-    notificationStatus: string | null;
-}
-
-interface GroupedNotifications {
-    [date: string]: Notification[];
-}
+import { GroupedNotifications, INotification, iNotificationMaster, iNotificationPayload, INotificationSeenPayload } from 'src/utilities/types/notifications.types';
 
 export const useNotifications = () => {
-    const [notifications, setNotifications] = useState<{[key: string]: Notification[]}[]>()
-    const [notificationsCount, setNotificationsCount] = useState<Number>(0)
-    const [notificationData, setNotificationData] = useState<iNotification>({
-        userID: "US654321",
+    const [notifications, setNotifications] = useState<{[key: string]: INotification[]}[]>()
+    const [notificationsCount, setNotificationsCount] = useState<number>(0)
+    const [totalnewnotification, setTotalnewnotification] = useState<number>(0)
+    const [notificationsMaster, setNotificationsMaster] = useState<iNotificationMaster[]>([])
+    const [notificationData, setNotificationData] = useState<iNotificationPayload>({
+        userID: "",
         notificationDate: "",
         fromDate: null,
         toDate: null,
         notificationCode: null,
         notificationStatus: null
       })
+      const [notificationPayload, setNotificationPayload] = useState<iNotificationPayload>({
+        userID: "",
+        notificationStatus: "UNSEEN"
+      })
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
+  
     const { pathname } = useLocation()
-      useEffect(()=>{
-        console.log("notificationData", notificationData)
-      },[notificationData])
-    const groupNotificationsByDate = (notifications: Notification[]): { [key: string]: Notification[] }[] => {   
+
+    const groupNotificationsByDate = (notifications: INotification[]): { [key: string]: INotification[] }[] => {   
         // Group notifications by date
-        const groupedNotifications: GroupedNotifications = notifications.reduce((acc: GroupedNotifications, notification: Notification) => {
+        const groupedNotifications: GroupedNotifications = notifications.reduce((acc: GroupedNotifications, notification: INotification) => {
             const {formattedDate} = formatedDateAndTime(new Date(notification.notificationdate).toISOString().split('T')[0]);
                 if (!acc[formattedDate]) {
                     acc[formattedDate] = [];
@@ -66,27 +46,36 @@ export const useNotifications = () => {
             }));
         return sortedGroupedNotifications;
     };
-        
+    const UpdateNotificationdetail = useMutation(
+        ['UpdateNotificationdetail'],
+        (notificationSeenPayload: INotificationSeenPayload)=> authAxios.post(getApiUrl('UpdateNotificationdetail'), notificationSeenPayload),
+    )        
     const getNotificationDetails = useQuery(
-        ['getNotificationDetails', notificationData],
+        ['getNotificationDetails', notificationData, UpdateNotificationdetail],
         () =>
             authAxios.post(
-                getApiUrl('getNotificationDetails'), notificationData
+                getApiUrl('getNotificationDetails'), {...notificationData, userID: userId}
             ),
         {
             onSuccess: (res) => {
                 if(res?.data?.response.notificationdetails.length > 0){
-                const groupedNotifications = groupNotificationsByDate(res?.data?.response.notificationdetails);
-                setNotifications(groupedNotifications)
+                const sortedNotifications = res.data.response.notificationdetails.sort((a: INotification, b: INotification) => 
+                    new Date(a.notificationdate).getTime() - new Date(b.notificationdate).getTime()
+                );
+                // Group sorted notifications by date
+                const groupedNotifications = groupNotificationsByDate(sortedNotifications);
+                setTotalnewnotification(res.data.response.totalnewnotification);
+                setNotifications(groupedNotifications);
                 }
             },
+            enabled: location.pathname.includes('/notification'),
         }
     )
     const getNotificationCount = useQuery(
         ['getNotificationCount'],
         () =>
             authAxios.post(
-                getApiUrl('getNotificationCount'), notificationData
+                getApiUrl('getNotificationCount'), {...notificationPayload, userID: userId}
             ),
         {
             onSuccess: (res) => {
@@ -94,5 +83,22 @@ export const useNotifications = () => {
             },
         }
     )
-    return { notifications, notificationsCount, getNotificationDetails, setNotificationData }
+    const getNotificationMaster = useQuery(
+        ['getNotificationMaster'],
+        () =>
+            authAxios.get(
+                getApiUrl('getNotificationMaster')
+            ),
+        {
+            onSuccess: (res) => {
+                setNotificationsMaster(res?.data?.response)
+            },
+        }
+    )
+    const UpdateNotificationASSeen = useMutation(
+        ['UpdateNotificationASSeen'],
+        ()=> authAxios.get(getApiUrl('UpdateNotificationASSeen', {userId: userId?? ''})),
+    )
+
+    return { notifications, notificationsCount, getNotificationDetails, setNotificationData , getNotificationMaster, notificationsMaster, UpdateNotificationASSeen, totalnewnotification, UpdateNotificationdetail }
 }

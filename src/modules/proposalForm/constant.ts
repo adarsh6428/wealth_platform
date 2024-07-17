@@ -11,4 +11,5 @@ export const FieldTypeMap = [
     'Time',
     'Repeater',
     'RepeaterInGroup',
+    'FileUpload',
 ] as const

@@ -7,6 +7,7 @@ import {
     IDynamicDropdown,
     IFundsTableData,
     IGenericInsuranceField,
+    IQuotationDetails,
 } from './types'
 
 export enum EInsuranceSteps {
@@ -37,11 +38,16 @@ export interface ILifeInsuranceContext {
     generateBIError: string[]
     productMaster?: ProductMaster
     generatedBI?: IGenerateBI
-    setShowSummary: React.Dispatch<React.SetStateAction<boolean>>
+    handleShowSummary: (val: boolean) => void
     showSummary: boolean
     GetPPTList: (id: number) => void
     GetModeOnPPT: () => void
     inputFieldsMaster: InputOutputFields | undefined
+    inputStringFromQuotationId?: {
+        key: string
+        value: string
+    }[]
+    quotationDetails?: IQuotationDetails
 }
 export const LifeInsuranceQuotationContext =
     createContext<ILifeInsuranceContext>({
@@ -59,11 +65,12 @@ export const LifeInsuranceQuotationContext =
         openPremiumBreakDialog: false,
         onQuotationFormSubmit: () => {},
         generateBIError: [],
-        setShowSummary: () => {},
+        handleShowSummary: () => {},
         showSummary: false,
         GetPPTList: () => {},
         GetModeOnPPT: () => {},
         inputFieldsMaster: undefined,
+        quotationDetails: undefined,
     })
 export const useLifeInsuranceQuotationContext = () =>
     useContext(LifeInsuranceQuotationContext)

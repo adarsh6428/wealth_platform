@@ -15,7 +15,6 @@ import {
 export const CustomizePlanDialog = () => {
     const { isMobile } = useViewPort()
     const { showSummary } = useLifeInsuranceQuotationContext()
-    const { formatCurrency } = useCountryContext()
 
     return (
         <Dialog PaperComponent={DarkPaper} open fullScreen={isMobile}>

@@ -54,7 +54,7 @@ export const LifeOffersHeader = () => {
     )
 }
 
-export const PolicyContainer = () => {
+export const ProductContainer = () => {
     const {
         isDesktop,
         searchParams,
@@ -188,7 +188,7 @@ export const PolicyContainer = () => {
                         {filteredLifeOffers.map((policy) => (
                             <InsurancePlanCard
                                 key={policy.productId}
-                                policy={policy}
+                                product={policy}
                             />
                         ))}
                     </Stack>

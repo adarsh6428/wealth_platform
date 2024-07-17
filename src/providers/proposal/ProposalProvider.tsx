@@ -1,4 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { ErrorOutlineTwoTone } from '@mui/icons-material'
+import { AxiosResponse } from 'axios'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
@@ -10,7 +12,7 @@ import {
 } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
-import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -47,7 +49,7 @@ import {
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
-    const { quotationId } = useCustomerStore()
+    const { customerId } = useParams()
     const [allPFControls, setAllPFControls] = useState<IPForm[]>()
     const [proposalFormDataResponse, setProposalFormDataResponse] =
         useState<IInitialProposalData>()
@@ -57,10 +59,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         useState<Record<string, string | number>>()
     const [pValueOptionsByControlId, setPValueOptionsByControlId] =
         useState<Record<string, ILocalPValue[]>>()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
 
     const { loggedInData } = useLoginStore()
     const { proposalId } = useParams()
     const productId = searchParams.get('productId') ?? ''
+    const quotationId = searchParams.get('quotationId') ?? ''
 
     const hiddenGroups: string[] = useMemo(
         () =>
@@ -118,6 +122,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ...savedValues,
         })
     }
+
     // * to fetch all proposal form data
     const getProposalFormData = useQuery(
         ['getProposalFormData', proposalId],
@@ -130,10 +135,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ),
         {
             onSuccess: (res) => {
-                const data = JSON.parse(res.data.response)
-                const response = data?.Responce as IInitialProposalData
-                console.log('proposalFormData', response)
-                setProposalFormDataResponse(response)
+                const data: IInitialProposalData = JSON.parse(res.data.response)
+                setProposalFormDataResponse(data)
             },
             onError: (error) => console.error(error),
             enabled: !!proposalId && !!quotationId,
@@ -366,7 +369,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         pages?.[pages.length - 1]?.StepGroupID
 
                     if (isOnLastStepGroup) {
-                        return redirectToReviewForm()
+                        if (!proposalId) return
+                        updateJourneyStatusMutation.mutate(
+                            {
+                                proposalUniqueId: proposalId,
+                                stage: 'PFSD',
+                                status: 'CMPL',
+                            },
+                            { onSuccess: redirectToReviewForm }
+                        )
+                        return
                     }
                     setActiveStepGroup((p) => p + 1)
                     setActiveStepIndex(0)
@@ -385,15 +397,34 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             currentStepGroupPagesSorted.length,
             navigate,
             pages,
+            proposalId,
             searchParams,
+            updateJourneyStatusMutation,
         ]
     )
 
     const onPartialSaveForm = useCallback(
         ({ activeStepGroup }: { activeStepGroup: number }) => {
-            const values = form.getValues()
+            console.log('activeStepGroup', activeStepGroup)
+            const allValues = form.getValues()
+            const filteredValues = Object.entries(allValues)?.reduce(
+                (acc, [key, val]) => {
+                    if (
+                        allPFControls?.some(
+                            (control) =>
+                                control.ControlId === key &&
+                                control.StepGroupID === activeStepGroup
+                        )
+                    ) {
+                        acc[key] = val
+                    }
+                    return acc
+                },
+                {} as typeof allValues
+            )
+
             const proposaldata = JSON.stringify(
-                Object.entries(values).map(([key, value]) => ({
+                Object.entries(filteredValues).map(([key, value]) => ({
                     ControlId: key,
                     Value: value ?? '',
                 }))
@@ -415,14 +446,22 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     onSuccess: () => {
                         changeStep('next')
                     },
-                    onError: () => {
-                        changeStep('next')
+                    onError: (err) => {
+                        // changeStep('next')
+                        console.error(ErrorOutlineTwoTone)
                     },
                 }
             )
-            // console.log({ savedData: JSON.parse(proposaldata) })
+            console.log({ savedData: JSON.parse(proposaldata) })
         },
-        [changeStep, form, loggedInData?.userid, proposalId, saveForm]
+        [
+            allPFControls,
+            changeStep,
+            form,
+            loggedInData?.userid,
+            proposalId,
+            saveForm,
+        ]
     )
 
     const controlsInfoByControlId = useMemo(
@@ -447,6 +486,21 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         []
     )
 
+    const { data: uploadedDocs } = useQuery(
+        ['getUploadedDocsForProposalForm'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getDocsByRefId', {
+                    refId: proposalId ?? '',
+                })
+            ),
+        {
+            select: (res) => res.data.response,
+            onError: (err) => console.log(err),
+            enabled: !!proposalId,
+        }
+    )
+
     const value = useMemo(
         () => ({
             isSaveFormLoading,
@@ -468,6 +522,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             activeStepIndex,
             setActiveStepIndex,
             changeStep,
+            allPFControls,
+            uploadedDocs,
         }),
         [
             isSaveFormLoading,
@@ -487,6 +543,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             activeStepIndex,
             setActiveStepIndex,
             changeStep,
+            allPFControls,
+            uploadedDocs,
         ]
     )
     return (

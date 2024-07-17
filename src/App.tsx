@@ -23,6 +23,7 @@ import { AgentManagerLayout, AppLayout } from './components'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
+    DownloadApp,
     OnboardingStepperForm,
 } from './modules/AgentOnboarding'
 import { HomePage } from './modules/Home'
@@ -42,6 +43,7 @@ import {
     AgentProspectFunnel,
     AgentRatings,
     AgentReports,
+    AgentReviews,
     AgentSales,
     Productivity,
 } from './modules/agentProfile'
@@ -70,22 +72,28 @@ import {
     HealthInsuranceOffers,
     HealthMemberStepper,
     HealthPlanDetails,
-    InsuranceDisplay,
-    PremiumBreakup,
-    ProposalForm,
 } from './modules/healthInsurance'
 import {
     CustomizePlanDialog,
     LifeInsuranceWrapper,
-    Policies,
+    PoliciesPayment,
+    ProductsRecommendationPage,
 } from './modules/lifeInsurance'
-import {
-    AdditionalDocument,
-    LifeInsuranceV2Stepper,
-    PaymentFailed,
-    PaymentSuccess,
-} from './modules/lifeInsuranceV2'
+import { AdditionalDocument, PaymentFailed } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
+import {
+    MotorOffersList,
+    NewVehicleDetails,
+    PlanDetails,
+    VehicleDetails,
+    VehicleFuel,
+    VehicleMake,
+    VehicleModel,
+    VehicleNumber,
+    VehiclePolicy,
+    VehicleRegistration,
+    VehicleVariant,
+} from './modules/motorInsurance'
 import {
     Cart,
     FundDetails,
@@ -105,8 +113,9 @@ import { Proposal } from './modules/proposalForm'
 
 import { InsuranceAuthorisation } from './modules/InsuranceAuthorisation'
 import { CustomerNotes } from './modules/customerNotes'
-import { ReviewProposal } from './modules/proposalForm/components'
+
 import { AuthStatus } from './modules/static'
+import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
     AddClientProvider,
     AgentManagerAuthProvider,
@@ -120,12 +129,11 @@ import {
     FixedDepositProvider,
     FnaGoalProvider,
     GlobalProvider,
-    HealthMemberProvider,
     HealthProvider,
     HoldingsProvider,
     LifeInsurancePolicyProvider,
-    LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
+    MotorInsuranceProvider,
     MutualFundsProvider,
     UserLoginAuthProvider,
 } from './providers'
@@ -163,6 +171,10 @@ function App() {
                                 <Route
                                     path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
                                     element={<CustomerAuthorisation />}
+                                />
+                                <Route
+                                    path="/:customerId/agent-profile/reviews"
+                                    element={<AgentReviews />}
                                 />
                                 <Route
                                     path="/InsuranceAuthorisation/:customerId/:proposalId"
@@ -217,6 +229,7 @@ function App() {
                                                             <AgentGoalDetails />
                                                         }
                                                     />
+
                                                     <Route
                                                         path="/:agentId/agent-profile/ratings"
                                                         element={
@@ -342,6 +355,87 @@ function App() {
 
                                                     <Route
                                                         element={
+                                                            <MotorInsuranceProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/motor-insurance"
+                                                            element={
+                                                                <VehicleNumber />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-make"
+                                                            element={
+                                                                <VehicleMake />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-model"
+                                                            element={
+                                                                <VehicleModel />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-variant"
+                                                            element={
+                                                                <VehicleVariant />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-fuel"
+                                                            element={
+                                                                <VehicleFuel />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-registration"
+                                                            element={
+                                                                <VehicleRegistration />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-policy"
+                                                            element={
+                                                                <VehiclePolicy />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/newvehicle-details"
+                                                            element={
+                                                                <NewVehicleDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-details"
+                                                            element={
+                                                                <VehicleDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/offers-list"
+                                                            element={
+                                                                <MotorOffersList />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/plan-details"
+                                                            element={
+                                                                <PlanDetails />
+                                                            }
+                                                        />
+                                                        {/* <Route
+                                                            path="/:customerId/motor-insurance/payment"
+                                                            element={
+                                                                <MotorInsurancePayment />
+                                                            }
+                                                        /> */}
+                                                    </Route>
+
+                                                    <Route
+                                                        element={
                                                             <MutualFundsProvider />
                                                         }
                                                     >
@@ -437,6 +531,12 @@ function App() {
                                                         element={<Login />}
                                                     />
                                                     <Route
+                                                        path="/upload-documents"
+                                                        element={
+                                                            <UploadDocumentsPage />
+                                                        }
+                                                    />
+                                                    <Route
                                                         element={
                                                             <FnaGoalProvider />
                                                         }
@@ -477,56 +577,62 @@ function App() {
                                                                 <FuturePlanning />
                                                             }
                                                         />
-                                                    </Route>
-                                                    <Route
-                                                        element={
-                                                            <LifeInsurancePolicyProvider />
-                                                        }
-                                                    >
-                                                        <Route
-                                                            path="/:customerId/life-insurance"
-                                                            element={
-                                                                <LifeInsuranceWrapper />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/:customerId/life-insurance/policies"
-                                                            element={
-                                                                <Policies />
-                                                            }
-                                                        />
                                                         <Route
                                                             element={
-                                                                <LifeInsuranceQuotationProvider />
+                                                                <LifeInsurancePolicyProvider />
                                                             }
                                                         >
                                                             <Route
-                                                                path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                                path="/:customerId/life-insurance"
                                                                 element={
-                                                                    <CustomizePlanDialog />
+                                                                    <LifeInsuranceWrapper />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/:customerId/life-insurance/products"
+                                                                element={
+                                                                    <ProductsRecommendationPage />
                                                                 }
                                                             />
                                                             <Route
                                                                 element={
-                                                                    <ProposalProvider />
+                                                                    <LifeInsuranceQuotationProvider />
                                                                 }
                                                             >
                                                                 <Route
-                                                                    path="/:customerId/proposal-form/:proposalId"
+                                                                    path="/:customerId/life-insurance/products/:productId/quotation-form"
                                                                     element={
-                                                                        <Proposal />
+                                                                        <CustomizePlanDialog />
                                                                     }
                                                                 />
-                                                                {/* <Route
-                                                                    path="/:customerId/proposal-form/:proposalId/upload-documents"
+                                                                <Route
+                                                                    path="/:customerId/:insuranceType/products/:productId/pay-premium/:quotationId"
                                                                     element={
-                                                                        <UploadDocumentsPage />
+                                                                        <PoliciesPayment />
                                                                     }
-                                                                /> */}
+                                                                />
+                                                                <Route
+                                                                    path="/:customerId/:insuranceType/:productId/:quotationId/payment-fail"
+                                                                    element={
+                                                                        <PaymentFailed />
+                                                                    }
+                                                                />
+                                                                <Route
+                                                                    element={
+                                                                        <ProposalProvider />
+                                                                    }
+                                                                >
+                                                                    <Route
+                                                                        path="/:customerId/:insuranceType/proposal-form/:proposalId"
+                                                                        element={
+                                                                            <Proposal />
+                                                                        }
+                                                                    />
+                                                                </Route>
                                                             </Route>
                                                         </Route>
                                                     </Route>
-                                                    <Route
+                                                    {/* <Route
                                                         element={
                                                             <LifeInsuranceProvider />
                                                         }
@@ -544,79 +650,48 @@ function App() {
                                                             <ReviewProposal />
                                                         }
                                                     />
+                                                    */}
                                                     <Route
                                                         path="/life-insurance/additional-documents"
                                                         element={
                                                             <AdditionalDocument />
                                                         }
                                                     />
-                                                    <Route
-                                                        path="/life-insurance/payment-success"
-                                                        element={
-                                                            <PaymentSuccess />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/life-insurance/payment-fail"
-                                                        element={
-                                                            <PaymentFailed />
-                                                        }
-                                                    />
-                                                </Route>
-                                                <Route
-                                                    element={<HealthProvider />}
-                                                >
-                                                    <Route
-                                                        path="/:customerId/health-insurance"
-                                                        element={
-                                                            <InsuranceDisplay />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/plans"
-                                                        element={
-                                                            <HealthInsuranceOffers />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/health-plan-details"
-                                                        element={
-                                                            <HealthPlanDetails />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/customise-health-plan"
-                                                        element={
-                                                            <CustomiseHealthPlan />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/premium-breakup"
-                                                        element={
-                                                            <PremiumBreakup />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/coverage"
-                                                        element={
-                                                            <HealthCoverage />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/health-proposal-form"
-                                                        element={
-                                                            <ProposalForm />
-                                                        }
-                                                    />
+
+                                                    {/* Health Pages */}
                                                     <Route
                                                         element={
-                                                            <HealthMemberProvider />
+                                                            <HealthProvider />
                                                         }
                                                     >
                                                         <Route
-                                                            path="/:customerId/health-insurance/coverage-steps"
+                                                            path="/:customerId/health-insurance/:insuranceType"
+                                                            element={
+                                                                <HealthCoverage />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType/coverage-steps"
                                                             element={
                                                                 <HealthMemberStepper />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType/plans"
+                                                            element={
+                                                                <HealthInsuranceOffers />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/health-plan-details"
+                                                            element={
+                                                                <HealthPlanDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/customise-health-plan"
+                                                            element={
+                                                                <CustomiseHealthPlan />
                                                             }
                                                         />
                                                     </Route>
@@ -700,6 +775,10 @@ function App() {
                                             <Route
                                                 path="/agent-onboarding/certificate/:userId"
                                                 element={<AddKycCertiticates />}
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/certificate/:userId/appdownload"
+                                                element={<DownloadApp />}
                                             />
                                             <Route path="/agent-onboarding/logout" />
                                         </Route>

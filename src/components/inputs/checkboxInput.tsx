@@ -28,7 +28,7 @@ export const CheckboxInput = ({
         <InputWrapper error={!!error} helperText={error?.message}>
             <FormControlLabel
                 label={label}
-                checked={field.value}
+                checked={!!field.value}
                 control={<Checkbox {...checkboxProps} />}
                 {...register(name)}
                 {...formControlProps}

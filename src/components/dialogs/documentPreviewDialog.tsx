@@ -33,6 +33,7 @@ export function DocumentPreviewDialog({
                     </IconButton>
                 </Box>
                 {docs.map((doc) =>
+                    // TODO: Fix the condition
                     doc.path.split('?')[0].endsWith('.pdf') ||
                     doc.id.toString().endsWith('.pdf') ? (
                         <Document file={doc.path} key={doc.id}>

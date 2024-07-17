@@ -1,6 +1,6 @@
 import { Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { DropDown } from 'src/components'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
@@ -21,23 +21,25 @@ export const ProductInformation = () => {
         staticFields,
         postGenerateBI,
         generateBIError,
-        setShowSummary,
     } = useLifeInsuranceQuotationContext()
+    const [searchParams, setSearchParams] = useSearchParams()
     const { lifeInsuranceOffers } = useLifePolicyContext()
-    const { policyId } = useParams()
+    const { productId } = useParams()
     const selectedPolicy = useMemo(
         () =>
             lifeInsuranceOffers.find(
-                (policy) => policy.productId.toString() === policyId
+                (policy) => policy.productId.toString() === productId
             ),
-        [lifeInsuranceOffers, policyId]
+        [lifeInsuranceOffers, productId]
     )
     const handleNext = () => {
         postGenerateBI?.mutate(undefined, {
             onSuccess: (res) => {
                 const { response }: { response: IGenerateBI } = res.data
                 if (response?.status === 'Success') {
-                    setShowSummary(true)
+                    searchParams.set('quotationId', response?.quotationId)
+                    searchParams.set('showSummary', 'true')
+                    setSearchParams(searchParams)
                 }
             },
         })
@@ -70,7 +72,7 @@ export const ProductInformation = () => {
                     {fundStrategyOptions?.length > 1 && (
                         <DropDown
                             label="Fund Strategy"
-                            name="ddlFundStrategy"
+                            name="@FUNDSTRATEGYID"
                             options={fundStrategyOptions}
                             variant="dark"
 

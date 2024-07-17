@@ -13,9 +13,11 @@ import {
 import Box from '@mui/material/Box'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
-import * as React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header, InfoFooter } from 'src/components'
+import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
+import { UploadDocumentsPage } from 'src/modules/uploadDocument'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import { ControlTypeEnum } from 'src/providers/proposal/types'
 import { useReviewProposalForm } from '../hooks'
@@ -62,7 +64,7 @@ function a11yProps(index: number) {
 export function ReviewProposal() {
     const {
         handleAccordionChange,
-        tabValue,
+        currentTab,
         handleTabChange,
         groupAndRepeaterByPage,
         fieldsByParentId,
@@ -70,10 +72,17 @@ export function ReviewProposal() {
         redirectToGroup,
         pagesGroupedByStepId,
     } = useReviewProposalForm()
-
+    const { proposalId } = useParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const productId = searchParams.get('productId') ?? ''
+    const quotationId = searchParams.get('quotationId') ?? ''
+    const { customerId, insuranceType } = useParams()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const theme = useTheme()
+    const updateJourneyStatusMutation = useUpdateJourneyStatus()
+    const [openPaymentSuccessDialog, setOpenPaymentSuccessDialog] =
+        useState<boolean>(false)
 
     const { customerData } = useCustomerContext()
 
@@ -115,7 +124,7 @@ export function ReviewProposal() {
                         }}
                     >
                         <Tabs
-                            value={tabValue}
+                            value={currentTab}
                             onChange={handleTabChange}
                             aria-label="Review Proposal Form"
                             centered
@@ -140,7 +149,7 @@ export function ReviewProposal() {
                             />
                         </Tabs>
                     </Box>
-                    <CustomTabPanel value={tabValue} index={0}>
+                    <CustomTabPanel value={currentTab} index={0}>
                         <List>
                             <Stack p={2} flex={1}>
                                 {Object.entries(pagesGroupedByStepId ?? {}).map(
@@ -328,13 +337,36 @@ export function ReviewProposal() {
                             </Stack>
                         </List>
                     </CustomTabPanel>
+                    <CustomTabPanel value={currentTab} index={1}>
+                        <UploadDocumentsPage />
+                    </CustomTabPanel>
                 </Box>
                 <InfoFooter
                     title={`${symbol + (6504).toLocaleString()} /M`}
                     unitText="(inc. taxes)"
                     subtitle="Payable Premium"
-                    onClick={() => navigate('/life-insurance/payment-success')}
-                    hideBtn
+                    onClick={() => {
+                        if (currentTab !== 1) {
+                            return handleTabChange(null, 1)
+                        }
+                        if (!proposalId) return
+                        updateJourneyStatusMutation.mutate(
+                            {
+                                proposalUniqueId: proposalId,
+                                stage: 'DOC',
+                                status: 'CMPL',
+                            },
+                            {
+                                onSuccess: () => {
+                                    searchParams.set('isPFSubmitted', 'true')
+                                    navigate({
+                                        pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`,
+                                        search: searchParams.toString(),
+                                    })
+                                },
+                            }
+                        )
+                    }}
                 />
             </Stack>
         </Container>

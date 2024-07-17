@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { LabelWithValue } from 'src/utilities'
+import { IDocDetail, LabelWithValue } from 'src/utilities'
 import {
     BulkChangeActionProps,
     ILocalPForm,
@@ -35,6 +35,8 @@ export interface IProposalContext {
     activeStepIndex: number
     setActiveStepIndex: React.Dispatch<React.SetStateAction<number>>
     changeStep: (direction: 'prev' | 'next') => void
+    allPFControls?: IPForm[]
+    uploadedDocs: IDocDetail[]
 }
 
 const initialProposal: IProposalContext = {
@@ -48,6 +50,7 @@ const initialProposal: IProposalContext = {
     currentStepGroupPagesSorted: [],
     activeStepIndex: 0,
     changeStep: (direction) => {},
+    uploadedDocs: [],
 }
 
 export const ProposalContext = createContext<IProposalContext>(initialProposal)

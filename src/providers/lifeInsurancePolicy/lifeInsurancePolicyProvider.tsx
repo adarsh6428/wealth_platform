@@ -13,23 +13,30 @@ import { LabelWithValue, Nullable } from 'src/utilities'
 import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
+const API_KEY = 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA'
+
 export const LifeInsurancePolicyProvider: FC = () => {
     const [searchParams, setSearchparams] = useSearchParams()
     const [lifeCoverValueOptions, setLifeCoverValueOptions] =
         useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
-    const policyId = searchParams.get('policyId')
-    const { customerId } = useParams()
+    // const policyId = searchParams.get('policyId')
+    const { customerId, productId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
     const [lifeInsuranceOffers, setLifeInsuranceOffers] = useState<
         ILifeInsuranceOffer[]
     >([])
-    const [initialDefaultFilters, setInitialDefaultFilters] = useState({
+    const [initialDefaultFilters, setInitialDefaultFilters] = useState<{
+        coverageYears: null | string | number
+        lifeCover: null | string | number
+        paymentTerm: null | string | number
+    }>({
         coverageYears: null,
         lifeCover: null,
+        paymentTerm: null,
     })
     const [openSortDialog, setOpenSortDialog] = useState(false)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
@@ -100,7 +107,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                     case 'single':
                         return 5
                     default:
-                        return 1
+                        return undefined
                 }
             }
             return authAxios.post(
@@ -108,7 +115,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 {
                     // regId: 225,
                     customerid: String(customerId),
-                    apikey: 'F414278F-E6AC-41DE-912E-9D9DB3BC936IA',
+                    apikey: API_KEY,
                     AnnualIncome,
                     Education,
                     IncomeStability,
@@ -123,6 +130,22 @@ export const LifeInsurancePolicyProvider: FC = () => {
         },
         {
             onSuccess: (res) => {
+                const getUnfriendlyValueForMode = (val: number) => {
+                    switch (val) {
+                        case 1:
+                            return 'annual'
+                        case 2:
+                            return 'semi-annual'
+                        case 3:
+                            return 'quarterly'
+                        case 4:
+                            return 'monthly'
+                        case 5:
+                            return 'single'
+                        default:
+                            return 'annual'
+                    }
+                }
                 const requestInput = res?.data.response.requestInput
                 const newParams = new URLSearchParams(searchParams.toString())
                 newParams.set(
@@ -135,7 +158,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 )
                 newParams.set(
                     'paymentTerm',
-                    newParams.get('paymentTerm') ?? 'annual'
+                    newParams.get('paymentTerm') ??
+                        getUnfriendlyValueForMode(requestInput.mode) ??
+                        'annual'
                 )
                 setLifeCoverValueOptions((prev) => {
                     if (
@@ -170,6 +195,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 setInitialDefaultFilters({
                     lifeCover: requestInput.amount,
                     coverageYears: requestInput.pt,
+                    paymentTerm: getUnfriendlyValueForMode(requestInput.mode),
                 })
             },
             onError: (error) => console.error(error),
@@ -179,7 +205,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 !!Education &&
                 !!customerId &&
                 (initialDefaultFilters.coverageYears !== coverageYears ||
-                    initialDefaultFilters.lifeCover !== lifeCover),
+                    initialDefaultFilters.lifeCover !== lifeCover ||
+                    initialDefaultFilters.paymentTerm !== paymentTerm),
         }
     )
 
@@ -274,9 +301,17 @@ export const LifeInsurancePolicyProvider: FC = () => {
         ]
     )
 
+    const selectedProduct = useMemo(
+        () =>
+            lifeInsuranceOffers.find(
+                (product) => product.productId === Number(productId)
+            ) ?? null,
+        [lifeInsuranceOffers, productId]
+    )
+
     const value: IPolicyProviderProps = useMemo(
         () => ({
-            policyId,
+            productId,
             isDesktop,
             handleApplyFilterOnChange,
             handleApplyFilters,
@@ -296,9 +331,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
             openPremiumBreakDialog,
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
+            selectedProduct,
         }),
         [
-            policyId,
+            productId,
             isDesktop,
             handleApplyFilterOnChange,
             handleApplyFilters,
@@ -314,6 +350,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             openPremiumBreakDialog,
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
+            selectedProduct,
         ]
     )
 

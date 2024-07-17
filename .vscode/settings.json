@@ -7,5 +7,6 @@
     },
     "[typescriptreact, typescript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
-    }
+    },
+    "cSpell.words": ["CMPL"]
 }

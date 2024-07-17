@@ -15,39 +15,34 @@ import {
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { SetStateAction, useEffect } from 'react'
 import { FormProvider } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useAgentContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { ButtonContainer, Header, PhoneInput, TextInput } from '../..'
 import { useEditEmailPhoneDialog } from './useEditEmailPhoneDialog'
 
-export const EditEmailPhoneNoDialog = ({
-    currentEditPhoneDialog, // 'Email' | 'Phone'
-    setCurrentEditPhoneDialog,
-}: {
-    currentEditPhoneDialog: Nullable<string>
-    setCurrentEditPhoneDialog: React.Dispatch<SetStateAction<Nullable<string>>>
-}) => {
+export const EditEmailPhoneNoDialog = () => {
     const theme = useTheme()
     const { isMobile } = useViewPort()
+    const [searchParams] = useSearchParams()
+    const currentEditPhoneDialog =
+        searchParams.get('update-mobile-address') ?? ''
 
-    const { agentDetails } = useAgentContext()
     const {
         otp,
         setOtp,
         isOtpSent,
+        agentDetails,
         handleSendOtp,
         timeRemaining,
         handleVerifyOtp,
         setTimeRemaining,
+        handleCloseDialog,
         editEmailPhoneForm,
         emailMobileChangeRes,
         isEditSuccessDialogOpen,
         setIsEditSuccessDialogOpen,
-    } = useEditEmailPhoneDialog({
-        currentEditPhoneDialog,
-        setCurrentEditPhoneDialog,
-    })
+    } = useEditEmailPhoneDialog()
 
     const mobNumber = agentDetails?.mobileNumber ?? ''
     const emailId = agentDetails?.emailId ?? ''
@@ -65,8 +60,8 @@ export const EditEmailPhoneNoDialog = ({
     return (
         <>
             <Dialog
-                open={!!currentEditPhoneDialog}
-                onClose={() => setCurrentEditPhoneDialog(null)}
+                open={!!searchParams.get('update-mobile-address')}
+                onClose={() => handleCloseDialog()}
                 fullWidth
                 maxWidth="md"
                 fullScreen={isMobile}
@@ -83,7 +78,7 @@ export const EditEmailPhoneNoDialog = ({
                             subtitle: `${agentDetails?.firstName} ${agentDetails?.lastName}`,
                         },
                         iconAction: {
-                            primary: () => setCurrentEditPhoneDialog(null),
+                            primary: () => handleCloseDialog(),
                         },
                     }}
                 />
@@ -102,7 +97,7 @@ export const EditEmailPhoneNoDialog = ({
                     <Divider />
                     <FormProvider {...editEmailPhoneForm}>
                         {currentEditPhoneDialog === 'Mobile' && (
-                            <Box py={3}>
+                            <Stack py={3}>
                                 <PhoneInput
                                     label="New Phone Number"
                                     name="mobileNumber"
@@ -111,12 +106,13 @@ export const EditEmailPhoneNoDialog = ({
                                     numericOnly
                                     maxLength={10}
                                     autoComplete="off"
+                                    // sx={{ width: '100%' }}
                                 />
-                            </Box>
+                            </Stack>
                         )}
 
                         {currentEditPhoneDialog === 'Email' && (
-                            <Box py={3}>
+                            <Stack py={3}>
                                 <TextInput
                                     name="emailId"
                                     label="New Email"
@@ -125,7 +121,7 @@ export const EditEmailPhoneNoDialog = ({
                                     maxLength={50}
                                     autoComplete="off"
                                 />
-                            </Box>
+                            </Stack>
                         )}
 
                         <Button
@@ -225,6 +221,7 @@ export const EditEmailPhoneNoDialog = ({
                 isEditSuccessDialogOpen={isEditSuccessDialogOpen}
                 setIsEditSuccessDialogOpen={setIsEditSuccessDialogOpen}
                 updatedEmailOrNumber={currentEditPhoneDialog}
+                handleCloseDialog={handleCloseDialog}
             />
         </>
     )
@@ -234,16 +231,23 @@ export const EditMobileEmailSuccess = ({
     isEditSuccessDialogOpen,
     setIsEditSuccessDialogOpen,
     updatedEmailOrNumber,
+    handleCloseDialog,
 }: {
     isEditSuccessDialogOpen: boolean
     setIsEditSuccessDialogOpen: React.Dispatch<SetStateAction<boolean>>
     updatedEmailOrNumber: Nullable<string>
+    handleCloseDialog: () => void
 }) => {
     const { isMobile } = useViewPort()
+    const handleClose = () => {
+        handleCloseDialog()
+        setIsEditSuccessDialogOpen(false)
+    }
+
     return (
         <Dialog
             open={isEditSuccessDialogOpen}
-            onClose={() => setIsEditSuccessDialogOpen(false)}
+            onClose={() => handleClose()}
             fullWidth
             maxWidth="md"
             fullScreen={isMobile}
@@ -261,11 +265,7 @@ export const EditMobileEmailSuccess = ({
                     gap={2}
                 >
                     {/* <Typography variant="h5">Change Email Address</Typography> */}
-                    <IconButton
-                        onClick={() => {
-                            setIsEditSuccessDialogOpen(false)
-                        }}
-                    >
+                    <IconButton onClick={() => handleClose()}>
                         <Close />
                     </IconButton>
                 </Stack>

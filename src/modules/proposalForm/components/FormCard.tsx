@@ -28,6 +28,7 @@ export const FormCard = ({
     //     return isValid
     // }, [fieldsByParentId, form, group.ControlId])
     if (!group.VisibleCondition) return
+
     // extracting the fields of particular group
     const currentFields = fieldsByParentId?.[group.ControlId] ?? []
 
@@ -35,7 +36,6 @@ export const FormCard = ({
         <Card
             sx={{
                 p: 2,
-                pb: 3,
                 borderRadius: 4,
             }}
             key={group.ControlId}
@@ -60,7 +60,7 @@ export const FormCard = ({
                 </IconButton>
             </Stack>
             <Collapse in={isExpanded}>
-                <Stack>
+                <Stack gap={1}>
                     <Typography variant="body2">
                         {group.MainDescription}
                     </Typography>

@@ -284,6 +284,7 @@ const modulesWithNoAppBarInMobile = [
     '/agent-profile',
     '/login',
     '/prospect-profile',
+    '/motor-insurance',
     '/productivity',
     '/customer-notes',
 ]

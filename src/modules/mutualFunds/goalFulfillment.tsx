@@ -251,8 +251,9 @@ export function GoalFulfillment({
                                         borderRadius: theme.spacing(3),
                                     }}
                                     onClick={() => {
-                                        getLifeRedirectUrl.mutate('HEALTH')
-                                        setShowLoader(true)
+                                        navigate(
+                                            `/${customerId}/health-insurance/INDM`
+                                        )
                                     }}
                                 >
                                     <Stack
@@ -321,8 +322,9 @@ export function GoalFulfillment({
                                         borderRadius: theme.spacing(3),
                                     }}
                                     onClick={() => {
-                                        getLifeRedirectUrl.mutate('HEALTH')
-                                        setShowLoader(true)
+                                        navigate(
+                                            `/${customerId}/life-insurance`
+                                        )
                                     }}
                                 >
                                     <Stack
@@ -391,8 +393,11 @@ export function GoalFulfillment({
                                         borderRadius: theme.spacing(3),
                                     }}
                                     onClick={() => {
-                                        getLifeRedirectUrl.mutate('MOTOR')
-                                        setShowLoader(true)
+                                        navigate(
+                                            `/${customerId}/motor-insurance`
+                                        )
+                                        // getLifeRedirectUrl.mutate('MOTOR')
+                                        // setShowLoader(true)
                                     }}
                                 >
                                     <Stack

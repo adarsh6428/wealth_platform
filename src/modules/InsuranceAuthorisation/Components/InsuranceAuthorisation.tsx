@@ -1,4 +1,4 @@
-import { Container } from '@mui/material'
+import { Box, Container } from '@mui/material'
 import { OTPForm } from '.'
 import { useHandleInsuranceAuth } from '../Hooks'
 import { InsuranceAuthFooter } from './Footer'
@@ -18,7 +18,7 @@ export const InsuranceAuthorisation = () => {
     } = useHandleInsuranceAuth()
 
     return (
-        <>
+        <Box sx={{ maxWidth: '600px', margin: 'auto' }}>
             <InsuranceAuthHeader />
 
             <Container>
@@ -40,6 +40,6 @@ export const InsuranceAuthorisation = () => {
                 handleSendOTP={handleSendOTP}
                 handleVerifyOTP={handleVerifyOTP}
             />
-        </>
+        </Box>
     )
 }

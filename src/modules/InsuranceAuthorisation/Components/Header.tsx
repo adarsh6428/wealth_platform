@@ -30,4 +30,5 @@ const CustomerAuthHeaderStyled = styled(Box)(({ theme }) => ({
     '.light-grey-color': {
         color: theme.palette.common.lightgrey,
     },
+    maxWidth: '600px',
 }))

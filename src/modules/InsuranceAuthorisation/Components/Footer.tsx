@@ -44,6 +44,7 @@ const CustomerAuthFooterStyled = styled(Box)(({ theme }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing(2),
+    maxWidth: '600px',
     '.light-grey-color': {
         color: theme.palette.common.lightgrey,
     },

@@ -61,8 +61,9 @@ export const VehicleRegistration = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make}, {vehicleData.model},{' '}
-                        {vehicleData.fueltype}
+                        {vehicleData.rtocode && vehicleData.rtoname
+                            ? `${vehicleData.rtocode} ${vehicleData.rtoname}`
+                            : 'Car details will appear here..'}
                     </Typography>
                 </Box>
 

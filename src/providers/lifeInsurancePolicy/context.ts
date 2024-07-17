@@ -51,6 +51,8 @@ export interface IPolicyProviderProps {
     lifeCoverValueOptions: LabelWithValue<number>[]
     coverageYearsOptionsValues: LabelWithValue<string>[]
     selectedProduct: null | ILifeInsuranceOffer
+    productRecommendationId: number
+    setProductRecommendationId: React.Dispatch<React.SetStateAction<number>>
 }
 
 export const PolicyContext = createContext<IPolicyProviderProps>({
@@ -82,5 +84,7 @@ export const PolicyContext = createContext<IPolicyProviderProps>({
     lifeCoverValueOptions: [],
     coverageYearsOptionsValues: [],
     selectedProduct: null,
+    productRecommendationId: 0,
+    setProductRecommendationId: () => {},
 })
 export const useLifePolicyContext = () => useContext(PolicyContext)

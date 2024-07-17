@@ -21,6 +21,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
         useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
+    const [productRecommendationId, setProductRecommendationId] =
+        useState<number>(0)
+
     // const policyId = searchParams.get('policyId')
     const { customerId, productId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
@@ -146,6 +149,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
                             return 'annual'
                     }
                 }
+                setProductRecommendationId(
+                    res.data.response.productSuggestionLogId
+                )
                 const requestInput = res?.data.response.requestInput
                 const newParams = new URLSearchParams(searchParams.toString())
                 newParams.set(
@@ -332,6 +338,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
             selectedProduct,
+            productRecommendationId,
+            setProductRecommendationId,
         }),
         [
             productId,
@@ -351,6 +359,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
             selectedProduct,
+            productRecommendationId,
         ]
     )
 

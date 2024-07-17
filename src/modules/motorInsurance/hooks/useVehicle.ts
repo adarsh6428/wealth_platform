@@ -12,6 +12,7 @@ import {
     IMotorPremiumMasterList,
     IPrevInsurer,
     IProductMasterList,
+    IProductSuggestionLog,
     IRTOMaster,
     IVehicleMasterList,
 } from 'src/utilities/types/motorInsurance.types'
@@ -224,6 +225,12 @@ export const useVehicle = () => {
         }
     )
 
+    const updateProductSuggestionsLog = useMutation(
+        ['updateProductSuggestionLog'],
+        (values: IProductSuggestionLog) =>
+            authAxios.put(getApiUrl('updateProductSuggestionLog'), values)
+    )
+
     return {
         getProductMaster,
         motorPremiumMasterList,
@@ -235,6 +242,7 @@ export const useVehicle = () => {
         setIsFilterDialogOpen,
         filterCarInsurance,
         getMotorPremiumMaster,
+        updateProductSuggestionsLog,
     }
 }
 

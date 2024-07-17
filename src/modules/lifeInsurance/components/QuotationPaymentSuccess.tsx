@@ -61,8 +61,9 @@ export function QuotationPaymentSuccess({
         })
     }
 
-    const productName =
-        quotationDataOutputStringObj?.ProductName ?? 'Insurance Plan'
+    const productName = quotationDataOutputStringObj?.ProductName ?? {
+        insuranceType,
+    }
     return (
         <Dialog
             open={openDialog}

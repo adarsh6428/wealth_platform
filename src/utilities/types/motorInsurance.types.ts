@@ -91,6 +91,7 @@ export interface IMotorPremiumMasterList {
     gst: string
     grossPremium: string
     uniqueTransationID: string | null
+    productSuggestionLogId: number
     additionalField: AdditionalField[]
 }
 
@@ -134,5 +135,12 @@ export interface IOfferMotor {
     grossPremium: string
     uniqueTransationID: string | null
     finalPremium: string | null
+    productSuggestionLogId: number
     additionalField: AdditionalField[]
+}
+
+export interface IProductSuggestionLog {
+    productSuggestionLogId: number
+    selectedProductId: string
+    updateby: string
 }

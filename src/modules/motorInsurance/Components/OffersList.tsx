@@ -52,6 +52,7 @@ export const MotorOffersList = () => {
         isFilterDialogOpen,
         setIsFilterDialogOpen,
         getMotorPremiumMaster,
+        updateProductSuggestionsLog,
     } = useVehicle()
 
     const [sortValue, setSortValue] = useState<
@@ -316,6 +317,9 @@ export const MotorOffersList = () => {
                                 key={offer.productID}
                                 offer={offer}
                                 getMotorPremiumMaster={getMotorPremiumMaster}
+                                updateProductSuggestionsLog={
+                                    updateProductSuggestionsLog
+                                }
                             />
                         ))
                     ) : (

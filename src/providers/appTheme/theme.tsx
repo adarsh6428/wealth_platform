@@ -96,10 +96,6 @@ export const getTheme = () => {
             grey: {
                 300: '#475569',
             },
-            notification:{
-                main: '#FFFFFF',
-                backgroundColor: "#FF8A00",
-            },
             divider: 'rgba(255, 255, 255, 0.30)', // '#CBD5E1',
             common: {
                 black: '#000000',

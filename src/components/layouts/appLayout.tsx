@@ -122,8 +122,8 @@ const HomeHeader = () => {
                             '& .MuiBadge-badge': {
                             top: 8,
                             right: 8,
-                            color: theme.palette.notification.main,
-                            backgroundColor: theme.palette.notification.backgroundColor,
+                            color: theme.palette.common.white,
+                            backgroundColor: theme.palette.error.dark,
                             fontWeight: 700,
                             fontSize: '10px',
                             width: '22px',

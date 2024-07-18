@@ -22,7 +22,7 @@ const routes = (apiArgs?: ApiArgs) => ({
 
     getPaymentOrder: `${BASE_URL}/Payment/CreateOrder?UniqueID=${apiArgs?.UniqueID}`,
 
-    //Notifications
+    // Notifications
     getNotificationDetails: `${NOTIFICATION}/GetNotificationDetails`,
     getNotificationCount: `${NOTIFICATION}/GetNotificationCount`,
     getNotificationMaster: `${NOTIFICATION}/GetNotificationMaster/ALL/ALL`,

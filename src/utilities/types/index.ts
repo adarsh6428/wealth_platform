@@ -18,4 +18,3 @@ export * from './policies.types'
 export * from './shared.types'
 export * from './userFna.types'
 export * from './userGoals.types'
-

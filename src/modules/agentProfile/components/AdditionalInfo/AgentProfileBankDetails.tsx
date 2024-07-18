@@ -13,7 +13,7 @@ import {
 import { FormProvider } from 'react-hook-form'
 import { DropDown, LoadingAnimation, TextInput } from 'src/components'
 import { AccountTypeMasters } from 'src/utilities/masters'
-import { useAgentBankAccounts } from '../hooks'
+import { useAgentBankAccounts } from '../../hooks'
 
 export const AgentProfileBankDetails = () => {
     const {

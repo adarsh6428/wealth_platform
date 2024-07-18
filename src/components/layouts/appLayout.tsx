@@ -55,7 +55,7 @@ const HomeHeader = () => {
     const theme = useTheme()
     const location = useLocation()
     const navigate = useNavigate()
-    const { notificationsCount, UpdateNotificationASSeen } = useNotifications();
+    const { notificationsCount, UpdateNotificationASSeen } = useNotifications()
     const { pathname } = location
     const {
         loggedInData: userLoggedInData,
@@ -109,39 +109,47 @@ const HomeHeader = () => {
                 <IconButton>
                     <CurrencyRupeeOutlined />
                 </IconButton> */}
-                {notificationsCount > 0 ?
+                {notificationsCount > 0 ? (
                     <Badge
                         max={99}
                         color="error"
                         onClick={() => {
-                            navigate(`/${userLoggedInData?.userid}/notification`)
-                            UpdateNotificationASSeen.mutate();
+                            navigate(
+                                `/${userLoggedInData?.userid}/notification`
+                            )
+                            UpdateNotificationASSeen.mutate()
                         }}
                         badgeContent={notificationsCount?.toString() ?? null}
                         sx={{
                             '& .MuiBadge-badge': {
-                            top: 8,
-                            right: 8,
-                            color: theme.palette.common.white,
-                            backgroundColor: theme.palette.error.dark,
-                            fontWeight: 700,
-                            fontSize: '10px',
-                            width: '22px',
-                            }
+                                top: 8,
+                                right: 8,
+                                color: theme.palette.common.white,
+                                backgroundColor: theme.palette.error.dark,
+                                fontWeight: 700,
+                                fontSize: '10px',
+                                width: '22px',
+                            },
                         }}
                     >
                         <IconButton>
-                            <NotificationsNoneOutlined/>
+                            <NotificationsNoneOutlined />
                         </IconButton>
-                    </Badge>: <Badge onClick={() => {
-                            navigate(`/${userLoggedInData?.userid}/notification`)
-                            UpdateNotificationASSeen.mutate();
-                        }}>
+                    </Badge>
+                ) : (
+                    <Badge
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/notification`
+                            )
+                            UpdateNotificationASSeen.mutate()
+                        }}
+                    >
                         <IconButton>
-                            <NotificationsNoneOutlined/>
+                            <NotificationsNoneOutlined />
                         </IconButton>
-                        </Badge>
-                    }
+                    </Badge>
+                )}
                 <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>

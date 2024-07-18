@@ -27,7 +27,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getNotificationCount: `${NOTIFICATION}/GetNotificationCount`,
     getNotificationMaster: `${NOTIFICATION}/GetNotificationMaster/ALL/ALL`,
     UpdateNotificationASSeen: `${NOTIFICATION}/UpdateNotificationASSeen/${apiArgs?.userId}`,
-    UpdateNotificationdetail:`${NOTIFICATION}/UpdateNotificationdetail`,    //  this is to update status of individual notifications from Unread to read
+    UpdateNotificationdetail: `${NOTIFICATION}/UpdateNotificationdetail`, //  this is to update status of individual notifications from Unread to read
 
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,

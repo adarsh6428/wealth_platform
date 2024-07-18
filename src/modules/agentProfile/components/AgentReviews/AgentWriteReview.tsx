@@ -11,12 +11,10 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
-import { useAgentReviews } from '../hooks'
+import { useAgentReviews } from '../../hooks'
 import { ReviewSuccessDialog } from './ReviewSuccessDialog'
 
 export const AgentReviews = () => {
-    // const navigate = useNavigate()
-    // const { loggedInData: userLoggedInData } = useLoginStore()
     const theme = useTheme()
     const {
         transactionDetails,

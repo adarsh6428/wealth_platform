@@ -18,9 +18,11 @@ import {
 export const OffersCard = ({
     data,
     healthFeaturesPreferencesList,
+    handleUpdateProductRecommendation,
 }: {
     data: IProductSuggestionsData
     healthFeaturesPreferencesList: Nullable<IFeatureList[]>
+    handleUpdateProductRecommendation: (productId: string) => void
 }) => {
     const navigate = useNavigate()
     const { customerId, insuranceType } = useParams()
@@ -36,6 +38,8 @@ export const OffersCard = ({
         premiumData.find((item) => item.Key === 'BASE_PREM')?.Value ?? 0
 
     const handleProductSelection = () => {
+        handleUpdateProductRecommendation(data.productID.toString())
+
         const params = new URLSearchParams({
             productID: data.productID.toString(),
             suggestionCode: data.suggestionCode,

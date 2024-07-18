@@ -1,14 +1,17 @@
 import { Theme, useMediaQuery } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { FC, useCallback, useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     coverageYearsValues,
     lifeCoverValues,
 } from 'src/modules/lifeInsurance/dummyData'
-import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
+import {
+    ILifeInsuranceOffer,
+    IProductSuggestionLog,
+} from 'src/modules/lifeInsurance/lifeInsurance.type'
 import { LabelWithValue, Nullable } from 'src/utilities'
 import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
@@ -21,6 +24,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
         useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
+    const [productRecommendationId, setProductRecommendationId] =
+        useState<number>(0)
+
     // const policyId = searchParams.get('policyId')
     const { customerId, productId } = useParams()
     const isDesktop = useMediaQuery((theme: Theme) =>
@@ -55,6 +61,12 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const lifeCover = Number(searchParams.get('life-cover'))
     const coverageYears = Number(
         searchParams.get('coverage-years')?.replace('yr', '')
+    )
+
+    const updateProductSuggestionsLog = useMutation(
+        ['updateProductSuggestionLog'],
+        (values: IProductSuggestionLog) =>
+            authAxios.put(getApiUrl('updateProductSuggestionLog'), values)
     )
 
     const [filters, setFilters] = useState({
@@ -146,6 +158,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
                             return 'annual'
                     }
                 }
+                setProductRecommendationId(
+                    res.data.response.productSuggestionLogId
+                )
                 const requestInput = res?.data.response.requestInput
                 const newParams = new URLSearchParams(searchParams.toString())
                 newParams.set(
@@ -332,6 +347,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
             selectedProduct,
+            productRecommendationId,
+            setProductRecommendationId,
+            updateProductSuggestionsLog,
         }),
         [
             productId,
@@ -351,6 +369,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
             selectedProduct,
+            productRecommendationId,
+            updateProductSuggestionsLog,
         ]
     )
 

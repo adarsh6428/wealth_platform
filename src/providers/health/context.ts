@@ -1,7 +1,10 @@
+import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
+import { UseMutationResult } from 'react-query'
 import {
     IFeatureList,
     IHealthApiSetObjectState,
+    IProductSuggestionLog,
     LabelWithValue,
     Nullable,
 } from 'src/utilities'
@@ -25,6 +28,12 @@ export interface IHealthContext {
         React.SetStateAction<Nullable<IFeatureList[]>>
     >
     proposerInsuredOptions: LabelWithValue<string>[]
+    updateProductSuggestionsLog?: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IProductSuggestionLog,
+        unknown
+    >
 }
 
 const initialHealthContext: IHealthContext = {

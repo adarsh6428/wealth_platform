@@ -63,7 +63,10 @@ export const ProductContainer = () => {
         filteredLifeOffers,
         setShowFilters,
         postLifeInsuranceOffers,
+        productRecommendationId,
+        updateProductSuggestionsLog,
     } = useLifePolicyContext()
+
     const { customerData } = useCustomerContext()
 
     const getFriendlyValueOfFilter = (key: string) => {
@@ -189,6 +192,12 @@ export const ProductContainer = () => {
                             <InsurancePlanCard
                                 key={policy.productId}
                                 product={policy}
+                                productRecommendationId={
+                                    productRecommendationId
+                                }
+                                updateProductSuggestionsLog={
+                                    updateProductSuggestionsLog
+                                }
                             />
                         ))}
                     </Stack>

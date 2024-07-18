@@ -46,6 +46,7 @@ type ITextInputProps = OutlinedInputProps & {
     isPhone?: boolean
     isPAN?: boolean
     isNumber?: boolean
+    inputType?: string
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -70,6 +71,7 @@ export const TextInput: FC<ITextInputProps> = ({
     isNumber = false,
     allowDecimal,
     decimalPlaces,
+    inputType,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -160,6 +162,9 @@ export const TextInput: FC<ITextInputProps> = ({
                             .split(/(?:([\d]{4}))/g)
                             .filter((s) => s.length > 0)
                             .join('-')
+                    }
+                    if (inputType === 'PAN') {
+                        value = value.replace(alphaNumericRegex, '')
                     }
                     field.onChange(value)
                     onChangeAction?.(value, { onChange: field.onChange })

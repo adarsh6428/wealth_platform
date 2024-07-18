@@ -149,6 +149,7 @@ export const PersonalDetails = () => {
                                         !isSkippingKyc &&
                                         !!clientData?.panNumber
                                     }
+                                    inputType="PAN"
                                 />
                                 <TextInput
                                     variant="light"

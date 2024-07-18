@@ -190,6 +190,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     emailOrMobileVerifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
     saveReviewLog: `${COMMON_BASE_URL}/SaveReviewLog`,
     getReviewLogs: `${COMMON_BASE_URL}/GetReviewLogs`,
+    isReviewGiven: `${COMMON_BASE_URL}/IsReviewGiven?ProposalUniqId=${apiArgs?.proposalUniqueId}`,
+
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
     saveProposalForm: `${TRANSACTION_BASE_URL}/SavePfProposalForm`,

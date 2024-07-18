@@ -8,22 +8,53 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { Fragment, useCallback } from 'react'
+import { UseMutationResult } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
-import { useCountryContext } from 'src/providers'
-import { ILifeInsuranceOffer } from '../lifeInsurance.type'
+import { useCountryContext, useLoginStore } from 'src/providers'
+import {
+    ILifeInsuranceOffer,
+    IProductSuggestionLog,
+} from '../lifeInsurance.type'
 
 interface IInsurancePlanCardProps {
     product: ILifeInsuranceOffer
+    productRecommendationId: number
+    updateProductSuggestionsLog?: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IProductSuggestionLog,
+        unknown
+    >
 }
 
-export const InsurancePlanCard = ({ product }: IInsurancePlanCardProps) => {
+export const InsurancePlanCard = ({
+    product,
+    productRecommendationId,
+    updateProductSuggestionsLog,
+}: IInsurancePlanCardProps) => {
     const [searchParams, setSearchParams] = useSearchParams()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+
     const updateParams = useCallback(() => {
         const np = new URLSearchParams(searchParams)
         np.set('productId', product.productId.toString())
         setSearchParams(np)
-    }, [product.productId, searchParams, setSearchParams])
+
+        updateProductSuggestionsLog?.mutate({
+            productSuggestionLogId: productRecommendationId ?? 0,
+            selectedProductId: product.productId.toString(),
+            updateby: userLoggedInData?.userid ?? '',
+        })
+    }, [
+        product.productId,
+        productRecommendationId,
+        searchParams,
+        setSearchParams,
+        updateProductSuggestionsLog,
+        userLoggedInData?.userid,
+    ])
     const { symbol } = useCountryContext()
 
     return (

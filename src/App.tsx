@@ -53,6 +53,7 @@ import {
     DirectSale,
 } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
+import { CustomerNotes } from './modules/customerNotes'
 import {
     FdDetails,
     FdInvestStepper,
@@ -109,10 +110,8 @@ import {
     SystematicWithdrawalPlan,
     TransactionsPage,
 } from './modules/mutualFunds'
+import { Notification } from './modules/notification/components'
 import { Proposal } from './modules/proposalForm'
-
-import { CustomerNotes } from './modules/customerNotes'
-
 import { AuthStatus } from './modules/static'
 import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
@@ -192,6 +191,12 @@ function App() {
                                                         path="/:agentId/agent-profile"
                                                         element={
                                                             <AgentMainProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/notification"
+                                                        element={
+                                                            <Notification />
                                                         }
                                                     />
                                                     <Route

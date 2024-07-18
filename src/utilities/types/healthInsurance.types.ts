@@ -12,9 +12,16 @@ export interface ICurrentSelectedOptionsWithId {
 
 export interface ICompleteHealthProductResp {
     quotationId: string
+    productSuggestionLogId: number
     statusCode: number
     errorMessage: string
     card: IProductSuggestionsData[]
+}
+
+export interface IProductSuggestionLog {
+    productSuggestionLogId: number
+    selectedProductId: string
+    updateby: string
 }
 
 export interface IProductSuggestionsData {

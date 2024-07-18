@@ -65,7 +65,9 @@ export const VehicleMake = () => {
 
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
-                    <Typography>Car details will appear here..</Typography>
+                    <Typography>
+                        {vehicleData.make ?? 'Car details will appear here..'}
+                    </Typography>
                 </Box>
 
                 <Box>

@@ -7,13 +7,14 @@ import {
 } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
-import { numberRegex } from 'src/utilities'
+import { alphaNumericRegex, numberRegex } from 'src/utilities'
 import { InputWrapper } from '.'
 
 interface IPasswordInputProps extends OutlinedInputProps {
     maxLength?: number
     tooltip?: string
     uppercaseOnly?: boolean
+    inputType?: string
 }
 
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
@@ -24,6 +25,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     type,
     uppercaseOnly,
     disabled,
+    inputType,
     ...props
 }) => {
     const theme = useTheme()
@@ -81,6 +83,9 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                     }
                     if (uppercaseOnly) {
                         value = value.toUpperCase()
+                    }
+                    if (inputType === 'PAN') {
+                        value = value.replace(alphaNumericRegex, '')
                     }
                     return field.onChange(value)
                 }}

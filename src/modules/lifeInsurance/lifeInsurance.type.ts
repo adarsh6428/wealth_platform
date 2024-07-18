@@ -135,3 +135,9 @@ export interface QuotationDatum {
     key: string
     value: string
 }
+
+export interface IProductSuggestionLog {
+    productSuggestionLogId: number
+    selectedProductId: string
+    updateby: string
+}

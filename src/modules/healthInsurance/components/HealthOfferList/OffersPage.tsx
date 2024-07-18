@@ -59,6 +59,7 @@ export const HealthInsuranceOffers = () => {
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
+        handleUpdateProductRecommendation,
     } = useOffersList()
 
     return (
@@ -146,6 +147,9 @@ export const HealthInsuranceOffers = () => {
                                     data={cardData}
                                     healthFeaturesPreferencesList={
                                         healthFeaturesPreferencesList
+                                    }
+                                    handleUpdateProductRecommendation={
+                                        handleUpdateProductRecommendation
                                     }
                                 />
                             ))

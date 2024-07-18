@@ -19,7 +19,7 @@ export const NotificationFilter = ({ open ,setFillterDialogOpen }:{open: boolean
     
     const applyFilterHandler = form.handleSubmit((values)=>{
         // console.log("values", values)
-        setNotificationData(prev => ({...prev, notificationCode: values.notificationType ,fromDate: !!values.fromDate ? formatDate(values.fromDate):null, toDate: !!values.toDate ? formatDate(values.toDate): null}))
+        setNotificationData(prev => ({...prev, notificationCode: values.notificationType ,fromDate: values?.fromDate ? formatDate(values.fromDate):null, toDate: values?.toDate ? formatDate(values.toDate): null}))
         // setNotificationData(prev => ({...prev, notificationCode: notificationType, fromDate: formatDate(fromDate), toDate: formatDate(toDate)}))
     })
 

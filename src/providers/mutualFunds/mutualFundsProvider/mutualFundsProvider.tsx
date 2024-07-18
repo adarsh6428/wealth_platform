@@ -217,14 +217,11 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const getRecommendedMutualFunds = useQuery(
         ['getRecommendedMutualFunds', { customerId, goalId }],
         (): Promise<AxiosResponse> =>
-            authAxios.post(
-                getApiUrl('getRecommendedMutualFunds', {
-                    customerId: customerId ?? '',
-                }),
-                {
-                    goalId: goalId ?? null,
-                }
-            ),
+            authAxios.post(getApiUrl('getRecommendedMutualFunds'), {
+                goalId: goalId ?? null,
+                customerId: customerId ?? '',
+                addedBy: userLoggedInData?.userid ?? '',
+            }),
         {
             onSuccess: (res) => {
                 const resData = res?.data.response

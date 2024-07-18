@@ -113,6 +113,7 @@ export const AgentKycSummaryDetails = () => {
                                                 maxLength={10}
                                                 uppercaseOnly
                                                 autoComplete="off"
+                                                inputType="PAN"
                                             />
                                         </Grid>
                                         <Grid item xs={12} md={6}>

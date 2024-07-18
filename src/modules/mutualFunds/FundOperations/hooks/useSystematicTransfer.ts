@@ -307,6 +307,7 @@ export const useSystematicTransfer = () => {
                 frequency: frequency ?? undefined,
                 noOfInstallments: form.getValues('installments'),
                 customerId: customerId ?? '',
+                addedBy: userLoggedInData?.userid ?? '',
             }
             return authAxios.post(getApiUrl('mfSkipRecommendation'), data)
         },

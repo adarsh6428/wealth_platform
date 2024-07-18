@@ -205,6 +205,7 @@ export const useSwitch = () => {
                     holdingDetails?.bseschememaster?.switchflag === 'Y',
                 amount,
                 customerId: customerId ?? '',
+                addedBy: userLoggedInData?.userid ?? '',
             }
             return authAxios.post(getApiUrl('mfSkipRecommendation'), data)
         },

@@ -61,7 +61,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getCustomerDetailsByField: `${CUSTOMER_BASE_URL}/GetCustomerDetailsByField/CUSTOMER/${apiArgs?.customerId}`,
 
     // MUTUAL FUNDS
-    getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,
+    getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations`,
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
     getSipLumpsumDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,

@@ -56,10 +56,10 @@ export const HealthFeaturePreferences = ({
                 <DialogTitle component={Stack} className="dialog-title">
                     <Stack flex={1}>
                         <Typography variant="h6" className="text-content">
-                            {`${insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']} Features Preferences`}
+                            Features Preferences
                         </Typography>
                         <Typography variant="body2" className="text-content">
-                            Health Coverage
+                            {`${insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']} Health Coverage`}
                         </Typography>
                     </Stack>
 

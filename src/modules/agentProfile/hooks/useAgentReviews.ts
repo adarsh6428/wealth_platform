@@ -117,7 +117,12 @@ export const useAgentReviews = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response
-                setIsReviewGivenByCustomer(resData)
+                setIsReviewGivenByCustomer(resData === 'True') // As per API response
+                if (resData === 'True') {
+                    setErrorMessage(
+                        'You have already given review for this proposal'
+                    )
+                }
             },
             enabled: !!proposalUniqueId && !!tokenDetails,
         }
@@ -125,21 +130,14 @@ export const useAgentReviews = () => {
 
     const handleSubmitReview = agentReviewForm.handleSubmit(
         (data) => {
-            if (!isReviewGivenByCustomer) {
-                saveReviewLogData?.mutate({
-                    rating: data?.starRating.toString() ?? '',
-                    reviewtext: data?.remark ?? '',
-                    idvalue: customerId ?? '',
-                    reviewfor: 'CUSTOMER',
-                    userid: transactionDetails?.userId ?? '',
-                    proposaluniqueid: proposalUniqueId ?? '',
-                })
-            } else {
-                // toast.error('You have already given review for this proposal')
-                setErrorMessage(
-                    'You have already given review for this proposal'
-                )
-            }
+            saveReviewLogData?.mutate({
+                rating: data?.starRating.toString() ?? '',
+                reviewtext: data?.remark ?? '',
+                idvalue: customerId ?? '',
+                reviewfor: 'CUSTOMER',
+                userid: transactionDetails?.userId ?? '',
+                proposaluniqueid: proposalUniqueId ?? '',
+            })
         },
         (err) => console.error(err)
     )
@@ -150,5 +148,6 @@ export const useAgentReviews = () => {
         agentReviewForm,
         openSuccessDialog,
         errorMessage,
+        isReviewGivenByCustomer,
     }
 }

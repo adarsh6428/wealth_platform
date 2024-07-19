@@ -22,6 +22,7 @@ export const AgentReviews = () => {
         agentReviewForm,
         openSuccessDialog,
         errorMessage,
+        isReviewGivenByCustomer,
     } = useAgentReviews()
 
     return (
@@ -138,6 +139,7 @@ export const AgentReviews = () => {
                                     variant="contained"
                                     color="info"
                                     onClick={handleSubmitReview}
+                                    disabled={isReviewGivenByCustomer}
                                 >
                                     SUBMIT REVIEW
                                 </Button>

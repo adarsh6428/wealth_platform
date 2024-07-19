@@ -38,6 +38,7 @@ import {
     useGenerateQuotationPDFMutation,
     useGeneratedBIData,
 } from '../hooks'
+import { OffersRecommendationSchema } from '../lifeInsurance.constants'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
@@ -318,6 +319,7 @@ const PlanDetail = ({
 
 const ClientDetail = () => {
     const { customerData } = useCustomerContext()
+    const [searchParams] = useSearchParams()
     const customerAddress = useMemo(() => {
         const permanentAddress = customerData?.customerAddresses.find(
             ({ addressType }) => addressType === 'Permanent'
@@ -349,6 +351,27 @@ const ClientDetail = () => {
             .join(', ')
         return address
     }, [customerData?.customerAddresses])
+
+    const education = OffersRecommendationSchema.find(
+        (item) => item.key === 'educational-qualification'
+    )?.options.find(
+        (option) =>
+            option.value === searchParams.get('educational-qualification')
+    )?.label
+
+    const incomeStability = OffersRecommendationSchema.find(
+        (item) => item.key === 'financial-stability'
+    )?.options.find(
+        (option) => option.value === searchParams.get('financial-stability')
+    )?.label
+
+    const annualIncome = OffersRecommendationSchema.find(
+        (item) => item.key === 'annual-income'
+    )?.options.find(
+        (option) =>
+            option.value.toString() === searchParams.get('annual-income')
+    )?.label
+
     return (
         <Card sx={{ borderRadius: 4 }}>
             <Stack p={2} gap={2}>
@@ -402,25 +425,25 @@ const ClientDetail = () => {
                         {customerData?.smokingStatus ? 'Smoker' : 'Non-Smoker'}
                     </Typography>
                 </Stack>
-                {/* <Stack gap={0.5}>
+                <Stack gap={0.5}>
                     <Typography variant="body1" color="common.lightgrey">
                         Education Qualification
                     </Typography>
-                    <Typography variant="h6"> Post Graduate</Typography>
+                    <Typography variant="h6"> {education}</Typography>
                 </Stack>
                 <Stack gap={0.5}>
                     <Typography variant="body1" color="common.lightgrey">
                         Income Stability
                     </Typography>
-                    <Typography variant="h6">Somewhat Stable</Typography>
+                    <Typography variant="h6">{incomeStability}</Typography>
                 </Stack>
                 <Stack gap={0.5}>
                     <Typography variant="body1" color="common.lightgrey">
                         Annual Income
                     </Typography>
-                    <Typography variant="h6"> Above ₹20L</Typography>
+                    <Typography variant="h6"> {annualIncome}</Typography>
                 </Stack>
-                <Stack gap={0.5}>
+                {/*  <Stack gap={0.5}>
                     <Typography variant="body1" color="common.lightgrey">
                         COVID Vaccination
                     </Typography>

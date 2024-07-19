@@ -21,6 +21,8 @@ export const AgentReviews = () => {
         handleSubmitReview,
         agentReviewForm,
         openSuccessDialog,
+        errorMessage,
+        isReviewGivenByCustomer,
     } = useAgentReviews()
 
     return (
@@ -122,12 +124,22 @@ export const AgentReviews = () => {
                                 minRows={6}
                                 multiline
                             />
+                            {errorMessage && (
+                                <Typography
+                                    color="error"
+                                    variant="body2"
+                                    mt={2}
+                                >
+                                    {errorMessage}
+                                </Typography>
+                            )}
                             <Stack className="footer-btn">
                                 <Button
                                     sx={{ flex: 1 }}
                                     variant="contained"
                                     color="info"
                                     onClick={handleSubmitReview}
+                                    disabled={isReviewGivenByCustomer}
                                 >
                                     SUBMIT REVIEW
                                 </Button>

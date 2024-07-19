@@ -13,6 +13,7 @@ import {
     IProductSuggestionLog,
 } from 'src/modules/lifeInsurance/lifeInsurance.type'
 import { LabelWithValue, Nullable } from 'src/utilities'
+import { useLoginStore } from '../authUserLogin'
 import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
@@ -29,6 +30,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
 
     // const policyId = searchParams.get('policyId')
     const { customerId, productId } = useParams()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
@@ -127,6 +129,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 {
                     // regId: 225,
                     customerid: String(customerId),
+                    addedBy: userLoggedInData?.userid ?? '',
                     apikey: API_KEY,
                     AnnualIncome,
                     Education,

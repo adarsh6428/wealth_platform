@@ -81,7 +81,7 @@ export const VehicleRegistration = () => {
                             }}
                             onChange={handleSearchInput}
                             endAdornment={<Search color="secondary" />}
-                            placeholder="Search"
+                            placeholder="Search RTO"
                         />
                     </InputWrapper>
                 </Stack>

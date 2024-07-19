@@ -129,6 +129,21 @@ export const MotorOfferCard = ({
 
             <Collapse in={isMoreAddOnsOpen}>
                 <Stack gap={1}>
+                    <Stack
+                        gap={2}
+                        alignItems="center"
+                        justifyContent="space-between"
+                        flexDirection="row"
+                    >
+                        <Typography variant="h6">Base</Typography>
+                        <Typography variant="h6">
+                            {' '}
+                            ₹
+                            {offer?.additionalField?.find(
+                                (field) => field.key === 'BasePremium'
+                            )?.value ?? 0}
+                        </Typography>
+                    </Stack>
                     {addonFields?.map((ele, index) => (
                         <Stack
                             gap={2}

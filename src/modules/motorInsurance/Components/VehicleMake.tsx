@@ -84,7 +84,7 @@ export const VehicleMake = () => {
                             }}
                             onChange={handleSearchInput}
                             endAdornment={<Search color="secondary" />}
-                            placeholder="Search"
+                            placeholder="Search Make"
                         />
                     </InputWrapper>
                 </Stack>
@@ -138,25 +138,21 @@ export const VehicleMake = () => {
                             </Card>
                         ))
                     )}
-                </Stack>
 
-                {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
-                    <Box
-                        sx={{
-                            position: 'fixed',
-                            bottom: 80,
-                            left: 0,
-                            right: 0,
-                            textAlign: 'center',
-                            py: 1,
-                        }}
-                        onClick={handleViewAllClick}
-                    >
-                        <Typography variant="body1" fontWeight={700}>
-                            VIEW ALL
-                        </Typography>
-                    </Box>
-                )}
+                    {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
+                        <Box
+                            sx={{
+                                textAlign: 'center',
+                                py: 1,
+                            }}
+                            onClick={handleViewAllClick}
+                        >
+                            <Typography variant="body1" fontWeight={700}>
+                                VIEW ALL
+                            </Typography>
+                        </Box>
+                    )}
+                </Stack>
 
                 <ButtonContainer
                     sx={{

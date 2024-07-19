@@ -17,8 +17,10 @@ export const AdditionalFiltersMobile = () => {
             direction="row"
             bgcolor="background.paper"
             justifyContent="space-between"
+            gap={2}
             px={2}
             py={1}
+            overflow="auto"
         >
             <Stack>
                 <Typography variant="body2">Life Cover</Typography>

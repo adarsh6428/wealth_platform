@@ -1,6 +1,6 @@
 import { Theme, useMediaQuery } from '@mui/material'
 import { AxiosResponse } from 'axios'
-import { FC, useCallback, useMemo, useState } from 'react'
+import { FC, SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -27,6 +27,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
         useState<LabelWithValue<string>[]>(coverageYearsValues)
     const [productRecommendationId, setProductRecommendationId] =
         useState<number>(0)
+    const [searchValue, setSearchValue] = useState<string>('')
 
     // const policyId = searchParams.get('policyId')
     const { customerId, productId } = useParams()
@@ -64,6 +65,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const coverageYears = Number(
         searchParams.get('coverage-years')?.replace('yr', '')
     )
+    const sortBy = searchParams.get('sortBy')
 
     const updateProductSuggestionsLog = useMutation(
         ['updateProductSuggestionLog'],
@@ -290,24 +292,58 @@ export const LifeInsurancePolicyProvider: FC = () => {
         setShowFilters(false)
     }, [searchParams, filters, isDesktop, setSearchparams])
 
+    const handleSearchInput = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
+    }
+
     const filteredLifeOffers = useMemo(
         () =>
-            lifeInsuranceOffers?.filter((item) => {
-                const insurerFilter =
-                    !insurer || filters.insurer === item.companyID
-                const premiumFilter =
-                    minimumPremium === null ||
-                    maximumPremium === null ||
-                    (item.modalPremium >= Number(minimumPremium) &&
-                        item.modalPremium <= Number(maximumPremium))
-                const coverageFilter =
-                    minimumCoverage === null ||
-                    maximumCoverage === null ||
-                    (item.sumAssured >= Number(minimumCoverage) &&
-                        item.sumAssured <= Number(maximumCoverage))
+            lifeInsuranceOffers
+                ?.filter((item) => {
+                    const insurerFilter =
+                        !insurer || filters.insurer === item.companyID
+                    const premiumFilter =
+                        minimumPremium === null ||
+                        maximumPremium === null ||
+                        (item.modalPremium >= Number(minimumPremium) &&
+                            item.modalPremium <= Number(maximumPremium))
+                    const coverageFilter =
+                        minimumCoverage === null ||
+                        maximumCoverage === null ||
+                        (item.sumAssured >= Number(minimumCoverage) &&
+                            item.sumAssured <= Number(maximumCoverage))
 
-                return insurerFilter && premiumFilter && coverageFilter
-            }) ?? [],
+                    const searchFilter = item.productName
+                        .toLowerCase()
+                        .includes(searchValue.toLowerCase())
+
+                    return (
+                        insurerFilter &&
+                        premiumFilter &&
+                        coverageFilter &&
+                        searchFilter
+                    )
+                })
+                .sort((a, b) => {
+                    if (sortBy === 'premium-low-to-high') {
+                        return a.modalPremium - b.modalPremium
+                    }
+                    if (sortBy === 'premium-high-to-low') {
+                        return b.modalPremium - a.modalPremium
+                    }
+                    if (sortBy === 'claims-settled-high-to-low') {
+                        return (
+                            parseFloat(b.claimSettlment) -
+                            parseFloat(a.claimSettlment)
+                        )
+                    }
+                    if (sortBy === 'max-tenure-limit-high-to-low') {
+                        return b.policyTerm - a.policyTerm
+                    }
+                    return 0 // Recommendations
+                }) ?? [],
         [
             filters.insurer,
             insurer,
@@ -316,6 +352,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             maximumPremium,
             minimumCoverage,
             minimumPremium,
+            searchValue,
+            sortBy,
         ]
     )
 
@@ -353,6 +391,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
             productRecommendationId,
             setProductRecommendationId,
             updateProductSuggestionsLog,
+            handleSearchInput,
         }),
         [
             productId,

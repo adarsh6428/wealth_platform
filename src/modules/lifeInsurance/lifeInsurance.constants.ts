@@ -15,7 +15,7 @@ export const OffersRecommendationSchema: {
         ],
     },
     {
-        label: 'Financial Stability',
+        label: 'Income Stability',
         key: 'financial-stability',
         options: [
             { label: 'Very Unstable', value: 'VUSB' },

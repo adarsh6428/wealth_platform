@@ -107,7 +107,7 @@ export const HealthInsuranceOffers = () => {
                                 variant="body1"
                                 className="search-title"
                             >
-                                {filteredAndSortedData?.length ?? 0} result
+                                {filteredAndSortedData?.length ?? 0} offers
                                 found!
                             </Typography>
                             <IconButton

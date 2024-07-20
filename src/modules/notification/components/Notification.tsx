@@ -1,6 +1,7 @@
 import {
     ArrowBack,
     CheckCircle,
+    ChevronRight,
     Close,
     FilterList,
     KeyboardArrowDown,
@@ -26,12 +27,17 @@ import {
 } from 'src/utilities'
 import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
 import { useNotifications } from '../hooks/useNotifications'
+import { NotificationDetails } from './NotificationDetails'
 import { NotificationFilter } from './NotificationFilter'
 
 export const Notification = () => {
     const navigate = useNavigate()
     const { isMobile } = useViewPort()
-    const [fillterDialogOpen, setFillterDialogOpen] = useState(false)
+    const [filterDialogOpen, setFilterDialogOpen] = useState(false)
+    const [notificationDetailsOpen, setFilterDetailsOpen] = useState(false)
+    const [currentNotification, setCurrentNotification] = useState<
+        INotification | undefined
+    >()
     const [age, setAge] = useState('')
     const [activeBtn, setActiveBtn] = useState('ALL')
     const [visibleNotificationsArray, setVisibleNotificationsArray] =
@@ -87,11 +93,18 @@ export const Notification = () => {
     }
 
     const handleNotificationClick = (notification: INotification) => {
-        if (notification?.statuscode === 'UNREAD') {
-            UpdateNotificationdetail.mutate({
-                id: notification?.notificationId,
-                statuscode: 'READ',
-            })
+        if (notification?.activityid) {
+            navigate(`/?activity=${notification.activityid}`)
+        } else {
+            setCurrentNotification(notification)
+            setFilterDialogOpen(false)
+            setFilterDetailsOpen(true)
+            if (notification?.statuscode === 'UNREAD') {
+                UpdateNotificationdetail.mutate({
+                    id: notification?.notificationId,
+                    statuscode: 'READ',
+                })
+            }
         }
     }
 
@@ -109,7 +122,7 @@ export const Notification = () => {
                         </Typography>
                     </Box>
                     <IconButton>
-                        {/* onClick={() => setFillterDialogOpen(true)} */}
+                        {/* onClick={() => setFilterDialogOpen(true)} */}
                         {/* <FilterList /> */}
                     </IconButton>
                 </Box>
@@ -123,7 +136,7 @@ export const Notification = () => {
                     </Box>
 
                     <Stack flexDirection="row">
-                        <IconButton onClick={() => setFillterDialogOpen(true)}>
+                        <IconButton onClick={() => setFilterDialogOpen(true)}>
                             <FilterList />
                         </IconButton>
                         <Divider
@@ -295,17 +308,20 @@ export const Notification = () => {
                                                                     ) : (
                                                                         <Box className="no-dot-point" />
                                                                     )}
-                                                                    <Box>
+                                                                    <Box width="100%">
                                                                         <Stack
                                                                             flexDirection="row"
                                                                             justifyContent="space-between"
                                                                         >
-                                                                            <Typography>
+                                                                            <Typography variant="h6">
                                                                                 {
                                                                                     notification?.notificationtitle
                                                                                 }
                                                                             </Typography>
-                                                                            <Typography>
+                                                                            <Typography
+                                                                                variant="body2"
+                                                                                className="notificationContent"
+                                                                            >
                                                                                 {
                                                                                     time
                                                                                 }
@@ -317,15 +333,19 @@ export const Notification = () => {
                                                                             sx={{
                                                                                 pt: 1,
                                                                             }}
+                                                                            className="notificationContent"
                                                                         >
-                                                                            <Typography>
+                                                                            <Typography variant="body2">
                                                                                 {
                                                                                     notification?.notificationcontent
                                                                                 }
                                                                             </Typography>
-                                                                            {/* <IconButton>
-                                                                {notification?.statuscode === "UNSEEN" ? <ChevronRight className="icon-color" />: null}
-                                                            </IconButton> */}
+                                                                            <IconButton>
+                                                                                {notification?.statuscode ===
+                                                                                'UNSEEN' ? (
+                                                                                    <ChevronRight className="icon-color" />
+                                                                                ) : null}
+                                                                            </IconButton>
                                                                         </Stack>
                                                                     </Box>
                                                                 </Stack>
@@ -407,9 +427,7 @@ export const Notification = () => {
                             disabled={visibleNotificationsCount >= 63}
                         >
                             SEE OLDER NOTIFICATIONS
-                            <IconButton>
-                                <KeyboardArrowDown className="icon-color" />
-                            </IconButton>
+                            <KeyboardArrowDown className="icon-color" />
                         </Button>
                     </Card>
                 </>
@@ -439,9 +457,17 @@ export const Notification = () => {
             )}
 
             <NotificationFilter
-                open={fillterDialogOpen}
-                setFillterDialogOpen={setFillterDialogOpen}
+                open={filterDialogOpen}
+                setFilterDialogOpen={setFilterDialogOpen}
             />
+
+            {notificationDetailsOpen && (
+                <NotificationDetails
+                    open={notificationDetailsOpen}
+                    setFilterDetailsOpen={setFilterDetailsOpen}
+                    currentNotification={currentNotification}
+                />
+            )}
         </StyledNotification>
     )
 }
@@ -473,17 +499,17 @@ const StyledNotification = styled(Stack)(({ theme }) => ({
     },
     '.dot-point': {
         backgroundColor: theme.palette.info.light,
-        width: '22px',
+        width: '12px',
         height: '10px',
         borderRadius: '100%',
-        margin: '5px 10px',
+        margin: '7px 10px',
     },
     '.no-dot-point': {
         // backgroundColor: theme.palette.info.light,
-        width: '22px',
+        width: '12px',
         height: '10px',
         borderRadius: '100%',
-        margin: '5px 10px',
+        margin: '7px 10px',
     },
     '.unset-bg': {
         backgroundColor: 'unset !important',
@@ -499,5 +525,8 @@ const StyledNotification = styled(Stack)(({ theme }) => ({
     '.sticky-button': {
         position: 'sticky',
         bottom: 0,
+    },
+    '.notificationContent': {
+        opacity: 0.5,
     },
 }))

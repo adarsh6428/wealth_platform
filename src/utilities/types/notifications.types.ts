@@ -5,6 +5,7 @@ export interface INotificationMasterPayload {
 
 export interface INotification {
     notificationId: number
+    activityid: string
     notificationcode: string | null
     notificationtitle: string
     notificationcontent: string
@@ -57,4 +58,10 @@ export interface GroupedNotifications {
 export interface INotificationSeenPayload {
     id: number
     statuscode: string
+}
+
+export interface INotificationMaster {
+    label: string
+    Code: string
+    redirectTo: string
 }

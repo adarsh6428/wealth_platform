@@ -16,10 +16,10 @@ import { useNotifications } from '../hooks/useNotifications'
 
 export const NotificationFilter = ({
     open,
-    setFillterDialogOpen,
+    setFilterDialogOpen,
 }: {
     open: boolean
-    setFillterDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    setFilterDialogOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
     const { setNotificationData, notificationsMaster } = useNotifications()
     const form = useForm({
@@ -46,7 +46,7 @@ export const NotificationFilter = ({
         <Drawer
             anchor="right"
             open={open}
-            onClose={() => setFillterDialogOpen(false)}
+            onClose={() => setFilterDialogOpen(false)}
             PaperProps={{
                 sx: {
                     width: '100%',
@@ -71,7 +71,7 @@ export const NotificationFilter = ({
                     <Typography variant="h6" className="text-content">
                         Filter - Notifications
                     </Typography>
-                    <IconButton onClick={() => setFillterDialogOpen(false)}>
+                    <IconButton onClick={() => setFilterDialogOpen(false)}>
                         <Close />
                     </IconButton>
                 </DialogTitle>

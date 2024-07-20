@@ -21,7 +21,7 @@ export const VehicleMake = () => {
     const { insuranceType, vehicleData, setVehicleData } =
         useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
     const { makeVehicleList, getMakeMasterData } = useVehicleMake()
@@ -66,7 +66,8 @@ export const VehicleMake = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make ?? 'Car details will appear here..'}
+                        {vehicleData.make ??
+                            `${motor} details will appear here..`}
                     </Typography>
                 </Box>
 
@@ -165,7 +166,7 @@ export const VehicleMake = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
                         fullWidth
                         disabled={!vehicleData.make}
                         sx={{

@@ -101,7 +101,8 @@ export const DirectSale = () => {
                     name: 'Car Insurance',
                     icon: <DirectionsCarOutlined />,
                     link: '',
-                    onClick: () => navigate(`/${customerId}/motor-insurance`),
+                    onClick: () =>
+                        navigate(`/${customerId}/Car/motor-insurance`),
                     disabled: false,
                 },
                 {
@@ -113,7 +114,8 @@ export const DirectSale = () => {
                         />
                     ),
                     link: '',
-                    onClick: () => navigate(`/${customerId}/motor-insurance`),
+                    onClick: () =>
+                        navigate(`/${customerId}/Bike/motor-insurance`),
                     disabled: false,
                 },
             ],

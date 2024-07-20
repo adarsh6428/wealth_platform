@@ -21,7 +21,7 @@ export const VehicleRegistration = () => {
     const { insuranceType, vehicleData, setVehicleData } =
         useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const { rtoMasterList, getRTOMasterFilters } = useVehicleRegistration()
 
     const theme = useTheme()
@@ -61,8 +61,8 @@ export const VehicleRegistration = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make}, {vehicleData.model},{' '}
-                        {vehicleData.fueltype}, {vehicleData.rtocode}{' '}
+                        {vehicleData.make} {vehicleData.model}{' '}
+                        {vehicleData.fueltype} {vehicleData.rtocode}{' '}
                         {vehicleData.rtoname}
                     </Typography>
                 </Box>
@@ -81,7 +81,7 @@ export const VehicleRegistration = () => {
                             }}
                             onChange={handleSearchInput}
                             endAdornment={<Search color="secondary" />}
-                            placeholder="Search RTO"
+                            placeholder="Search by RTO code or name"
                         />
                     </InputWrapper>
                 </Stack>
@@ -135,7 +135,7 @@ export const VehicleRegistration = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-policy?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-policy?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}`}
                         fullWidth
                         disabled={!vehicleData.rtocode}
                         sx={{

@@ -36,7 +36,7 @@ export const PremiumBreakup = () => {
     const premiumCover = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'PREMIUM'
     )
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const navigate = useNavigate()
     const { postSaveApplication } = useGenerateProposalForm()
 
@@ -50,7 +50,7 @@ export const PremiumBreakup = () => {
 
                 if (!proposalId) return
                 navigate({
-                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
+                    pathname: `/${customerId}/${motor}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
                         productId: (locationData.productID ?? '').toString(),
                         quotationId: (
@@ -213,7 +213,7 @@ export const PremiumBreakup = () => {
                 </Button>
                 <Button
                     variant="contained"
-                    href={`/${customerId}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
+                    href={`/${customerId}/${motor}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
                     fullWidth
                 >
                     PAY NOW

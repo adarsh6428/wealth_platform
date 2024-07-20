@@ -1,5 +1,6 @@
 import {
     Category,
+    ChevronRight,
     EditNote,
     OpenInFullOutlined,
     Search,
@@ -20,7 +21,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMotorInsuranceContext } from 'src/providers'
@@ -40,7 +41,9 @@ export const MotorOffersList = () => {
     const { isDesktop } = useViewPort()
     const [searchValue, setSearchValue] = useState<string>('')
     const [vehicleInspection, setVehicleInspection] = useState(false)
+    const [currentPage, setCurrentPage] = useState(0)
     const theme = useTheme()
+    const { motor } = useParams()
     const {
         getProductMaster,
         motorPremiumMasterList,
@@ -113,12 +116,22 @@ export const MotorOffersList = () => {
     if (getProductMaster.isLoading)
         return <CircularProgress sx={{ alignSelf: 'center' }} />
 
+    const itemsPerPage = 3
+
+    const handleNextPage = () => {
+        setCurrentPage((prevPage) => prevPage + 1)
+    }
+
+    const startIndex = currentPage * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    const currentOffers = sortedOffersList.slice(startIndex, endIndex)
+
     return (
         <>
             <Header
                 options={{
                     text: {
-                        title: 'Car Insurance',
+                        title: `${motor} Insurance`,
                         subtitle: `${vehicleData.make} ${vehicleData.model} ${vehicleData.fueltype}`,
                     },
                     icon: {
@@ -311,17 +324,35 @@ export const MotorOffersList = () => {
                         </InputWrapper>
                     )}
 
-                    {sortedOffersList.length !== 0 ? (
-                        sortedOffersList?.map((offer) => (
-                            <MotorOfferCard
-                                key={offer.productID}
-                                offer={offer}
-                                getMotorPremiumMaster={getMotorPremiumMaster}
-                                updateProductSuggestionsLog={
-                                    updateProductSuggestionsLog
-                                }
-                            />
-                        ))
+                    {currentOffers.length !== 0 ? (
+                        <>
+                            {currentOffers?.map((offer) => (
+                                <MotorOfferCard
+                                    key={offer.productID}
+                                    offer={offer}
+                                    getMotorPremiumMaster={
+                                        getMotorPremiumMaster
+                                    }
+                                    updateProductSuggestionsLog={
+                                        updateProductSuggestionsLog
+                                    }
+                                />
+                            ))}
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="center"
+                                onClick={handleNextPage}
+                            >
+                                <Typography
+                                    variant="body1"
+                                    fontWeight={700}
+                                    sx={{ textDecoration: 'underline' }}
+                                >
+                                    Next Page
+                                </Typography>
+                                <ChevronRight />
+                            </Stack>
+                        </>
                     ) : (
                         <Typography variant="body2" textAlign="center">
                             Found no result

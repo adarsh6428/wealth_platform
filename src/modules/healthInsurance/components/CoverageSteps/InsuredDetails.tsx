@@ -11,12 +11,16 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { subYears } from 'date-fns'
+import { differenceInYears, subYears } from 'date-fns'
 import { Fragment } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
 import { DateInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { EHealthInsuranceMemberSteps, useHealthContext } from 'src/providers'
+import {
+    EHealthInsuranceMemberSteps,
+    useCustomerContext,
+    useHealthContext,
+} from 'src/providers'
 import { ISelectedCheckbox, calculateAge } from 'src/utilities'
 import {
     insureGroupAllowDuplicate,
@@ -28,6 +32,7 @@ export function HealthMemberCover() {
     const form = useFormContext()
     const { isDesktop } = useViewPort()
     const insureGroup = useInsureGroup()
+    const { customerData } = useCustomerContext()
     const { setActiveStep } = useHealthContext()
     const updateHealthObject = useHealthApiValues()
 
@@ -157,31 +162,79 @@ export function HealthMemberCover() {
                                                     checked={member.isActive}
                                                 />
                                             }
-                                            label={member.label}
+                                            label={
+                                                member.label === 'You'
+                                                    ? customerData?.firstName
+                                                    : member.label
+                                            }
                                         />
 
                                         {group.insurerCategory && (
-                                            <DateInput
-                                                name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
-                                                // disabled={!member.isActive}
-                                                disabled={
-                                                    !member.isActive ||
-                                                    member.label === 'You'
-                                                }
-                                                value={
-                                                    member.dob
-                                                        ? new Date(member.dob)
-                                                        : null
-                                                }
-                                                className="date-group"
-                                                placeholder="Date of Birth"
-                                                closeOnSelect
-                                                minDate={subYears(
-                                                    new Date(),
-                                                    100
-                                                )}
-                                                disableFuture
-                                            />
+                                            <Box sx={{ position: 'relative' }}>
+                                                <Box
+                                                    sx={{
+                                                        padding: 2,
+                                                        backgroundColor:
+                                                            'common.black',
+                                                        borderRadius: 3,
+                                                        width: '150px',
+                                                    }}
+                                                    // onClick={() => }
+                                                >
+                                                    {member.dob ? (
+                                                        <Typography variant="body1">{`${differenceInYears(
+                                                            new Date(),
+                                                            new Date(
+                                                                member.dob ?? 0
+                                                            )
+                                                        )}Y`}</Typography>
+                                                    ) : (
+                                                        <Typography variant="body1">
+                                                            Age
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+                                                <Box
+                                                    sx={{
+                                                        position: 'absolute',
+                                                        top: 0,
+                                                        left: 0,
+                                                        right: 0,
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        zIndex: 999,
+                                                        opacity: 0,
+                                                        // visibility: 'hidden',
+                                                        // pointerEvents: 'auto',
+                                                    }}
+                                                >
+                                                    <DateInput
+                                                        name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
+                                                        // disabled={!member.isActive}
+                                                        disabled={
+                                                            !member.isActive ||
+                                                            member.label ===
+                                                                'You'
+                                                        }
+                                                        value={
+                                                            member.dob
+                                                                ? new Date(
+                                                                      member.dob
+                                                                  )
+                                                                : null
+                                                        }
+                                                        className="date-group"
+                                                        placeholder="Date of Birth"
+                                                        closeOnSelect
+                                                        // format="YYYY"
+                                                        minDate={subYears(
+                                                            new Date(),
+                                                            100
+                                                        )}
+                                                        disableFuture
+                                                    />
+                                                </Box>
+                                            </Box>
                                         )}
                                     </Card>
                                 ))
@@ -253,23 +306,70 @@ export function HealthMemberCover() {
                                                     >
                                                         {group.insurerCategory &&
                                                             member.isActive && (
-                                                                <DateInput
-                                                                    name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
-                                                                    disabled={
-                                                                        !member.isActive
-                                                                    }
-                                                                    placeholder="Date of Birth"
-                                                                    disableFuture
-                                                                    closeOnSelect
-                                                                    className="date-group"
-                                                                    value={
-                                                                        member.dob
-                                                                            ? new Date(
-                                                                                  member.dob
-                                                                              )
-                                                                            : null
-                                                                    }
-                                                                />
+                                                                <Box
+                                                                    sx={{
+                                                                        position:
+                                                                            'relative',
+                                                                    }}
+                                                                >
+                                                                    <Box
+                                                                        sx={{
+                                                                            padding: 2,
+                                                                            backgroundColor:
+                                                                                'common.black',
+                                                                            borderRadius: 3,
+                                                                            width: '150px',
+                                                                        }}
+                                                                        onClick={() => {}}
+                                                                    >
+                                                                        {member.dob ? (
+                                                                            <Typography variant="body1">{`${differenceInYears(
+                                                                                new Date(),
+                                                                                new Date(
+                                                                                    member.dob ??
+                                                                                        0
+                                                                                )
+                                                                            )}Y`}</Typography>
+                                                                        ) : (
+                                                                            <Typography variant="body1">
+                                                                                Age
+                                                                            </Typography>
+                                                                        )}
+                                                                    </Box>
+                                                                    <Box
+                                                                        sx={{
+                                                                            position:
+                                                                                'absolute',
+                                                                            top: 0,
+                                                                            left: 0,
+                                                                            right: 0,
+                                                                            width: '100%',
+                                                                            height: '100%',
+                                                                            zIndex: 999,
+                                                                            opacity: 0,
+                                                                            // visibility: 'hidden',
+                                                                            // pointerEvents: 'auto',
+                                                                        }}
+                                                                    >
+                                                                        <DateInput
+                                                                            name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
+                                                                            disabled={
+                                                                                !member.isActive
+                                                                            }
+                                                                            placeholder="Date of Birth"
+                                                                            disableFuture
+                                                                            closeOnSelect
+                                                                            className="date-group"
+                                                                            value={
+                                                                                member.dob
+                                                                                    ? new Date(
+                                                                                          member.dob
+                                                                                      )
+                                                                                    : null
+                                                                            }
+                                                                        />
+                                                                    </Box>
+                                                                </Box>
                                                             )}
                                                         {group.insurerCategory &&
                                                             member.isActive &&

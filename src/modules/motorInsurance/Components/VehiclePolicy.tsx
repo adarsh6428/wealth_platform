@@ -20,7 +20,7 @@ interface Data {
 export const VehiclePolicy = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const { insuranceType, vehicleData, setVehicleData } =
         useMotorInsuranceContext()
 
@@ -52,7 +52,7 @@ export const VehiclePolicy = () => {
             policyExpireDate: data.policyExpireDate ?? '',
         }))
         navigate(
-            `/${customerId}/motor-insurance/newvehicle-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${data.previousPolicyExpired}&policyClaim=${data.claiminPreviousPolicy}`
+            `/${customerId}/${motor}/motor-insurance/newvehicle-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${data.previousPolicyExpired}&policyClaim=${data.claiminPreviousPolicy}`
         )
     }
 
@@ -76,8 +76,8 @@ export const VehiclePolicy = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make}, {vehicleData.model},{' '}
-                        {vehicleData.fueltype}, {vehicleData.rtocode}{' '}
+                        {vehicleData.make} {vehicleData.model}{' '}
+                        {vehicleData.fueltype} {vehicleData.rtocode}{' '}
                         {vehicleData.rtoname}
                     </Typography>
                 </Box>

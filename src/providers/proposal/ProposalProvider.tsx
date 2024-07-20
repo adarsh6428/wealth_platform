@@ -169,7 +169,6 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         },
                         {} as Record<string, string | number>
                     )
-                console.log({ formattedSavedForm })
                 if (!proposalFormDataResponse) return
                 const defaultInputFieldsValue =
                     proposalFormDataResponse?.PFProductDefualtValue.reduce(

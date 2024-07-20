@@ -10,7 +10,7 @@ export const VehicleNumber = () => {
     const navigate = useNavigate()
     const { insuranceType } = useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
 
     const form = useForm({
         defaultValues: {
@@ -57,7 +57,8 @@ export const VehicleNumber = () => {
                     >
                         <Stack gap={3}>
                             <Typography variant="h4">
-                                Enter To Be Insured Car&apos;s RTO Number
+                                Enter To Be Insured {motor}
+                                &apos;s RTO Number
                             </Typography>
 
                             <FormProvider {...form}>
@@ -65,8 +66,8 @@ export const VehicleNumber = () => {
                                     <Stack gap={6}>
                                         <TextInput
                                             name="vehicleNumber"
-                                            label="Car Number"
-                                            placeholder="Enter Car Number"
+                                            label={`${motor} Number`}
+                                            placeholder={`Enter ${motor} Number`}
                                             fullWidth
                                         />
                                         <Button type="submit">
@@ -78,11 +79,11 @@ export const VehicleNumber = () => {
                         </Stack>
                     </Card>
                     <Link
-                        to={`/${customerId}/motor-insurance/vehicle-make`}
+                        to={`/${customerId}/${motor}/motor-insurance/vehicle-make`}
                         style={{ textDecoration: 'none', color: 'inherit' }}
                     >
                         <Typography variant="h6" textAlign="center">
-                            DON&apos;T KNOW NUMBER / NEW CAR?
+                            DON&apos;T KNOW NUMBER / NEW {motor?.toUpperCase()}?
                         </Typography>
                     </Link>
                 </Stack>

@@ -27,7 +27,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getNotificationCount: `${NOTIFICATION}/GetNotificationCount`,
     getNotificationMaster: `${NOTIFICATION}/GetNotificationMaster/ALL/ALL`,
     UpdateNotificationASSeen: `${NOTIFICATION}/UpdateNotificationASSeen/${apiArgs?.userId}`,
-    UpdateNotificationdetail:`${NOTIFICATION}/UpdateNotificationdetail`,    //  this is to update status of individual notifications from Unread to read
+    UpdateNotificationdetail: `${NOTIFICATION}/UpdateNotificationdetail`, //  this is to update status of individual notifications from Unread to read
 
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
@@ -61,7 +61,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getCustomerDetailsByField: `${CUSTOMER_BASE_URL}/GetCustomerDetailsByField/CUSTOMER/${apiArgs?.customerId}`,
 
     // MUTUAL FUNDS
-    getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,
+    getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations`,
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
     getSipLumpsumDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,
@@ -190,6 +190,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     emailOrMobileVerifyOtp: `${COMMON_BASE_URL}/verifyOtpGeneric`,
     saveReviewLog: `${COMMON_BASE_URL}/SaveReviewLog`,
     getReviewLogs: `${COMMON_BASE_URL}/GetReviewLogs`,
+    isReviewGiven: `${COMMON_BASE_URL}/IsReviewGiven?ProposalUniqId=${apiArgs?.proposalUniqueId}`,
+
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
     saveProposalForm: `${TRANSACTION_BASE_URL}/SavePfProposalForm`,

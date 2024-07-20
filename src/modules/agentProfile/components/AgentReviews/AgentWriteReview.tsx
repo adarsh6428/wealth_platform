@@ -11,18 +11,18 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
-import { useAgentReviews } from '../hooks'
+import { useAgentReviews } from '../../hooks'
 import { ReviewSuccessDialog } from './ReviewSuccessDialog'
 
 export const AgentReviews = () => {
-    // const navigate = useNavigate()
-    // const { loggedInData: userLoggedInData } = useLoginStore()
     const theme = useTheme()
     const {
         transactionDetails,
         handleSubmitReview,
         agentReviewForm,
         openSuccessDialog,
+        errorMessage,
+        isReviewGivenByCustomer,
     } = useAgentReviews()
 
     return (
@@ -124,12 +124,22 @@ export const AgentReviews = () => {
                                 minRows={6}
                                 multiline
                             />
+                            {errorMessage && (
+                                <Typography
+                                    color="error"
+                                    variant="body2"
+                                    mt={2}
+                                >
+                                    {errorMessage}
+                                </Typography>
+                            )}
                             <Stack className="footer-btn">
                                 <Button
                                     sx={{ flex: 1 }}
                                     variant="contained"
                                     color="info"
                                     onClick={handleSubmitReview}
+                                    disabled={isReviewGivenByCustomer}
                                 >
                                     SUBMIT REVIEW
                                 </Button>

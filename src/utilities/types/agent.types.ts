@@ -4,6 +4,7 @@ export interface ISaveReviewLogData {
     idvalue: string
     reviewfor: string
     userid: string
+    proposaluniqueid: string
 }
 export interface IAgentData {
     productLOB: string

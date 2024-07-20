@@ -20,7 +20,7 @@ export const VehicleModel = () => {
     const { insuranceType, vehicleData, setVehicleData } =
         useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const theme = useTheme()
     const [searchParams] = useSearchParams()
     const { vehicleMasterList } = useVehicleModel()
@@ -65,7 +65,7 @@ export const VehicleModel = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make}, {vehicleData.model}
+                        {vehicleData.make} {vehicleData.model}
                     </Typography>
                 </Box>
 
@@ -83,7 +83,7 @@ export const VehicleModel = () => {
                             }}
                             onChange={handleSearchInput}
                             endAdornment={<Search color="secondary" />}
-                            placeholder="Search"
+                            placeholder="Search Model"
                         />
                     </InputWrapper>
                 </Stack>
@@ -115,25 +115,21 @@ export const VehicleModel = () => {
                             </Stack>
                         </Card>
                     ))}
-                </Stack>
 
-                {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
-                    <Box
-                        sx={{
-                            position: 'fixed',
-                            bottom: 80,
-                            left: 0,
-                            right: 0,
-                            textAlign: 'center',
-                            py: 1,
-                        }}
-                        onClick={handleViewAllClick}
-                    >
-                        <Typography variant="body1" fontWeight={700}>
-                            VIEW ALL
-                        </Typography>
-                    </Box>
-                )}
+                    {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
+                        <Box
+                            sx={{
+                                textAlign: 'center',
+                                py: 1,
+                            }}
+                            onClick={handleViewAllClick}
+                        >
+                            <Typography variant="body1" fontWeight={700}>
+                                VIEW ALL
+                            </Typography>
+                        </Box>
+                    )}
+                </Stack>
 
                 <ButtonContainer
                     sx={{
@@ -146,7 +142,7 @@ export const VehicleModel = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                         disabled={!vehicleData.model}
                         sx={{

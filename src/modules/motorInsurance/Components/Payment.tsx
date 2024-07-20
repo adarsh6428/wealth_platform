@@ -25,7 +25,7 @@ import {
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
-import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
+import { useCustomerContext } from 'src/providers'
 import { ISaveApplication } from 'src/utilities'
 
 interface IPaymentDialogProps {
@@ -39,12 +39,11 @@ export const MotorInsurancePayment = ({
 }: IPaymentDialogProps) => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
-    const { customerId, productId, quotationId } = useParams()
+    const { motor, customerId, productId, quotationId } = useParams()
     const [searchParams] = useSearchParams()
     const { postSaveApplication } = useGenerateProposalForm()
     const { isMobile } = useViewPort()
     const isProposalFormSubmitted = searchParams.get('isProposalFormSubmitted')
-    const { vehicleData } = useMotorInsuranceContext()
 
     const onProposalFill = () => {
         postSaveApplication.mutate(undefined, {
@@ -55,7 +54,7 @@ export const MotorInsurancePayment = ({
                 )?.proposaluniqueid
                 if (!proposalId) return
                 navigate({
-                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
+                    pathname: `/${customerId}/${motor}/motor-insurance/proposal-form/${proposalId}`,
                     search: createSearchParams({
                         productId: (productId ?? '').toString(),
                         quotationId: (quotationId ?? '').toString(),

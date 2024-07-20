@@ -115,7 +115,7 @@ export const HealthPlanDetails = () => {
                                                   (item) =>
                                                       item.FeaturesName ===
                                                       feature
-                                              )?.Description}
+                                              )?.Description ?? '-'}
                                     </Typography>
                                 </Grid>
                             ))}

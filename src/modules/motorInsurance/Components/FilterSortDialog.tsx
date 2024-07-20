@@ -338,8 +338,8 @@ export const FilterMotorDialog = ({
                                     <AutoCompleteInput
                                         variant="dark"
                                         name="insurer"
-                                        label="Previous Insurer"
-                                        placeholder="Previous Insurer"
+                                        label="Insurer"
+                                        placeholder="Any"
                                         options={newOptions}
                                         sx={{
                                             backgroundColor: 'primary.dark',

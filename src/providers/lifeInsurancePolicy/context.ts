@@ -1,6 +1,6 @@
 import { SelectChangeEvent } from '@mui/material'
 import { AxiosResponse } from 'axios'
-import { createContext, useContext } from 'react'
+import { createContext, SetStateAction, useContext } from 'react'
 import { UseMutationResult, UseQueryResult } from 'react-query'
 import { SetURLSearchParams } from 'react-router-dom'
 import {
@@ -62,6 +62,9 @@ export interface IPolicyProviderProps {
         IProductSuggestionLog,
         unknown
     >
+    handleSearchInput: (event: {
+        target: { value: SetStateAction<string> }
+    }) => void
 }
 
 export const PolicyContext = createContext<IPolicyProviderProps>({
@@ -95,5 +98,6 @@ export const PolicyContext = createContext<IPolicyProviderProps>({
     selectedProduct: null,
     productRecommendationId: 0,
     setProductRecommendationId: () => {},
+    handleSearchInput: () => {},
 })
 export const useLifePolicyContext = () => useContext(PolicyContext)

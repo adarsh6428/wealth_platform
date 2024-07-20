@@ -133,12 +133,12 @@ export const RenderForm = () => {
                                         {title}
                                     </Typography>
                                     <Typography
-                                        sx={{
-                                            display: '-webkit-box',
-                                            '-webkit-box-orient': 'vertical',
-                                            '-webkit-line-clamp': '2',
-                                            overflow: 'hidden',
-                                        }}
+                                        // sx={{
+                                        //     display: '-webkit-box',
+                                        //     '-webkit-box-orient': 'vertical',
+                                        //     '-webkit-line-clamp': '2',
+                                        //     overflow: 'hidden',
+                                        // }}
                                         variant="caption"
                                     >
                                         {page.MainDescription}

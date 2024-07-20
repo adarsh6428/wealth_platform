@@ -12,14 +12,9 @@ import {
 } from '@mui/material'
 import { Fragment } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { toast } from 'react-toastify'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import {
-    useCountryContext,
-    useCustomerContext,
-    useLifeInsuranceQuotationContext,
-} from 'src/providers'
+import { useCountryContext, useCustomerContext } from 'src/providers'
 import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
 import { getValueToDisplay } from '../helper'
 
@@ -33,7 +28,7 @@ export function QuotationPaymentSuccess({
     openDialog,
 }: IPaymentDialogProps) {
     const { customerId, quotationId, insuranceType } = useParams()
-    const { productMaster } = useLifeInsuranceQuotationContext()
+    // const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
     const { symbol, formatCurrency } = useCountryContext()
@@ -43,18 +38,19 @@ export function QuotationPaymentSuccess({
     const [searchParams] = useSearchParams()
     const proposalId = searchParams.get('proposalId')
     const paymentId = searchParams.get('paymentId') ?? '#xxxx-xxxx'
+    const { productId } = useParams()
 
     const onProposalFill = () => {
-        if (!quotationId) {
-            toast.error('quotationId not found')
-            return
-        }
-        if (!productMaster?.ProductId) {
-            toast.error('productId not found')
-            return
-        }
-        searchParams.set('quotationId', quotationId)
-        searchParams.set('productId', productMaster?.ProductId.toString())
+        // if (!quotationId) {
+        //     toast.error('quotationId not found')
+        //     return
+        // }
+        // if (!productMaster?.ProductId) {
+        //     toast.error('productId not found')
+        //     return
+        // }
+        searchParams.set('quotationId', quotationId ?? '')
+        searchParams.set('productId', productId ?? '')
         navigate({
             pathname: `/${customerId}/${insuranceType}/proposal-form/${proposalId}`,
             search: searchParams.toString(),

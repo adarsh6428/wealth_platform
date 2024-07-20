@@ -16,7 +16,7 @@ export const VehicleFuel = () => {
     const theme = useTheme()
     const { insuranceType, vehicleData } = useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     return (
         <>
             <Header
@@ -37,7 +37,7 @@ export const VehicleFuel = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make}, {vehicleData.model},{' '}
+                        {vehicleData.make} {vehicleData.model}{' '}
                         {vehicleData.fueltype}
                     </Typography>
                 </Box>
@@ -86,7 +86,7 @@ export const VehicleFuel = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                     >
                         NEXT

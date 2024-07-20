@@ -359,69 +359,69 @@ function App() {
                                                         }
                                                     >
                                                         <Route
-                                                            path="/:customerId/motor-insurance"
+                                                            path="/:customerId/:motor/motor-insurance"
                                                             element={
                                                                 <VehicleNumber />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-make"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-make"
                                                             element={
                                                                 <VehicleMake />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-model"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-model"
                                                             element={
                                                                 <VehicleModel />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-variant"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-variant"
                                                             element={
                                                                 <VehicleVariant />
                                                             }
                                                         />
 
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-fuel"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-fuel"
                                                             element={
                                                                 <VehicleFuel />
                                                             }
                                                         />
 
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-registration"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-registration"
                                                             element={
                                                                 <VehicleRegistration />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-policy"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-policy"
                                                             element={
                                                                 <VehiclePolicy />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/newvehicle-details"
+                                                            path="/:customerId/:motor/motor-insurance/newvehicle-details"
                                                             element={
                                                                 <NewVehicleDetails />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/vehicle-details"
+                                                            path="/:customerId/:motor/motor-insurance/vehicle-details"
                                                             element={
                                                                 <VehicleDetails />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/offers-list"
+                                                            path="/:customerId/:motor/motor-insurance/offers-list"
                                                             element={
                                                                 <MotorOffersList />
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/motor-insurance/plan-details"
+                                                            path="/:customerId/:motor/motor-insurance/plan-details"
                                                             element={
                                                                 <PlanDetails />
                                                             }

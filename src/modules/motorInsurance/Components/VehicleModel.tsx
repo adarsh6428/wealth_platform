@@ -20,7 +20,7 @@ export const VehicleModel = () => {
     const { insuranceType, vehicleData, setVehicleData } =
         useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const theme = useTheme()
     const [searchParams] = useSearchParams()
     const { vehicleMasterList } = useVehicleModel()
@@ -142,7 +142,7 @@ export const VehicleModel = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-fuel?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                         disabled={!vehicleData.model}
                         sx={{

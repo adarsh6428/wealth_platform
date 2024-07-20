@@ -21,7 +21,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMotorInsuranceContext } from 'src/providers'
@@ -43,6 +43,7 @@ export const MotorOffersList = () => {
     const [vehicleInspection, setVehicleInspection] = useState(false)
     const [currentPage, setCurrentPage] = useState(0)
     const theme = useTheme()
+    const { motor } = useParams()
     const {
         getProductMaster,
         motorPremiumMasterList,
@@ -130,7 +131,7 @@ export const MotorOffersList = () => {
             <Header
                 options={{
                     text: {
-                        title: 'Car Insurance',
+                        title: `${motor} Insurance`,
                         subtitle: `${vehicleData.make} ${vehicleData.model} ${vehicleData.fueltype}`,
                     },
                     icon: {

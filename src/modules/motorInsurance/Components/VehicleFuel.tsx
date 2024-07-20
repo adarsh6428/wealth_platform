@@ -16,7 +16,7 @@ export const VehicleFuel = () => {
     const theme = useTheme()
     const { insuranceType, vehicleData } = useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     return (
         <>
             <Header
@@ -86,7 +86,7 @@ export const VehicleFuel = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-registration?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}`}
                         fullWidth
                     >
                         NEXT

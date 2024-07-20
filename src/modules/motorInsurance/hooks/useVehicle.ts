@@ -1,7 +1,7 @@
 import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
@@ -20,13 +20,14 @@ import {
 export const useVehicleMake = () => {
     const [makeVehicleList, setMakeVehicleList] =
         useState<Nullable<IMakeVehicleList[]>>(null)
+    const { motor } = useParams()
 
     const getMakeMasterData = useQuery(
         ['getMakeMaster'],
         () =>
             authAxios.post(getApiUrl('getMakeMaster'), {
-                vehicletypeid: 1,
-                vehiclesubtypeid: 1,
+                vehicletypeid: motor === 'Car' ? 1 : 2,
+                vehiclesubtypeid: motor === 'Car' ? 1 : 2,
             }),
         {
             onSuccess: (res) => {
@@ -46,13 +47,13 @@ export const useVehicleModel = () => {
         useState<Nullable<IVehicleMasterList[]>>(null)
 
     const [searchParams] = useSearchParams()
-
+    const { motor } = useParams()
     const getVehicleMasterData = useQuery(
         ['getVehicleMaster'],
         () =>
             authAxios.post(getApiUrl('getVehicleMaster'), {
-                vehicletypeid: 1,
-                vehiclesubtypeid: 1,
+                vehicletypeid: motor === 'Car' ? 1 : 2,
+                vehiclesubtypeid: motor === 'Car' ? 1 : 2,
                 make: searchParams.get('make') ?? '',
             }),
         {
@@ -97,12 +98,13 @@ export const useVehicleAddOn = () => {
     const [addOnMasterList, setAddOnMasterList] =
         useState<Nullable<IAddOnMasterList[]>>(null)
 
+    const { motor } = useParams()
     const getAddOnMaster = useQuery(
         ['getAddOnMaster'],
         () =>
             authAxios.get(
                 getApiUrl('getAddOnMaster', {
-                    vehicleTypeId: '1',
+                    vehicleTypeId: motor === 'Car' ? '1' : '2',
                 })
             ),
         {
@@ -146,14 +148,14 @@ export const useVehicle = () => {
 
     const [filterCarInsurance, setFilterCarInsurance] =
         useState<Nullable<IFilterCarInsurance>>(null)
-
+    const { motor } = useParams()
     const { addOnsFeature, vehicleData } = useMotorInsuranceContext()
     const getProductMaster = useQuery(
         ['getProductMaster', addOnsFeature, filterCarInsurance],
         () =>
             authAxios.get(
                 getApiUrl('getProductMaster', {
-                    vehicleTypeId: '1',
+                    vehicleTypeId: motor === 'Car' ? '1' : '2',
                 })
             ),
         {
@@ -195,8 +197,8 @@ export const useVehicle = () => {
 
             return authAxios.post(getApiUrl('getMotorPremium'), {
                 productID: data.productid,
-                vehicletypeid: 1,
-                vehiclesubtypeid: 1,
+                vehicletypeid: motor === 'Car' ? 1 : 2,
+                vehiclesubtypeid: motor === 'Car' ? 1 : 2,
                 vehicleID: `${vehicleData.vehicleid}`,
                 policyType: filterCarInsurance?.type ?? '1',
                 registrationNo: 'string',

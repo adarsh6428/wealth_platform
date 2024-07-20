@@ -16,7 +16,7 @@ export const VehicleDetails = () => {
     const navigate = useNavigate()
     const { insuranceType } = useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     return (
         <>
             <Header
@@ -178,7 +178,7 @@ export const VehicleDetails = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/offers-list`}
+                        href={`/${customerId}/${motor}/motor-insurance/offers-list`}
                         fullWidth
                     >
                         See Offers

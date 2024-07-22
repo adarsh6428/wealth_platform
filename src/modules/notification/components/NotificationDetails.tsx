@@ -166,7 +166,7 @@ export const NotificationDetails = ({
         )
         setShowGoToPageBtn(filteredNotification[0].redirectTo !== '')
         return filteredNotification
-    }, [currentNotification?.notificationcode])
+    }, [notificationsRedirections, currentNotification?.notificationcode])
 
     const goToPageHandler = () => {
         navigate(notificationObject[0].redirectTo)

@@ -10,7 +10,7 @@ import {
     styled,
     Typography,
 } from '@mui/material'
-import { SetStateAction, useMemo, useState } from 'react'
+import { SetStateAction, useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
@@ -48,12 +48,16 @@ export const NotificationDetails = ({
         //     })
         // ),
     })
-    if (currentNotification?.customerid) {
-        setCustomerId(currentNotification?.customerid)
-    }
-    if (currentNotification?.otherkeyid) {
-        setBseId(currentNotification?.otherkeyid)
-    }
+
+    useEffect(() => {
+        if (currentNotification?.customerid) {
+            setCustomerId(currentNotification?.customerid)
+        }
+        if (currentNotification?.otherkeyid) {
+            setBseId(currentNotification?.otherkeyid)
+        }
+    }, [currentNotification])
+
     const notificationsRedirections = [
         {
             label: 'New lead assignment',

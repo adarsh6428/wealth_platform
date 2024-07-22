@@ -38,9 +38,9 @@ export const HealthInsuranceOtherDetails = () => {
                     <Stack gap={2}>
                         <AutoCompleteInput
                             name="proposerInsured"
-                            label="Proposer & Insured"
+                            label="Proposer"
                             options={proposerInsuredOptions}
-                            placeholder="Proposer & Insured"
+                            placeholder="Proposer"
                             variant="light"
                             multiple
                         />

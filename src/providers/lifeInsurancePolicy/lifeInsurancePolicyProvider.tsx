@@ -182,6 +182,81 @@ export const LifeInsurancePolicyProvider: FC = () => {
                         getUnfriendlyValueForMode(requestInput.mode) ??
                         'annual'
                 )
+
+                // Setting the min & max filter state value
+                if (
+                    res?.data.response.multipleProductDetails &&
+                    res.data.response.multipleProductDetails.length > 0
+                ) {
+                    const {
+                        minimumPremium,
+                        maximumPremium,
+                        minimumCoverage,
+                        maximumCoverage,
+                    } = res.data.response.multipleProductDetails.reduce(
+                        (
+                            acc: {
+                                minimumPremium: number
+                                maximumPremium: number
+                                minimumCoverage: number
+                                maximumCoverage: number
+                            },
+                            {
+                                modalPremium,
+                                sumAssured,
+                            }: {
+                                modalPremium: number
+                                sumAssured: number
+                            }
+                        ) => ({
+                            minimumPremium:
+                                modalPremium < acc.minimumPremium
+                                    ? modalPremium
+                                    : acc.minimumPremium,
+                            maximumPremium:
+                                modalPremium > acc.maximumPremium
+                                    ? modalPremium
+                                    : acc.maximumPremium,
+                            minimumCoverage:
+                                sumAssured < acc.minimumCoverage
+                                    ? sumAssured
+                                    : acc.minimumCoverage,
+                            maximumCoverage:
+                                sumAssured > acc.maximumCoverage
+                                    ? sumAssured
+                                    : acc.maximumCoverage,
+                        }),
+                        {
+                            minimumPremium:
+                                res.data.response.multipleProductDetails[0]
+                                    .modalPremium,
+                            maximumPremium:
+                                res.data.response.multipleProductDetails[0]
+                                    .modalPremium,
+                            minimumCoverage:
+                                res.data.response.multipleProductDetails[0]
+                                    .sumAssured,
+                            maximumCoverage:
+                                res.data.response.multipleProductDetails[0]
+                                    .sumAssured,
+                        }
+                    )
+
+                    setFilters({
+                        ...filters,
+                        lifeCover:
+                            newParams.get('life-cover') ?? requestInput.amount,
+                        coverageYears:
+                            newParams.get('coverage-years') ?? requestInput.pt,
+                        paymentTerm:
+                            newParams.get('paymentTerm') ??
+                            getUnfriendlyValueForMode(requestInput.mode) ??
+                            'annual',
+                        coverage: [minimumCoverage, maximumCoverage],
+                        premiumRange: [minimumPremium, maximumPremium],
+                    })
+                }
+
                 setLifeCoverValueOptions((prev) => {
                     if (
                         prev.find((item) => item.value === requestInput.amount)

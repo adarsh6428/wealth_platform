@@ -58,6 +58,7 @@ export const NotificationDetails = ({
         }
     }, [currentNotification])
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const notificationsRedirections = [
         {
             label: 'New lead assignment',

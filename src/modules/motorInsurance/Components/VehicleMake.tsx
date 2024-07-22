@@ -39,7 +39,7 @@ export const VehicleMake = () => {
     }
 
     const filteredVehicles = makeVehicleList?.filter((vehicle) =>
-        vehicle.make.toLowerCase().includes(searchValue.toLowerCase())
+        vehicle?.make?.toLowerCase().includes(searchValue.toLowerCase())
     )
 
     const displayedVehicles = showAll
@@ -66,7 +66,7 @@ export const VehicleMake = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make ??
+                        {vehicleData?.make ??
                             `${motor} details will appear here..`}
                     </Typography>
                 </Box>
@@ -92,7 +92,7 @@ export const VehicleMake = () => {
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Popular Makes</Typography>
-                    {getMakeMasterData.isLoading ? (
+                    {getMakeMasterData?.isLoading ? (
                         <CircularProgress sx={{ alignSelf: 'center' }} />
                     ) : (
                         displayedVehicles?.map((ele) => (
@@ -106,7 +106,7 @@ export const VehicleMake = () => {
                                 }
                                 sx={{
                                     border:
-                                        ele.make === vehicleData.make
+                                        ele?.make === vehicleData?.make
                                             ? `1px solid ${theme.palette.info.light}`
                                             : 'none',
                                 }}
@@ -166,11 +166,11 @@ export const VehicleMake = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/${motor}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-model?make=${vehicleData?.make}`}
                         fullWidth
-                        disabled={!vehicleData.make}
+                        disabled={!vehicleData?.make}
                         sx={{
-                            backgroundColor: !vehicleData.make
+                            backgroundColor: !vehicleData?.make
                                 ? 'gray !important'
                                 : '',
                             color: 'white !important',

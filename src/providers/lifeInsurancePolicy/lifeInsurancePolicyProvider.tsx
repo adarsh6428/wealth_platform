@@ -254,6 +254,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                             'annual',
                         coverage: [minimumCoverage, maximumCoverage],
                         premiumRange: [minimumPremium, maximumPremium],
+                        insurer: 'Any',
                     })
                 }
 
@@ -378,7 +379,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeInsuranceOffers
                 ?.filter((item) => {
                     const insurerFilter =
-                        !insurer || filters.insurer === item.companyID
+                        !insurer ||
+                        filters.insurer === item.companyID ||
+                        filters.insurer === 'Any'
+
                     const premiumFilter =
                         minimumPremium === null ||
                         maximumPremium === null ||

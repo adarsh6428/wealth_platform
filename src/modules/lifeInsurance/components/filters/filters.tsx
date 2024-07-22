@@ -134,7 +134,10 @@ export function FilterOptions() {
                                 }
                             }}
                         >
-                            {insurerOptions.map((option) => (
+                            {[
+                                { value: 'Any', label: 'Any' },
+                                ...insurerOptions,
+                            ].map((option) => (
                                 <MenuItem
                                     key={option.value}
                                     value={option.value}

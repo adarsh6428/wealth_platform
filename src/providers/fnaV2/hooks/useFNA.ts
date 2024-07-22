@@ -24,6 +24,8 @@ export const useFNA = () => {
         resolver: yupResolver(fnaFormResolverV2),
     })
 
+    const [isFNAExpired, setIsFNAExpired] = useState(true)
+
     const getClientFna = useQuery(
         ['getCustomerFNAs', customerId],
         ({ queryKey }) =>
@@ -84,6 +86,7 @@ export const useFNA = () => {
             clientFnaData,
             getClientFna,
             selectedLifeStage,
+            isFNAExpired,
         }),
         [
             allFna,
@@ -92,6 +95,7 @@ export const useFNA = () => {
             postUserFNA,
             getClientFna,
             selectedLifeStage,
+            isFNAExpired,
         ]
     )
     return value

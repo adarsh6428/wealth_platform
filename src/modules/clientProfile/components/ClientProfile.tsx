@@ -34,7 +34,11 @@ import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { authAxios, getApiUrl } from 'src/http'
 import { getFnaScoreColor } from 'src/modules/fnaV2/helper'
-import { useCustomerContext, useGlobalContext } from 'src/providers'
+import {
+    useCustomerContext,
+    useFnaGoalContext,
+    useGlobalContext,
+} from 'src/providers'
 import { IFnaInput, handleDownloadFile } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
 import { useClientProfile } from '..'
@@ -53,6 +57,7 @@ interface IFnaProfileProps {
     medicalShields: 'surplus' | 'deficit' | 'none'
     lifeProtection: 'surplus' | 'deficit' | 'none'
     futurePlanning: boolean
+    isFNAExpired: boolean
 }
 
 interface IFnaOutput {
@@ -149,6 +154,7 @@ const FnaProfile = ({
     medicalShields,
     savings,
     score,
+    isFNAExpired,
 }: IFnaProfileProps) => {
     const { customerData } = useCustomerContext()
     const { fnaReportLink } = useCustomerContext()
@@ -205,7 +211,7 @@ const FnaProfile = ({
             bgcolor="background.paper"
             borderRadius={4}
             border="1px solid"
-            borderColor="info.light"
+            borderColor={isFNAExpired ? 'error.main' : 'info.light'}
             direction="column"
             gap={2}
             p={2}
@@ -215,9 +221,16 @@ const FnaProfile = ({
                 justifyContent="space-between"
                 alignItems="center"
             >
-                <Typography variant="h6" fontSize={18}>
-                    FNA Score.
-                </Typography>
+                <Stack flexDirection="row">
+                    <Typography variant="h6" fontSize={18}>
+                        FNA Score{' '}
+                    </Typography>
+                    {isFNAExpired && (
+                        <Typography variant="h5" color="common.redWarning">
+                            (Expired)
+                        </Typography>
+                    )}
+                </Stack>
                 <Stack direction="row" sx={{ whiteSpace: 'nowrap' }}>
                     <Typography
                         color={getFnaScoreColor(score)}
@@ -262,22 +275,11 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Stack gap={1.5} flexDirection={isDesktop ? 'row' : 'column'}>
-                    {score > 6 && (
-                        <Link
-                            to={`/${customerData?.customerId}/fna/financial-analysis`}
-                            style={{
-                                width: '100%',
-                                textDecoration: 'none',
-                                color: 'inherit',
-                            }}
-                        >
-                            <Button variant="contained" fullWidth>
-                                CHECK UP ON FINANCIAL WELLNESS
-                            </Button>
-                        </Link>
-                    )}
-                    {score <= 6 && (
+                {isFNAExpired ? (
+                    <Stack
+                        gap={1.5}
+                        flexDirection={isDesktop ? 'row' : 'column'}
+                    >
                         <Link
                             to={`/${customerData?.customerId}/fna`}
                             style={{
@@ -287,18 +289,59 @@ const FnaProfile = ({
                             }}
                         >
                             <Button variant="contained" fullWidth>
-                                BOOST FINANCIAL WELLNESS
+                                REDO ASSESSMENT
                             </Button>
                         </Link>
-                    )}
-                    <Button
-                        variant="outlined"
-                        fullWidth
-                        onClick={handleDownloadReport}
+                        <Button
+                            variant="outlined"
+                            fullWidth
+                            // onClick={handleDownloadReport}
+                        >
+                            VIEW DETAILS
+                        </Button>
+                    </Stack>
+                ) : (
+                    <Stack
+                        gap={1.5}
+                        flexDirection={isDesktop ? 'row' : 'column'}
                     >
-                        SHARE FINANCIAL HEALTH REPORT
-                    </Button>
-                </Stack>
+                        {score > 6 && (
+                            <Link
+                                to={`/${customerData?.customerId}/fna/financial-analysis`}
+                                style={{
+                                    width: '100%',
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                }}
+                            >
+                                <Button variant="contained" fullWidth>
+                                    CHECK UP ON FINANCIAL WELLNESS
+                                </Button>
+                            </Link>
+                        )}
+                        {score <= 6 && (
+                            <Link
+                                to={`/${customerData?.customerId}/fna`}
+                                style={{
+                                    width: '100%',
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                }}
+                            >
+                                <Button variant="contained" fullWidth>
+                                    BOOST FINANCIAL WELLNESS
+                                </Button>
+                            </Link>
+                        )}
+                        <Button
+                            variant="outlined"
+                            fullWidth
+                            onClick={handleDownloadReport}
+                        >
+                            SHARE FINANCIAL HEALTH REPORT
+                        </Button>
+                    </Stack>
+                )}
             </Stack>
         </Stack>
     )
@@ -309,6 +352,7 @@ export const ClientProfile = () => {
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
     const { areGoalsPending } = useClientProfile()
+    const { isFNAExpired } = useFnaGoalContext()
 
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
@@ -436,6 +480,16 @@ export const ClientProfile = () => {
                     open={showRhythmChart}
                     setOpen={setShowRhythmChart}
                 />
+                {isFNAExpired && (
+                    <Typography
+                        bgcolor="common.darkRed"
+                        p={1.5}
+                        textAlign="center"
+                        variant="body1"
+                    >
+                        FNA Expired on 12-Jul-24 (24 days ago)
+                    </Typography>
+                )}
                 <Stack
                     p={2}
                     bgcolor="background.paper"
@@ -608,6 +662,7 @@ export const ClientProfile = () => {
                                         ? fnaOutput?.backupSavings.status
                                         : 'none'
                                 }
+                                isFNAExpired
                                 score={getCustomerFnaScore()}
                             />
                         </>

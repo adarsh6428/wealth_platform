@@ -461,7 +461,7 @@ export const ClientProfile = () => {
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
     const { areGoalsPending } = useClientProfile()
-    const { isFNAExpired } = useFnaGoalContext()
+    const { isFNAExpired, clientFnaData } = useFnaGoalContext()
 
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
@@ -771,10 +771,13 @@ export const ClientProfile = () => {
                                         ? fnaOutput?.backupSavings.status
                                         : 'none'
                                 }
-                                isFNAExpired
+                                isFNAExpired={isFNAExpired}
                                 score={getCustomerFnaScore()}
                             />
-                            <FnaScoreHistory />
+                            {clientFnaData?.custFNAExpired &&
+                                clientFnaData?.custFNAList.length > 0 && (
+                                    <FnaScoreHistory />
+                                )}
                         </>
                     )}
 

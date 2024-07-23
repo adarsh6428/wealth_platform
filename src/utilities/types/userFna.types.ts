@@ -13,9 +13,11 @@ export interface IClientFna {
 }
 
 export interface IClientFnaResponse {
+    custFNAExpired: ICustFNAExpired | null
     custFNAList: IParsedCustFNAList[]
     custFnaScore: number
     custFnaComplPercent: number
+    isCustomerFnaExpired: boolean
 }
 
 export interface IDueDateOption {
@@ -35,6 +37,15 @@ export interface IFnaInput {
 
 export interface IParsedCustFNAList {
     fnaId: string
+    input: IFnaInput
+    output: IFnaOutput
+    score: number
+}
+
+export interface ICustFNAExpired {
+    dateadded: string
+    fnaId: string
+    fnaexpirydate: string
     input: IFnaInput
     output: IFnaOutput
     score: number

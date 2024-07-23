@@ -41,16 +41,19 @@ export const useFNA = () => {
                     const output = JSON.parse(fna.output.toString())
                     return { ...fna, input, output }
                 })
+
                 setClientFnaData({
                     ...resData,
                     custFNAList: parsedData,
                 })
+                // setIsFNAExpired(resData.isCustomerFnaExpired)
                 const allFna = parsedData?.find(({ fnaId }) => fnaId === 'all')
                 fnaForm.reset(allFna?.input?.formValues)
             },
             onError: (error: AxiosError) => console.log(error),
         }
     )
+
     const postUserFNA = useMutation(
         ['customerfna'],
         (values: IPostFna) => authAxios.post(getApiUrl('customerfna'), values),

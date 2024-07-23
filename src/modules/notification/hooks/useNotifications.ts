@@ -114,6 +114,7 @@ export const useNotifications = () => {
             onSuccess: (res) => {
                 setNotificationsCount(res?.data?.response)
             },
+            refetchInterval: 60000,
         }
     )
     const getNotificationMaster = useQuery(

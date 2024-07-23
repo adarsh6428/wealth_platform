@@ -1,15 +1,19 @@
 import { Theme, useMediaQuery } from '@mui/material'
 import { AxiosResponse } from 'axios'
-import { FC, useCallback, useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { FC, SetStateAction, useCallback, useMemo, useState } from 'react'
+import { useMutation, useQuery } from 'react-query'
 import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     coverageYearsValues,
     lifeCoverValues,
 } from 'src/modules/lifeInsurance/dummyData'
-import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
+import {
+    ILifeInsuranceOffer,
+    IProductSuggestionLog,
+} from 'src/modules/lifeInsurance/lifeInsurance.type'
 import { LabelWithValue, Nullable } from 'src/utilities'
+import { useLoginStore } from '../authUserLogin'
 import { useCountryContext } from '../country'
 import { IOnChange, IPolicyProviderProps, PolicyContext } from './context'
 
@@ -21,8 +25,13 @@ export const LifeInsurancePolicyProvider: FC = () => {
         useState<LabelWithValue<number>[]>(lifeCoverValues)
     const [coverageYearsOptionsValues, setCoverageYearsOptionsValues] =
         useState<LabelWithValue<string>[]>(coverageYearsValues)
+    const [productRecommendationId, setProductRecommendationId] =
+        useState<number>(0)
+    const [searchValue, setSearchValue] = useState<string>('')
+
     // const policyId = searchParams.get('policyId')
     const { customerId, productId } = useParams()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
@@ -55,6 +64,13 @@ export const LifeInsurancePolicyProvider: FC = () => {
     const lifeCover = Number(searchParams.get('life-cover'))
     const coverageYears = Number(
         searchParams.get('coverage-years')?.replace('yr', '')
+    )
+    const sortBy = searchParams.get('sortBy')
+
+    const updateProductSuggestionsLog = useMutation(
+        ['updateProductSuggestionLog'],
+        (values: IProductSuggestionLog) =>
+            authAxios.put(getApiUrl('updateProductSuggestionLog'), values)
     )
 
     const [filters, setFilters] = useState({
@@ -115,6 +131,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
                 {
                     // regId: 225,
                     customerid: String(customerId),
+                    addedBy: userLoggedInData?.userid ?? '',
                     apikey: API_KEY,
                     AnnualIncome,
                     Education,
@@ -146,6 +163,9 @@ export const LifeInsurancePolicyProvider: FC = () => {
                             return 'annual'
                     }
                 }
+                setProductRecommendationId(
+                    res.data.response.productSuggestionLogId
+                )
                 const requestInput = res?.data.response.requestInput
                 const newParams = new URLSearchParams(searchParams.toString())
                 newParams.set(
@@ -162,6 +182,82 @@ export const LifeInsurancePolicyProvider: FC = () => {
                         getUnfriendlyValueForMode(requestInput.mode) ??
                         'annual'
                 )
+
+                // Setting the min & max filter state value
+                if (
+                    res?.data.response.multipleProductDetails &&
+                    res.data.response.multipleProductDetails.length > 0
+                ) {
+                    const {
+                        minimumPremium,
+                        maximumPremium,
+                        minimumCoverage,
+                        maximumCoverage,
+                    } = res.data.response.multipleProductDetails.reduce(
+                        (
+                            acc: {
+                                minimumPremium: number
+                                maximumPremium: number
+                                minimumCoverage: number
+                                maximumCoverage: number
+                            },
+                            {
+                                modalPremium,
+                                sumAssured,
+                            }: {
+                                modalPremium: number
+                                sumAssured: number
+                            }
+                        ) => ({
+                            minimumPremium:
+                                modalPremium < acc.minimumPremium
+                                    ? modalPremium
+                                    : acc.minimumPremium,
+                            maximumPremium:
+                                modalPremium > acc.maximumPremium
+                                    ? modalPremium
+                                    : acc.maximumPremium,
+                            minimumCoverage:
+                                sumAssured < acc.minimumCoverage
+                                    ? sumAssured
+                                    : acc.minimumCoverage,
+                            maximumCoverage:
+                                sumAssured > acc.maximumCoverage
+                                    ? sumAssured
+                                    : acc.maximumCoverage,
+                        }),
+                        {
+                            minimumPremium:
+                                res.data.response.multipleProductDetails[0]
+                                    .modalPremium,
+                            maximumPremium:
+                                res.data.response.multipleProductDetails[0]
+                                    .modalPremium,
+                            minimumCoverage:
+                                res.data.response.multipleProductDetails[0]
+                                    .sumAssured,
+                            maximumCoverage:
+                                res.data.response.multipleProductDetails[0]
+                                    .sumAssured,
+                        }
+                    )
+
+                    setFilters({
+                        ...filters,
+                        lifeCover:
+                            newParams.get('life-cover') ?? requestInput.amount,
+                        coverageYears:
+                            newParams.get('coverage-years') ?? requestInput.pt,
+                        paymentTerm:
+                            newParams.get('paymentTerm') ??
+                            getUnfriendlyValueForMode(requestInput.mode) ??
+                            'annual',
+                        coverage: [minimumCoverage, maximumCoverage],
+                        premiumRange: [minimumPremium, maximumPremium],
+                        insurer: 'Any',
+                    })
+                }
+
                 setLifeCoverValueOptions((prev) => {
                     if (
                         prev.find((item) => item.value === requestInput.amount)
@@ -272,24 +368,61 @@ export const LifeInsurancePolicyProvider: FC = () => {
         setShowFilters(false)
     }, [searchParams, filters, isDesktop, setSearchparams])
 
+    const handleSearchInput = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
+    }
+
     const filteredLifeOffers = useMemo(
         () =>
-            lifeInsuranceOffers?.filter((item) => {
-                const insurerFilter =
-                    !insurer || filters.insurer === item.companyID
-                const premiumFilter =
-                    minimumPremium === null ||
-                    maximumPremium === null ||
-                    (item.modalPremium >= Number(minimumPremium) &&
-                        item.modalPremium <= Number(maximumPremium))
-                const coverageFilter =
-                    minimumCoverage === null ||
-                    maximumCoverage === null ||
-                    (item.sumAssured >= Number(minimumCoverage) &&
-                        item.sumAssured <= Number(maximumCoverage))
+            lifeInsuranceOffers
+                ?.filter((item) => {
+                    const insurerFilter =
+                        !insurer ||
+                        filters.insurer === item.companyID ||
+                        filters.insurer === 'Any'
 
-                return insurerFilter && premiumFilter && coverageFilter
-            }) ?? [],
+                    const premiumFilter =
+                        minimumPremium === null ||
+                        maximumPremium === null ||
+                        (item.modalPremium >= Number(minimumPremium) &&
+                            item.modalPremium <= Number(maximumPremium))
+                    const coverageFilter =
+                        minimumCoverage === null ||
+                        maximumCoverage === null ||
+                        (item.sumAssured >= Number(minimumCoverage) &&
+                            item.sumAssured <= Number(maximumCoverage))
+
+                    const searchFilter = item.productName
+                        .toLowerCase()
+                        .includes(searchValue.toLowerCase())
+
+                    return (
+                        insurerFilter &&
+                        premiumFilter &&
+                        coverageFilter &&
+                        searchFilter
+                    )
+                })
+                .sort((a, b) => {
+                    if (sortBy === 'premium-low-to-high') {
+                        return a.modalPremium - b.modalPremium
+                    }
+                    if (sortBy === 'premium-high-to-low') {
+                        return b.modalPremium - a.modalPremium
+                    }
+                    if (sortBy === 'claims-settled-high-to-low') {
+                        return (
+                            parseFloat(b.claimSettlment) -
+                            parseFloat(a.claimSettlment)
+                        )
+                    }
+                    if (sortBy === 'max-tenure-limit-high-to-low') {
+                        return b.policyTerm - a.policyTerm
+                    }
+                    return 0 // Recommendations
+                }) ?? [],
         [
             filters.insurer,
             insurer,
@@ -298,6 +431,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             maximumPremium,
             minimumCoverage,
             minimumPremium,
+            searchValue,
+            sortBy,
         ]
     )
 
@@ -332,6 +467,10 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
             selectedProduct,
+            productRecommendationId,
+            setProductRecommendationId,
+            updateProductSuggestionsLog,
+            handleSearchInput,
         }),
         [
             productId,
@@ -351,6 +490,8 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeCoverValueOptions,
             coverageYearsOptionsValues,
             selectedProduct,
+            productRecommendationId,
+            updateProductSuggestionsLog,
         ]
     )
 

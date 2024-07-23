@@ -88,10 +88,8 @@ export const RenderForm = () => {
     }
 
     const productName: string =
-        JSON.parse(
-            quotationDetails?.quotationdetailList?.[0]?.outputstring ?? '[]'
-        ).find(({ key }: { key: string }) => key === 'ProductName')?.value ??
-        'product Name'
+        quotationDetails?.quotationdetailList?.[0]?.prodschemename ??
+        'Product Name'
 
     return (
         <>
@@ -133,12 +131,12 @@ export const RenderForm = () => {
                                         {title}
                                     </Typography>
                                     <Typography
-                                        sx={{
-                                            display: '-webkit-box',
-                                            '-webkit-box-orient': 'vertical',
-                                            '-webkit-line-clamp': '2',
-                                            overflow: 'hidden',
-                                        }}
+                                        // sx={{
+                                        //     display: '-webkit-box',
+                                        //     '-webkit-box-orient': 'vertical',
+                                        //     '-webkit-line-clamp': '2',
+                                        //     overflow: 'hidden',
+                                        // }}
                                         variant="caption"
                                     >
                                         {page.MainDescription}

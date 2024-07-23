@@ -38,6 +38,7 @@ import {
     useGenerateQuotationPDFMutation,
     useGeneratedBIData,
 } from '../hooks'
+import { OffersRecommendationSchema } from '../lifeInsurance.constants'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
@@ -45,7 +46,11 @@ export const QuotationSummary = () => {
     const { formatCurrency } = useCountryContext()
     const { handleShowSummary, quotationDetails } =
         useLifeInsuranceQuotationContext()
-    const { selectedProduct } = useLifePolicyContext()
+    const { selectedProduct, getLifeOffers } = useLifePolicyContext()
+
+    if (!selectedProduct) {
+        getLifeOffers()
+    }
 
     const {
         planData,
@@ -69,6 +74,9 @@ export const QuotationSummary = () => {
     const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
+
+    const imgData = selectedProduct?.companyID
+
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -103,8 +111,8 @@ export const QuotationSummary = () => {
                             <Box
                                 component="img"
                                 src={
-                                    selectedProduct?.companyID
-                                        ? `/assets/company-logos/${selectedProduct?.companyID}.png`
+                                    imgData
+                                        ? `/assets/company-logos/${imgData}.png`
                                         : `/assets/images/logo.svg`
                                 }
                                 height={50}
@@ -318,6 +326,7 @@ const PlanDetail = ({
 
 const ClientDetail = () => {
     const { customerData } = useCustomerContext()
+    const [searchParams] = useSearchParams()
     const customerAddress = useMemo(() => {
         const permanentAddress = customerData?.customerAddresses.find(
             ({ addressType }) => addressType === 'Permanent'
@@ -349,6 +358,27 @@ const ClientDetail = () => {
             .join(', ')
         return address
     }, [customerData?.customerAddresses])
+
+    const education = OffersRecommendationSchema.find(
+        (item) => item.key === 'educational-qualification'
+    )?.options.find(
+        (option) =>
+            option.value === searchParams.get('educational-qualification')
+    )?.label
+
+    const incomeStability = OffersRecommendationSchema.find(
+        (item) => item.key === 'financial-stability'
+    )?.options.find(
+        (option) => option.value === searchParams.get('financial-stability')
+    )?.label
+
+    const annualIncome = OffersRecommendationSchema.find(
+        (item) => item.key === 'annual-income'
+    )?.options.find(
+        (option) =>
+            option.value.toString() === searchParams.get('annual-income')
+    )?.label
+
     return (
         <Card sx={{ borderRadius: 4 }}>
             <Stack p={2} gap={2}>
@@ -402,25 +432,33 @@ const ClientDetail = () => {
                         {customerData?.smokingStatus ? 'Smoker' : 'Non-Smoker'}
                     </Typography>
                 </Stack>
-                {/* <Stack gap={0.5}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        Education Qualification
-                    </Typography>
-                    <Typography variant="h6"> Post Graduate</Typography>
-                </Stack>
-                <Stack gap={0.5}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        Income Stability
-                    </Typography>
-                    <Typography variant="h6">Somewhat Stable</Typography>
-                </Stack>
-                <Stack gap={0.5}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        Annual Income
-                    </Typography>
-                    <Typography variant="h6"> Above ₹20L</Typography>
-                </Stack>
-                <Stack gap={0.5}>
+                {education && (
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            Education Qualification
+                        </Typography>
+                        <Typography variant="h6"> {education}</Typography>
+                    </Stack>
+                )}
+
+                {incomeStability && (
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            Income Stability
+                        </Typography>
+                        <Typography variant="h6">{incomeStability}</Typography>
+                    </Stack>
+                )}
+
+                {annualIncome && (
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            Annual Income
+                        </Typography>
+                        <Typography variant="h6"> {annualIncome}</Typography>
+                    </Stack>
+                )}
+                {/*  <Stack gap={0.5}>
                     <Typography variant="body1" color="common.lightgrey">
                         COVID Vaccination
                     </Typography>

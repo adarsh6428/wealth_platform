@@ -1,9 +1,12 @@
 import { SelectChangeEvent } from '@mui/material'
 import { AxiosResponse } from 'axios'
-import { createContext, useContext } from 'react'
-import { UseQueryResult } from 'react-query'
+import { createContext, SetStateAction, useContext } from 'react'
+import { UseMutationResult, UseQueryResult } from 'react-query'
 import { SetURLSearchParams } from 'react-router-dom'
-import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
+import {
+    ILifeInsuranceOffer,
+    IProductSuggestionLog,
+} from 'src/modules/lifeInsurance/lifeInsurance.type'
 import { LabelWithValue, Nullable } from 'src/utilities'
 
 export interface IOnChange {
@@ -51,6 +54,17 @@ export interface IPolicyProviderProps {
     lifeCoverValueOptions: LabelWithValue<number>[]
     coverageYearsOptionsValues: LabelWithValue<string>[]
     selectedProduct: null | ILifeInsuranceOffer
+    productRecommendationId: number
+    setProductRecommendationId: React.Dispatch<React.SetStateAction<number>>
+    updateProductSuggestionsLog?: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IProductSuggestionLog,
+        unknown
+    >
+    handleSearchInput: (event: {
+        target: { value: SetStateAction<string> }
+    }) => void
 }
 
 export const PolicyContext = createContext<IPolicyProviderProps>({
@@ -82,5 +96,8 @@ export const PolicyContext = createContext<IPolicyProviderProps>({
     lifeCoverValueOptions: [],
     coverageYearsOptionsValues: [],
     selectedProduct: null,
+    productRecommendationId: 0,
+    setProductRecommendationId: () => {},
+    handleSearchInput: () => {},
 })
 export const useLifePolicyContext = () => useContext(PolicyContext)

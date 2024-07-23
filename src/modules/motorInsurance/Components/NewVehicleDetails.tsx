@@ -34,7 +34,7 @@ interface Fields {
 export const NewVehicleDetails = () => {
     const navigate = useNavigate()
     const { vehicleData } = useMotorInsuranceContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const { customerData } = useCustomerContext()
     const [fields, setFields] = useState<Fields>({
         make: vehicleData.make ?? '',
@@ -89,7 +89,7 @@ export const NewVehicleDetails = () => {
 
             <Container>
                 <Stack gap={2.5} sx={{ my: 2 }}>
-                    <Typography variant="h4">Car Details</Typography>
+                    <Typography variant="h4">{motor} Details</Typography>
                 </Stack>
 
                 <Stack>
@@ -155,7 +155,7 @@ export const NewVehicleDetails = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/offers-list?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
+                        href={`/${customerId}/${motor}/motor-insurance/offers-list?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
                         fullWidth
                     >
                         See Offers

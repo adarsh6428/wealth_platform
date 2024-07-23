@@ -1,14 +1,5 @@
-import { Box, Button, Card, Divider, Stack, Typography } from '@mui/material'
-import {
-    createSearchParams,
-    useLocation,
-    useNavigate,
-    useParams,
-    useSearchParams,
-} from 'react-router-dom'
-import { ButtonContainer } from 'src/components'
-import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
-import { ISaveApplication } from 'src/utilities'
+import { Box, Card, Divider, Stack, Typography } from '@mui/material'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useMotorQuotationData } from '../hooks'
 
 interface AddonField {
@@ -36,31 +27,6 @@ export const PremiumBreakup = () => {
     const premiumCover = locationData?.additionalField?.filter(
         (field: { keyCategory: string }) => field.keyCategory === 'PREMIUM'
     )
-    const { customerId } = useParams()
-    const navigate = useNavigate()
-    const { postSaveApplication } = useGenerateProposalForm()
-
-    const onProposalFill = () => {
-        postSaveApplication.mutate(undefined, {
-            onSuccess: (res) => {
-                const response = res.data?.response as ISaveApplication[]
-                const proposalId = response?.find(
-                    ({ proposaluniqueid }) => !!proposaluniqueid
-                )?.proposaluniqueid
-
-                if (!proposalId) return
-                navigate({
-                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
-                    search: createSearchParams({
-                        productId: (locationData.productID ?? '').toString(),
-                        quotationId: (
-                            locationData.quotationNo ?? ''
-                        ).toString(),
-                    })?.toString(),
-                })
-            },
-        })
-    }
 
     return (
         <>
@@ -189,36 +155,6 @@ export const PremiumBreakup = () => {
                     </Typography>
                 </Stack>
             </Stack>
-
-            <ButtonContainer
-                sx={{
-                    position: 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    // backgroundColor: 'primary.dark',
-                }}
-            >
-                <Button
-                    variant="contained"
-                    fullWidth
-                    sx={{
-                        background: 'none',
-                        border: '2px solid #0E86A6',
-                        color: '#0E86A6',
-                    }}
-                    onClick={onProposalFill}
-                >
-                    PAY LATER
-                </Button>
-                <Button
-                    variant="contained"
-                    href={`/${customerId}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
-                    fullWidth
-                >
-                    PAY NOW
-                </Button>
-            </ButtonContainer>
         </>
     )
 }

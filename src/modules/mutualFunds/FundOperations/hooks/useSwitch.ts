@@ -39,6 +39,8 @@ export const useSwitch = () => {
     const [funds, setFunds] = useState<IFundDetails[]>([])
     const [search, setSearch] = useState<string>('')
     const [page, setPage] = useState<number>(1)
+    const [productRecommendationId, setProductRecommendationId] =
+        useState<number>(0)
 
     const { sendAuthLink } = useMutualFundsContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
@@ -203,17 +205,24 @@ export const useSwitch = () => {
                     holdingDetails?.bseschememaster?.switchflag === 'Y',
                 amount,
                 customerId: customerId ?? '',
+                addedBy: userLoggedInData?.userid ?? '',
             }
             return authAxios.post(getApiUrl('mfSkipRecommendation'), data)
         },
         {
             onSuccess: (res) => {
-                const resData: IFundDetails[] = res.data.response
+                const resData = res.data.response
+                const mFSwitchRecommendations: IFundDetails[] =
+                    resData.mFRecommendations
                 setPage(1)
-                setFunds(resData)
+
+                setFunds(mFSwitchRecommendations)
+                setProductRecommendationId(resData.productSuggestionLogId)
                 if (
                     selectedFundId &&
-                    !resData?.some(({ mStarID }) => mStarID === selectedFundId)
+                    !mFSwitchRecommendations?.some(
+                        ({ mStarID }) => mStarID === selectedFundId
+                    )
                 ) {
                     setSelectedFundId(null)
                 }

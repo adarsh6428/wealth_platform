@@ -91,7 +91,6 @@ export function FilterOptions() {
         })
         setShowFilters(false)
     }
-    console.log({ isDesktop })
 
     return (
         <Stack gap={3} minHeight="100dvh">
@@ -135,7 +134,10 @@ export function FilterOptions() {
                                 }
                             }}
                         >
-                            {insurerOptions.map((option) => (
+                            {[
+                                { value: 'Any', label: 'Any' },
+                                ...insurerOptions,
+                            ].map((option) => (
                                 <MenuItem
                                     key={option.value}
                                     value={option.value}

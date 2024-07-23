@@ -44,6 +44,9 @@ export const useSystematicTransfer = () => {
     const [search, setSearch] = useState<string>('')
     const [page, setPage] = useState<number>(1)
 
+    const [productRecommendationId, setProductRecommendationId] =
+        useState<number>(0)
+
     const { sendAuthLink } = useMutualFundsContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const { holdingDetails, holdingBySchemeCodeAndFolioNo, nav } =
@@ -304,17 +307,24 @@ export const useSystematicTransfer = () => {
                 frequency: frequency ?? undefined,
                 noOfInstallments: form.getValues('installments'),
                 customerId: customerId ?? '',
+                addedBy: userLoggedInData?.userid ?? '',
             }
             return authAxios.post(getApiUrl('mfSkipRecommendation'), data)
         },
         {
             onSuccess: (res) => {
-                const resData: IFundDetails[] = res.data.response
+                const resData = res.data.response
+                const mFSTPRecommendations: IFundDetails[] =
+                    resData.mFRecommendations
                 setPage(1)
-                setFunds(resData)
+
+                setFunds(mFSTPRecommendations)
+                setProductRecommendationId(resData.productSuggestionLogId)
                 if (
                     selectedFundId &&
-                    !resData?.some(({ mStarID }) => mStarID === selectedFundId)
+                    !mFSTPRecommendations?.some(
+                        ({ mStarID }) => mStarID === selectedFundId
+                    )
                 ) {
                     setSelectedFundId(null)
                 }

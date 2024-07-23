@@ -3,6 +3,7 @@ import {
     EditNote,
     OpenInFull,
     Search,
+    Share,
 } from '@mui/icons-material'
 import {
     Box,
@@ -59,6 +60,7 @@ export const HealthInsuranceOffers = () => {
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
+        handleUpdateProductRecommendation,
     } = useOffersList()
 
     return (
@@ -106,7 +108,7 @@ export const HealthInsuranceOffers = () => {
                                 variant="body1"
                                 className="search-title"
                             >
-                                {filteredAndSortedData?.length ?? 0} result
+                                {filteredAndSortedData?.length ?? 0} offers
                                 found!
                             </Typography>
                             <IconButton
@@ -115,9 +117,9 @@ export const HealthInsuranceOffers = () => {
                             >
                                 <Search />
                             </IconButton>
-                            {/* <IconButton sx={{ padding: theme.spacing(1.25) }}>
+                            <IconButton sx={{ padding: theme.spacing(1.25) }}>
                                 <Share />
-                            </IconButton> */}
+                            </IconButton>
                         </Stack>
                         <Collapse in={isSearchExpanded}>
                             <Stack>
@@ -146,6 +148,9 @@ export const HealthInsuranceOffers = () => {
                                     data={cardData}
                                     healthFeaturesPreferencesList={
                                         healthFeaturesPreferencesList
+                                    }
+                                    handleUpdateProductRecommendation={
+                                        handleUpdateProductRecommendation
                                     }
                                 />
                             ))

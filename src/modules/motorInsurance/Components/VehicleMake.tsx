@@ -21,7 +21,7 @@ export const VehicleMake = () => {
     const { insuranceType, vehicleData, setVehicleData } =
         useMotorInsuranceContext()
     const { customerData } = useCustomerContext()
-    const { customerId } = useParams()
+    const { motor, customerId } = useParams()
     const theme = useTheme()
     const [searchValue, setSearchValue] = useState<string>('')
     const { makeVehicleList, getMakeMasterData } = useVehicleMake()
@@ -39,7 +39,7 @@ export const VehicleMake = () => {
     }
 
     const filteredVehicles = makeVehicleList?.filter((vehicle) =>
-        vehicle.make.toLowerCase().includes(searchValue.toLowerCase())
+        vehicle?.make?.toLowerCase().includes(searchValue.toLowerCase())
     )
 
     const displayedVehicles = showAll
@@ -66,7 +66,8 @@ export const VehicleMake = () => {
             <Container>
                 <Box p={1.5} border="1px solid gray" my={2}>
                     <Typography>
-                        {vehicleData.make ?? 'Car details will appear here..'}
+                        {vehicleData?.make ??
+                            `${motor} details will appear here..`}
                     </Typography>
                 </Box>
 
@@ -84,14 +85,14 @@ export const VehicleMake = () => {
                             }}
                             onChange={handleSearchInput}
                             endAdornment={<Search color="secondary" />}
-                            placeholder="Search"
+                            placeholder="Search Make"
                         />
                     </InputWrapper>
                 </Stack>
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
                     <Typography variant="h4">Popular Makes</Typography>
-                    {getMakeMasterData.isLoading ? (
+                    {getMakeMasterData?.isLoading ? (
                         <CircularProgress sx={{ alignSelf: 'center' }} />
                     ) : (
                         displayedVehicles?.map((ele) => (
@@ -105,7 +106,7 @@ export const VehicleMake = () => {
                                 }
                                 sx={{
                                     border:
-                                        ele.make === vehicleData.make
+                                        ele?.make === vehicleData?.make
                                             ? `1px solid ${theme.palette.info.light}`
                                             : 'none',
                                 }}
@@ -138,25 +139,21 @@ export const VehicleMake = () => {
                             </Card>
                         ))
                     )}
-                </Stack>
 
-                {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
-                    <Box
-                        sx={{
-                            position: 'fixed',
-                            bottom: 80,
-                            left: 0,
-                            right: 0,
-                            textAlign: 'center',
-                            py: 1,
-                        }}
-                        onClick={handleViewAllClick}
-                    >
-                        <Typography variant="body1" fontWeight={700}>
-                            VIEW ALL
-                        </Typography>
-                    </Box>
-                )}
+                    {!showAll && (filteredVehicles?.length ?? 0) > 3 && (
+                        <Box
+                            sx={{
+                                textAlign: 'center',
+                                py: 1,
+                            }}
+                            onClick={handleViewAllClick}
+                        >
+                            <Typography variant="body1" fontWeight={700}>
+                                VIEW ALL
+                            </Typography>
+                        </Box>
+                    )}
+                </Stack>
 
                 <ButtonContainer
                     sx={{
@@ -169,11 +166,11 @@ export const VehicleMake = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/motor-insurance/vehicle-model?make=${vehicleData.make}`}
+                        href={`/${customerId}/${motor}/motor-insurance/vehicle-model?make=${vehicleData?.make}`}
                         fullWidth
-                        disabled={!vehicleData.make}
+                        disabled={!vehicleData?.make}
                         sx={{
-                            backgroundColor: !vehicleData.make
+                            backgroundColor: !vehicleData?.make
                                 ? 'gray !important'
                                 : '',
                             color: 'white !important',

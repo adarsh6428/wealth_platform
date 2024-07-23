@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useMutualFundsContext } from 'src/providers'
+import { useLoginStore, useMutualFundsContext } from 'src/providers'
 import { IFundDetails, Nullable } from 'src/utilities'
 import { useMFFilterParams } from '.'
 
@@ -21,6 +21,7 @@ export interface IMFFiltersRequest {
     frequency?: string
     date?: Nullable<string>
     customerId: string
+    addedBy: string
 }
 
 export interface IProductSuggestionLog {
@@ -42,6 +43,7 @@ export const useSuggestedFunds = (
     } = useMutualFundsContext()
     const filters = useMFFilterParams()
     const { customerId } = useParams()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const applyMFFilters = useQuery(
         ['mfSkipRecommendation', filters],
@@ -69,6 +71,7 @@ export const useSuggestedFunds = (
                 amcs:
                     filterOptions?.AMC?.map((amc) => amc.value as string) || [],
                 customerId: customerId ?? '',
+                addedBy: userLoggedInData?.userid ?? '',
             }
             setLimit(20)
             return authAxios.post(getApiUrl('mfSkipRecommendation'), data)

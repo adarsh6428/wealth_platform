@@ -295,6 +295,7 @@ const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
     '.breakup-price-detail': {
         display: 'flex',
         flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'space-between',
         gap: theme.spacing(2),
         padding: theme.spacing(0.5, 0),

@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { SetStateAction, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
-import { useHealthContext } from 'src/providers'
+import { useHealthContext, useLoginStore } from 'src/providers'
 import { IHealthApiSetObjectState, yup } from 'src/utilities'
 import { useHealthApiValues } from '.'
 import { useHealthApiRequest } from './useHealthData'
@@ -18,11 +18,14 @@ export const useOffersList = () => {
     const [sortCriteria, setSortCriteria] = useState<
         'Sum Assured - High to Low' | 'Premium - Low to High'
     >('Premium - Low to High')
+    const { loggedInData: userLoggedInData } = useLoginStore()
+
     const {
         apiHealthData,
         selectedFeatures,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
+        updateProductSuggestionsLog,
     } = useHealthContext()
 
     // Filters
@@ -160,7 +163,7 @@ export const useOffersList = () => {
         InsuredDetails: updatedInsuredDetails,
     } as IHealthApiSetObjectState
 
-    const { healthProductDataList, customProductSuggestion } =
+    const { healthProductDataList, customProductSuggestion, completeResp } =
         useHealthApiRequest(defaultApiHealthData)
 
     const handleSearchIconClick = () => {
@@ -238,7 +241,7 @@ export const useOffersList = () => {
         })
 
     const insurerList = Array.from(
-        new Set(filteredAndSortedData?.map((item) => item.companyName))
+        new Set(healthProductDataList?.map((item) => item.companyName))
     )
 
     const handleSortCriteria = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -251,6 +254,14 @@ export const useOffersList = () => {
 
     const isApiLoading =
         customProductSuggestion.isLoading || customProductSuggestion.isFetching
+
+    const handleUpdateProductRecommendation = (productId: string) => {
+        updateProductSuggestionsLog?.mutate({
+            productSuggestionLogId: completeResp?.productSuggestionLogId ?? 0,
+            selectedProductId: productId,
+            updateby: userLoggedInData?.userid ?? '',
+        })
+    }
 
     return {
         insurerList,
@@ -270,9 +281,11 @@ export const useOffersList = () => {
         handleSortCriteria,
         handleSearchIconClick,
         filteredAndSortedData,
+        updateProductSuggestionsLog,
         handleFeaturePreferenceChange,
         healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
+        handleUpdateProductRecommendation,
     }
 }

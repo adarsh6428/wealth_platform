@@ -19,6 +19,9 @@ export const useAgentReviews = () => {
     const proposalUniqueId = searchParams.get('Propuniqueid')
     const { customerId } = useParams()
     const [openSuccessDialog, setOpenSuccessDialog] = useState(false)
+    const [isReviewGivenByCustomer, setIsReviewGivenByCustomer] =
+        useState(false)
+    const [errorMessage, setErrorMessage] = useState('')
     const [tokenDetails, setTokenDetails] =
         useState<Nullable<ITokenDetails>>(null)
 
@@ -96,15 +99,44 @@ export const useAgentReviews = () => {
         }
     )
 
+    const isReviewGiven = useQuery(
+        ['isReviewGiven'],
+        () =>
+            authAxios.get(
+                getApiUrl('isReviewGiven', {
+                    proposalUniqueId: proposalUniqueId ?? '',
+                }),
+                {
+                    ...(tokenDetails && {
+                        headers: {
+                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                        },
+                    }),
+                }
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res.data.response
+                setIsReviewGivenByCustomer(resData === 'True') // As per API response
+                if (resData === 'True') {
+                    setErrorMessage(
+                        'You have already given review for this proposal'
+                    )
+                }
+            },
+            enabled: !!proposalUniqueId && !!tokenDetails,
+        }
+    )
+
     const handleSubmitReview = agentReviewForm.handleSubmit(
         (data) => {
-            // console.log(values)
             saveReviewLogData?.mutate({
                 rating: data?.starRating.toString() ?? '',
                 reviewtext: data?.remark ?? '',
                 idvalue: customerId ?? '',
                 reviewfor: 'CUSTOMER',
                 userid: transactionDetails?.userId ?? '',
+                proposaluniqueid: proposalUniqueId ?? '',
             })
         },
         (err) => console.error(err)
@@ -115,5 +147,7 @@ export const useAgentReviews = () => {
         handleSubmitReview,
         agentReviewForm,
         openSuccessDialog,
+        errorMessage,
+        isReviewGivenByCustomer,
     }
 }

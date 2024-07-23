@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useClientFamily } from 'src/modules/clientProfile'
@@ -9,6 +9,7 @@ import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
     IFeatureList,
     IHealthApiSetObjectState,
+    IProductSuggestionLog,
     Nullable,
     healthFormSetup,
 } from 'src/utilities'
@@ -48,7 +49,7 @@ export const HealthProvider = () => {
         ? 'Y'
         : 'N'
 
-    const getProductFeaturesList = useQuery(
+    useQuery(
         ['getProductFeaturesList'],
         () => authAxios.get(getApiUrl('getProductFeaturesList')),
         {
@@ -61,6 +62,12 @@ export const HealthProvider = () => {
             },
             enabled: !healthFeaturesPreferencesList,
         }
+    )
+
+    const updateProductSuggestionsLog = useMutation(
+        ['updateProductSuggestionLog'],
+        (values: IProductSuggestionLog) =>
+            authAxios.put(getApiUrl('updateProductSuggestionLog'), values)
     )
 
     // Handle the selected features preference List
@@ -177,6 +184,7 @@ export const HealthProvider = () => {
             healthFeaturesPreferencesList,
             setHealthFeaturesPreferencesList,
             proposerInsuredOptions,
+            updateProductSuggestionsLog,
         }),
         [
             activeStep,
@@ -185,6 +193,7 @@ export const HealthProvider = () => {
             apiHealthData,
             healthFeaturesPreferencesList,
             proposerInsuredOptions,
+            updateProductSuggestionsLog,
         ]
     )
     return (

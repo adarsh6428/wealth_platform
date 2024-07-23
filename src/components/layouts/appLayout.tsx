@@ -1,11 +1,13 @@
 import {
     AddCircleOutline,
     DashboardOutlined,
+    NotificationsNoneOutlined,
     Person,
     School,
     Storefront,
 } from '@mui/icons-material'
 import {
+    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -30,6 +32,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useLearn } from 'src/modules/learning'
+import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import {
     useAddClientContext,
     useAgentContext,
@@ -52,6 +55,7 @@ const HomeHeader = () => {
     const theme = useTheme()
     const location = useLocation()
     const navigate = useNavigate()
+    const { notificationsCount, UpdateNotificationASSeen } = useNotifications()
     const { pathname } = location
     const {
         loggedInData: userLoggedInData,
@@ -100,16 +104,52 @@ const HomeHeader = () => {
             </Box>
 
             <Box className="icon-container">
-                {/* 
+                {/*                 
                 // TODO: To be integrated
                 <IconButton>
                     <CurrencyRupeeOutlined />
-                </IconButton>
-                <Badge max={99} color="error">
-                    <IconButton>
-                        <NotificationsNoneOutlined />
-                    </IconButton>
-                </Badge> */}
+                </IconButton> */}
+                {notificationsCount > 0 ? (
+                    <Badge
+                        max={99}
+                        color="error"
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/notification`
+                            )
+                            UpdateNotificationASSeen.mutate()
+                        }}
+                        badgeContent={notificationsCount?.toString() ?? null}
+                        sx={{
+                            '& .MuiBadge-badge': {
+                                top: 8,
+                                right: 8,
+                                color: theme.palette.common.white,
+                                backgroundColor: theme.palette.error.dark,
+                                fontWeight: 700,
+                                fontSize: '10px',
+                                width: '22px',
+                            },
+                        }}
+                    >
+                        <IconButton>
+                            <NotificationsNoneOutlined />
+                        </IconButton>
+                    </Badge>
+                ) : (
+                    <Badge
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/notification`
+                            )
+                            UpdateNotificationASSeen.mutate()
+                        }}
+                    >
+                        <IconButton>
+                            <NotificationsNoneOutlined />
+                        </IconButton>
+                    </Badge>
+                )}
                 <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
@@ -286,6 +326,7 @@ const modulesWithNoAppBarInMobile = [
     '/prospect-profile',
     '/motor-insurance',
     '/productivity',
+    '/notification',
     '/customer-notes',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']

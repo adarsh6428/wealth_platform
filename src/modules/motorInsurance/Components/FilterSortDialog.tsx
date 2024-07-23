@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { useParams } from 'react-router-dom'
 import {
     AutoCompleteInput,
     ButtonContainer,
@@ -196,7 +197,7 @@ export const FilterMotorDialog = ({
             setFilterCarInsurance(values)
         })()
     }
-
+    const { motor } = useParams()
     return (
         <Dialog
             open={isFilterDialogOpen}
@@ -219,7 +220,7 @@ export const FilterMotorDialog = ({
                         gap={2}
                     >
                         <Typography variant="h5">
-                            Filter - Car Insurance
+                            Filter - {motor} Insurance
                         </Typography>
                         <IconButton
                             onClick={() => {
@@ -338,8 +339,8 @@ export const FilterMotorDialog = ({
                                     <AutoCompleteInput
                                         variant="dark"
                                         name="insurer"
-                                        label="Previous Insurer"
-                                        placeholder="Previous Insurer"
+                                        label="Insurer"
+                                        placeholder="Any"
                                         options={newOptions}
                                         sx={{
                                             backgroundColor: 'primary.dark',

@@ -4,18 +4,22 @@ import {
     Button,
     Card,
     CircularProgress,
+    Collapse,
     Container,
     Divider,
     IconButton,
     MenuItem,
+    OutlinedInput,
     Radio,
     Select,
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ButtonContainer, Header } from 'src/components'
+import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
 import { getDifferenceInYearsFromNow } from 'src/utilities'
@@ -63,8 +67,14 @@ export const ProductContainer = () => {
         filteredLifeOffers,
         setShowFilters,
         postLifeInsuranceOffers,
+        productRecommendationId,
+        updateProductSuggestionsLog,
+        handleSearchInput,
     } = useLifePolicyContext()
+
+    const theme = useTheme()
     const { customerData } = useCustomerContext()
+    const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
 
     const getFriendlyValueOfFilter = (key: string) => {
         const value = searchParams.get(key)
@@ -124,7 +134,9 @@ export const ProductContainer = () => {
                 {filteredLifeOffers.length} offers found!
             </Typography>
             <Box className="icon-container">
-                <IconButton>
+                <IconButton
+                    onClick={() => setIsSearchExpanded(!isSearchExpanded)}
+                >
                     <Search />
                 </IconButton>
 
@@ -182,13 +194,41 @@ export const ProductContainer = () => {
                     {postLifeInsuranceOffers?.isFetching ? (
                         <CircularProgress sx={{ alignSelf: 'center', my: 2 }} />
                     ) : (
-                        <HeaderIcons />
+                        <Stack>
+                            <HeaderIcons />
+                            <Collapse in={isSearchExpanded}>
+                                <Stack sx={{ mb: 3 }}>
+                                    <InputWrapper label="Search">
+                                        <OutlinedInput
+                                            type="text"
+                                            sx={{
+                                                backgroundColor:
+                                                    theme.palette.background
+                                                        .paper,
+                                                borderRadius: 1.5,
+                                            }}
+                                            onChange={handleSearchInput}
+                                            endAdornment={
+                                                <Search color="secondary" />
+                                            }
+                                            placeholder="Search"
+                                        />
+                                    </InputWrapper>
+                                </Stack>
+                            </Collapse>
+                        </Stack>
                     )}
                     <Stack gap={2}>
                         {filteredLifeOffers.map((policy) => (
                             <InsurancePlanCard
                                 key={policy.productId}
                                 product={policy}
+                                productRecommendationId={
+                                    productRecommendationId
+                                }
+                                updateProductSuggestionsLog={
+                                    updateProductSuggestionsLog
+                                }
                             />
                         ))}
                     </Stack>

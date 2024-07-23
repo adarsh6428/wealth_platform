@@ -16,7 +16,7 @@ import {
 } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useAgentProfile } from '../hooks'
+import { useAgentProfile } from '../../hooks'
 
 export const AgentRatings = () => {
     const navigate = useNavigate()

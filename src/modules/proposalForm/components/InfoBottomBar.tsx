@@ -47,7 +47,17 @@ export const InfoBottomBar = ({
                         {unitText}
                     </Typography>
                 </Stack>
-                <Typography variant="body2">{subtitle}</Typography>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
+                        overflow: 'hidden',
+                        width: '190px',
+                    }}
+                >
+                    {subtitle}
+                </Typography>
             </Stack>
         </Stack>
         <LoadingButton

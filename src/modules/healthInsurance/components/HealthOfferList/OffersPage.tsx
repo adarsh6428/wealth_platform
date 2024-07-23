@@ -3,6 +3,7 @@ import {
     EditNote,
     OpenInFull,
     Search,
+    Share,
 } from '@mui/icons-material'
 import {
     Box,
@@ -116,9 +117,9 @@ export const HealthInsuranceOffers = () => {
                             >
                                 <Search />
                             </IconButton>
-                            {/* <IconButton sx={{ padding: theme.spacing(1.25) }}>
+                            <IconButton sx={{ padding: theme.spacing(1.25) }}>
                                 <Share />
-                            </IconButton> */}
+                            </IconButton>
                         </Stack>
                         <Collapse in={isSearchExpanded}>
                             <Stack>

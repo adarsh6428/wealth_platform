@@ -161,12 +161,17 @@ export const NotificationDetails = ({
         currentNotification?.notificationdate ?? ''
     )
 
-    const notificationObject = useMemo(() => {
+    useEffect(() => {
         const filteredNotification = notificationsRedirections.filter(
             (page) => page.Code === currentNotification?.notificationcode
         )
-        setShowGoToPageBtn(filteredNotification[0].redirectTo !== '')
-        return filteredNotification
+        setShowGoToPageBtn(filteredNotification[0]?.redirectTo !== '')
+    }, [currentNotification?.notificationcode, notificationsRedirections])
+
+    const notificationObject = useMemo(() => {
+        return notificationsRedirections.filter(
+            (page) => page.Code === currentNotification?.notificationcode
+        )
     }, [notificationsRedirections, currentNotification?.notificationcode])
 
     const goToPageHandler = () => {

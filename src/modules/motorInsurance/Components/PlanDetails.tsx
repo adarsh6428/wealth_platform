@@ -1,18 +1,56 @@
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import { Box, Tab } from '@mui/material'
+import { Box, Button, Tab } from '@mui/material'
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
+import {
+    createSearchParams,
+    useLocation,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from 'react-router-dom'
+import { ButtonContainer, Header } from 'src/components'
+import { useGenerateProposalForm } from 'src/modules/lifeInsurance/hooks'
+import { ISaveApplication } from 'src/utilities'
+import { useMotorQuotationData } from '../hooks'
 import { CashlessGarages } from './CashlessGarages'
 import { PremiumBreakup } from './PremiumBreakup'
 
 export const PlanDetails = () => {
     const location = useLocation()
-    const { offer } = location.state || {}
     const navigate = useNavigate()
     const [tabValue, setTabValue] = useState('PB')
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) =>
         setTabValue(newValue)
+    const [searchParams, setSearchParams] = useSearchParams()
+    const quotationId = searchParams.get('quotationId')
+    const { quotationPremiumData } = useMotorQuotationData(quotationId ?? '')
+    const { offer } = location.state || {}
+    const locationData = quotationPremiumData || offer
+    const { customerId } = useParams()
+    const { postSaveApplication } = useGenerateProposalForm()
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )?.proposaluniqueid
+
+                if (!proposalId) return
+                navigate({
+                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
+                    search: createSearchParams({
+                        productId: (locationData.productID ?? '').toString(),
+                        quotationId: (
+                            locationData.quotationNo ?? ''
+                        ).toString(),
+                    })?.toString(),
+                })
+            },
+        })
+    }
+
     return (
         <>
             <Header
@@ -44,7 +82,6 @@ export const PlanDetails = () => {
                                 gap: 2,
                                 pt: 1,
                                 pb: 1,
-                                // backgroundColor: 'primary.dark',
                             },
                             ' .MuiTab-root': {
                                 textTransform: 'inherit',
@@ -78,6 +115,35 @@ export const PlanDetails = () => {
                     <CashlessGarages />
                 </TabPanel>
             </TabContext>
+
+            <ButtonContainer
+                sx={{
+                    position: 'fixed',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                }}
+            >
+                <Button
+                    variant="contained"
+                    fullWidth
+                    sx={{
+                        background: 'none',
+                        border: '2px solid #0E86A6',
+                        color: '#0E86A6',
+                    }}
+                    onClick={onProposalFill}
+                >
+                    PAY LATER
+                </Button>
+                <Button
+                    variant="contained"
+                    href={`/${customerId}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
+                    fullWidth
+                >
+                    PAY NOW
+                </Button>
+            </ButtonContainer>
         </>
     )
 }

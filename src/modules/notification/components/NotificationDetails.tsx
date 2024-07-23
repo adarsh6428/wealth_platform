@@ -93,7 +93,7 @@ export const NotificationDetails = ({
         {
             label: "Client's review added",
             Code: 'CLRA',
-            redirectTo: `${userId}/agent-profile/ratings`,
+            redirectTo: `/${userId}/agent-profile/ratings`,
         },
         {
             label: 'MF Client Auth Successful',
@@ -123,7 +123,7 @@ export const NotificationDetails = ({
         {
             label: 'Mandate Rejected',
             Code: 'MNRJ',
-            redirectTo: `${customerId}/mutual-funds/setupForm?bseId=${BSEId}&activeStep=Mandate%20Registration`, // activity Present
+            redirectTo: `/${customerId}/mutual-funds/setupForm?bseId=${BSEId}&activeStep=Mandate%20Registration`, // activity Present
         },
         {
             label: 'MF Transaction Success',

@@ -88,10 +88,8 @@ export const RenderForm = () => {
     }
 
     const productName: string =
-        JSON.parse(
-            quotationDetails?.quotationdetailList?.[0]?.outputstring ?? '[]'
-        ).find(({ key }: { key: string }) => key === 'ProductName')?.value ??
-        'product Name'
+        quotationDetails?.quotationdetailList?.[0]?.prodschemename ??
+        'Product Name'
 
     return (
         <>

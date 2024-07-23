@@ -61,6 +61,6 @@ export interface QuotationdetailList {
     schemecode: unknown
     referenceid: string
     premiumtocollect: number
-    prodschemename: unknown
+    prodschemename: string
     clientcode: unknown
 }

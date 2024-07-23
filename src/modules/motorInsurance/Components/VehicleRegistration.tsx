@@ -87,9 +87,11 @@ export const VehicleRegistration = () => {
                 </Stack>
 
                 <Stack gap={2.5} sx={{ mb: 12 }}>
-                    <Typography variant="h4" pt={0.5}>
-                        Nearby RTOs
+                    <Typography variant="body2" pt={0.5}>
+                        Based on {customerData?.firstName ?? ''}&apos;s Location
                     </Typography>
+
+                    <Typography variant="h4">Nearby RTOs</Typography>
                     {getRTOMasterFilters.isLoading ? (
                         <CircularProgress sx={{ alignSelf: 'center' }} />
                     ) : (

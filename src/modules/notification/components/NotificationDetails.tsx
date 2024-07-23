@@ -168,11 +168,13 @@ export const NotificationDetails = ({
         setShowGoToPageBtn(filteredNotification[0]?.redirectTo !== '')
     }, [currentNotification?.notificationcode, notificationsRedirections])
 
-    const notificationObject = useMemo(() => {
-        return notificationsRedirections.filter(
-            (page) => page.Code === currentNotification?.notificationcode
-        )
-    }, [notificationsRedirections, currentNotification?.notificationcode])
+    const notificationObject = useMemo(
+        () =>
+            notificationsRedirections.filter(
+                (page) => page.Code === currentNotification?.notificationcode
+            ),
+        [notificationsRedirections, currentNotification?.notificationcode]
+    )
 
     const goToPageHandler = () => {
         navigate(notificationObject[0].redirectTo)

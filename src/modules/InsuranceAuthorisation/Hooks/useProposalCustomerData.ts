@@ -1,3 +1,4 @@
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
@@ -5,18 +6,22 @@ import { authAxios, getApiUrl } from 'src/http'
 import {
     IagentDetails,
     ICustomerAllDetails,
+    IDocDetail,
     ITokenDetails,
     Nullable,
 } from 'src/utilities'
 
 export const useProposalCustomerData = () => {
-    const { customerId } = useParams()
+    const { customerId, proposalId } = useParams()
     const [tokenDetails, setTokenDetails] =
         useState<Nullable<ITokenDetails>>(null)
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
     const [agentDetails, setAgentDetails] =
         useState<Nullable<IagentDetails>>(null)
+    const [uploadedDocumentsData, setUploadedDocumentsData] = useState<
+        IDocDetail[]
+    >([])
 
     const getTokenDetails = useQuery(
         ['getTokenCustomer', customerId],
@@ -83,6 +88,30 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    const getUploadedDocuments = useQuery(
+        ['getUploadedDocsForProposalForm'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getDocsByRefId', {
+                    refId: proposalId ?? '',
+                }),
+                {
+                    ...(tokenDetails && {
+                        headers: {
+                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                        },
+                    }),
+                }
+            ),
+        {
+            onSuccess: (res) => {
+                setUploadedDocumentsData(res.data.response)
+            },
+            onError: (err) => console.log(err),
+            enabled: !!proposalId && !!tokenDetails,
+        }
+    )
+
     const isLoading =
         getCustomerAllDetails.isLoading ||
         getAgentUserDetail.isLoading ||
@@ -96,5 +125,6 @@ export const useProposalCustomerData = () => {
         customerData,
         agentDetails,
         isLoading,
+        uploadedDocumentsData,
     }
 }

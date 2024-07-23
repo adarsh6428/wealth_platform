@@ -1,4 +1,4 @@
-import { ExpandLess } from '@mui/icons-material'
+import { ExpandLess, OpenInFull } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     alpha,
@@ -14,7 +14,13 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
-import { IagentDetails, ICustomerAllDetails, Nullable } from 'src/utilities'
+import { useGlobalContext } from 'src/providers'
+import {
+    IagentDetails,
+    ICustomerAllDetails,
+    IDocDetail,
+    Nullable,
+} from 'src/utilities'
 import { useProposalCustomerData } from '../Hooks'
 
 const CustomerDetailsCard = ({
@@ -208,12 +214,24 @@ const AgentDetailsCard = ({
 type TabsType = 'Information' | 'Documents'
 export const ProposalDocumentFormData = () => {
     const theme = useTheme()
+    const { openFilePreview } = useGlobalContext()
     const [value, setValue] = useState<TabsType>('Information')
     const handleChange = (event: React.SyntheticEvent, newValue: TabsType) => {
         setValue(newValue)
     }
 
-    const { customerData, agentDetails, isLoading } = useProposalCustomerData()
+    const { customerData, agentDetails, isLoading, uploadedDocumentsData } =
+        useProposalCustomerData()
+
+    const handleOpenPreview = (doc: IDocDetail) => {
+        const renderedDoc = {
+            id: doc.custDocId,
+            path: doc.docpath,
+        }
+        openFilePreview({
+            files: [renderedDoc] ?? [],
+        })
+    }
 
     return (
         <TabContext value={value}>
@@ -279,6 +297,36 @@ export const ProposalDocumentFormData = () => {
                         <AgentDetailsCard agentDetails={agentDetails} />
                     </Stack>
                 )}
+            </TabPanel>
+            <TabPanel sx={{ p: 2 }} value="Documents">
+                {uploadedDocumentsData?.map((doc) => (
+                    <Card key={doc.custDocId}>
+                        <Stack
+                            p={2}
+                            flexDirection="row"
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
+                            <Typography variant="body1">
+                                {doc.subTypeDisplay}
+                            </Typography>
+                            <Stack flexDirection="row">
+                                <IconButton
+                                    onClick={() => {
+                                        handleOpenPreview(doc)
+                                    }}
+                                >
+                                    <OpenInFull />
+                                </IconButton>
+                                {/* <IconButton>
+                                    <Delete
+                                        sx={{ color: 'common.redWarning' }}
+                                    />
+                                </IconButton> */}
+                            </Stack>
+                        </Stack>
+                    </Card>
+                ))}
             </TabPanel>
         </TabContext>
     )

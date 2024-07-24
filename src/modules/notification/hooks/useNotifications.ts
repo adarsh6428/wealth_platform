@@ -1,9 +1,9 @@
+import { format } from 'date-fns'
 import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useLoginStore } from 'src/providers'
-import { formatedDateAndTime } from 'src/utilities'
 import {
     GroupedNotifications,
     INotification,
@@ -45,10 +45,9 @@ export const useNotifications = () => {
         // Group notifications by date
         const groupedNotifications: GroupedNotifications = notifications.reduce(
             (acc: GroupedNotifications, notification: INotification) => {
-                const { formattedDate } = formatedDateAndTime(
-                    new Date(notification.notificationdate)
-                        .toISOString()
-                        .split('T')[0]
+                const formattedDate = format(
+                    new Date(notification?.notificationdate ?? ''),
+                    'dd-MMM-yy'
                 )
                 if (!acc[formattedDate]) {
                     acc[formattedDate] = []

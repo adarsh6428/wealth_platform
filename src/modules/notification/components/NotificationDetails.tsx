@@ -10,16 +10,13 @@ import {
     styled,
     Typography,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { SetStateAction, useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useLoginStore } from 'src/providers'
-import {
-    formatedDateAndTime,
-    INotification,
-    INotificationMaster,
-} from 'src/utilities'
+import { INotification, INotificationMaster } from 'src/utilities'
 import { useNotifications } from '../hooks/useNotifications'
 
 export const NotificationDetails = ({
@@ -157,10 +154,6 @@ export const NotificationDetails = ({
         },
     ]
 
-    const { time, formattedDate, dayOfWeek } = formatedDateAndTime(
-        currentNotification?.notificationdate ?? ''
-    )
-
     useEffect(() => {
         const filteredNotification = notificationsRedirections.filter(
             (page) => page.Code === currentNotification?.notificationcode
@@ -232,13 +225,26 @@ export const NotificationDetails = ({
                                         {currentNotification?.notificationtitle}
                                     </Typography>
                                     <Typography variant="body2">
-                                        {time}
+                                        {format(
+                                            new Date(
+                                                currentNotification?.notificationdate.split(
+                                                    'Z'
+                                                )[0] ?? ''
+                                            ),
+                                            'hh:mm a'
+                                        )}
                                     </Typography>
                                 </Stack>
 
                                 <Stack sx={{ mb: 1 }}>
                                     <Typography>
-                                        {`${formattedDate}, ${dayOfWeek}`}
+                                        {format(
+                                            new Date(
+                                                currentNotification?.notificationdate ??
+                                                    ''
+                                            ),
+                                            'dd-MMM-yy EEEE'
+                                        )}
                                     </Typography>
                                 </Stack>
 

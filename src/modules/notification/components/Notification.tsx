@@ -17,14 +17,11 @@ import {
     styled,
     Typography,
 } from '@mui/material'
+import { format } from 'date-fns'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import {
-    formatedDateAndTime,
-    getDayOfWeekFromDate,
-    INotification,
-} from 'src/utilities'
+import { getDayOfWeekFromDate, INotification } from 'src/utilities'
 import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
 import { useNotifications } from '../hooks/useNotifications'
 import { NotificationDetails } from './NotificationDetails'
@@ -234,10 +231,6 @@ export const Notification = () => {
                                 dayNotificationArray.length > 0
                                     ? dayNotificationArray[0][date]
                                     : []
-                            const { formattedDate, dayOfWeek } =
-                                formatedDateAndTime(
-                                    dayNotifications[0]?.notificationdate
-                                )
                             return (
                                 <React.Fragment key={date + day}>
                                     {dayNotificationArray?.length > 0 ? (
@@ -263,100 +256,96 @@ export const Notification = () => {
                                                         }}
                                                     >
                                                         {isItToday(
-                                                            formattedDate
+                                                            format(
+                                                                new Date(
+                                                                    dayNotifications[0]?.notificationdate
+                                                                ),
+                                                                'dd-mm-yy'
+                                                            )
                                                         )
                                                             ? 'Today'
-                                                            : `${formattedDate} ${dayOfWeek}`}
+                                                            : `${format(new Date(dayNotifications[0]?.notificationdate), 'dd-MMM-yy EEEE')}`}
                                                     </Typography>
                                                 </Box>
                                                 <Box className="vertical-line" />
                                             </Box>
                                             {dayNotifications?.map(
-                                                (notification, i) => {
-                                                    const { time } =
-                                                        formatedDateAndTime(
-                                                            notification.notificationdate
-                                                        )
-                                                    return (
-                                                        <Box
-                                                            onClick={() =>
-                                                                handleNotificationClick(
-                                                                    notification
-                                                                )
-                                                            }
-                                                            key={
-                                                                notification.notificationId +
-                                                                time
+                                                (notification, i) => (
+                                                    <Box
+                                                        onClick={() =>
+                                                            handleNotificationClick(
+                                                                notification
+                                                            )
+                                                        }
+                                                        key={
+                                                            notification.notificationId
+                                                        }
+                                                    >
+                                                        <Card
+                                                            sx={{
+                                                                p: 2,
+                                                                mb: 0.5,
+                                                            }}
+                                                            className={
+                                                                notification?.statuscode ===
+                                                                    'UNREAD' ||
+                                                                notification?.statuscode ===
+                                                                    'UNSEEN'
+                                                                    ? ''
+                                                                    : 'unset-bg'
                                                             }
                                                         >
-                                                            <Card
-                                                                sx={{
-                                                                    p: 2,
-                                                                    mb: 0.5,
-                                                                }}
-                                                                className={
-                                                                    notification?.statuscode ===
-                                                                        'UNREAD' ||
-                                                                    notification?.statuscode ===
-                                                                        'UNSEEN'
-                                                                        ? ''
-                                                                        : 'unset-bg'
-                                                                }
-                                                            >
-                                                                <Stack flexDirection="row">
-                                                                    {notification?.statuscode ===
-                                                                        'UNREAD' ||
-                                                                    notification?.statuscode ===
-                                                                        'UNSEEN' ? (
-                                                                        <Box className="dot-point" />
-                                                                    ) : (
-                                                                        <Box className="no-dot-point" />
-                                                                    )}
-                                                                    <Box width="100%">
-                                                                        <Stack
-                                                                            flexDirection="row"
-                                                                            justifyContent="space-between"
-                                                                        >
-                                                                            <Typography variant="h6">
-                                                                                {
-                                                                                    notification?.notificationtitle
-                                                                                }
-                                                                            </Typography>
-                                                                            <Typography
-                                                                                variant="body2"
-                                                                                className="notificationContent"
-                                                                            >
-                                                                                {
-                                                                                    time
-                                                                                }
-                                                                            </Typography>
-                                                                        </Stack>
-                                                                        <Stack
-                                                                            flexDirection="row"
-                                                                            justifyContent="space-between"
-                                                                            sx={{
-                                                                                pt: 1,
-                                                                            }}
+                                                            <Stack flexDirection="row">
+                                                                {notification?.statuscode ===
+                                                                    'UNREAD' ||
+                                                                notification?.statuscode ===
+                                                                    'UNSEEN' ? (
+                                                                    <Box className="dot-point" />
+                                                                ) : (
+                                                                    <Box className="no-dot-point" />
+                                                                )}
+                                                                <Box width="100%">
+                                                                    <Stack
+                                                                        flexDirection="row"
+                                                                        justifyContent="space-between"
+                                                                    >
+                                                                        <Typography variant="h6">
+                                                                            {
+                                                                                notification?.notificationtitle
+                                                                            }
+                                                                        </Typography>
+                                                                        <Typography
+                                                                            variant="body2"
                                                                             className="notificationContent"
                                                                         >
-                                                                            <Typography variant="body2">
-                                                                                {
-                                                                                    notification?.notificationcontent
-                                                                                }
-                                                                            </Typography>
-                                                                            <IconButton>
-                                                                                {/* {(notification?.statuscode ===
+                                                                            {`${format(new Date(notification?.notificationdate?.split('Z')[0]), 'hh:mm a')}`}
+                                                                        </Typography>
+                                                                    </Stack>
+                                                                    <Stack
+                                                                        flexDirection="row"
+                                                                        justifyContent="space-between"
+                                                                        sx={{
+                                                                            pt: 1,
+                                                                        }}
+                                                                        className="notificationContent"
+                                                                    >
+                                                                        <Typography variant="body2">
+                                                                            {
+                                                                                notification?.notificationcontent
+                                                                            }
+                                                                        </Typography>
+                                                                        <IconButton>
+                                                                            {/* {(notification?.statuscode ===
                                                                                 'UNSEEN') ? ( */}
-                                                                                <ChevronRight className="icon-color" />
-                                                                                {/* ) : null} */}
-                                                                            </IconButton>
-                                                                        </Stack>
-                                                                    </Box>
-                                                                </Stack>
-                                                            </Card>
-                                                        </Box>
-                                                    )
-                                                }
+                                                                            <ChevronRight className="icon-color" />
+                                                                            {/* ) : null} */}
+                                                                        </IconButton>
+                                                                    </Stack>
+                                                                </Box>
+                                                            </Stack>
+                                                        </Card>
+                                                    </Box>
+                                                )
                                             )}
                                         </React.Fragment>
                                     ) : activeBtn === 'ALL' ? (

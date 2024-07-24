@@ -93,18 +93,18 @@ export const Notification = () => {
     }
 
     const handleNotificationClick = (notification: INotification) => {
+        if (notification?.statuscode === 'UNREAD') {
+            UpdateNotificationdetail.mutate({
+                id: notification?.notificationId,
+                statuscode: 'READ',
+            })
+        }
         if (notification?.activityid) {
             navigate(`/?activity=${notification.activityid}`)
         } else {
             setCurrentNotification(notification)
             setFilterDialogOpen(false)
             setFilterDetailsOpen(true)
-            if (notification?.statuscode === 'UNREAD') {
-                UpdateNotificationdetail.mutate({
-                    id: notification?.notificationId,
-                    statuscode: 'READ',
-                })
-            }
         }
     }
 
@@ -296,14 +296,18 @@ export const Notification = () => {
                                                                 }}
                                                                 className={
                                                                     notification?.statuscode ===
-                                                                    'UNREAD'
+                                                                        'UNREAD' ||
+                                                                    notification?.statuscode ===
+                                                                        'UNSEEN'
                                                                         ? ''
                                                                         : 'unset-bg'
                                                                 }
                                                             >
                                                                 <Stack flexDirection="row">
                                                                     {notification?.statuscode ===
-                                                                    'UNREAD' ? (
+                                                                        'UNREAD' ||
+                                                                    notification?.statuscode ===
+                                                                        'UNSEEN' ? (
                                                                         <Box className="dot-point" />
                                                                     ) : (
                                                                         <Box className="no-dot-point" />
@@ -341,10 +345,10 @@ export const Notification = () => {
                                                                                 }
                                                                             </Typography>
                                                                             <IconButton>
-                                                                                {notification?.statuscode ===
-                                                                                'UNSEEN' ? (
-                                                                                    <ChevronRight className="icon-color" />
-                                                                                ) : null}
+                                                                                {/* {(notification?.statuscode ===
+                                                                                'UNSEEN') ? ( */}
+                                                                                <ChevronRight className="icon-color" />
+                                                                                {/* ) : null} */}
                                                                             </IconButton>
                                                                         </Stack>
                                                                     </Box>

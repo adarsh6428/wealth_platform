@@ -409,7 +409,7 @@ export function HealthMemberCover() {
                                 color="info"
                                 onClick={() => handleOfferSelected()}
                             >
-                                Next
+                                Next Step
                             </Button>
                         </Stack>
                     </Box>

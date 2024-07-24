@@ -241,7 +241,7 @@ export const useOffersList = () => {
         })
 
     const insurerList = Array.from(
-        new Set(filteredAndSortedData?.map((item) => item.companyName))
+        new Set(healthProductDataList?.map((item) => item.companyName))
     )
 
     const handleSortCriteria = (event: React.ChangeEvent<HTMLInputElement>) => {

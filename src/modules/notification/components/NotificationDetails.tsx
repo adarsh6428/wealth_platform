@@ -58,6 +58,7 @@ export const NotificationDetails = ({
         }
     }, [currentNotification])
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const notificationsRedirections = [
         {
             label: 'New lead assignment',
@@ -92,7 +93,7 @@ export const NotificationDetails = ({
         {
             label: "Client's review added",
             Code: 'CLRA',
-            redirectTo: `${userId}/agent-profile/ratings`,
+            redirectTo: `/${userId}/agent-profile/ratings`,
         },
         {
             label: 'MF Client Auth Successful',
@@ -122,7 +123,7 @@ export const NotificationDetails = ({
         {
             label: 'Mandate Rejected',
             Code: 'MNRJ',
-            redirectTo: `${customerId}/mutual-funds/setupForm?bseId=${BSEId}&activeStep=Mandate%20Registration`, // activity Present
+            redirectTo: `/${customerId}/mutual-funds/setupForm?bseId=${BSEId}&activeStep=Mandate%20Registration`, // activity Present
         },
         {
             label: 'MF Transaction Success',
@@ -160,13 +161,20 @@ export const NotificationDetails = ({
         currentNotification?.notificationdate ?? ''
     )
 
-    const notificationObject = useMemo(() => {
+    useEffect(() => {
         const filteredNotification = notificationsRedirections.filter(
             (page) => page.Code === currentNotification?.notificationcode
         )
-        setShowGoToPageBtn(filteredNotification[0].redirectTo !== '')
-        return filteredNotification
-    }, [currentNotification?.notificationcode])
+        setShowGoToPageBtn(filteredNotification[0]?.redirectTo !== '')
+    }, [currentNotification?.notificationcode, notificationsRedirections])
+
+    const notificationObject = useMemo(
+        () =>
+            notificationsRedirections.filter(
+                (page) => page.Code === currentNotification?.notificationcode
+            ),
+        [notificationsRedirections, currentNotification?.notificationcode]
+    )
 
     const goToPageHandler = () => {
         navigate(notificationObject[0].redirectTo)

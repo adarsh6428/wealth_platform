@@ -89,7 +89,7 @@ export const NewVehicleDetails = () => {
 
             <Container>
                 <Stack gap={2.5} sx={{ my: 2 }}>
-                    <Typography variant="h4">Car Details</Typography>
+                    <Typography variant="h4">{motor} Details</Typography>
                 </Stack>
 
                 <Stack>

@@ -46,7 +46,11 @@ export const QuotationSummary = () => {
     const { formatCurrency } = useCountryContext()
     const { handleShowSummary, quotationDetails } =
         useLifeInsuranceQuotationContext()
-    const { selectedProduct } = useLifePolicyContext()
+    const { selectedProduct, getLifeOffers } = useLifePolicyContext()
+
+    if (!selectedProduct) {
+        getLifeOffers()
+    }
 
     const {
         planData,
@@ -70,6 +74,9 @@ export const QuotationSummary = () => {
     const generateQuotationPDF = useGenerateQuotationPDFMutation()
 
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
+
+    const imgData = selectedProduct?.companyID
+
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -104,8 +111,8 @@ export const QuotationSummary = () => {
                             <Box
                                 component="img"
                                 src={
-                                    selectedProduct?.companyID
-                                        ? `/assets/company-logos/${selectedProduct?.companyID}.png`
+                                    imgData
+                                        ? `/assets/company-logos/${imgData}.png`
                                         : `/assets/images/logo.svg`
                                 }
                                 height={50}
@@ -425,24 +432,32 @@ const ClientDetail = () => {
                         {customerData?.smokingStatus ? 'Smoker' : 'Non-Smoker'}
                     </Typography>
                 </Stack>
-                <Stack gap={0.5}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        Education Qualification
-                    </Typography>
-                    <Typography variant="h6"> {education}</Typography>
-                </Stack>
-                <Stack gap={0.5}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        Income Stability
-                    </Typography>
-                    <Typography variant="h6">{incomeStability}</Typography>
-                </Stack>
-                <Stack gap={0.5}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        Annual Income
-                    </Typography>
-                    <Typography variant="h6"> {annualIncome}</Typography>
-                </Stack>
+                {education && (
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            Education Qualification
+                        </Typography>
+                        <Typography variant="h6"> {education}</Typography>
+                    </Stack>
+                )}
+
+                {incomeStability && (
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            Income Stability
+                        </Typography>
+                        <Typography variant="h6">{incomeStability}</Typography>
+                    </Stack>
+                )}
+
+                {annualIncome && (
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            Annual Income
+                        </Typography>
+                        <Typography variant="h6"> {annualIncome}</Typography>
+                    </Stack>
+                )}
                 {/*  <Stack gap={0.5}>
                     <Typography variant="body1" color="common.lightgrey">
                         COVID Vaccination

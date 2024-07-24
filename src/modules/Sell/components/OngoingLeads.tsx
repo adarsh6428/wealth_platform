@@ -45,7 +45,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                 } else if (lead.category === 'HLTH') {
                     redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/customise-health-plan?quotationId=${lead.quotationId}`
                 } else if (lead.category === 'MOTOR') {
-                    redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
+                    redirectUrl = `/${lead.customerId}/motor/${categoryMap(lead.category)}/plan-details?productId=${lead?.productId}&quotationId=${lead.quotationId}`
                 }
                 break
             case 'Application Form':

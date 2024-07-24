@@ -72,7 +72,7 @@ export function AutoCompleteInput<
                     },
                 }}
                 options={localOptions}
-                value={field.value}
+                value={field.value ?? []}
                 getOptionLabel={(option) =>
                     localLabels?.[option as string | number] ?? ''
                 }

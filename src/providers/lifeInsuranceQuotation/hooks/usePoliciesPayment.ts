@@ -88,7 +88,7 @@ export const usePoliciesPayment = () => {
                     setSearchParams(searchParams)
                 }
             },
-            enabled: !!quotationId && !proposalUniqueId,
+            enabled: !!quotationId && !!proposalUniqueId,
         }
     )
 

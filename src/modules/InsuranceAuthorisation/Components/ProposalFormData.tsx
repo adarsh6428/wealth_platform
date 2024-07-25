@@ -94,23 +94,15 @@ const CustomerDetailsCard = ({
     )
 }
 
-const AdditionalInformationCard = () => {
+const AdditionalInformationCard = ({
+    additionalInformationData,
+}: {
+    additionalInformationData: {
+        value: string
+        name: string
+    }[]
+}) => {
     const [isCollapseOpen, setIsCollapseOpen] = useState(false)
-
-    const additionalData = [
-        {
-            name: 'title 1',
-            value: 'value 1',
-        },
-        {
-            name: 'title 2',
-            value: 'value 2',
-        },
-        {
-            name: 'title 3',
-            value: 'value 3',
-        },
-    ]
 
     return (
         <Card sx={{ p: 2, borderRadius: 3 }}>
@@ -132,7 +124,7 @@ const AdditionalInformationCard = () => {
             </Stack>
             <Collapse in={isCollapseOpen}>
                 <Stack gap={2} mt={2}>
-                    {additionalData?.map((info) => (
+                    {additionalInformationData?.map((info) => (
                         <Stack key={info.name} gap={0.25}>
                             <Typography
                                 variant="body1"
@@ -218,12 +210,17 @@ export const ProposalDocumentFormData = ({
     isLoading,
     uploadedDocumentsData,
     lobName,
+    additionalInformationData,
 }: {
     customerData: Nullable<ICustomerAllDetails>
     agentDetails: Nullable<IagentDetails>
     isLoading: boolean
     uploadedDocumentsData: IDocDetail[]
     lobName: string
+    additionalInformationData: {
+        value: string
+        name: string
+    }[]
 }) => {
     const theme = useTheme()
     const { openFilePreview } = useGlobalContext()
@@ -286,7 +283,11 @@ export const ProposalDocumentFormData = ({
                     ) : (
                         <Stack gap={2} mb={10}>
                             <CustomerDetailsCard customerData={customerData} />
-                            <AdditionalInformationCard />
+                            <AdditionalInformationCard
+                                additionalInformationData={
+                                    additionalInformationData
+                                }
+                            />
                             <AgentDetailsCard agentDetails={agentDetails} />
                         </Stack>
                     )}

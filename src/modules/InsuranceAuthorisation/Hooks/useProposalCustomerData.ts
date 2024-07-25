@@ -4,6 +4,7 @@ import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { IQuotationDetails } from 'src/providers'
+import { IInitialProposalData, IPForm } from 'src/providers/proposal/types'
 import {
     IagentDetails,
     ICustomerAllDetails,
@@ -24,6 +25,16 @@ export const useProposalCustomerData = () => {
     const [proposalId, setProposalId] = useState('')
     const [quotationDetails, setQuotationDetails] =
         useState<Nullable<IQuotationDetails>>(null)
+
+    const [proposalFormDataResponse, setProposalFormDataResponse] =
+        useState<IPForm[]>()
+    const [proposalFormSavedData, setProposalFormSavedData] = useState<
+        {
+            ControlId: string
+            Value: string
+        }[]
+    >([])
+
     const [uploadedDocumentsData, setUploadedDocumentsData] = useState<
         IDocDetail[]
     >([])
@@ -116,8 +127,60 @@ export const useProposalCustomerData = () => {
                 )
                 setQuotationDetails(data)
             },
-            onError: (error) => console.error(error),
             enabled: !!tokenDetails && !!quotationId,
+        }
+    )
+
+    const getProposalFormInitialResp = useQuery(
+        ['getProposalFormData'],
+        () =>
+            authAxios.post(
+                getApiUrl('getProposalFormData', {
+                    quotationId: String(quotationId),
+                    userId: agentDetails?.userId ?? '',
+                }),
+                undefined,
+                {
+                    ...(tokenDetails && {
+                        headers: {
+                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                        },
+                    }),
+                }
+            ),
+        {
+            onSuccess: (res) => {
+                const data: IInitialProposalData = JSON.parse(res.data.response)
+                setProposalFormDataResponse(data.PFProductMappingFormData)
+            },
+            enabled: !!agentDetails && !!tokenDetails,
+        }
+    )
+
+    const proposalFormData = useQuery(
+        ['getAllPFProposalFormData'],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllPFProposalFormData', {
+                    proposalId: String(proposalId),
+                }),
+                {
+                    ...(tokenDetails && {
+                        headers: {
+                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                        },
+                    }),
+                }
+            ),
+        {
+            onSuccess: (res) => {
+                const data = res.data.response
+                const proposalDataString = JSON.parse(
+                    data?.pfProposalFormDataList?.[0]?.proposaldata
+                )
+                setProposalFormSavedData(proposalDataString)
+            },
+            enabled: !!proposalId && !!tokenDetails,
         }
     )
 
@@ -140,10 +203,27 @@ export const useProposalCustomerData = () => {
             onSuccess: (res) => {
                 setUploadedDocumentsData(res.data.response)
             },
-            onError: (err) => console.log(err),
             enabled: !!proposalId && !!tokenDetails,
         }
     )
+
+    const additionalInformationData = proposalFormSavedData.map((item) => {
+        let value = item.Value
+        if (value.toLowerCase() === 'n') {
+            value = 'No'
+        }
+        if (value.toLowerCase() === 'y') {
+            value = 'Yes'
+        }
+
+        return {
+            value,
+            name:
+                proposalFormDataResponse?.find(
+                    (field) => field.ControlId === item.ControlId
+                )?.Caption ?? '',
+        }
+    })
 
     const isLoading =
         getCustomerAllDetails.isLoading ||
@@ -151,7 +231,13 @@ export const useProposalCustomerData = () => {
         getCustomerAllDetails.isFetching ||
         getAgentUserDetail.isFetching ||
         getTokenDetails.isLoading ||
-        getTokenDetails.isFetching
+        getTokenDetails.isFetching ||
+        getProposalFormInitialResp.isLoading ||
+        getProposalFormInitialResp.isFetching ||
+        proposalFormData.isLoading ||
+        proposalFormData.isFetching ||
+        getAllBIValuesByQuotationId.isLoading ||
+        getAllBIValuesByQuotationId.isFetching
 
     return {
         isLoading,
@@ -160,5 +246,8 @@ export const useProposalCustomerData = () => {
         agentDetails,
         quotationDetails,
         uploadedDocumentsData,
+        additionalInformationData,
+        documentsLoading:
+            getUploadedDocuments.isLoading || getUploadedDocuments.isFetching,
     }
 }

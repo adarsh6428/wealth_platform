@@ -24,6 +24,7 @@ export const InsuranceAuthorisation = () => {
         agentDetails,
         quotationDetails,
         uploadedDocumentsData,
+        additionalInformationData,
     } = useProposalCustomerData()
 
     const customerName = `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`
@@ -45,6 +46,7 @@ export const InsuranceAuthorisation = () => {
                                 ?.lob as keyof typeof LobList
                         ]
                     }
+                    additionalInformationData={additionalInformationData}
                 />
             ) : (
                 <Container>

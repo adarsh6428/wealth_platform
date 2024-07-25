@@ -63,7 +63,6 @@ export const AgentReviews = () => {
                             <Rating
                                 name="starRating"
                                 defaultValue={0}
-                                precision={0.5}
                                 icon={<StarOutlined fontSize="inherit" />}
                                 emptyIcon={
                                     <StarOutlineOutlined fontSize="inherit" />

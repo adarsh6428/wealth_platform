@@ -172,7 +172,8 @@ export const OTPForm = ({
                                     textDecoration: 'underline',
                                 }}
                                 component="span"
-                                onClick={() => {
+                                onClick={(e) => {
+                                    e.preventDefault()
                                     searchParams.set('conditionsOpen', 'true')
                                     setSearchParams(searchParams)
                                     // setConditionsDialogOpen(true)

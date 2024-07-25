@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { IQuotationDetails } from 'src/providers'
 import {
     IagentDetails,
     ICustomerAllDetails,
@@ -12,13 +13,17 @@ import {
 } from 'src/utilities'
 
 export const useProposalCustomerData = () => {
-    const { customerId, proposalId } = useParams()
+    const { customerId, quotationId } = useParams()
     const [tokenDetails, setTokenDetails] =
         useState<Nullable<ITokenDetails>>(null)
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
     const [agentDetails, setAgentDetails] =
         useState<Nullable<IagentDetails>>(null)
+
+    const [proposalId, setProposalId] = useState('')
+    const [quotationDetails, setQuotationDetails] =
+        useState<Nullable<IQuotationDetails>>(null)
     const [uploadedDocumentsData, setUploadedDocumentsData] = useState<
         IDocDetail[]
     >([])
@@ -88,6 +93,34 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    const getAllBIValuesByQuotationId = useQuery(
+        ['getAllBIValuesByQuotationId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllBIValuesByQuotationId', {
+                    quotationId: quotationId ?? '',
+                }),
+                {
+                    ...(tokenDetails && {
+                        headers: {
+                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                        },
+                    }),
+                }
+            ),
+        {
+            onSuccess: (res) => {
+                const data: IQuotationDetails = res.data.response
+                setProposalId(
+                    data?.quotationidmappingList?.[0]?.proposaluniqueid
+                )
+                setQuotationDetails(data)
+            },
+            onError: (error) => console.error(error),
+            enabled: !!tokenDetails && !!quotationId,
+        }
+    )
+
     const getUploadedDocuments = useQuery(
         ['getUploadedDocsForProposalForm'],
         (): Promise<AxiosResponse> =>
@@ -121,10 +154,11 @@ export const useProposalCustomerData = () => {
         getTokenDetails.isFetching
 
     return {
+        isLoading,
         tokenDetails,
         customerData,
         agentDetails,
-        isLoading,
+        quotationDetails,
         uploadedDocumentsData,
     }
 }

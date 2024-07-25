@@ -32,7 +32,7 @@ export interface IFundsTableData {
 
 export interface IQuotationDetails {
     quotationdetailList: QuotationdetailList[]
-    quotationidmappingList: unknown[]
+    quotationidmappingList: IQuotationidMappingList[]
 }
 export interface QuotationdetailList {
     id: number
@@ -63,4 +63,30 @@ export interface QuotationdetailList {
     premiumtocollect: number
     prodschemename: string
     clientcode: unknown
+}
+
+export interface IQuotationidMappingList {
+    id: number
+    proposaluniqueid: string
+    quotationid: string
+    customerid: string
+    partnerappno: string
+    partnerstatus: string
+    ispaymentdone: string
+    ispivcdone: string
+    ispfsubmitted: string
+    isdocumentuploaded: string
+    isspapproved: string
+    isotpverified: string
+    ismedicalappt: string
+    isjourneycompleted: string
+    isonlinemandatedone: string
+    agentid: string
+    status: string
+    updatedate: string | null
+    createdby: string
+    createddate: string
+    updatedby: string | null
+    isdeleted: boolean
+    clientcode: string | null
 }

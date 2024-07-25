@@ -8,6 +8,7 @@ import {
     Collapse,
     IconButton,
     Stack,
+    styled,
     Tab,
     Typography,
     useTheme,
@@ -21,7 +22,6 @@ import {
     IDocDetail,
     Nullable,
 } from 'src/utilities'
-import { useProposalCustomerData } from '../Hooks'
 
 const CustomerDetailsCard = ({
     customerData,
@@ -212,16 +212,25 @@ const AgentDetailsCard = ({
 }
 
 type TabsType = 'Information' | 'Documents'
-export const ProposalDocumentFormData = () => {
+export const ProposalDocumentFormData = ({
+    customerData,
+    agentDetails,
+    isLoading,
+    uploadedDocumentsData,
+    lobName,
+}: {
+    customerData: Nullable<ICustomerAllDetails>
+    agentDetails: Nullable<IagentDetails>
+    isLoading: boolean
+    uploadedDocumentsData: IDocDetail[]
+    lobName: string
+}) => {
     const theme = useTheme()
     const { openFilePreview } = useGlobalContext()
     const [value, setValue] = useState<TabsType>('Information')
     const handleChange = (event: React.SyntheticEvent, newValue: TabsType) => {
         setValue(newValue)
     }
-
-    const { customerData, agentDetails, isLoading, uploadedDocumentsData } =
-        useProposalCustomerData()
 
     const handleOpenPreview = (doc: IDocDetail) => {
         const renderedDoc = {
@@ -234,100 +243,103 @@ export const ProposalDocumentFormData = () => {
     }
 
     return (
-        <TabContext value={value}>
-            <Box sx={{ backgroundColor: 'primary.dark' }}>
-                <Typography variant="h4" sx={{ padding: theme.spacing(2) }}>
-                    Health - Proposal Form
-                </Typography>
+        <StyledProposalDocumentFormData>
+            <TabContext value={value}>
+                <Box sx={{ backgroundColor: 'primary.dark' }}>
+                    <Typography variant="h4" sx={{ padding: theme.spacing(2) }}>
+                        {lobName ? `${lobName} - Proposal Form` : ''}
+                    </Typography>
 
-                <TabList
-                    onChange={handleChange}
-                    TabIndicatorProps={{
-                        sx: {
-                            backgroundColor: 'common.white',
-                            height: 4,
-                        },
-                    }}
-                    sx={{
-                        '.MuiTabs-flexContainer': {
-                            gap: 2,
-                            pt: 0.5,
-                            backgroundColor: 'transparent',
-                            borderBottom: `2px solid ${alpha(
-                                theme.palette.common.white,
-                                0.5
-                            )}`,
-                        },
-                        ' .MuiTab-root': {
-                            textTransform: 'inherit',
-                            color: `${theme.palette.common.white} !important`,
-                            flex: 1,
-                            fontSize: 16,
-                            p: 1,
-                        },
-                    }}
-                >
-                    <Tab
-                        label="Information"
-                        value="Information"
-                        sx={{
-                            maxWidth: 'none',
-                            fontWeight: value === 'Information' ? 700 : 400,
+                    <TabList
+                        onChange={handleChange}
+                        TabIndicatorProps={{
+                            sx: {
+                                backgroundColor: 'common.white',
+                                height: 4,
+                            },
                         }}
-                    />
-                    <Tab
-                        label="Documents"
-                        value="Documents"
-                        sx={{
-                            maxWidth: 'none',
-                            fontWeight: value === 'Documents' ? 700 : 400,
-                        }}
-                    />
-                </TabList>
-            </Box>
-            <TabPanel sx={{ p: 2 }} value="Information">
-                {isLoading ? (
-                    <Box textAlign="center">
-                        <CircularProgress sx={{ color: 'common.white' }} />
-                    </Box>
-                ) : (
-                    <Stack gap={2} mb={10}>
-                        <CustomerDetailsCard customerData={customerData} />
-                        <AdditionalInformationCard />
-                        <AgentDetailsCard agentDetails={agentDetails} />
-                    </Stack>
-                )}
-            </TabPanel>
-            <TabPanel sx={{ p: 2 }} value="Documents">
-                {uploadedDocumentsData?.map((doc) => (
-                    <Card key={doc.custDocId}>
-                        <Stack
-                            p={2}
-                            flexDirection="row"
-                            alignItems="center"
-                            justifyContent="space-between"
-                        >
-                            <Typography variant="body1">
-                                {doc.subTypeDisplay}
-                            </Typography>
-                            <Stack flexDirection="row">
-                                <IconButton
-                                    onClick={() => {
-                                        handleOpenPreview(doc)
-                                    }}
-                                >
-                                    <OpenInFull />
-                                </IconButton>
-                                {/* <IconButton>
+                        className="tabs-container"
+                    >
+                        <Tab
+                            label="Information"
+                            value="Information"
+                            sx={{
+                                maxWidth: 'none',
+                                fontWeight: value === 'Information' ? 700 : 400,
+                            }}
+                        />
+                        <Tab
+                            label="Documents"
+                            value="Documents"
+                            sx={{
+                                maxWidth: 'none',
+                                fontWeight: value === 'Documents' ? 700 : 400,
+                            }}
+                        />
+                    </TabList>
+                </Box>
+                <TabPanel sx={{ p: 2 }} value="Information">
+                    {isLoading ? (
+                        <Box textAlign="center">
+                            <CircularProgress sx={{ color: 'common.white' }} />
+                        </Box>
+                    ) : (
+                        <Stack gap={2} mb={10}>
+                            <CustomerDetailsCard customerData={customerData} />
+                            <AdditionalInformationCard />
+                            <AgentDetailsCard agentDetails={agentDetails} />
+                        </Stack>
+                    )}
+                </TabPanel>
+                <TabPanel sx={{ p: 2 }} value="Documents">
+                    {uploadedDocumentsData?.map((doc) => (
+                        <Card key={doc.custDocId}>
+                            <Stack className="content-between" p={2}>
+                                <Typography variant="body1">
+                                    {doc.subTypeDisplay}
+                                </Typography>
+                                <Stack flexDirection="row">
+                                    <IconButton
+                                        onClick={() => {
+                                            handleOpenPreview(doc)
+                                        }}
+                                    >
+                                        <OpenInFull />
+                                    </IconButton>
+                                    {/* <IconButton>
                                     <Delete
                                         sx={{ color: 'common.redWarning' }}
                                     />
                                 </IconButton> */}
+                                </Stack>
                             </Stack>
-                        </Stack>
-                    </Card>
-                ))}
-            </TabPanel>
-        </TabContext>
+                        </Card>
+                    ))}
+                </TabPanel>
+            </TabContext>
+        </StyledProposalDocumentFormData>
     )
 }
+
+const StyledProposalDocumentFormData = styled(Box)(({ theme }) => ({
+    '.tabs-container': {
+        '.MuiTabs-flexContainer': {
+            gap: 2,
+            pt: 0.5,
+            backgroundColor: 'transparent',
+            borderBottom: `2px solid ${alpha(theme.palette.common.white, 0.5)}`,
+        },
+        ' .MuiTab-root': {
+            textTransform: 'inherit',
+            color: `${theme.palette.common.white} !important`,
+            flex: 1,
+            fontSize: 16,
+            p: 1,
+        },
+    },
+    '.content-between': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+}))

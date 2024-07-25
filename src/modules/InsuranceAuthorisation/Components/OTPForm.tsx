@@ -16,12 +16,10 @@ import { SetStateAction } from 'react'
 import { FormProvider, UseFormReturn } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckboxInput, InputWrapper } from 'src/components'
-import { useViewPort } from 'src/hooks'
 
 const TermsAndConditions = () => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const { isMobile } = useViewPort()
     const [searchParams] = useSearchParams()
 
     const isOpen = searchParams.get('conditionsOpen')
@@ -30,7 +28,7 @@ const TermsAndConditions = () => {
         <Dialog
             open={!!isOpen}
             onClose={() => navigate(-1)}
-            fullScreen={isMobile}
+            fullScreen
             PaperProps={{
                 style: {
                     backgroundColor: theme.palette.background.default,

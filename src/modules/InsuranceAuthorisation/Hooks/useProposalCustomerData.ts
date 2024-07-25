@@ -175,10 +175,14 @@ export const useProposalCustomerData = () => {
         {
             onSuccess: (res) => {
                 const data = res.data.response
-                const proposalDataString = JSON.parse(
-                    data?.pfProposalFormDataList?.[0]?.proposaldata
+                const proposalFieldsObj = data?.pfProposalFormDataList.filter(
+                    (item: { stepid: number }) => item.stepid >= 4
                 )
-                setProposalFormSavedData(proposalDataString)
+                const proposalDataString = proposalFieldsObj.map(
+                    (obj: { proposaldata: string }) =>
+                        JSON.parse(obj.proposaldata)
+                )
+                setProposalFormSavedData(proposalDataString.flat())
             },
             enabled: !!proposalId && !!tokenDetails,
         }

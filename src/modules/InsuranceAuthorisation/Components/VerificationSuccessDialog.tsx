@@ -10,14 +10,12 @@ import {
     useTheme,
 } from '@mui/material'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useViewPort } from 'src/hooks'
 import { LobList } from 'src/utilities'
 import { useProposalCustomerData } from '../Hooks'
 
 export const VerificationSuccessful = () => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const { isMobile } = useViewPort()
     const [searchParams] = useSearchParams()
     const { agentDetails, quotationDetails } = useProposalCustomerData()
 
@@ -27,7 +25,7 @@ export const VerificationSuccessful = () => {
         <Dialog
             open={!!isOpen}
             onClose={() => navigate(-1)}
-            fullScreen={isMobile}
+            fullScreen
             PaperProps={{
                 style: {
                     backgroundColor: theme.palette.success.light,

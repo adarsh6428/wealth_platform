@@ -1,4 +1,4 @@
-import { ExpandLess, OpenInFull } from '@mui/icons-material'
+import { ExpandLess, ExpandMore, OpenInFull } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     alpha,
@@ -16,6 +16,7 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { useGlobalContext } from 'src/providers'
+import { IPForm } from 'src/providers/proposal/types'
 import {
     IagentDetails,
     ICustomerAllDetails,
@@ -94,52 +95,117 @@ const CustomerDetailsCard = ({
     )
 }
 
-const AdditionalInformationCard = ({
-    additionalInformationData,
+const AdditionalInformationCards = ({
+    pages,
+    groupAndRepeaterByPage,
+    formattedSectionsInput,
 }: {
-    additionalInformationData: {
-        value: string
-        name: string
-    }[]
+    pages: IPForm[] | undefined
+    groupAndRepeaterByPage: Record<string, IPForm[]> | undefined
+    formattedSectionsInput: Record<string, IPForm[]> | undefined
 }) => {
-    const [isCollapseOpen, setIsCollapseOpen] = useState(false)
+    const [isCollapseOpen, setIsCollapseOpen] = useState(0)
+
+    const handleCollapse = (id: number) => {
+        if (id === isCollapseOpen) {
+            setIsCollapseOpen(0)
+        } else {
+            setIsCollapseOpen(id)
+        }
+    }
+
+    const handleYesNoData = (value: string) => {
+        let textValue = value
+        if (value.toLowerCase() === 'n') {
+            textValue = 'No'
+        }
+        if (value.toLowerCase() === 'y') {
+            textValue = 'Yes'
+        }
+        return textValue
+    }
 
     return (
-        <Card sx={{ p: 2, borderRadius: 3 }}>
-            <Stack
-                flexDirection="row"
-                alignItems="center"
-                justifyContent="space-between"
-                onClick={() => setIsCollapseOpen(!isCollapseOpen)}
-            >
-                <Typography variant="h5">Additional Information</Typography>
-                <IconButton>
-                    <ExpandLess
-                        sx={{
-                            transform: isCollapseOpen ? '' : 'rotate(180deg)',
-                            transition: '0.3s',
-                        }}
-                    />
-                </IconButton>
-            </Stack>
-            <Collapse in={isCollapseOpen}>
-                <Stack gap={2} mt={2}>
-                    {additionalInformationData?.map((info) => (
-                        <Stack key={info.name} gap={0.25}>
-                            <Typography
-                                variant="body1"
-                                sx={{ color: '#8c9597' }}
-                            >
-                                {info.name}
-                            </Typography>
-                            <Typography variant="body1" fontWeight={700}>
-                                {info.value ?? '-'}
-                            </Typography>
-                        </Stack>
-                    ))}
-                </Stack>
-            </Collapse>
-        </Card>
+        <Box>
+            {pages?.map((page) => {
+                const title = page.StepGroupName
+                if (page.VisibleCondition === 0) return null
+                return (
+                    <Stack gap={2} mb={2} key={page.ControlId}>
+                        <Typography mt={1} variant="h4">
+                            {title}
+                        </Typography>
+                        {groupAndRepeaterByPage?.[page.ControlId]?.map(
+                            (group) => {
+                                if (
+                                    group.VisibleCondition === 0 ||
+                                    (formattedSectionsInput?.[group.ControlId]
+                                        ?.length ?? 0) === 0
+                                ) {
+                                    return null
+                                }
+
+                                return (
+                                    <Card
+                                        key={group.ControlId}
+                                        sx={{ borderRadius: 3, padding: 2 }}
+                                    >
+                                        <Stack
+                                            gap={2}
+                                            flexDirection="row"
+                                            alignItems="center"
+                                            justifyContent="space-between"
+                                            onClick={() =>
+                                                handleCollapse(group.Id)
+                                            }
+                                        >
+                                            <Typography variant="h5">
+                                                {group.Caption}
+                                            </Typography>
+                                            <IconButton>
+                                                <ExpandMore />
+                                            </IconButton>
+                                        </Stack>
+                                        <Collapse
+                                            in={isCollapseOpen === group.Id}
+                                        >
+                                            <Stack gap={2} mt={2}>
+                                                {formattedSectionsInput?.[
+                                                    group.ControlId
+                                                ]?.map((field) => (
+                                                    <Stack
+                                                        key={field.ControlId}
+                                                        gap={0.25}
+                                                    >
+                                                        <Typography
+                                                            variant="body1"
+                                                            sx={{
+                                                                color: '#8c9597',
+                                                            }}
+                                                        >
+                                                            {field.Caption}
+                                                        </Typography>
+                                                        <Typography
+                                                            variant="body1"
+                                                            fontWeight={700}
+                                                        >
+                                                            {handleYesNoData(
+                                                                field.DefaultValue ??
+                                                                    ''
+                                                            )}
+                                                        </Typography>
+                                                    </Stack>
+                                                ))}
+                                            </Stack>
+                                        </Collapse>
+                                    </Card>
+                                )
+                            }
+                        )}
+                    </Stack>
+                )
+            })}
+        </Box>
     )
 }
 
@@ -203,32 +269,8 @@ const AgentDetailsCard = ({
     )
 }
 
-type TabsType = 'Information' | 'Documents'
-export const ProposalDocumentFormData = ({
-    customerData,
-    agentDetails,
-    isLoading,
-    uploadedDocumentsData,
-    lobName,
-    additionalInformationData,
-}: {
-    customerData: Nullable<ICustomerAllDetails>
-    agentDetails: Nullable<IagentDetails>
-    isLoading: boolean
-    uploadedDocumentsData: IDocDetail[]
-    lobName: string
-    additionalInformationData: {
-        value: string
-        name: string
-    }[]
-}) => {
-    const theme = useTheme()
+const DocCard = ({ doc }: { doc: IDocDetail }) => {
     const { openFilePreview } = useGlobalContext()
-    const [value, setValue] = useState<TabsType>('Information')
-    const handleChange = (event: React.SyntheticEvent, newValue: TabsType) => {
-        setValue(newValue)
-    }
-
     const handleOpenPreview = (doc: IDocDetail) => {
         const renderedDoc = {
             id: doc.custDocId,
@@ -237,6 +279,55 @@ export const ProposalDocumentFormData = ({
         openFilePreview({
             files: [renderedDoc] ?? [],
         })
+    }
+    return (
+        <Card key={doc.custDocId}>
+            <Stack className="content-between" p={2}>
+                <Typography variant="body1">{doc.subTypeDisplay}</Typography>
+                <Stack flexDirection="row">
+                    <IconButton
+                        onClick={() => {
+                            handleOpenPreview(doc)
+                        }}
+                    >
+                        <OpenInFull />
+                    </IconButton>
+                    {/* <IconButton>
+                                    <Delete
+                                        sx={{ color: 'common.redWarning' }}
+                                    />
+                                </IconButton> */}
+                </Stack>
+            </Stack>
+        </Card>
+    )
+}
+
+type TabsType = 'Information' | 'Documents'
+export const ProposalDocumentFormData = ({
+    customerData,
+    agentDetails,
+    isLoading,
+    uploadedDocumentsData,
+    lobName,
+    pages,
+    groupAndRepeaterByPage,
+    formattedSectionsInput,
+}: {
+    customerData: Nullable<ICustomerAllDetails>
+    agentDetails: Nullable<IagentDetails>
+    isLoading: boolean
+    uploadedDocumentsData: IDocDetail[]
+    lobName: string
+    pages: IPForm[] | undefined
+    groupAndRepeaterByPage: Record<string, IPForm[]> | undefined
+    formattedSectionsInput: Record<string, IPForm[]> | undefined
+}) => {
+    const theme = useTheme()
+
+    const [value, setValue] = useState<TabsType>('Information')
+    const handleChange = (event: React.SyntheticEvent, newValue: TabsType) => {
+        setValue(newValue)
     }
 
     return (
@@ -283,10 +374,10 @@ export const ProposalDocumentFormData = ({
                     ) : (
                         <Stack gap={2} mb={10}>
                             <CustomerDetailsCard customerData={customerData} />
-                            <AdditionalInformationCard
-                                additionalInformationData={
-                                    additionalInformationData
-                                }
+                            <AdditionalInformationCards
+                                pages={pages}
+                                groupAndRepeaterByPage={groupAndRepeaterByPage}
+                                formattedSectionsInput={formattedSectionsInput}
                             />
                             <AgentDetailsCard agentDetails={agentDetails} />
                         </Stack>
@@ -294,27 +385,7 @@ export const ProposalDocumentFormData = ({
                 </TabPanel>
                 <TabPanel sx={{ p: 2 }} value="Documents">
                     {uploadedDocumentsData?.map((doc) => (
-                        <Card key={doc.custDocId}>
-                            <Stack className="content-between" p={2}>
-                                <Typography variant="body1">
-                                    {doc.subTypeDisplay}
-                                </Typography>
-                                <Stack flexDirection="row">
-                                    <IconButton
-                                        onClick={() => {
-                                            handleOpenPreview(doc)
-                                        }}
-                                    >
-                                        <OpenInFull />
-                                    </IconButton>
-                                    {/* <IconButton>
-                                    <Delete
-                                        sx={{ color: 'common.redWarning' }}
-                                    />
-                                </IconButton> */}
-                                </Stack>
-                            </Stack>
-                        </Card>
+                        <DocCard key={doc.custDocId} doc={doc} />
                     ))}
                 </TabPanel>
             </TabContext>

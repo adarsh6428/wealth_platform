@@ -19,12 +19,14 @@ export const InsuranceAuthorisation = () => {
     } = useHandleInsuranceAuth()
 
     const {
+        pages,
         isLoading,
         customerData,
         agentDetails,
+        formattedSectionsInput,
         quotationDetails,
         uploadedDocumentsData,
-        additionalInformationData,
+        groupAndRepeaterByPage,
     } = useProposalCustomerData()
 
     const customerName = `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`
@@ -46,7 +48,9 @@ export const InsuranceAuthorisation = () => {
                                 ?.lob as keyof typeof LobList
                         ]
                     }
-                    additionalInformationData={additionalInformationData}
+                    pages={pages}
+                    groupAndRepeaterByPage={groupAndRepeaterByPage}
+                    formattedSectionsInput={formattedSectionsInput}
                 />
             ) : (
                 <Container>

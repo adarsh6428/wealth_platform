@@ -1,5 +1,5 @@
 import { AxiosResponse } from 'axios'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -39,6 +39,7 @@ export const useProposalCustomerData = () => {
         IDocDetail[]
     >([])
 
+    // get token for all apis
     const getTokenDetails = useQuery(
         ['getTokenCustomer', customerId],
         () =>
@@ -56,6 +57,7 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    // get Customer's detailss
     const getCustomerAllDetails = useQuery(
         ['getCustomerAllDetails'],
         () =>
@@ -80,6 +82,7 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    // get Agent's details
     const getAgentUserDetail = useQuery(
         ['getAgentUserDetail'],
         () =>
@@ -104,6 +107,7 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    // get quotaion details (including the proposal id)
     const getAllBIValuesByQuotationId = useQuery(
         ['getAllBIValuesByQuotationId'],
         () =>
@@ -131,6 +135,7 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    // get the saved proposal form data
     const getProposalFormInitialResp = useQuery(
         ['getProposalFormData'],
         () =>
@@ -157,6 +162,7 @@ export const useProposalCustomerData = () => {
         }
     )
 
+    // get the form fields
     const proposalFormData = useQuery(
         ['getAllPFProposalFormData'],
         () =>
@@ -176,18 +182,20 @@ export const useProposalCustomerData = () => {
             onSuccess: (res) => {
                 const data = res.data.response
                 const proposalFieldsObj = data?.pfProposalFormDataList.filter(
-                    (item: { stepid: number }) => item.stepid >= 4
+                    (item: { stepid: number }) => item.stepid <= 3
                 )
                 const proposalDataString = proposalFieldsObj.map(
                     (obj: { proposaldata: string }) =>
                         JSON.parse(obj.proposaldata)
                 )
-                setProposalFormSavedData(proposalDataString.flat())
+                const flatProposalData = proposalDataString.flat()
+                setProposalFormSavedData(flatProposalData)
             },
             enabled: !!proposalId && !!tokenDetails,
         }
     )
 
+    // get the uploaded documents in the proposal
     const getUploadedDocuments = useQuery(
         ['getUploadedDocsForProposalForm'],
         (): Promise<AxiosResponse> =>
@@ -211,23 +219,108 @@ export const useProposalCustomerData = () => {
         }
     )
 
-    const additionalInformationData = proposalFormSavedData.map((item) => {
-        let value = item.Value
-        if (value.toLowerCase() === 'n') {
-            value = 'No'
-        }
-        if (value.toLowerCase() === 'y') {
-            value = 'Yes'
-        }
+    // Individual pages data
+    const pages = useMemo(
+        () =>
+            proposalFormDataResponse
+                ?.filter(
+                    (item) =>
+                        item.ControlType === 'Page' &&
+                        item.StepGroupName !== 'DOCUMENT COLLECTION'
+                )
+                .sort((a, b) => a.StepID - b.StepID),
+        [proposalFormDataResponse]
+    )
 
-        return {
-            value,
-            name:
-                proposalFormDataResponse?.find(
-                    (field) => field.ControlId === item.ControlId
-                )?.Caption ?? '',
-        }
-    })
+    // Sections data
+    const groupAndRepeaterByPage = useMemo(() => {
+        if (!proposalFormDataResponse) return
+        const groupsByPageSorted = proposalFormDataResponse?.reduce(
+            (acc, current) => {
+                if (
+                    current.ControlType === 'Group' ||
+                    current.ControlType === 'Repeater'
+                ) {
+                    acc[current.ParentId] = [
+                        ...(acc[current.ParentId] ?? []),
+                        current,
+                    ]
+                }
+                return acc
+            },
+            {} as Record<string, IPForm[]>
+        )
+        Object.entries(groupsByPageSorted).forEach(([key, value]) => {
+            groupsByPageSorted[key] = value.sort(
+                (a, b) => a.Sequence - b.Sequence
+            )
+        })
+
+        return groupsByPageSorted
+    }, [proposalFormDataResponse])
+
+    // make the inputs used in UI as arr
+    const sectionsInput = useMemo(() => {
+        if (!proposalFormDataResponse) return
+
+        return Object.values(groupAndRepeaterByPage ?? []).map((fields) => {
+            const processedGroups = fields.map((field) => {
+                const relevantFields = proposalFormDataResponse.filter(
+                    (item) => item.ParentId === field.ControlId
+                )
+
+                const fieldsWithDefaultValues: IPForm[] = relevantFields
+                    .filter((field) =>
+                        proposalFormSavedData.some(
+                            (obj) => obj.ControlId === field.ControlId
+                        )
+                    )
+                    .map((field) => ({
+                        ...field,
+                        // setting the proposal form data in the DefaultValue property
+                        DefaultValue:
+                            proposalFormSavedData.find(
+                                (obj) => obj.ControlId === field.ControlId
+                            )?.Value ?? '',
+                    }))
+
+                return fieldsWithDefaultValues.reduce(
+                    (acc, field) => {
+                        acc[field.ParentId] = acc[field.ParentId] || []
+                        acc[field.ParentId].push(field)
+                        return acc
+                    },
+                    {} as Record<string, IPForm[]>
+                )
+            })
+
+            return processedGroups
+        })
+    }, [
+        groupAndRepeaterByPage,
+        proposalFormDataResponse,
+        proposalFormSavedData,
+    ])
+
+    // Convert the inputs into a arr
+    const formattedSectionsInput = useMemo(
+        () =>
+            sectionsInput?.flat()?.reduce(
+                (acc, curr) => {
+                    Object.keys(curr).forEach((key) => {
+                        if (!acc[key]) {
+                            acc[key] = []
+                        }
+                        acc[key] = acc[key].concat(curr[key])
+                    })
+                    return acc
+                },
+                {} as {
+                    [key: string]: IPForm[]
+                }
+            ),
+        [sectionsInput]
+    )
 
     const isLoading =
         getCustomerAllDetails.isLoading ||
@@ -250,8 +343,10 @@ export const useProposalCustomerData = () => {
         agentDetails,
         quotationDetails,
         uploadedDocumentsData,
-        additionalInformationData,
         documentsLoading:
             getUploadedDocuments.isLoading || getUploadedDocuments.isFetching,
+        pages,
+        groupAndRepeaterByPage,
+        formattedSectionsInput,
     }
 }

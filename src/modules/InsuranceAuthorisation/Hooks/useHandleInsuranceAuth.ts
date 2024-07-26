@@ -50,7 +50,6 @@ export const useHandleInsuranceAuth = () => {
 
     const handleVerifyOTP = () => {
         authForm.handleSubmit(() => {
-            // console.log(values)
             searchParams.set('success', 'true')
             setSearchParams(searchParams)
             setIsOtpSent(false)

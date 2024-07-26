@@ -32,6 +32,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useLearn } from 'src/modules/learning'
+import { Notification } from 'src/modules/notification/components'
 import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import {
     useAddClientContext,
@@ -50,7 +51,11 @@ interface IProps {
     }[]
 }
 
-const HomeHeader = () => {
+interface IHeaderProps {
+    setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+const HomeHeader = ({ setOpenNotification }: IHeaderProps) => {
     const { isDesktop } = useViewPort()
     const theme = useTheme()
     const location = useLocation()
@@ -114,9 +119,10 @@ const HomeHeader = () => {
                         max={99}
                         color="error"
                         onClick={() => {
-                            navigate(
-                                `/${userLoggedInData?.userid}/notification`
-                            )
+                            // navigate(
+                            //     `/${userLoggedInData?.userid}/notification`
+                            // )
+                            setOpenNotification(true)
                             UpdateNotificationASSeen.mutate()
                         }}
                         badgeContent={notificationsCount?.toString() ?? null}
@@ -139,9 +145,10 @@ const HomeHeader = () => {
                 ) : (
                     <Badge
                         onClick={() => {
-                            navigate(
-                                `/${userLoggedInData?.userid}/notification`
-                            )
+                            // navigate(
+                            //     `/${userLoggedInData?.userid}/notification`
+                            // )
+                            setOpenNotification(true)
                             UpdateNotificationASSeen.mutate()
                         }}
                     >
@@ -334,8 +341,8 @@ export function AppLayout() {
     const { pathname } = useLocation()
     const { isUserLearning } = useAgentContext()
     const { isDesktop, isMobile } = useViewPort()
-    const [selectedTab, setSelectedTab] = useState(0)
     const [openNotification, setOpenNotification] = useState<boolean>(false)
+    const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
     const navigate = useNavigate()
     useEffect(() => {
@@ -421,7 +428,7 @@ export function AppLayout() {
                 pathname?.includes(item)
             ) &&
                 isDesktop) ? null : (
-                <HomeHeader />
+                <HomeHeader setOpenNotification={setOpenNotification} />
             )}
             <Box
                 component="main"
@@ -434,6 +441,7 @@ export function AppLayout() {
             >
                 <Outlet />
             </Box>
+
             {isDesktop ? (
                 modulesWithNoAppBarInDesktop.some((item) =>
                     pathname?.includes(item)
@@ -453,6 +461,7 @@ export function AppLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
+            {openNotification && <Notification />}
         </Stack>
     )
 }

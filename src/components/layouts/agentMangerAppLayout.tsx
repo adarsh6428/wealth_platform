@@ -2,10 +2,12 @@ import {
     AccountBalanceOutlined,
     DashboardOutlined,
     KeyboardArrowDownOutlined,
+    NotificationsNoneOutlined,
     Person,
     PersonAdd,
 } from '@mui/icons-material'
 import {
+    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -179,7 +181,7 @@ const AgentManagerHeader = () => {
                     {/* // TODO: TO be used on integrating the functions */}
                     {/* <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
-                    </IconButton>
+                    </IconButton>*/}
                     <Badge
                         badgeContent={4}
                         color="error"
@@ -194,7 +196,7 @@ const AgentManagerHeader = () => {
                         <IconButton className="blue-block-bg">
                             <NotificationsNoneOutlined />
                         </IconButton>
-                    </Badge> */}
+                    </Badge>
                     <IconButton
                         className="blue-block-bg"
                         onClick={handleHeaderMenuOpen}

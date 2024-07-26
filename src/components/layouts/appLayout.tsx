@@ -335,6 +335,7 @@ export function AppLayout() {
     const { isUserLearning } = useAgentContext()
     const { isDesktop, isMobile } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
+    const [openNotification, setOpenNotification] = useState<boolean>(false)
     const { setIsAddClientOpen } = useAddClientContext()
     const navigate = useNavigate()
     useEffect(() => {

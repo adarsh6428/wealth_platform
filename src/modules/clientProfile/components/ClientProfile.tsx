@@ -295,13 +295,18 @@ const FnaProfile = ({
                                 REDO ASSESSMENT
                             </Button>
                         </Link>
-                        <Button
-                            variant="outlined"
-                            fullWidth
-                            // onClick={handleDownloadReport}
+                        <Link
+                            to={`/${customerData?.customerId}/fna/financial-analysis`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
                         >
-                            VIEW DETAILS
-                        </Button>
+                            <Button variant="outlined" fullWidth>
+                                VIEW DETAILS
+                            </Button>
+                        </Link>
                     </Stack>
                 ) : (
                     <Stack

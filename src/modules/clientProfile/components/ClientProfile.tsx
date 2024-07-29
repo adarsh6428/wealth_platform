@@ -27,7 +27,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { ScriptableContext } from 'chart.js'
-import { differenceInDays } from 'date-fns'
+import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
 import { Line } from 'react-chartjs-2'
 import { useMutation } from 'react-query'
@@ -350,7 +350,13 @@ const FnaProfile = ({
     )
 }
 
-const FnaScoreHistory = () => {
+const FnaScoreHistory = ({
+    dateX,
+    scoreY,
+}: {
+    dateX: string[] | undefined
+    scoreY: number[]
+}) => {
     const theme = useTheme()
     const backgroundGradient = (context: ScriptableContext<'line'>) => {
         const { ctx, height } = context.chart
@@ -365,8 +371,25 @@ const FnaScoreHistory = () => {
 
     // TODO: set the graph data
     const fnaGraphData = {
-        data: [2, 9, 4, 5, 1],
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+        data: scoreY,
+        labels: dateX,
+    }
+
+    const compareLastTwoScores = (score: number[]) => {
+        if (score.length < 2) {
+            return 'Not enough data'
+        }
+
+        const lastScore = score[score.length - 1]
+        const secondLastScore = score[score.length - 2]
+
+        if (lastScore > secondLastScore) {
+            return 'Financial Score is improving!'
+        }
+        if (lastScore === secondLastScore) {
+            return 'Financial Score is constant!'
+        }
+        return 'Financial Score is decrease!'
     }
 
     return (
@@ -449,7 +472,7 @@ const FnaScoreHistory = () => {
                     }}
                     variant="body1"
                 >
-                    Financial Score is improving
+                    {compareLastTwoScores(scoreY)}
                 </Typography>
             </Stack>
         </>
@@ -461,7 +484,8 @@ export const ClientProfile = () => {
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
     const { areGoalsPending } = useClientProfile()
-    const { isFNAExpired, clientFnaData } = useFnaGoalContext()
+    const { isFNAExpired, clientFnaData, formattedExpiryDate } =
+        useFnaGoalContext()
 
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
@@ -549,17 +573,25 @@ export const ClientProfile = () => {
     //     { label: 'HDFC Click  Protect', value: 'hdfc3' },
     //     { label: 'HDFC  2 Protect', value: 'hdfc4' },
     // ]
-    const fnaOutput: IFnaOutput = JSON.parse(
-        customerData?.customerFna?.custFNAList?.[0]?.output ?? '{}'
-    )
-    const fnaInput: IFnaInput = JSON.parse(
-        customerData?.customerFna?.custFNAList?.[0]?.input ?? '{}'
-    )
+    const fnaOutput: IFnaOutput | undefined =
+        clientFnaData?.custFNAList?.[0]?.output
+
+    const fnaInput: IFnaInput | undefined =
+        clientFnaData?.custFNAList?.[0]?.input
+
     const fnaUpdatedDate = differenceInDays(
         new Date(),
         new Date(fnaInput?.updatedAt ?? new Date())
     )
     const { isMobile } = useViewPort()
+
+    const dateaddedArray = clientFnaData?.allCustFNAList?.map((item) =>
+        format(new Date(item.dateadded), 'MMM yy')
+    )
+
+    const scoreData =
+        clientFnaData?.allCustFNAList.map((item) => item.score) ?? []
+
     return (
         <Container sx={{ px: 0 }}>
             <Stack>
@@ -596,7 +628,7 @@ export const ClientProfile = () => {
                         textAlign="center"
                         variant="body1"
                     >
-                        FNA Expired on 12-Jul-24 (24 days ago)
+                        {formattedExpiryDate}
                     </Typography>
                 )}
                 <Stack
@@ -716,7 +748,8 @@ export const ClientProfile = () => {
                         },
                     }}
                 /> */}
-                    {customerData?.customerFna.custFNAList.length === 0 ? (
+                    {clientFnaData?.custFNAList?.length === 0 &&
+                    clientFnaData?.custFNAExpired?.length === 0 ? (
                         <FnaPending
                             name={customerData?.firstName ?? ''}
                             customerId={customerData?.customerId ?? ''}
@@ -774,9 +807,12 @@ export const ClientProfile = () => {
                                 isFNAExpired={isFNAExpired}
                                 score={getCustomerFnaScore()}
                             />
-                            {clientFnaData?.custFNAExpired &&
-                                clientFnaData?.custFNAList.length > 0 && (
-                                    <FnaScoreHistory />
+                            {clientFnaData?.custFNAList &&
+                                clientFnaData?.allCustFNAList.length > 1 && (
+                                    <FnaScoreHistory
+                                        dateX={dateaddedArray}
+                                        scoreY={scoreData}
+                                    />
                                 )}
                         </>
                     )}

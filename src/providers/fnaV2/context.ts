@@ -53,6 +53,7 @@ export interface IFnaGoalContext {
     isGeneratingPdf: boolean
     setIsGeneratingPdf: React.Dispatch<React.SetStateAction<boolean>>
     isFNAExpired: boolean
+    formattedExpiryDate: string
 }
 export const FnaGoalContext = createContext<IFnaGoalContext>({
     isAddRetirementOptionsOpen: false,
@@ -71,6 +72,7 @@ export const FnaGoalContext = createContext<IFnaGoalContext>({
     isGeneratingPdf: false,
     setIsGeneratingPdf: () => {},
     isFNAExpired: false,
+    formattedExpiryDate: '',
 })
 
 export const useFnaGoalContext = () => useContext(FnaGoalContext)

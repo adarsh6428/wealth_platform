@@ -17,6 +17,7 @@ export const FnaGoalProvider = () => {
         getClientFna,
         selectedLifeStage,
         isFNAExpired,
+        formattedExpiryDate,
     } = useFNA()
     const {
         handleDeleteGoals,
@@ -62,6 +63,7 @@ export const FnaGoalProvider = () => {
             isGeneratingPdf,
             setIsGeneratingPdf,
             isFNAExpired,
+            formattedExpiryDate,
         }),
         [
             selectedLifeStage,
@@ -87,6 +89,7 @@ export const FnaGoalProvider = () => {
             isGeneratingPdf,
             setIsGeneratingPdf,
             isFNAExpired,
+            formattedExpiryDate,
         ]
     )
     return (

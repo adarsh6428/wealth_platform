@@ -35,7 +35,8 @@ export const FinancialAnalysis = () => {
     const { isMobile } = useViewPort()
     const { customerData } = useCustomerContext()
     const navigate = useNavigate()
-    const { allFna, retirementData, isFNAExpired } = useFnaGoalContext()
+    const { allFna, retirementData, isFNAExpired, formattedExpiryDate } =
+        useFnaGoalContext()
     const [knowMoreProps, setKnowMoreProps] =
         useState<Nullable<IKnowMoreProps>>(null)
     if (!allFna?.output) return
@@ -102,7 +103,7 @@ export const FinancialAnalysis = () => {
                     textAlign="center"
                     variant="body1"
                 >
-                    FNA Expired on 12-Jul-24 (24 days ago)
+                    {formattedExpiryDate}
                 </Typography>
             )}
             <FNAScore score={score} />

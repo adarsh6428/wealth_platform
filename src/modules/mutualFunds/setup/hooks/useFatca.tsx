@@ -159,7 +159,7 @@ export const useFatcaRegistration = ({
 
             onSuccess: (res: AxiosResponse) => {
                 const resData: IClientFnaResponse = res?.data?.response
-                const parsedData = resData.custFNAList.map((fna) => {
+                const parsedData = resData?.custFNAList?.map((fna) => {
                     const input: IFnaInput = JSON.parse(fna.input.toString())
                     const output: IFnaOutput = JSON.parse(fna.output.toString())
                     return { ...fna, input, output }

@@ -1,13 +1,4 @@
-import { MoreVert } from '@mui/icons-material'
-import {
-    Box,
-    Button,
-    Card,
-    Divider,
-    IconButton,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { Box, Button, Card, Divider, Stack, Typography } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { Fragment, useCallback } from 'react'
 import { UseMutationResult } from 'react-query'
@@ -80,9 +71,9 @@ export const InsurancePlanCard = ({
                     />
                     <Typography variant="h6">{product.productName}</Typography>
                 </Stack>
-                <IconButton>
+                {/* <IconButton>
                     <MoreVert />
-                </IconButton>
+                </IconButton> */}
             </Stack>
             <Stack direction="row" gap={1} className="chip-container">
                 {['Trending', 'Waiver of Premium on Disability'].map(

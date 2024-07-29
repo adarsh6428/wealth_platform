@@ -11,7 +11,7 @@ export const getXdatesArray = (x: number): string[] => {
         const day = date.getDate()
         const month = monthNames[date.getMonth()]
         const year = date.getFullYear().toString().slice(-2) // get last two digits of year
-        const formattedDate = `${day}-${month}-${year}`
+        const formattedDate = `${day.toString().padStart(2, '0')}-${month}-${year}`
 
         dates.push(formattedDate)
     }

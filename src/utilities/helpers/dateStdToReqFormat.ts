@@ -64,26 +64,18 @@ export const getDifferenceInYearsFromNow = (date: Date | string) =>
 
 export const formatedDateAndTime = (
     isoString: string
-): { time: string; formattedDate: string; dayOfWeek: string } => {
+): { formattedDate: string } => {
     // This is for format of
     // Time: hh:mm am/pm e.g. 10:30 AM
     // Date: dd-MMM-yy e.g. 27-May-24
-
-    const date = new Date(isoString)
-    const hours = date.getHours()
-    const minutes = date.getMinutes()
-    const ampm = hours >= 12 ? 'PM' : 'AM'
-    const formattedHours = hours % 12 || 12 // convert 0 to 12 for AM
-    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes
-    const time = `${formattedHours}:${formattedMinutes} ${ampm}`
-
+    const dateString = isoString ?? ''
+    const date = new Date(dateString.split('Z')[0])
     const day = date.getDate()
     const month = monthNames[date.getMonth()]
     const year = date.getFullYear().toString().slice(-2) // get last two digits of year
     const formattedDate = `${day}-${month}-${year}`
-    const dayOfWeek = dayNames[date.getDay()]
 
-    return { time, formattedDate, dayOfWeek }
+    return { formattedDate }
 }
 
 export const getDayOfWeekFromDate = (dateString: string): string => {

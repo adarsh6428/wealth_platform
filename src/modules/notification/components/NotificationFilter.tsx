@@ -8,15 +8,11 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format } from 'date-fns'
+import { format, subMonths } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FieldValues, FormProvider, UseFormReturn } from 'react-hook-form'
 import { DateInput, DropDown, PLACEHOLDER_VALUE } from 'src/components'
-import {
-    formatDate,
-    iNotificationMaster,
-    iNotificationPayload,
-} from 'src/utilities'
+import { iNotificationMaster, iNotificationPayload } from 'src/utilities'
 
 export const NotificationFilter = ({
     open,
@@ -42,7 +38,9 @@ export const NotificationFilter = ({
                 ? format(new Date(values.fromDate ?? 0), 'dd-MM-yyyy')
                 : // formatDate(values.fromDate)
                   null,
-            toDate: values?.toDate ? formatDate(values.toDate) : null,
+            toDate: values?.toDate
+                ? format(new Date(values.toDate ?? 0), 'dd-MM-yyyy')
+                : null,
         }))
         setFilterDialogOpen(false)
         // setNotificationData(prev => ({...prev, notificationCode: notificationType, fromDate: formatDate(fromDate), toDate: formatDate(toDate)}))
@@ -102,6 +100,8 @@ export const NotificationFilter = ({
                             label="From Date"
                             placeholder=""
                             fullWidth
+                            disableFuture
+                            minDate={subMonths(new Date(), 2)}
                         />
                         <DateInput
                             variant="light"
@@ -109,6 +109,8 @@ export const NotificationFilter = ({
                             label="To Date"
                             placeholder=""
                             fullWidth
+                            minDate={form.watch('fromDate')}
+                            disableFuture
                         />
                         <Typography>Period of 31 days selected</Typography>
                     </Box>

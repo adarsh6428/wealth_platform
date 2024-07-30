@@ -57,11 +57,16 @@ export const Notification = () => {
     } = useNotifications()
 
     const datesArray = useMemo(() => {
-        const Alldates = getXdatesArray(9) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
+        const Alldates = getXdatesArray(
+            9,
+            notificationData?.fromDate ?? null, // min
+            notificationData.toDate ?? null // max
+        ) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
+
         const temp = Alldates.slice(0, visibleNotificationsCount)
         setVisibleNotificationsArray(temp)
         return Alldates
-    }, [visibleNotificationsCount])
+    }, [notificationData, visibleNotificationsCount])
 
     const notificationsPresent = (day: string) =>
         notifications?.filter((notif) => Object.keys(notif).includes(day))
@@ -169,7 +174,11 @@ export const Notification = () => {
                                             (item) =>
                                                 item.notificationcode ===
                                                 notificationData.notificationCode
-                                        )?.notificationtype ?? ''
+                                        )?.notificationtype ??
+                                        notificationData.notificationCode ===
+                                            'all'
+                                            ? 'All'
+                                            : ''
                                     }
                                     sx={{
                                         backgroundColor:
@@ -349,9 +358,25 @@ export const Notification = () => {
                                 dayNotificationArray.length > 0
                                     ? dayNotificationArray[0][date]
                                     : []
+
+                            const filteredDayNotifications =
+                                dayNotifications?.filter((notification) => {
+                                    const defaultOrNull =
+                                        notificationData.notificationCode ===
+                                            null ||
+                                        notificationData.notificationCode ===
+                                            'all'
+
+                                    const condition =
+                                        notification.notificationcode?.toLowerCase() ===
+                                        notificationData.notificationCode?.toLowerCase()
+
+                                    return defaultOrNull || condition
+                                })
+
                             return (
                                 <React.Fragment key={date + day}>
-                                    {dayNotificationArray?.length > 0 ? (
+                                    {filteredDayNotifications?.length > 0 ? (
                                         <React.Fragment key={date}>
                                             <Box
                                                 sx={{
@@ -526,6 +551,7 @@ export const Notification = () => {
                             )
                         })}
                     </Box>
+
                     <Card
                         className="flex-container sticky-button"
                         sx={{ p: 3, mt: 2 }}

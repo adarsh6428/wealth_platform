@@ -114,7 +114,6 @@ export const useNotifications = () => {
             onSuccess: (res) => {
                 setNotificationsCount(res?.data?.response)
             },
-            enabled: !!userId,
             refetchInterval: 60000,
         }
     )
@@ -125,7 +124,6 @@ export const useNotifications = () => {
             onSuccess: (res) => {
                 setNotificationsMaster(res?.data?.response)
             },
-            enabled: !!userId,
         }
     )
     const UpdateNotificationASSeen = useMutation(

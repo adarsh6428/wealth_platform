@@ -82,6 +82,7 @@ export function PlanDetails() {
                 )
                 handleDownloadFile(
                     blob,
+                    // eslint-disable-next-line no-unsafe-optional-chaining
                     `${content[0]?.contentHeading + content[0]?.productId}.pdf`
                 )
             } else if (contentHeading === 'Video')

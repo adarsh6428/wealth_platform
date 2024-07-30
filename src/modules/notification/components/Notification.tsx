@@ -21,6 +21,7 @@ import {
 import { format } from 'date-fns'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { INotificationProps } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { getDayOfWeekFromDate, INotification } from 'src/utilities'
 import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
@@ -28,7 +29,7 @@ import { useNotifications } from '../hooks/useNotifications'
 import { NotificationDetails } from './NotificationDetails'
 import { NotificationFilter } from './NotificationFilter'
 
-export const Notification = () => {
+export const Notification = ({ setOpenNotification }: INotificationProps) => {
     const navigate = useNavigate()
     const { isMobile } = useViewPort()
     const [filterDialogOpen, setFilterDialogOpen] = useState(false)
@@ -106,6 +107,10 @@ export const Notification = () => {
         }
     }
 
+    const notificationCloseHandler = () => {
+        setOpenNotification(false)
+    }
+
     return (
         <Drawer
             anchor="right"
@@ -122,7 +127,7 @@ export const Notification = () => {
             <StyledNotification>
                 {isMobile ? (
                     <Box className="header">
-                        <IconButton onClick={() => navigate(-1)}>
+                        <IconButton onClick={() => notificationCloseHandler()}>
                             <ArrowBack />
                         </IconButton>
                         <Box sx={{ textAlign: 'center' }}>

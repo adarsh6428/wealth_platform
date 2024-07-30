@@ -51,11 +51,11 @@ interface IProps {
     }[]
 }
 
-interface IHeaderProps {
+export interface INotificationProps {
     setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
 }
 
-const HomeHeader = ({ setOpenNotification }: IHeaderProps) => {
+const HomeHeader = ({ setOpenNotification }: INotificationProps) => {
     const { isDesktop } = useViewPort()
     const theme = useTheme()
     const location = useLocation()
@@ -461,7 +461,9 @@ export function AppLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
-            {openNotification && <Notification />}
+            {openNotification && (
+                <Notification setOpenNotification={setOpenNotification} />
+            )}
         </Stack>
     )
 }

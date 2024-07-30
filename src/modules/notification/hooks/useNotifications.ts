@@ -99,7 +99,6 @@ export const useNotifications = () => {
                     setNotifications(groupedNotifications)
                 }
             },
-            enabled: window.location.pathname.includes('/notification'),
         }
     )
     const getNotificationCount = useQuery(

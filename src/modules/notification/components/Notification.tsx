@@ -19,7 +19,7 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { format, parse } from 'date-fns'
+import { format, isToday, parse } from 'date-fns'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
@@ -165,7 +165,7 @@ export const Notification = () => {
             <Box p={2} mt={8}>
                 <Stack flexDirection="row" gap={2}>
                     {showNotificationChip ? (
-                        <Stack gap={2}>
+                        <Stack gap={2} flexDirection="row">
                             {!!notificationData.notificationCode && (
                                 <Chip
                                     variant="filled"
@@ -175,10 +175,8 @@ export const Notification = () => {
                                                 item.notificationcode ===
                                                 notificationData.notificationCode
                                         )?.notificationtype ??
-                                        notificationData.notificationCode ===
-                                            'all'
-                                            ? 'All'
-                                            : ''
+                                        notificationData.notificationCode ??
+                                        ''
                                     }
                                     sx={{
                                         backgroundColor:
@@ -398,21 +396,26 @@ export const Notification = () => {
                                                             width: 'max-content',
                                                         }}
                                                     >
-                                                        {isItToday(
-                                                            format(
-                                                                new Date(
-                                                                    dayNotifications[0]?.notificationdate
-                                                                ),
-                                                                'dd-mm-yy'
+                                                        {isToday(
+                                                            new Date(
+                                                                filteredDayNotifications[0]?.notificationdate
                                                             )
                                                         )
-                                                            ? 'Today'
-                                                            : `${format(new Date(dayNotifications[0]?.notificationdate), 'dd-MMM-yy EEEE')}`}
+                                                            ? // isItToday(
+                                                              //     format(
+                                                              //         new Date(
+
+                                                              //         ),
+                                                              //         'dd-mm-yy'
+                                                              //     )
+                                                              // )
+                                                              'Today'
+                                                            : `${format(new Date(filteredDayNotifications[0]?.notificationdate), 'dd-MMM-yy EEEE')}`}
                                                     </Typography>
                                                 </Box>
                                                 <Box className="vertical-line" />
                                             </Box>
-                                            {dayNotifications?.map(
+                                            {filteredDayNotifications?.map(
                                                 (notification, i) => (
                                                     <Box
                                                         onClick={() =>
@@ -513,7 +516,7 @@ export const Notification = () => {
                                                             width: 'max-content',
                                                         }}
                                                     >
-                                                        {isItToday(date)
+                                                        {isToday(new Date(date))
                                                             ? 'Today'
                                                             : `${date} ${getDayOfWeekFromDate(date)}`}
                                                     </Typography>

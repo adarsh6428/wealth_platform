@@ -109,7 +109,7 @@ export const NotificationFilter = ({
                             label="To Date"
                             placeholder=""
                             fullWidth
-                            minDate={form.watch('fromDate')}
+                            minDate={form.watch('fromDate') ?? new Date()}
                             disableFuture
                         />
                         <Typography>Period of 31 days selected</Typography>

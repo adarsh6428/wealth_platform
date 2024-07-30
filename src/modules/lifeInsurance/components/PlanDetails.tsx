@@ -13,17 +13,17 @@ import {
     Divider,
     IconButton,
     Stack,
+    styled,
     Tab,
     Tabs,
     Typography,
-    styled,
 } from '@mui/material'
 import React, { Fragment, useCallback, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
-import { TabPanelProps } from 'src/utilities'
+import { handleDownloadFile, TabPanelProps } from 'src/utilities'
 import { PlanBenefits } from './PlanBenefits'
 
 const QUOTATION_FORM_PRODUCT_ID = 60001
@@ -41,7 +41,6 @@ export function PlanDetails() {
             ),
         [lifeInsuranceOffers, productId]
     )
-
     const [tabValue, setTabValue] = useState(0)
     function a11yProps(index: number) {
         return {
@@ -72,6 +71,23 @@ export function PlanDetails() {
 
     if (!selectedProduct) return
 
+    const handleRedirect = async (contentHeading: string) => {
+        const content = selectedProduct?.productContent?.filter(
+            (linkType) => linkType.contentHeading === contentHeading
+        )
+        if (content[0]?.contentURL) {
+            if (contentHeading === 'brouchure') {
+                const blob = await fetch(content[0]?.contentURL).then((res) =>
+                    res.blob()
+                )
+                handleDownloadFile(
+                    blob,
+                    `${content[0]?.contentHeading + content[0]?.productId}.pdf`
+                )
+            } else if (contentHeading === 'Video')
+                window.open(content[0]?.contentURL, '_blank') // '_blank' opens the link in a new tab
+        }
+    }
     return (
         <Stack gap={3} flex={1}>
             <DetailsHeader />
@@ -225,10 +241,16 @@ export function PlanDetails() {
                             fullWidth
                             size="large"
                         >
-                            <Button sx={{ py: 1.5 }}>
+                            <Button
+                                sx={{ py: 1.5 }}
+                                onClick={() => handleRedirect('Video')}
+                            >
                                 <PlayCircleFilledWhiteOutlined />
                             </Button>
-                            <Button sx={{ py: 1.5 }}>
+                            <Button
+                                sx={{ py: 1.5 }}
+                                onClick={() => handleRedirect('brouchure')}
+                            >
                                 <FileDownloadOutlined />
                             </Button>
                             <Button sx={{ py: 1.5 }}>

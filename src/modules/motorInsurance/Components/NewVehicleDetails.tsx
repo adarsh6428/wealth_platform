@@ -93,6 +93,7 @@ export const NewVehicleDetails = () => {
             searchParams.set('make', values.make ?? '')
             searchParams.set('model', values.model ?? '')
             searchParams.set('fuelType', getFuelType ?? '')
+            searchParams.set('vehicleid', updatedVehicleId ?? '')
             setSearchParams(searchParams)
             navigate(
                 `/${customerId}/${motor}/motor-insurance/offers-list?make=${values.make}&model=${values.model}&fuelType=${getFuelType}&vehicleid=${updatedVehicleId}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`

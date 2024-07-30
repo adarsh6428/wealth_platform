@@ -41,7 +41,6 @@ export function PlanDetails() {
             ),
         [lifeInsuranceOffers, productId]
     )
-    console.log('SSS', selectedProduct)
     const [tabValue, setTabValue] = useState(0)
     function a11yProps(index: number) {
         return {
@@ -76,7 +75,6 @@ export function PlanDetails() {
         const content = selectedProduct?.productContent?.filter(
             (linkType) => linkType.contentHeading === contentHeading
         )
-        console.log('Inn', content[0]?.contentURL)
         if (content[0]?.contentURL) {
             if (contentHeading === 'brouchure') {
                 const blob = await fetch(content[0]?.contentURL).then((res) =>

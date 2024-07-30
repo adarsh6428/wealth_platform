@@ -51,25 +51,25 @@ export const NewVehicleDetails = () => {
 
     const registrationOptions =
         rtoMasterList?.map((company) => ({
-            label: `${company.rtocode} ${company.rtoname}`,
-            value: `${company.rtocode}`,
+            label: `${company?.rtocode} ${company?.rtoname}`,
+            value: `${company?.rtocode}`,
         })) ?? []
 
-    const [getFuelType, setGetFuelType] = useState(`${vehicleData.fueltype}`)
+    const [getFuelType, setGetFuelType] = useState(`${vehicleData?.fueltype}`)
 
     const [updatedVehicleId, setUpdatedVehicleId] = useState(
-        vehicleData.vehicleid
+        vehicleData?.vehicleid
     )
 
     const handleModel = (value: string | string[] | null) => {
         setGetFuelType(
-            vehicleMasterList?.find((vehicle) => vehicle.modal === value)
+            vehicleMasterList?.find((vehicle) => vehicle?.modal === value)
                 ?.fueltype ?? ''
         )
 
         setUpdatedVehicleId(
             (
-                vehicleMasterList?.find((vehicle) => vehicle.modal === value)
+                vehicleMasterList?.find((vehicle) => vehicle?.modal === value)
                     ?.vehicleid ?? 0
             ).toString()
         )
@@ -84,14 +84,14 @@ export const NewVehicleDetails = () => {
         filterForm.handleSubmit((values) => {
             setVehicleData((prev) => ({
                 ...prev,
-                make: values.make,
-                model: values.model,
+                make: values?.make,
+                model: values?.model,
                 vehicleid: updatedVehicleId,
                 fueltype: getFuelType,
-                rtocode: values.registration,
+                rtocode: values?.registration,
             }))
-            searchParams.set('make', values.make ?? '')
-            searchParams.set('model', values.model ?? '')
+            searchParams.set('make', values?.make ?? '')
+            searchParams.set('model', values?.model ?? '')
             searchParams.set('fuelType', getFuelType ?? '')
             searchParams.set('vehicleid', updatedVehicleId ?? '')
             setSearchParams(searchParams)

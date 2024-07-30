@@ -7,7 +7,7 @@ import { useFormContext } from 'react-hook-form'
 import { UseQueryResult } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { useMFSetupFormContext } from 'src/providers'
+import { useLoginStore, useMFSetupFormContext } from 'src/providers'
 import { TMandateFormSchema, makeBase64 } from 'src/utilities'
 import { PhysicalMandateForm } from '.'
 import { IMandateDetail } from '../..'
@@ -38,13 +38,13 @@ export const PhysicalMandateVerification: FC<
         bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
     const { addMandate, uploadPhysicalMandate } = useMFSetupFormContext()
     const [showFileTypeError, setShowFileTypeError] = useState(false)
-
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const handlePhysicalFormSubmit = handleSubmit((values) => {
         addMandate.mutate(
             {
                 customerID: customerId ?? '',
                 bseClientRegistrationId,
-                addedBy: null,
+                addedBy: userLoggedInData?.userid ?? '',
                 amount: values.amount,
                 customer_bankdetailId: values.bankAccount,
                 bseRegMandateId:

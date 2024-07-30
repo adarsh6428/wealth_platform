@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
-import { differenceInDays, format } from 'date-fns'
+import { differenceInDays, format, startOfDay } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
@@ -30,7 +30,9 @@ export const useFNA = () => {
     const formatDateAndDaysSince = (dateString: string) => {
         const date = new Date(dateString)
         const formattedDate = format(date, 'dd-MMM-yy')
-        const daysSince = differenceInDays(new Date(), date)
+        const startOfGivenDate = startOfDay(date)
+        const startOfCurrentDate = startOfDay(new Date())
+        const daysSince = differenceInDays(startOfCurrentDate, startOfGivenDate)
         const daysAgo = daysSince === 0 ? 'Today' : `${daysSince} days ago`
         return `FNA Expired on ${formattedDate} (${daysAgo})`
     }

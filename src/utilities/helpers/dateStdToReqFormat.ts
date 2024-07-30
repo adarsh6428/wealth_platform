@@ -95,7 +95,7 @@ export const formatDate = (dateString: Date | null): string | null => {
     const date = new Date(dateString ?? '')
     const day = String(date.getDate()).padStart(2, '0')
     const month = String(date.getMonth() + 1).padStart(2, '0') // getMonth() returns month from 0 to 11
-    const year = String(date.getFullYear()).slice(-2) // Get last 2 digits of the year
+    const year = String(date.getFullYear()) // Get full year
 
     return `${day}-${month}-${year}`
 }

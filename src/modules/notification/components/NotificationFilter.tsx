@@ -8,37 +8,43 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { SetStateAction } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { DateInput, DropDown } from 'src/components'
-import { formatDate } from 'src/utilities'
-import { useNotifications } from '../hooks/useNotifications'
+import { FieldValues, FormProvider, UseFormReturn } from 'react-hook-form'
+import { DateInput, DropDown, PLACEHOLDER_VALUE } from 'src/components'
+import {
+    formatDate,
+    iNotificationMaster,
+    iNotificationPayload,
+} from 'src/utilities'
 
 export const NotificationFilter = ({
     open,
     setFilterDialogOpen,
+    setNotificationData,
+    notificationsMaster,
+    form,
 }: {
     open: boolean
     setFilterDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    setNotificationData: React.Dispatch<SetStateAction<iNotificationPayload>>
+    notificationsMaster: iNotificationMaster[]
+    form: UseFormReturn<FieldValues, unknown, undefined>
 }) => {
-    const { setNotificationData, notificationsMaster } = useNotifications()
-    const form = useForm({
-        // resolver: yupResolver(
-        //     yup.object({
-        //         fromDate: yup.date().required('Required Field'),
-        //         toDate: yup.date().required('Required Field'),
-        //     })
-        // ),
-    })
-
     const applyFilterHandler = form.handleSubmit((values) => {
-        // console.log("values", values)
         setNotificationData((prev) => ({
             ...prev,
-            notificationCode: values.notificationType,
-            fromDate: values?.fromDate ? formatDate(values.fromDate) : null,
+            notificationCode:
+                values.notificationType !== PLACEHOLDER_VALUE
+                    ? values.notificationType
+                    : null,
+            fromDate: values?.fromDate
+                ? format(new Date(values.fromDate ?? 0), 'dd-MM-yyyy')
+                : // formatDate(values.fromDate)
+                  null,
             toDate: values?.toDate ? formatDate(values.toDate) : null,
         }))
+        setFilterDialogOpen(false)
         // setNotificationData(prev => ({...prev, notificationCode: notificationType, fromDate: formatDate(fromDate), toDate: formatDate(toDate)}))
     })
 

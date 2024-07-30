@@ -11,13 +11,15 @@ import {
     Box,
     Button,
     Card,
+    Chip,
     Divider,
     IconButton,
     Stack,
     styled,
     Typography,
+    useTheme,
 } from '@mui/material'
-import { format } from 'date-fns'
+import { format, parse } from 'date-fns'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
@@ -28,6 +30,7 @@ import { NotificationDetails } from './NotificationDetails'
 import { NotificationFilter } from './NotificationFilter'
 
 export const Notification = () => {
+    const theme = useTheme()
     const navigate = useNavigate()
     const { isMobile } = useViewPort()
     const [filterDialogOpen, setFilterDialogOpen] = useState(false)
@@ -43,11 +46,14 @@ export const Notification = () => {
         useState<number>(7)
     const {
         notifications,
+        notificationData,
+        notificationsMaster,
         notificationsCount,
         getNotificationDetails,
         totalnewnotification,
         setNotificationData,
         UpdateNotificationdetail,
+        form,
     } = useNotifications()
 
     const datesArray = useMemo(() => {
@@ -105,6 +111,11 @@ export const Notification = () => {
         }
     }
 
+    const showNotificationChip =
+        !!notificationData.notificationCode ||
+        !!notificationData.fromDate ||
+        !!notificationData.toDate
+
     return (
         <StyledNotification>
             {isMobile ? (
@@ -118,9 +129,8 @@ export const Notification = () => {
                             Last refreshed just now
                         </Typography>
                     </Box>
-                    <IconButton>
-                        {/* onClick={() => setFilterDialogOpen(true)} */}
-                        {/* <FilterList /> */}
+                    <IconButton onClick={() => setFilterDialogOpen(true)}>
+                        <FilterList />
                     </IconButton>
                 </Box>
             ) : (
@@ -149,30 +159,138 @@ export const Notification = () => {
 
             <Box p={2} mt={8}>
                 <Stack flexDirection="row" gap={2}>
-                    <Button
-                        sx={{
-                            background:
-                                activeBtn === 'ALL' ? '#0A5F75' : '#1A2A30',
-                        }}
-                        onClick={() => {
-                            setActiveBtn('ALL')
-                            notificationTypeHandler('ALL')
-                        }}
-                    >
-                        ALL
-                    </Button>
-                    <Button
-                        sx={{
-                            background:
-                                activeBtn === 'UNREAD' ? '#0A5F75' : '#1A2A30',
-                        }}
-                        onClick={() => {
-                            setActiveBtn('UNREAD')
-                            notificationTypeHandler('UNREAD')
-                        }}
-                    >
-                        UNREAD
-                    </Button>
+                    {showNotificationChip ? (
+                        <Stack gap={2}>
+                            {!!notificationData.notificationCode && (
+                                <Chip
+                                    variant="filled"
+                                    label={
+                                        notificationsMaster.find(
+                                            (item) =>
+                                                item.notificationcode ===
+                                                notificationData.notificationCode
+                                        )?.notificationtype ?? ''
+                                    }
+                                    sx={{
+                                        backgroundColor:
+                                            theme.palette.primary.dark,
+                                        padding: theme.spacing(1),
+                                        height: theme.spacing(5),
+                                        borderRadius: theme.spacing(3),
+                                    }}
+                                    deleteIcon={
+                                        <Close
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    }
+                                    onDelete={() => {
+                                        setNotificationData((prev) => ({
+                                            ...prev,
+                                            notificationCode: null,
+                                        }))
+                                        form.setValue('notificationType', null)
+                                    }}
+                                />
+                            )}
+
+                            {(!!notificationData.fromDate ||
+                                !!notificationData.toDate) && (
+                                <Chip
+                                    variant="filled"
+                                    label={`${
+                                        notificationData.fromDate
+                                            ? format(
+                                                  new Date(
+                                                      parse(
+                                                          notificationData.fromDate,
+                                                          'dd-MM-yyyy',
+                                                          new Date()
+                                                      )
+                                                  ),
+                                                  'dd-MMM'
+                                              )
+                                            : ''
+                                    }${
+                                        notificationData.fromDate &&
+                                        notificationData.toDate
+                                            ? ' to '
+                                            : ''
+                                    }${
+                                        notificationData.toDate
+                                            ? format(
+                                                  new Date(
+                                                      parse(
+                                                          notificationData.toDate,
+                                                          'dd-MM-yyyy',
+                                                          new Date()
+                                                      )
+                                                  ),
+                                                  'dd-MMM'
+                                              )
+                                            : ''
+                                    }`}
+                                    sx={{
+                                        backgroundColor:
+                                            theme.palette.primary.dark,
+                                        padding: theme.spacing(1),
+                                        height: theme.spacing(5),
+                                        borderRadius: theme.spacing(3),
+                                    }}
+                                    deleteIcon={
+                                        <Close
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    }
+                                    onDelete={() => {
+                                        setNotificationData((prev) => ({
+                                            ...prev,
+                                            fromDate: null,
+                                            toDate: null,
+                                        }))
+                                        form.setValue('fromDate', null)
+                                        form.setValue('toDate', null)
+                                    }}
+                                />
+                            )}
+                        </Stack>
+                    ) : (
+                        <>
+                            <Button
+                                sx={{
+                                    background:
+                                        activeBtn === 'ALL'
+                                            ? '#0A5F75'
+                                            : '#1A2A30',
+                                }}
+                                onClick={() => {
+                                    setActiveBtn('ALL')
+                                    notificationTypeHandler('ALL')
+                                }}
+                            >
+                                ALL
+                            </Button>
+                            <Button
+                                sx={{
+                                    background:
+                                        activeBtn === 'UNREAD'
+                                            ? '#0A5F75'
+                                            : '#1A2A30',
+                                }}
+                                onClick={() => {
+                                    setActiveBtn('UNREAD')
+                                    notificationTypeHandler('UNREAD')
+                                }}
+                            >
+                                UNREAD
+                            </Button>
+                        </>
+                    )}
                 </Stack>
             </Box>
 
@@ -452,6 +570,9 @@ export const Notification = () => {
             <NotificationFilter
                 open={filterDialogOpen}
                 setFilterDialogOpen={setFilterDialogOpen}
+                setNotificationData={setNotificationData}
+                notificationsMaster={notificationsMaster}
+                form={form}
             />
 
             {notificationDetailsOpen && (

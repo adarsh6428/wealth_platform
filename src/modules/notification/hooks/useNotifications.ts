@@ -1,5 +1,6 @@
 import { format } from 'date-fns'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -113,6 +114,7 @@ export const useNotifications = () => {
             onSuccess: (res) => {
                 setNotificationsCount(res?.data?.response)
             },
+            enabled: !!userId,
             refetchInterval: 60000,
         }
     )
@@ -123,6 +125,7 @@ export const useNotifications = () => {
             onSuccess: (res) => {
                 setNotificationsMaster(res?.data?.response)
             },
+            enabled: !!userId,
         }
     )
     const UpdateNotificationASSeen = useMutation(
@@ -132,6 +135,15 @@ export const useNotifications = () => {
                 getApiUrl('UpdateNotificationASSeen', { userId: userId ?? '' })
             )
     )
+
+    const form = useForm({
+        // resolver: yupResolver(
+        //     yup.object({
+        //         fromDate: yup.date().required('Required Field'),
+        //         toDate: yup.date().required('Required Field'),
+        //     })
+        // ),
+    })
 
     return {
         notifications,
@@ -144,5 +156,6 @@ export const useNotifications = () => {
         UpdateNotificationASSeen,
         totalnewnotification,
         UpdateNotificationdetail,
+        form,
     }
 }

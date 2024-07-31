@@ -109,7 +109,7 @@ export const useCustomerNote = () => {
     )
 
     const { loggedInData: userLoggedInData } = useLoginStore()
-
+    const [addNoteSuccess, setAddNoteSuccess] = useState(false)
     const postCustomerNote = () => {
         postComment.mutate(
             {
@@ -130,7 +130,7 @@ export const useCustomerNote = () => {
             },
             {
                 onSuccess: () => {
-                    toast.success('Note Added Successfully')
+                    setAddNoteSuccess(true)
                 },
             }
         )
@@ -205,5 +205,7 @@ export const useCustomerNote = () => {
         isViewDocOpen,
         handleDeleteCommentAttachment,
         handleDeleteComment,
+        addNoteSuccess,
+        setAddNoteSuccess,
     }
 }

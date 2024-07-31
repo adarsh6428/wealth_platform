@@ -19,12 +19,13 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { INotificationProps } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useLoginStore } from 'src/providers'
 import { getDayOfWeekFromDate, INotification } from 'src/utilities'
 import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
+import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 import { useNotifications } from '../hooks/useNotifications'
 import { NotificationDetails } from './NotificationDetails'
 import { NotificationFilter } from './NotificationFilter'
@@ -43,6 +44,8 @@ export const Notification = ({ setOpenNotification }: INotificationProps) => {
         useState<string[]>()
     const [visibleNotificationsCount, setVisibleNotificationsCount] =
         useState<number>(7)
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
     const {
         notifications,
         notificationsCount,
@@ -50,7 +53,11 @@ export const Notification = ({ setOpenNotification }: INotificationProps) => {
         totalnewnotification,
         setNotificationData,
         UpdateNotificationdetail,
-    } = useNotifications()
+    } = useNotifications(userId ?? '')
+
+    useEffect(() => {
+        console.log('notifications22', notifications)
+    }, [notifications])
 
     const datesArray = useMemo(() => {
         const Alldates = getXdatesArray(9) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
@@ -59,8 +66,12 @@ export const Notification = ({ setOpenNotification }: INotificationProps) => {
         return Alldates
     }, [visibleNotificationsCount])
 
-    const notificationsPresent = (day: string) =>
-        notifications?.filter((notif) => Object.keys(notif).includes(day))
+    const notificationsPresent = (day: string) => {
+        // console.log('notifications', notifications)
+        return notifications?.filter((notif) =>
+            Object.keys(notif).includes(day)
+        )
+    }
 
     const seeOlderNotificationClickHandler = () => {
         setVisibleNotificationsCount((prev) => prev + 7)
@@ -253,6 +264,11 @@ export const Notification = ({ setOpenNotification }: INotificationProps) => {
                                     dayNotificationArray.length > 0
                                         ? dayNotificationArray[0][date]
                                         : []
+                                // console.log(
+                                //     'dayNotificationArray',
+                                //     visibleNotificationsArray,
+                                //     dayNotificationArray
+                                // )
                                 return (
                                     <React.Fragment key={date + day}>
                                         {dayNotificationArray?.length > 0 ? (

@@ -1,9 +1,8 @@
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLoginStore } from 'src/providers'
 import {
     GroupedNotifications,
     INotification,
@@ -12,7 +11,7 @@ import {
     INotificationSeenPayload,
 } from 'src/utilities/types/notifications.types'
 
-export const useNotifications = () => {
+export const useNotifications = (userID: string) => {
     const [notifications, setNotifications] =
         useState<{ [key: string]: INotification[] }[]>()
     const [notificationsCount, setNotificationsCount] = useState<number>(0)
@@ -34,10 +33,12 @@ export const useNotifications = () => {
             userID: '',
             notificationStatus: 'UNSEEN',
         })
-    const { loggedInData: userLoggedInData } = useLoginStore()
-    const userId = userLoggedInData?.userid
-
+    const userId = userID
     const { pathname } = useLocation()
+
+    useEffect(() => {
+        console.log('notifications', notifications)
+    }, [notifications])
 
     const groupNotificationsByDate = (
         notifications: INotification[]
@@ -97,8 +98,10 @@ export const useNotifications = () => {
                         res.data.response.totalnewnotification
                     )
                     setNotifications(groupedNotifications)
+                    console.log('ZZZ', groupedNotifications)
                 }
             },
+            enabled: !!userId,
         }
     )
     const getNotificationCount = useQuery(
@@ -113,7 +116,7 @@ export const useNotifications = () => {
                 setNotificationsCount(res?.data?.response)
             },
             refetchInterval: 60000,
-            enabled: !!userLoggedInData,
+            enabled: !!userId,
         }
     )
     const getNotificationMaster = useQuery(

@@ -38,7 +38,10 @@ import {
 } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { Notification } from 'src/modules/notification/components'
+import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import { useAgentManagerContext, useAgentManagerStore } from 'src/providers'
+import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 
 interface IProps {
     selectedTab: number
@@ -51,12 +54,16 @@ interface IProps {
     }[]
 }
 
-const AgentManagerHeader = () => {
+const AgentManagerHeader = ({ setOpenNotification }: INotificationProps) => {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
+    const userId = agentLoggedInData?.userid
+    const { notifications, notificationsCount, UpdateNotificationASSeen } =
+        useNotifications(userId ?? '')
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
     const { activityShow, setActivityShow } = useAgentManagerContext()
@@ -182,21 +189,40 @@ const AgentManagerHeader = () => {
                     {/* <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>*/}
-                    <Badge
-                        badgeContent={4}
-                        color="error"
-                        sx={{
-                            '.MuiBadge-badge': {
-                                top: '5px',
-                                right: '5px',
-                                color: theme.palette.common.white,
-                            },
-                        }}
-                    >
-                        <IconButton className="blue-block-bg">
-                            <NotificationsNoneOutlined />
-                        </IconButton>
-                    </Badge>
+                    {notificationsCount > 0 ? (
+                        <Badge
+                            badgeContent={4}
+                            color="error"
+                            className="blue-block-bg"
+                            sx={{
+                                '.MuiBadge-badge': {
+                                    top: '5px',
+                                    right: '5px',
+                                    color: theme.palette.common.white,
+                                },
+                            }}
+                            onClick={() => {
+                                console.log('HUEYY111')
+                                setOpenNotification(true)
+                            }}
+                        >
+                            <IconButton className="blue-block-bg">
+                                <NotificationsNoneOutlined />
+                            </IconButton>
+                        </Badge>
+                    ) : (
+                        <Badge
+                            onClick={() => {
+                                console.log('HUEYY22', notifications)
+                                setOpenNotification(true)
+                                // UpdateNotificationASSeen.mutate()
+                            }}
+                        >
+                            <IconButton className="blue-block-bg">
+                                <NotificationsNoneOutlined />
+                            </IconButton>
+                        </Badge>
+                    )}
                     <IconButton
                         className="blue-block-bg"
                         onClick={handleHeaderMenuOpen}
@@ -362,6 +388,7 @@ export function AgentManagerLayout() {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
+    const [openNotification, setOpenNotification] = useState<boolean>(false)
 
     const sidebarContents = [
         {
@@ -459,7 +486,7 @@ export function AgentManagerLayout() {
             {modulesWithNoAppBarInMobile?.some((item) =>
                 pathname?.includes(item)
             ) && !isDesktop ? null : (
-                <AgentManagerHeader />
+                <AgentManagerHeader setOpenNotification={setOpenNotification} />
             )}
             <Box
                 component="main"
@@ -484,6 +511,9 @@ export function AgentManagerLayout() {
                     setSelectedTab={setSelectedTab}
                     sidebarContents={sidebarContents}
                 />
+            )}
+            {openNotification && (
+                <Notification setOpenNotification={setOpenNotification} />
             )}
         </Stack>
     )

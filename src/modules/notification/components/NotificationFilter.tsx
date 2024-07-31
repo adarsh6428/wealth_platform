@@ -11,6 +11,7 @@ import {
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { DateInput, DropDown } from 'src/components'
+import { useLoginStore } from 'src/providers'
 import { formatDate } from 'src/utilities'
 import { useNotifications } from '../hooks/useNotifications'
 
@@ -21,7 +22,11 @@ export const NotificationFilter = ({
     open: boolean
     setFilterDialogOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
-    const { setNotificationData, notificationsMaster } = useNotifications()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
+    const { setNotificationData, notificationsMaster } = useNotifications(
+        userId ?? ''
+    )
     const form = useForm({
         // resolver: yupResolver(
         //     yup.object({

@@ -28,7 +28,6 @@ export const NotificationDetails = ({
     setFilterDetailsOpen: React.Dispatch<SetStateAction<boolean>>
     currentNotification: INotification | undefined
 }) => {
-    const { setNotificationData, notificationsMaster } = useNotifications()
     const [showGoToPageBtn, setShowGoToPageBtn] = useState<boolean>(false)
     const [BSEId, setBseId] = useState<string>()
     const [customerId, setCustomerId] = useState<string>()
@@ -37,6 +36,9 @@ export const NotificationDetails = ({
     const navigate = useNavigate()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
+    const { setNotificationData, notificationsMaster } = useNotifications(
+        userId ?? ''
+    )
     const form = useForm({
         // resolver: yupResolver(
         //     yup.object({

@@ -39,6 +39,7 @@ import {
     useAgentContext,
     useLoginStore,
 } from 'src/providers'
+import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 
 interface IProps {
     selectedTab: number
@@ -51,22 +52,21 @@ interface IProps {
     }[]
 }
 
-export interface INotificationProps {
-    setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
-}
-
 const HomeHeader = ({ setOpenNotification }: INotificationProps) => {
     const { isDesktop } = useViewPort()
     const theme = useTheme()
     const location = useLocation()
     const navigate = useNavigate()
-    const { notificationsCount, UpdateNotificationASSeen } = useNotifications()
     const { pathname } = location
     const {
         loggedInData: userLoggedInData,
         expireLogin,
         reset,
     } = useLoginStore()
+    const userId = userLoggedInData?.userid
+    const { notificationsCount, UpdateNotificationASSeen } = useNotifications(
+        userId ?? ''
+    )
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)

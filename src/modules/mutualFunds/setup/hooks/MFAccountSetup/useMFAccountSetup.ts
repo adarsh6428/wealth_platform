@@ -6,6 +6,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import {
     EFundSetupSteps,
     EMinorAccountSetupSteps,
+    useLoginStore,
     useMFSetupFormContext,
 } from 'src/providers'
 import { Nullable } from 'src/utilities'
@@ -16,6 +17,7 @@ interface IInvestingAccountDetails {
     minorCustomerId?: string
     jointLife1CustomerId?: string
     jointLife2CustomerId?: string
+    createdUpdatedBy?: Nullable<Date>
 }
 
 interface ICreateBSEResponse {
@@ -57,7 +59,7 @@ export const useMFAccountSetup = () => {
     const userType = searchParam.get('investingFor') ?? ''
     const bseId =
         searchParam.get('bseId') || bseClientDetails?.bseRegistrationId || ''
-
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const defaultBseId =
         userType?.toLowerCase() === 'joint' && !bseClientOptions && bseId
             ? bseId
@@ -157,11 +159,13 @@ export const useMFAccountSetup = () => {
                     customerId: customerId ?? '',
                     investingFor: values.investingFor,
                     minorCustomerId,
+                    createdUpdatedBy: userLoggedInData?.loginTime,
                 })
             } else if (values.investingFor === 'self') {
                 postInvestingAccountDetails.mutate({
                     customerId: customerId ?? '',
                     investingFor: values.investingFor,
+                    createdUpdatedBy: userLoggedInData?.loginTime,
                 })
             } else if (values.investingFor === 'joint') {
                 // const jointLife1CustomerId = Object.entries(
@@ -179,6 +183,7 @@ export const useMFAccountSetup = () => {
                         jointAccountHolderDetails?.[0]?.customerId ?? undefined,
                     jointLife2CustomerId:
                         jointAccountHolderDetails?.[1]?.customerId ?? undefined,
+                    createdUpdatedBy: userLoggedInData?.loginTime,
                 })
             }
         }

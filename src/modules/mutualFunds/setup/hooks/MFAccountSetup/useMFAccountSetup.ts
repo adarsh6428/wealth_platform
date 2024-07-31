@@ -17,7 +17,7 @@ interface IInvestingAccountDetails {
     minorCustomerId?: string
     jointLife1CustomerId?: string
     jointLife2CustomerId?: string
-    createdUpdatedBy?: Nullable<Date>
+    createdUpdatedBy?: string
 }
 
 interface ICreateBSEResponse {
@@ -159,13 +159,13 @@ export const useMFAccountSetup = () => {
                     customerId: customerId ?? '',
                     investingFor: values.investingFor,
                     minorCustomerId,
-                    createdUpdatedBy: userLoggedInData?.loginTime,
+                    createdUpdatedBy: userLoggedInData?.userid,
                 })
             } else if (values.investingFor === 'self') {
                 postInvestingAccountDetails.mutate({
                     customerId: customerId ?? '',
                     investingFor: values.investingFor,
-                    createdUpdatedBy: userLoggedInData?.loginTime,
+                    createdUpdatedBy: userLoggedInData?.userid,
                 })
             } else if (values.investingFor === 'joint') {
                 // const jointLife1CustomerId = Object.entries(
@@ -183,7 +183,7 @@ export const useMFAccountSetup = () => {
                         jointAccountHolderDetails?.[0]?.customerId ?? undefined,
                     jointLife2CustomerId:
                         jointAccountHolderDetails?.[1]?.customerId ?? undefined,
-                    createdUpdatedBy: userLoggedInData?.loginTime,
+                    createdUpdatedBy: userLoggedInData?.userid,
                 })
             }
         }

@@ -98,7 +98,6 @@ export const useNotifications = (userID: string) => {
                         res.data.response.totalnewnotification
                     )
                     setNotifications(groupedNotifications)
-                    console.log('ZZZ', groupedNotifications)
                 }
             },
             enabled: !!userId,

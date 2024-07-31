@@ -19,7 +19,7 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useLoginStore } from 'src/providers'
@@ -58,10 +58,6 @@ export const Notification = ({
         UpdateNotificationdetail,
     } = useNotifications(userId ?? '')
 
-    useEffect(() => {
-        console.log('notifications22', notifications)
-    }, [notifications])
-
     const datesArray = useMemo(() => {
         const Alldates = getXdatesArray(9) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
         const temp = Alldates.slice(0, visibleNotificationsCount)
@@ -70,7 +66,6 @@ export const Notification = ({
     }, [visibleNotificationsCount])
 
     const notificationsPresent = (day: string) =>
-        // console.log('notifications', notifications)
         notifications?.filter((notif) => Object.keys(notif).includes(day))
 
     const seeOlderNotificationClickHandler = () => {
@@ -126,11 +121,11 @@ export const Notification = ({
         <Drawer
             anchor="right"
             open={openNotification}
-            // onClose={() => setFilterDetailsOpen(false)}
+            onClose={() => notificationCloseHandler()}
             PaperProps={{
                 sx: {
-                    width: '100%',
-                    maxWidth: '520px',
+                    // width: '100%',
+                    // maxWidth: '520px',
                     background: '#09161C',
                 },
             }}
@@ -153,7 +148,7 @@ export const Notification = ({
                         </IconButton>
                     </Box>
                 ) : (
-                    <Box className="header">
+                    <Box className="header" sx={{ width: '300px' }}>
                         <Box>
                             <Typography variant="h5">Notifications</Typography>
                             <Typography className="sm-text-gray">

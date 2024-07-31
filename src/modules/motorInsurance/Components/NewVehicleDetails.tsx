@@ -1,78 +1,105 @@
-import { BorderColorOutlined } from '@mui/icons-material'
-import {
-    Button,
-    Container,
-    IconButton,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material'
-import { ChangeEvent, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { ButtonContainer, Header } from 'src/components'
+import { Button, Container, Stack, Typography } from '@mui/material'
+import { useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { AutoCompleteInput, ButtonContainer, Header } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
-
-type FieldKeys =
-    | 'make'
-    | 'model'
-    | 'fuelType'
-    // | 'variant'
-    | 'registration'
-    | 'previousPolicyStatus'
-    | 'claimsInPreviousPolicy'
-
-interface Fields {
-    make: string
-    model: string
-    fuelType: string
-    // variant: string
-    registration: string
-    previousPolicyStatus: string
-    claimsInPreviousPolicy: string
-}
+import { VehicleModelData } from 'src/utilities/types/motorInsurance.types'
+import {
+    useVehicleMake,
+    useVehicleModel,
+    useVehicleRegistration,
+} from '../hooks'
 
 export const NewVehicleDetails = () => {
     const navigate = useNavigate()
-    const { vehicleData } = useMotorInsuranceContext()
+    const { vehicleData, setVehicleData } = useMotorInsuranceContext()
     const { motor, customerId } = useParams()
     const { customerData } = useCustomerContext()
-    const [fields, setFields] = useState<Fields>({
-        make: vehicleData.make ?? '',
-        model: vehicleData.model ?? '',
-        fuelType: vehicleData.fueltype ?? '',
-        // variant: 'XLA',
-        registration:
-            vehicleData.rtocode && vehicleData.rtoname
-                ? `${vehicleData.rtocode} ${vehicleData.rtoname}`
-                : '',
-        previousPolicyStatus:
-            vehicleData.previousPolicyStatus === 'No'
-                ? 'Not Expired'
-                : 'Expired' ?? '',
-        claimsInPreviousPolicy: vehicleData.claimsInPreviousPolicy ?? '',
+    const { rtoMasterList } = useVehicleRegistration()
+    const filterForm = useForm({
+        defaultValues: {
+            make: vehicleData.make,
+            model: vehicleData.model,
+            fueltype: vehicleData.fueltype,
+            registration: `${vehicleData.rtocode}`,
+        },
     })
-    // State to manage which field is being edited
-    const [editingField, setEditingField] = useState<FieldKeys | null>(null)
+    const { makeVehicleList } = useVehicleMake()
+    const { vehicleMasterList, getVehicleModel } = useVehicleModel()
 
-    // Function to handle changes in the text fields
-    const handleFieldChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = event.target
-        setFields({
-            ...fields,
-            [name]: value,
-        })
+    const makeOptions =
+        makeVehicleList?.map((company) => ({
+            label: company.make,
+            value: company.make,
+        })) ?? []
+
+    const handleMake = () => {
+        const dataObj: VehicleModelData = {
+            vehicletypeid: motor === 'Car' ? 1 : 2,
+            vehiclesubtypeid: motor === 'Car' ? 1 : 2,
+            make: filterForm.watch('make') ?? '',
+        }
+        getVehicleModel.mutate(dataObj)
     }
 
-    // Function to start editing a field
-    const handleEditClick = (fieldKey: FieldKeys) => {
-        setEditingField(fieldKey)
-    }
+    const modelOptions =
+        vehicleMasterList?.map((company) => ({
+            label: company.modal,
+            value: company.modal,
+        })) ?? []
 
-    // Function to stop editing a field
-    const handleBlur = () => {
-        setEditingField(null)
-    }
+    const registrationOptions =
+        rtoMasterList?.map((company) => ({
+            label: `${company?.rtocode} ${company?.rtoname}`,
+            value: `${company?.rtocode}`,
+        })) ?? []
 
+    const [getFuelType, setGetFuelType] = useState(`${vehicleData?.fueltype}`)
+
+    const [updatedVehicleId, setUpdatedVehicleId] = useState(
+        vehicleData?.vehicleid
+    )
+
+    const handleModel = (value: string | string[] | null) => {
+        setGetFuelType(
+            vehicleMasterList?.find((vehicle) => vehicle?.modal === value)
+                ?.fueltype ?? ''
+        )
+
+        setUpdatedVehicleId(
+            (
+                vehicleMasterList?.find((vehicle) => vehicle?.modal === value)
+                    ?.vehicleid ?? 0
+            ).toString()
+        )
+    }
+    const [searchParams, setSearchParams] = useSearchParams()
+    const fuelTypeOptions =
+        [getFuelType ?? []]?.map((company) => ({
+            label: company,
+            value: company,
+        })) ?? []
+    const handleOffer = async () => {
+        filterForm.handleSubmit((values) => {
+            setVehicleData((prev) => ({
+                ...prev,
+                make: values?.make,
+                model: values?.model,
+                vehicleid: updatedVehicleId,
+                fueltype: getFuelType,
+                rtocode: values?.registration,
+            }))
+            searchParams.set('make', values?.make ?? '')
+            searchParams.set('model', values?.model ?? '')
+            searchParams.set('fuelType', getFuelType ?? '')
+            searchParams.set('vehicleid', updatedVehicleId ?? '')
+            setSearchParams(searchParams)
+            navigate(
+                `/${customerId}/${motor}/motor-insurance/offers-list?make=${values.make}&model=${values.model}&fuelType=${getFuelType}&vehicleid=${updatedVehicleId}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`
+            )
+        })()
+    }
     return (
         <>
             <Header
@@ -91,58 +118,75 @@ export const NewVehicleDetails = () => {
                 <Stack gap={2.5} sx={{ my: 2 }}>
                     <Typography variant="h4">{motor} Details</Typography>
                 </Stack>
+                <FormProvider {...filterForm}>
+                    <Stack gap={1}>
+                        <AutoCompleteInput
+                            variant="dark"
+                            name="make"
+                            label="Make"
+                            placeholder="Make"
+                            options={makeOptions}
+                            onChangeAction={handleMake}
+                            sx={{
+                                backgroundColor: 'primary.dark',
+                                borderRadius: 4,
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: 4,
+                                    backgroundColor: 'primary.dark',
+                                },
+                            }}
+                        />
 
-                <Stack>
-                    <Stack gap={2}>
-                        {(Object.keys(fields) as FieldKeys[]).map(
-                            (fieldKey) => (
-                                <Stack
-                                    key={fieldKey}
-                                    gap={2}
-                                    flexDirection="row"
-                                    alignItems="center"
-                                    justifyContent="space-between"
-                                >
-                                    <Stack gap={0.5}>
-                                        <Typography variant="body1">
-                                            {fieldKey
-                                                .replace(/([A-Z])/g, ' $1')
-                                                .replace(/^./, (str) =>
-                                                    str.toUpperCase()
-                                                )
-                                                .replace(/\b\w/g, (char) =>
-                                                    char.toUpperCase()
-                                                )
-                                                .replace(/\s+/g, ' ')
-                                                .trim()}
-                                        </Typography>
-                                        {editingField === fieldKey ? (
-                                            <TextField
-                                                variant="outlined"
-                                                name={fieldKey}
-                                                value={fields[fieldKey]}
-                                                onChange={handleFieldChange}
-                                                onBlur={handleBlur}
-                                                autoFocus
-                                            />
-                                        ) : (
-                                            <Typography variant="h6">
-                                                {fields[fieldKey]}
-                                            </Typography>
-                                        )}
-                                    </Stack>
-                                    <IconButton
-                                        onClick={() =>
-                                            handleEditClick(fieldKey)
-                                        }
-                                    >
-                                        <BorderColorOutlined />
-                                    </IconButton>
-                                </Stack>
-                            )
-                        )}
+                        <AutoCompleteInput
+                            variant="dark"
+                            name="model"
+                            label="Model"
+                            placeholder="Model"
+                            options={modelOptions}
+                            sx={{
+                                backgroundColor: 'primary.dark',
+                                borderRadius: 4,
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: 4,
+                                    backgroundColor: 'primary.dark',
+                                },
+                            }}
+                            onChangeAction={handleModel}
+                        />
+
+                        <AutoCompleteInput
+                            variant="dark"
+                            name="fueltype"
+                            label="Fuel Type"
+                            placeholder="Fuel Type"
+                            options={fuelTypeOptions}
+                            sx={{
+                                backgroundColor: 'primary.dark',
+                                borderRadius: 4,
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: 4,
+                                    backgroundColor: 'primary.dark',
+                                },
+                            }}
+                        />
+
+                        <AutoCompleteInput
+                            variant="dark"
+                            name="registration"
+                            label="Registration"
+                            placeholder="Registration"
+                            options={registrationOptions}
+                            sx={{
+                                backgroundColor: 'primary.dark',
+                                borderRadius: 4,
+                                '& .MuiOutlinedInput-root': {
+                                    borderRadius: 4,
+                                    backgroundColor: 'primary.dark',
+                                },
+                            }}
+                        />
                     </Stack>
-                </Stack>
+                </FormProvider>
 
                 <ButtonContainer
                     sx={{
@@ -155,7 +199,8 @@ export const NewVehicleDetails = () => {
                 >
                     <Button
                         variant="contained"
-                        href={`/${customerId}/${motor}/motor-insurance/offers-list?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
+                        onClick={handleOffer}
+                        // href={`/${customerId}/${motor}/motor-insurance/offers-list?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
                         fullWidth
                     >
                         See Offers

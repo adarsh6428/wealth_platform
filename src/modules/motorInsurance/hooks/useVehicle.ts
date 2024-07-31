@@ -15,6 +15,7 @@ import {
     IProductSuggestionLog,
     IRTOMaster,
     IVehicleMasterList,
+    VehicleModelData,
 } from 'src/utilities/types/motorInsurance.types'
 
 export const useVehicleMake = () => {
@@ -63,8 +64,22 @@ export const useVehicleModel = () => {
             enabled: !vehicleMasterList,
         }
     )
+
+    const getVehicleModel = useMutation(
+        ['getVehicleMaster'],
+        (dataObj: VehicleModelData) =>
+            authAxios.post(getApiUrl('getVehicleMaster'), dataObj),
+        {
+            onSuccess: (res) => {
+                setVehicleMasterList(res.data.response)
+            },
+        }
+    )
+
     return {
         vehicleMasterList,
+        getVehicleMasterData,
+        getVehicleModel,
     }
 }
 

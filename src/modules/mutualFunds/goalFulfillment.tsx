@@ -394,7 +394,7 @@ export function GoalFulfillment({
                                     }}
                                     onClick={() => {
                                         navigate(
-                                            `/${customerId}/motor-insurance`
+                                            `/${customerId}/Car/motor-insurance`
                                         )
                                         // getLifeRedirectUrl.mutate('MOTOR')
                                         // setShowLoader(true)

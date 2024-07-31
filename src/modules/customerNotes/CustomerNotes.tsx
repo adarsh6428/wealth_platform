@@ -4,17 +4,21 @@ import {
     MoreVert,
     OpenInFullOutlined,
     TextSnippetOutlined,
+    WestOutlined,
 } from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
+    DialogTitle,
     Divider,
+    Drawer,
     IconButton,
     Menu,
     MenuItem,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useEffect, useState } from 'react'
@@ -50,7 +54,7 @@ export const CustomerNotes = () => {
         setOpenMenu('')
         setCommentText('')
     }
-
+    const theme = useTheme()
     const {
         prospectComments,
         setIsAddCommentOpen,
@@ -78,6 +82,8 @@ export const CustomerNotes = () => {
         commentText,
         docs,
         setCurrentViewDoc,
+        addNoteSuccess,
+        setAddNoteSuccess,
     } = useCustomerNote()
 
     const dateFormat = (createdOn: string) => {
@@ -420,6 +426,65 @@ export const CustomerNotes = () => {
                 }
                 handleDeleteCommentAttachment={handleDeleteCommentAttachment}
             />
+
+            <Drawer
+                anchor="right"
+                open={addNoteSuccess}
+                onClose={() => setAddNoteSuccess(false)}
+                PaperProps={{
+                    sx: {
+                        width: '100%',
+                        maxWidth: '520px',
+                        background: theme.palette.background.default,
+                    },
+                }}
+            >
+                <Box
+                    sx={{
+                        position: 'relative',
+                        height: '100vh',
+                        display: 'flex',
+                        flexDirection: 'column',
+                    }}
+                >
+                    <DialogTitle
+                        component={Stack}
+                        direction="row"
+                        alignItems="center"
+                        gap={2}
+                        justifyContent="space-between"
+                        position="sticky"
+                        top={0}
+                        zIndex={100}
+                        border={0}
+                        sx={{ background: theme.palette.background.paper }}
+                    >
+                        <IconButton onClick={() => setAddNoteSuccess(false)}>
+                            <WestOutlined />
+                        </IconButton>
+                    </DialogTitle>
+
+                    <Box
+                        sx={{
+                            flex: 1,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            px: 3,
+                        }}
+                    >
+                        <Box sx={{ textAlign: 'center' }}>
+                            <Box
+                                component="img"
+                                src="/assets/icons/success-btn.svg"
+                            />
+                            <Typography variant="h5" pt={2}>
+                                Your note has been added successfully!
+                            </Typography>
+                        </Box>
+                    </Box>
+                </Box>
+            </Drawer>
         </>
     )
 }

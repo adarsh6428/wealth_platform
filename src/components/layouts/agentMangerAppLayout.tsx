@@ -41,7 +41,6 @@ import { useViewPort } from 'src/hooks'
 import { Notification } from 'src/modules/notification/components'
 import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import { useAgentManagerContext, useAgentManagerStore } from 'src/providers'
-import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 
 interface IProps {
     selectedTab: number
@@ -54,7 +53,11 @@ interface IProps {
     }[]
 }
 
-const AgentManagerHeader = ({ setOpenNotification }: INotificationProps) => {
+const AgentManagerHeader = ({
+    setOpenNotification,
+}: {
+    setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
+}) => {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
     const location = useLocation()
@@ -188,7 +191,7 @@ const AgentManagerHeader = ({ setOpenNotification }: INotificationProps) => {
                     {/* // TODO: TO be used on integrating the functions */}
                     {/* <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
-                    </IconButton>*/}
+                    </IconButton> */}
                     {notificationsCount > 0 ? (
                         <Badge
                             badgeContent={4}
@@ -512,9 +515,10 @@ export function AgentManagerLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
-            {openNotification && (
-                <Notification setOpenNotification={setOpenNotification} />
-            )}
+            <Notification
+                openNotification={openNotification}
+                setOpenNotification={setOpenNotification}
+            />
         </Stack>
     )
 }

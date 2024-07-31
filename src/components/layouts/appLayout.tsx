@@ -39,7 +39,6 @@ import {
     useAgentContext,
     useLoginStore,
 } from 'src/providers'
-import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 
 interface IProps {
     selectedTab: number
@@ -52,7 +51,11 @@ interface IProps {
     }[]
 }
 
-const HomeHeader = ({ setOpenNotification }: INotificationProps) => {
+const HomeHeader = ({
+    setOpenNotification,
+}: {
+    setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
+}) => {
     const { isDesktop } = useViewPort()
     const theme = useTheme()
     const location = useLocation()
@@ -461,9 +464,10 @@ export function AppLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
-            {openNotification && (
-                <Notification setOpenNotification={setOpenNotification} />
-            )}
+            <Notification
+                openNotification={openNotification}
+                setOpenNotification={setOpenNotification}
+            />
         </Stack>
     )
 }

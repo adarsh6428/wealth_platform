@@ -82,7 +82,7 @@ export function PlanDetails() {
                 )
                 handleDownloadFile(
                     blob,
-                    `${content[0]?.contentHeading + content[0]?.productId}.pdf`
+                    `${content[0]?.contentHeading}${content[0]?.productId}.pdf`
                 )
             } else if (contentHeading === 'Video')
                 window.open(content[0]?.contentURL, '_blank') // '_blank' opens the link in a new tab

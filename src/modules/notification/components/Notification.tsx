@@ -30,7 +30,10 @@ import { useNotifications } from '../hooks/useNotifications'
 import { NotificationDetails } from './NotificationDetails'
 import { NotificationFilter } from './NotificationFilter'
 
-export const Notification = ({ setOpenNotification }: INotificationProps) => {
+export const Notification = ({
+    openNotification,
+    setOpenNotification,
+}: INotificationProps) => {
     const navigate = useNavigate()
     const { isMobile } = useViewPort()
     const [filterDialogOpen, setFilterDialogOpen] = useState(false)
@@ -66,12 +69,9 @@ export const Notification = ({ setOpenNotification }: INotificationProps) => {
         return Alldates
     }, [visibleNotificationsCount])
 
-    const notificationsPresent = (day: string) => {
+    const notificationsPresent = (day: string) =>
         // console.log('notifications', notifications)
-        return notifications?.filter((notif) =>
-            Object.keys(notif).includes(day)
-        )
-    }
+        notifications?.filter((notif) => Object.keys(notif).includes(day))
 
     const seeOlderNotificationClickHandler = () => {
         setVisibleNotificationsCount((prev) => prev + 7)
@@ -125,7 +125,7 @@ export const Notification = ({ setOpenNotification }: INotificationProps) => {
     return (
         <Drawer
             anchor="right"
-            open={true}
+            open={openNotification}
             // onClose={() => setFilterDetailsOpen(false)}
             PaperProps={{
                 sx: {

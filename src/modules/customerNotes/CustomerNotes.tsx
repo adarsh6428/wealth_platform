@@ -131,7 +131,7 @@ export const CustomerNotes = () => {
                             setActiveBtn('ALL')
                         }}
                     >
-                        View Notes
+                        View Notes ({prospectComments?.length})
                     </Button>
                 </Stack>
             </Box>

@@ -5,7 +5,11 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQueries } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
+import {
+    useCustomerContext,
+    useLoginStore,
+    useMFSetupFormContext,
+} from 'src/providers'
 import {
     IClientFnaResponse,
     ICustomerAllDetails,
@@ -38,7 +42,7 @@ export const useFatcaRegistration = ({
         jointAccountHolderDetails,
         minorDetails,
     } = useMFSetupFormContext()
-
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const bseClientRegId =
         bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
 
@@ -124,6 +128,7 @@ export const useFatcaRegistration = ({
                 identificationDocumentType: country.identificationDocument,
                 identificationNumber: country.identificationNumber,
             })),
+            createdUpdatedBy: userLoggedInData?.userid,
         })
     })
 
@@ -159,7 +164,7 @@ export const useFatcaRegistration = ({
 
             onSuccess: (res: AxiosResponse) => {
                 const resData: IClientFnaResponse = res?.data?.response
-                const parsedData = resData.custFNAList.map((fna) => {
+                const parsedData = resData?.custFNAList?.map((fna) => {
                     const input: IFnaInput = JSON.parse(fna.input.toString())
                     const output: IFnaOutput = JSON.parse(fna.output.toString())
                     return { ...fna, input, output }

@@ -144,3 +144,9 @@ export interface IProductSuggestionLog {
     selectedProductId: string
     updateby: string
 }
+
+export interface VehicleModelData {
+    vehicletypeid: number
+    vehiclesubtypeid: number
+    make: string
+}

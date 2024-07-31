@@ -23,6 +23,7 @@ declare module '@mui/material/styles' {
         darkBlue?: string
         brightYellow?: string
         themeBgGreen?: string
+        darkRed?: string
         // add new colors here in future is needed to excellent palette support
     }
 }

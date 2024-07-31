@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Close } from '@mui/icons-material'
+import { Close, Search } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -349,7 +349,12 @@ export const FilterMotorDialog = ({
                                                 borderRadius: 4,
                                                 backgroundColor: 'primary.dark',
                                             },
+                                            '& .MuiAutocomplete-popupIndicator':
+                                                {
+                                                    transform: 'none',
+                                                },
                                         }}
+                                        popupIcon={<Search />}
                                     />
                                 </>
                             )}

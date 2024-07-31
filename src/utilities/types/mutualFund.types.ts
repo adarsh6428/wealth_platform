@@ -310,6 +310,7 @@ export interface IPostForFatca {
     politicalExposure: string
     preferredCommunication: Nullable<string>
     dividendPayPreference: Nullable<string>
+    createdUpdatedBy?: string
 }
 export interface IGetFatcaDetails {
     fatcaId: number

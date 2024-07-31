@@ -1,8 +1,6 @@
 import {
-    ArrowBack,
     CheckCircle,
     ChevronRight,
-    Close,
     FilterList,
     KeyboardArrowDown,
     Notifications,
@@ -11,7 +9,6 @@ import {
     Box,
     Button,
     Card,
-    Divider,
     Drawer,
     IconButton,
     Stack,
@@ -21,6 +18,7 @@ import {
 import { format } from 'date-fns'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useLoginStore } from 'src/providers'
 import { getDayOfWeekFromDate, INotification } from 'src/utilities'
@@ -115,6 +113,7 @@ export const Notification = ({
 
     const notificationCloseHandler = () => {
         setOpenNotification(false)
+        setFilterDialogOpen(false)
     }
 
     return (
@@ -131,78 +130,48 @@ export const Notification = ({
             }}
         >
             <StyledNotification>
-                {isMobile ? (
-                    <Box className="header">
-                        <IconButton onClick={() => notificationCloseHandler()}>
-                            <ArrowBack />
-                        </IconButton>
-                        <Box sx={{ textAlign: 'center' }}>
-                            <Typography variant="h5">Notifications</Typography>
-                            <Typography className="sm-text-gray">
-                                Last refreshed just now
-                            </Typography>
-                        </Box>
-                        <IconButton>
-                            {/* onClick={() => setFilterDialogOpen(true)} */}
-                            {/* <FilterList /> */}
-                        </IconButton>
-                    </Box>
-                ) : (
-                    <Box className="header" sx={{ width: '300px' }}>
-                        <Box>
-                            <Typography variant="h5">Notifications</Typography>
-                            <Typography className="sm-text-gray">
-                                Last refreshed just now
-                            </Typography>
-                        </Box>
+                <Header
+                    options={{
+                        text: {
+                            title: 'Notifications',
+                            subtitle: 'Last refreshed just now',
+                        },
+                        icon: {
+                            secondary: <FilterList />,
+                        },
+                        iconAction: {
+                            primary: () => notificationCloseHandler(),
+                            secondary: () => setFilterDialogOpen(true),
+                        },
+                    }}
+                />
 
-                        <Stack flexDirection="row">
-                            <IconButton
-                                onClick={() => setFilterDialogOpen(true)}
-                            >
-                                <FilterList />
-                            </IconButton>
-                            <Divider
-                                orientation="vertical"
-                                sx={{ height: 20, mt: 1.8 }}
-                            />
-                            <IconButton onClick={() => navigate(-1)}>
-                                <Close />
-                            </IconButton>
-                        </Stack>
-                    </Box>
-                )}
-
-                <Box p={2} mt={8}>
-                    <Stack flexDirection="row" gap={2}>
-                        <Button
-                            sx={{
-                                background:
-                                    activeBtn === 'ALL' ? '#0A5F75' : '#1A2A30',
-                            }}
-                            onClick={() => {
-                                setActiveBtn('ALL')
-                                notificationTypeHandler('ALL')
-                            }}
-                        >
-                            ALL
-                        </Button>
-                        <Button
-                            sx={{
-                                background:
-                                    activeBtn === 'UNREAD'
-                                        ? '#0A5F75'
-                                        : '#1A2A30',
-                            }}
-                            onClick={() => {
-                                setActiveBtn('UNREAD')
-                                notificationTypeHandler('UNREAD')
-                            }}
-                        >
-                            UNREAD
-                        </Button>
-                    </Stack>
-                </Box>
+                <Stack flexDirection="row" p={2} gap={2}>
+                    <Button
+                        sx={{
+                            background:
+                                activeBtn === 'ALL' ? '#0A5F75' : '#1A2A30',
+                        }}
+                        onClick={() => {
+                            setActiveBtn('ALL')
+                            notificationTypeHandler('ALL')
+                        }}
+                    >
+                        ALL
+                    </Button>
+                    <Button
+                        sx={{
+                            background:
+                                activeBtn === 'UNREAD' ? '#0A5F75' : '#1A2A30',
+                        }}
+                        onClick={() => {
+                            setActiveBtn('UNREAD')
+                            notificationTypeHandler('UNREAD')
+                        }}
+                    >
+                        UNREAD
+                    </Button>
+                </Stack>
 
                 {/* <Stack
                     direction="row"

@@ -1,16 +1,8 @@
 import { Close } from '@mui/icons-material'
-import {
-    Box,
-    Button,
-    DialogTitle,
-    Drawer,
-    IconButton,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { Box, Button, Drawer, Stack, Typography } from '@mui/material'
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { DateInput, DropDown } from 'src/components'
+import { DateInput, DropDown, Header } from 'src/components'
 import { useLoginStore } from 'src/providers'
 import { formatDate } from 'src/utilities'
 import { useNotifications } from '../hooks/useNotifications'
@@ -61,25 +53,20 @@ export const NotificationFilter = ({
             }}
         >
             <Box sx={{ position: 'relative', height: '100Vh' }}>
-                <DialogTitle
-                    component={Stack}
-                    direction="row"
-                    alignItems="center"
-                    gap={2}
-                    justifyContent="space-between"
-                    position="sticky"
-                    top={0}
-                    zIndex={100}
-                    border={0}
-                    sx={{ background: '#1A2A30' }}
-                >
-                    <Typography variant="h6" className="text-content">
-                        Filter - Notifications
-                    </Typography>
-                    <IconButton onClick={() => setFilterDialogOpen(false)}>
-                        <Close />
-                    </IconButton>
-                </DialogTitle>
+                <Header
+                    disableBack
+                    options={{
+                        text: {
+                            title: 'Filter - Notifications',
+                        },
+                        icon: {
+                            secondary: <Close />,
+                        },
+                        iconAction: {
+                            secondary: () => setFilterDialogOpen(false),
+                        },
+                    }}
+                />
 
                 <FormProvider {...form}>
                     <Box px={2}>
@@ -126,7 +113,7 @@ export const NotificationFilter = ({
                             sx={{ background: '#0F172A' }}
                         >
                             <Button
-                                sx={{ background: 'none', opacity: 0.6 }}
+                                sx={{ background: 'none' }}
                                 onClick={() => form.reset()}
                             >
                                 RESET FILTERS

@@ -2,13 +2,14 @@ import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
-import { useMFSetupFormContext } from 'src/providers'
+import { useLoginStore, useMFSetupFormContext } from 'src/providers'
 import { isWebUrl } from 'src/utilities'
 
 export const useAuthClient = () => {
     const [searchParams] = useSearchParams()
     const { bseClientDetails, getBseClientDetails, toggleIsSetupStatusOpen } =
         useMFSetupFormContext()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const bseId =
         bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
 
@@ -61,6 +62,7 @@ export const useAuthClient = () => {
                 getApiUrl('getMfSetupClientAuthentication', {
                     bseClientCode:
                         bseClientDetails?.bseRegistrationId || bseId || '',
+                    userId: userLoggedInData?.userid ?? '',
                 })
             ),
         {

@@ -4,13 +4,11 @@ import {
     MoreVert,
     OpenInFullOutlined,
     TextSnippetOutlined,
-    WestOutlined,
 } from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
-    DialogTitle,
     Divider,
     Drawer,
     IconButton,
@@ -99,6 +97,12 @@ export const CustomerNotes = () => {
     useEffect(() => {
         setOpenMenu('')
     }, [isAddCommentOpen, setOpenMenu])
+
+    useEffect(() => {
+        setTimeout(() => {
+            setAddNoteSuccess(false)
+        }, 2000)
+    }, [addNoteSuccess, setAddNoteSuccess])
 
     return (
         <>
@@ -447,23 +451,6 @@ export const CustomerNotes = () => {
                         flexDirection: 'column',
                     }}
                 >
-                    <DialogTitle
-                        component={Stack}
-                        direction="row"
-                        alignItems="center"
-                        gap={2}
-                        justifyContent="space-between"
-                        position="sticky"
-                        top={0}
-                        zIndex={100}
-                        border={0}
-                        sx={{ background: theme.palette.background.paper }}
-                    >
-                        <IconButton onClick={() => setAddNoteSuccess(false)}>
-                            <WestOutlined />
-                        </IconButton>
-                    </DialogTitle>
-
                     <Box
                         sx={{
                             flex: 1,

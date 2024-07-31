@@ -8,7 +8,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format, subMonths } from 'date-fns'
+import { differenceInDays, format, startOfDay, subMonths } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FieldValues, FormProvider, UseFormReturn } from 'react-hook-form'
 import { DateInput, DropDown, PLACEHOLDER_VALUE } from 'src/components'
@@ -112,7 +112,16 @@ export const NotificationFilter = ({
                             minDate={form.watch('fromDate') ?? new Date()}
                             disableFuture
                         />
-                        <Typography>Period of 31 days selected</Typography>
+                        {!!form.watch('fromDate') && !!form.watch('toDate') && (
+                            <Typography>
+                                Period of{' '}
+                                {differenceInDays(
+                                    startOfDay(form.watch('toDate')),
+                                    startOfDay(form.watch('fromDate'))
+                                ) + 1}{' '}
+                                days selected
+                            </Typography>
+                        )}
                     </Box>
                     <Box
                         sx={{

@@ -126,7 +126,7 @@ export const AddNewNotes = ({
                             }}
                         >
                             <TextField
-                                placeholder="Enter your comment here"
+                                placeholder="Enter note text.."
                                 InputProps={{
                                     startAdornment: (
                                         <Button

@@ -24,9 +24,12 @@ import {
     IconButton,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
-import { differenceInDays } from 'date-fns'
+import { ScriptableContext } from 'chart.js'
+import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
+import { Line } from 'react-chartjs-2'
 import { useMutation } from 'react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -34,7 +37,11 @@ import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { authAxios, getApiUrl } from 'src/http'
 import { getFnaScoreColor } from 'src/modules/fnaV2/helper'
-import { useCustomerContext, useGlobalContext } from 'src/providers'
+import {
+    useCustomerContext,
+    useFnaGoalContext,
+    useGlobalContext,
+} from 'src/providers'
 import { IFnaInput, handleDownloadFile } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
 import { useClientProfile } from '..'
@@ -53,6 +60,7 @@ interface IFnaProfileProps {
     medicalShields: 'surplus' | 'deficit' | 'none'
     lifeProtection: 'surplus' | 'deficit' | 'none'
     futurePlanning: boolean
+    isFNAExpired: boolean
 }
 
 interface IFnaOutput {
@@ -149,6 +157,7 @@ const FnaProfile = ({
     medicalShields,
     savings,
     score,
+    isFNAExpired,
 }: IFnaProfileProps) => {
     const { customerData } = useCustomerContext()
     const { fnaReportLink } = useCustomerContext()
@@ -205,7 +214,7 @@ const FnaProfile = ({
             bgcolor="background.paper"
             borderRadius={4}
             border="1px solid"
-            borderColor="info.light"
+            borderColor={isFNAExpired ? 'error.main' : 'info.light'}
             direction="column"
             gap={2}
             p={2}
@@ -215,9 +224,16 @@ const FnaProfile = ({
                 justifyContent="space-between"
                 alignItems="center"
             >
-                <Typography variant="h6" fontSize={18}>
-                    FNA Score.
-                </Typography>
+                <Stack flexDirection="row">
+                    <Typography variant="h6" fontSize={18}>
+                        FNA Score{' '}
+                    </Typography>
+                    {isFNAExpired && (
+                        <Typography variant="h5" color="common.redWarning">
+                            (Expired)
+                        </Typography>
+                    )}
+                </Stack>
                 <Stack direction="row" sx={{ whiteSpace: 'nowrap' }}>
                     <Typography
                         color={getFnaScoreColor(score)}
@@ -262,22 +278,11 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Stack gap={1.5} flexDirection={isDesktop ? 'row' : 'column'}>
-                    {score > 6 && (
-                        <Link
-                            to={`/${customerData?.customerId}/fna/financial-analysis`}
-                            style={{
-                                width: '100%',
-                                textDecoration: 'none',
-                                color: 'inherit',
-                            }}
-                        >
-                            <Button variant="contained" fullWidth>
-                                CHECK UP ON FINANCIAL WELLNESS
-                            </Button>
-                        </Link>
-                    )}
-                    {score <= 6 && (
+                {isFNAExpired ? (
+                    <Stack
+                        gap={1.5}
+                        flexDirection={isDesktop ? 'row' : 'column'}
+                    >
                         <Link
                             to={`/${customerData?.customerId}/fna`}
                             style={{
@@ -287,20 +292,195 @@ const FnaProfile = ({
                             }}
                         >
                             <Button variant="contained" fullWidth>
-                                BOOST FINANCIAL WELLNESS
+                                REDO ASSESSMENT
                             </Button>
                         </Link>
-                    )}
-                    <Button
-                        variant="outlined"
-                        fullWidth
-                        onClick={handleDownloadReport}
+                        <Link
+                            to={`/${customerData?.customerId}/fna/financial-analysis`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
+                        >
+                            <Button variant="outlined" fullWidth>
+                                VIEW DETAILS
+                            </Button>
+                        </Link>
+                    </Stack>
+                ) : (
+                    <Stack
+                        gap={1.5}
+                        flexDirection={isDesktop ? 'row' : 'column'}
                     >
-                        SHARE FINANCIAL HEALTH REPORT
-                    </Button>
-                </Stack>
+                        {score > 6 && (
+                            <Link
+                                to={`/${customerData?.customerId}/fna/financial-analysis`}
+                                style={{
+                                    width: '100%',
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                }}
+                            >
+                                <Button variant="contained" fullWidth>
+                                    CHECK UP ON FINANCIAL WELLNESS
+                                </Button>
+                            </Link>
+                        )}
+                        {score <= 6 && (
+                            <Link
+                                to={`/${customerData?.customerId}/fna`}
+                                style={{
+                                    width: '100%',
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                }}
+                            >
+                                <Button variant="contained" fullWidth>
+                                    BOOST FINANCIAL WELLNESS
+                                </Button>
+                            </Link>
+                        )}
+                        <Button
+                            variant="outlined"
+                            fullWidth
+                            onClick={handleDownloadReport}
+                        >
+                            SHARE FINANCIAL HEALTH REPORT
+                        </Button>
+                    </Stack>
+                )}
             </Stack>
         </Stack>
+    )
+}
+
+const FnaScoreHistory = ({
+    dateX,
+    scoreY,
+}: {
+    dateX: string[] | undefined
+    scoreY: number[]
+}) => {
+    const theme = useTheme()
+    const backgroundGradient = (context: ScriptableContext<'line'>) => {
+        const { ctx, height } = context.chart
+        const gradient = ctx.createLinearGradient(0, 0, 0, height)
+        gradient.addColorStop(0, 'rgba(0, 156, 197, .2)')
+        gradient.addColorStop(1, 'rgba(0, 156, 197, 0.00)')
+        return gradient
+    }
+
+    // TODO: set the target condition
+    const isBelowTarget = true
+
+    // TODO: set the graph data
+    const fnaGraphData = {
+        data: scoreY,
+        labels: dateX,
+    }
+
+    const compareLastTwoScores = (score: number[]) => {
+        if (score.length < 2) {
+            return 'Not enough data'
+        }
+
+        const lastScore = score[score.length - 1]
+        const secondLastScore = score[score.length - 2]
+
+        if (lastScore > secondLastScore) {
+            return 'Financial Score is improving!'
+        }
+        if (lastScore === secondLastScore) {
+            return 'Financial Score is constant!'
+        }
+        return 'Financial Score is decrease!'
+    }
+
+    return (
+        <>
+            <Typography variant="h4">FNA Score History</Typography>
+            <Stack
+                direction="column"
+                gap={2}
+                p={2}
+                width="100%"
+                bgcolor="background.paper"
+                borderRadius={4}
+                alignItems="center"
+            >
+                <Stack
+                    direction="row"
+                    width="100%"
+                    minHeight={250}
+                    maxHeight={300}
+                >
+                    <Line
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                        }}
+                        options={{
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    display: true,
+                                },
+                                y: {
+                                    display: true,
+                                    title: {
+                                        display: false,
+                                    },
+                                    // grid: {
+                                    //     color: '#485559',
+                                    // },
+                                },
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false,
+                                },
+                            },
+                            elements: {
+                                point: {
+                                    pointStyle: 'circle',
+                                    hitRadius: 5,
+                                },
+                            },
+                        }}
+                        data={{
+                            labels: fnaGraphData.labels,
+                            datasets: [
+                                {
+                                    data: fnaGraphData.data,
+                                    fill: 'origin',
+                                    borderColor: isBelowTarget
+                                        ? `${theme.palette.common.redWarning}`
+                                        : `${theme.palette.common.incomeLeft}`,
+                                    // borderColor: `${theme.palette.common.incomeLeft}`,
+                                    tension: 0,
+                                    pointRadius: 1,
+                                    borderWidth: 1.5,
+                                    backgroundColor: backgroundGradient,
+                                },
+                            ],
+                        }}
+                    />
+                </Stack>
+                <Typography
+                    sx={{
+                        // TODO: condition for rendering the bg
+                        backgroundColor: 'common.darkGreen',
+                        padding: theme.spacing(1, 2),
+                        width: '100%',
+                        borderRadius: 3,
+                    }}
+                    variant="body1"
+                >
+                    {compareLastTwoScores(scoreY)}
+                </Typography>
+            </Stack>
+        </>
     )
 }
 
@@ -309,6 +489,8 @@ export const ClientProfile = () => {
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
     const { areGoalsPending } = useClientProfile()
+    const { isFNAExpired, clientFnaData, formattedExpiryDate } =
+        useFnaGoalContext()
 
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
@@ -396,17 +578,25 @@ export const ClientProfile = () => {
     //     { label: 'HDFC Click  Protect', value: 'hdfc3' },
     //     { label: 'HDFC  2 Protect', value: 'hdfc4' },
     // ]
-    const fnaOutput: IFnaOutput = JSON.parse(
-        customerData?.customerFna?.custFNAList?.[0]?.output ?? '{}'
-    )
-    const fnaInput: IFnaInput = JSON.parse(
-        customerData?.customerFna?.custFNAList?.[0]?.input ?? '{}'
-    )
+    const fnaOutput: IFnaOutput | undefined =
+        clientFnaData?.custFNAList?.[0]?.output
+
+    const fnaInput: IFnaInput | undefined =
+        clientFnaData?.custFNAList?.[0]?.input
+
     const fnaUpdatedDate = differenceInDays(
         new Date(),
         new Date(fnaInput?.updatedAt ?? new Date())
     )
     const { isMobile } = useViewPort()
+
+    const dateaddedArray = clientFnaData?.allCustFNAList?.map((item) =>
+        format(new Date(item.dateadded), 'MMM yy')
+    )
+
+    const scoreData =
+        clientFnaData?.allCustFNAList.map((item) => item.score) ?? []
+
     return (
         <Container sx={{ px: 0 }}>
             <Stack>
@@ -436,6 +626,16 @@ export const ClientProfile = () => {
                     open={showRhythmChart}
                     setOpen={setShowRhythmChart}
                 />
+                {isFNAExpired && (
+                    <Typography
+                        bgcolor="common.darkRed"
+                        p={1.5}
+                        textAlign="center"
+                        variant="body1"
+                    >
+                        {formattedExpiryDate}
+                    </Typography>
+                )}
                 <Stack
                     p={2}
                     bgcolor="background.paper"
@@ -553,7 +753,8 @@ export const ClientProfile = () => {
                         },
                     }}
                 /> */}
-                    {customerData?.customerFna.custFNAList.length === 0 ? (
+                    {clientFnaData?.custFNAList?.length === 0 &&
+                    clientFnaData?.custFNAExpired?.length === 0 ? (
                         <FnaPending
                             name={customerData?.firstName ?? ''}
                             customerId={customerData?.customerId ?? ''}
@@ -608,8 +809,16 @@ export const ClientProfile = () => {
                                         ? fnaOutput?.backupSavings.status
                                         : 'none'
                                 }
+                                isFNAExpired={isFNAExpired}
                                 score={getCustomerFnaScore()}
                             />
+                            {clientFnaData?.custFNAList &&
+                                clientFnaData?.allCustFNAList.length > 1 && (
+                                    <FnaScoreHistory
+                                        dateX={dateaddedArray}
+                                        scoreY={scoreData}
+                                    />
+                                )}
                         </>
                     )}
 

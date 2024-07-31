@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
+import { differenceInDays, format, startOfDay } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
@@ -24,6 +25,24 @@ export const useFNA = () => {
         resolver: yupResolver(fnaFormResolverV2),
     })
 
+    const [isFNAExpired, setIsFNAExpired] = useState(false)
+
+    const formatDateAndDaysSince = (dateString: string) => {
+        const date = new Date(dateString)
+        const formattedDate = format(date, 'dd-MMM-yy')
+        const startOfGivenDate = startOfDay(date)
+        const startOfCurrentDate = startOfDay(new Date())
+        const daysSince = differenceInDays(startOfCurrentDate, startOfGivenDate)
+        const daysAgo = daysSince === 0 ? 'Today' : `${daysSince} days ago`
+        return `FNA Expired on ${formattedDate} (${daysAgo})`
+    }
+
+    const fnaExpiryDate =
+        clientFnaData?.custFNAExpired?.[0]?.fnaexpirydate ?? ''
+    const formattedExpiryDate = isFNAExpired
+        ? formatDateAndDaysSince(fnaExpiryDate)
+        : ''
+
     const getClientFna = useQuery(
         ['getCustomerFNAs', customerId],
         ({ queryKey }) =>
@@ -34,21 +53,27 @@ export const useFNA = () => {
             enabled: !!customerId,
             onSuccess: (res) => {
                 const resData: IClientFnaResponse = res?.data?.response
-                const parsedData = resData.custFNAList.map((fna) => {
+                const fnaData = resData?.isCustomerFnaExpired
+                    ? resData?.custFNAExpired
+                    : resData?.custFNAList
+                const parsedData = fnaData?.map((fna) => {
                     const input = JSON.parse(fna.input.toString())
                     const output = JSON.parse(fna.output.toString())
                     return { ...fna, input, output }
                 })
+
                 setClientFnaData({
                     ...resData,
                     custFNAList: parsedData,
                 })
+                setIsFNAExpired(resData.isCustomerFnaExpired)
                 const allFna = parsedData?.find(({ fnaId }) => fnaId === 'all')
                 fnaForm.reset(allFna?.input?.formValues)
             },
             onError: (error: AxiosError) => console.log(error),
         }
     )
+
     const postUserFNA = useMutation(
         ['customerfna'],
         (values: IPostFna) => authAxios.post(getApiUrl('customerfna'), values),
@@ -84,6 +109,8 @@ export const useFNA = () => {
             clientFnaData,
             getClientFna,
             selectedLifeStage,
+            isFNAExpired,
+            formattedExpiryDate,
         }),
         [
             allFna,
@@ -92,6 +119,8 @@ export const useFNA = () => {
             postUserFNA,
             getClientFna,
             selectedLifeStage,
+            isFNAExpired,
+            formattedExpiryDate,
         ]
     )
     return value

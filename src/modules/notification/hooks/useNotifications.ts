@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     GroupedNotifications,
@@ -34,11 +34,6 @@ export const useNotifications = (userID: string) => {
             notificationStatus: 'UNSEEN',
         })
     const userId = userID
-    const { pathname } = useLocation()
-
-    useEffect(() => {
-        console.log('notifications', notifications)
-    }, [notifications])
 
     const groupNotificationsByDate = (
         notifications: INotification[]
@@ -103,7 +98,7 @@ export const useNotifications = (userID: string) => {
             enabled: !!userId,
         }
     )
-    const getNotificationCount = useQuery(
+    useQuery(
         ['getNotificationCount'],
         () =>
             authAxios.post(getApiUrl('getNotificationCount'), {
@@ -135,6 +130,15 @@ export const useNotifications = (userID: string) => {
             )
     )
 
+    const form = useForm({
+        // resolver: yupResolver(
+        //     yup.object({
+        //         fromDate: yup.date().required('Required Field'),
+        //         toDate: yup.date().required('Required Field'),
+        //     })
+        // ),
+    })
+
     return {
         notifications,
         notificationsCount,
@@ -146,5 +150,6 @@ export const useNotifications = (userID: string) => {
         UpdateNotificationASSeen,
         totalnewnotification,
         UpdateNotificationdetail,
+        form,
     }
 }

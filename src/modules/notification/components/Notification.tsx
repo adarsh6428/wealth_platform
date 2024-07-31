@@ -1,6 +1,7 @@
 import {
     CheckCircle,
     ChevronRight,
+    Close,
     FilterList,
     KeyboardArrowDown,
     Notifications,
@@ -9,19 +10,20 @@ import {
     Box,
     Button,
     Card,
+    Chip,
     Drawer,
     IconButton,
     Stack,
     styled,
     Typography,
+    useTheme,
 } from '@mui/material'
-import { format } from 'date-fns'
+import { format, isToday, parse } from 'date-fns'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useViewPort } from 'src/hooks'
 import { useLoginStore } from 'src/providers'
-import { getDayOfWeekFromDate, INotification } from 'src/utilities'
+import { INotification } from 'src/utilities'
 import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
 import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 import { useNotifications } from '../hooks/useNotifications'
@@ -32,14 +34,15 @@ export const Notification = ({
     openNotification,
     setOpenNotification,
 }: INotificationProps) => {
+    const theme = useTheme()
     const navigate = useNavigate()
-    const { isMobile } = useViewPort()
+    // const { isMobile } = useViewPort()
     const [filterDialogOpen, setFilterDialogOpen] = useState(false)
     const [notificationDetailsOpen, setFilterDetailsOpen] = useState(false)
     const [currentNotification, setCurrentNotification] = useState<
         INotification | undefined
     >()
-    const [age, setAge] = useState('')
+    // const [age, setAge] = useState('')
     const [activeBtn, setActiveBtn] = useState('ALL')
     const [visibleNotificationsArray, setVisibleNotificationsArray] =
         useState<string[]>()
@@ -49,19 +52,27 @@ export const Notification = ({
     const userId = userLoggedInData?.userid
     const {
         notifications,
-        notificationsCount,
-        getNotificationDetails,
-        totalnewnotification,
+        notificationData,
+        notificationsMaster,
+        // notificationsCount,
+        // getNotificationDetails,
+        // totalnewnotification,
         setNotificationData,
         UpdateNotificationdetail,
+        form,
     } = useNotifications(userId ?? '')
 
     const datesArray = useMemo(() => {
-        const Alldates = getXdatesArray(9) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
+        const Alldates = getXdatesArray(
+            9,
+            notificationData?.fromDate ?? null, // min
+            notificationData.toDate ?? null // max
+        ) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
+
         const temp = Alldates.slice(0, visibleNotificationsCount)
         setVisibleNotificationsArray(temp)
         return Alldates
-    }, [visibleNotificationsCount])
+    }, [notificationData, visibleNotificationsCount])
 
     const notificationsPresent = (day: string) =>
         notifications?.filter((notif) => Object.keys(notif).includes(day))
@@ -70,16 +81,16 @@ export const Notification = ({
         setVisibleNotificationsCount((prev) => prev + 7)
     }
 
-    const isItToday = (dateString: string): boolean => {
-        const inputDate = new Date(dateString)
-        const today = new Date()
+    // const isItToday = (dateString: string): boolean => {
+    //     const inputDate = new Date(dateString)
+    //     const today = new Date()
 
-        return (
-            inputDate.getDate() === today.getDate() &&
-            inputDate.getMonth() === today.getMonth() &&
-            inputDate.getFullYear() === today.getFullYear()
-        )
-    }
+    //     return (
+    //         inputDate.getDate() === today.getDate() &&
+    //         inputDate.getMonth() === today.getMonth() &&
+    //         inputDate.getFullYear() === today.getFullYear()
+    //     )
+    // }
 
     const notificationTypeHandler = (notificationType: string) => {
         if (notificationType === 'UNREAD')
@@ -116,6 +127,11 @@ export const Notification = ({
         setFilterDialogOpen(false)
     }
 
+    const showNotificationChip =
+        !!notificationData.notificationCode ||
+        !!notificationData.fromDate ||
+        !!notificationData.toDate
+
     return (
         <Drawer
             anchor="right"
@@ -123,8 +139,8 @@ export const Notification = ({
             onClose={() => notificationCloseHandler()}
             PaperProps={{
                 sx: {
-                    // width: '100%',
-                    // maxWidth: '520px',
+                    width: '100%',
+                    maxWidth: '520px',
                     background: '#09161C',
                 },
             }}
@@ -147,80 +163,146 @@ export const Notification = ({
                 />
 
                 <Stack flexDirection="row" p={2} gap={2}>
-                    <Button
-                        sx={{
-                            background:
-                                activeBtn === 'ALL' ? '#0A5F75' : '#1A2A30',
-                        }}
-                        onClick={() => {
-                            setActiveBtn('ALL')
-                            notificationTypeHandler('ALL')
-                        }}
-                    >
-                        ALL
-                    </Button>
-                    <Button
-                        sx={{
-                            background:
-                                activeBtn === 'UNREAD' ? '#0A5F75' : '#1A2A30',
-                        }}
-                        onClick={() => {
-                            setActiveBtn('UNREAD')
-                            notificationTypeHandler('UNREAD')
-                        }}
-                    >
-                        UNREAD
-                    </Button>
-                </Stack>
+                    {showNotificationChip ? (
+                        <Stack gap={2} flexDirection="row">
+                            {!!notificationData.notificationCode && (
+                                <Chip
+                                    variant="filled"
+                                    label={
+                                        notificationsMaster.find(
+                                            (item) =>
+                                                item.notificationcode ===
+                                                notificationData.notificationCode
+                                        )?.notificationtype ??
+                                        notificationData.notificationCode ??
+                                        ''
+                                    }
+                                    sx={{
+                                        backgroundColor:
+                                            theme.palette.primary.dark,
+                                        padding: theme.spacing(1),
+                                        height: theme.spacing(5),
+                                        borderRadius: theme.spacing(3),
+                                    }}
+                                    deleteIcon={
+                                        <Close
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    }
+                                    onDelete={() => {
+                                        setNotificationData((prev) => ({
+                                            ...prev,
+                                            notificationCode: null,
+                                        }))
+                                        form.setValue('notificationType', null)
+                                    }}
+                                />
+                            )}
 
-                {/* <Stack
-                    direction="row"
-                    gap={1}
-                    overflow="scroll"
-                    sx={{
-                        '::-webkit-scrollbar': {
-                            display: 'none',
-                        },
-                        'msOverflow-style': 'none',
-                        scrollbarWidth: 'none',
-                    }}
-                    mt={8}
-                    p={2}
-                >
-                    <Stack
-                        direction="row"
-                        gap={1}
-                        bgcolor="primary.dark"
-                        borderRadius={5}
-                        px={2}
-                        py={1}
-                        alignItems="center"
-                        flexWrap="nowrap"
-                        whiteSpace="nowrap"
-                    >
-                        <Typography>23-Nov to 24-Dec</Typography>
-                        <Close fontSize="small" />
-                    </Stack>
-                    <Stack
-                        direction="row"
-                        gap={1}
-                        bgcolor="primary.dark"
-                        borderRadius={5}
-                        px={2}
-                        py={1}
-                        alignItems="center"
-                        flexWrap="nowrap"
-                        whiteSpace="nowrap"
-                    >
-                        <Typography>4 Types</Typography>
-                        <Close fontSize="small" />
-                    </Stack>
-                </Stack> */}
+                            {(!!notificationData.fromDate ||
+                                !!notificationData.toDate) && (
+                                <Chip
+                                    variant="filled"
+                                    label={`${
+                                        notificationData.fromDate
+                                            ? format(
+                                                  new Date(
+                                                      parse(
+                                                          notificationData.fromDate,
+                                                          'dd-MM-yyyy',
+                                                          new Date()
+                                                      )
+                                                  ),
+                                                  'dd-MMM'
+                                              )
+                                            : ''
+                                    }${
+                                        notificationData.fromDate &&
+                                        notificationData.toDate
+                                            ? ' to '
+                                            : ''
+                                    }${
+                                        notificationData.toDate
+                                            ? format(
+                                                  new Date(
+                                                      parse(
+                                                          notificationData.toDate,
+                                                          'dd-MM-yyyy',
+                                                          new Date()
+                                                      )
+                                                  ),
+                                                  'dd-MMM'
+                                              )
+                                            : ''
+                                    }`}
+                                    sx={{
+                                        backgroundColor:
+                                            theme.palette.primary.dark,
+                                        padding: theme.spacing(1),
+                                        height: theme.spacing(5),
+                                        borderRadius: theme.spacing(3),
+                                    }}
+                                    deleteIcon={
+                                        <Close
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    }
+                                    onDelete={() => {
+                                        setNotificationData((prev) => ({
+                                            ...prev,
+                                            fromDate: null,
+                                            toDate: null,
+                                        }))
+                                        form.setValue('fromDate', null)
+                                        form.setValue('toDate', null)
+                                    }}
+                                />
+                            )}
+                        </Stack>
+                    ) : (
+                        <>
+                            <Button
+                                sx={{
+                                    background:
+                                        activeBtn === 'ALL'
+                                            ? '#0A5F75'
+                                            : '#1A2A30',
+                                }}
+                                onClick={() => {
+                                    setActiveBtn('ALL')
+                                    notificationTypeHandler('ALL')
+                                }}
+                            >
+                                ALL
+                            </Button>
+                            <Button
+                                sx={{
+                                    background:
+                                        activeBtn === 'UNREAD'
+                                            ? '#0A5F75'
+                                            : '#1A2A30',
+                                }}
+                                onClick={() => {
+                                    setActiveBtn('UNREAD')
+                                    notificationTypeHandler('UNREAD')
+                                }}
+                            >
+                                UNREAD
+                            </Button>
+                        </>
+                    )}
+                </Stack>
 
                 {activeBtn === 'ALL' || true ? (
                     <>
                         <Box>
-                            {visibleNotificationsArray?.map((day, index) => {
+                            {visibleNotificationsArray?.map((day) => {
                                 const date = day
                                 const dayNotificationArray =
                                     notificationsPresent(day) ?? []
@@ -228,14 +310,26 @@ export const Notification = ({
                                     dayNotificationArray.length > 0
                                         ? dayNotificationArray[0][date]
                                         : []
-                                // console.log(
-                                //     'dayNotificationArray',
-                                //     visibleNotificationsArray,
-                                //     dayNotificationArray
-                                // )
+
+                                const filteredDayNotifications =
+                                    dayNotifications?.filter((notification) => {
+                                        const defaultOrNull =
+                                            notificationData.notificationCode ===
+                                                null ||
+                                            notificationData.notificationCode ===
+                                                'all'
+
+                                        const condition =
+                                            notification.notificationcode?.toLowerCase() ===
+                                            notificationData.notificationCode?.toLowerCase()
+
+                                        return defaultOrNull || condition
+                                    })
+
                                 return (
                                     <React.Fragment key={date + day}>
-                                        {dayNotificationArray?.length > 0 ? (
+                                        {filteredDayNotifications?.length >
+                                        0 ? (
                                             <React.Fragment key={date}>
                                                 <Box
                                                     sx={{
@@ -257,22 +351,19 @@ export const Notification = ({
                                                                 width: 'max-content',
                                                             }}
                                                         >
-                                                            {isItToday(
-                                                                format(
-                                                                    new Date(
-                                                                        dayNotifications[0]?.notificationdate
-                                                                    ),
-                                                                    'dd-mm-yy'
+                                                            {isToday(
+                                                                new Date(
+                                                                    filteredDayNotifications[0]?.notificationdate
                                                                 )
                                                             )
                                                                 ? 'Today'
-                                                                : `${format(new Date(dayNotifications[0]?.notificationdate), 'dd-MMM-yy EEEE')}`}
+                                                                : `${format(new Date(filteredDayNotifications[0]?.notificationdate), 'dd-MMM-yy EEEE')}`}
                                                         </Typography>
                                                     </Box>
                                                     <Box className="vertical-line" />
                                                 </Box>
-                                                {dayNotifications?.map(
-                                                    (notification, i) => (
+                                                {filteredDayNotifications?.map(
+                                                    (notification) => (
                                                         <Box
                                                             onClick={() =>
                                                                 handleNotificationClick(
@@ -372,9 +463,14 @@ export const Notification = ({
                                                                 width: 'max-content',
                                                             }}
                                                         >
-                                                            {isItToday(date)
+                                                            {isToday(
+                                                                new Date(date)
+                                                            )
                                                                 ? 'Today'
-                                                                : `${date} ${getDayOfWeekFromDate(date)}`}
+                                                                : `${format(new Date(date), 'dd-MMM-yy EEEE')}`}
+                                                            {
+                                                                // : `${date} ${getDayOfWeekFromDate(date)}`
+                                                            }
                                                         </Typography>
                                                     </Box>
                                                     <Box className="vertical-line" />
@@ -455,15 +551,18 @@ export const Notification = ({
                 <NotificationFilter
                     open={filterDialogOpen}
                     setFilterDialogOpen={setFilterDialogOpen}
+                    setNotificationData={setNotificationData}
+                    notificationsMaster={notificationsMaster}
+                    form={form}
                 />
 
-                {notificationDetailsOpen && (
-                    <NotificationDetails
-                        open={notificationDetailsOpen}
-                        setFilterDetailsOpen={setFilterDetailsOpen}
-                        currentNotification={currentNotification}
-                    />
-                )}
+                {/* {notificationDetailsOpen && ( */}
+                <NotificationDetails
+                    open={notificationDetailsOpen}
+                    setFilterDetailsOpen={setFilterDetailsOpen}
+                    currentNotification={currentNotification}
+                />
+                {/* )} */}
             </StyledNotification>
         </Drawer>
     )

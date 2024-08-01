@@ -1,7 +1,7 @@
 import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { IQuotationDetails } from 'src/providers'
 import { IInitialProposalData, IPForm } from 'src/providers/proposal/types'
@@ -15,6 +15,8 @@ import {
 
 export const useProposalCustomerData = () => {
     const { customerId, quotationId } = useParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+
     const [tokenDetails, setTokenDetails] =
         useState<Nullable<ITokenDetails>>(null)
     const [customerData, setCustomerData] =
@@ -104,6 +106,35 @@ export const useProposalCustomerData = () => {
                 setAgentDetails(res.data.response as IagentDetails)
             },
             enabled: !!customerData && !!tokenDetails,
+        }
+    )
+
+    // check if approval is done
+    const getQuotationIdMappingDataOnProposalUniqId = useQuery(
+        ['getQuotationIdMappingDataOnProposalUniqId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getQuotationIdMappingDataOnProposalUniqId', {
+                    proposal: proposalId ?? '',
+                }),
+                {
+                    ...(tokenDetails && {
+                        headers: {
+                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                        },
+                    }),
+                }
+            ),
+        {
+            onSuccess: (res) => {
+                const data = res.data.response
+                // show the success screen
+                if (data.isotpverified.toUpperCase() === 'CMPL') {
+                    searchParams.set('success', 'true')
+                    setSearchParams(searchParams, { replace: true })
+                }
+            },
+            enabled: !!proposalId && !!tokenDetails,
         }
     )
 
@@ -334,10 +365,13 @@ export const useProposalCustomerData = () => {
         proposalFormData.isLoading ||
         proposalFormData.isFetching ||
         getAllBIValuesByQuotationId.isLoading ||
-        getAllBIValuesByQuotationId.isFetching
+        getAllBIValuesByQuotationId.isFetching ||
+        getQuotationIdMappingDataOnProposalUniqId.isFetching ||
+        getQuotationIdMappingDataOnProposalUniqId.isLoading
 
     return {
         isLoading,
+        proposalId,
         tokenDetails,
         customerData,
         agentDetails,

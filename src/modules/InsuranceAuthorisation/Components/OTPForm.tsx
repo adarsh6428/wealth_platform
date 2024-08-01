@@ -16,6 +16,7 @@ import { SetStateAction } from 'react'
 import { FormProvider, UseFormReturn } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckboxInput, InputWrapper } from 'src/components'
+import { maskPhoneNumber } from 'src/utilities'
 
 const TermsAndConditions = () => {
     const theme = useTheme()
@@ -132,6 +133,7 @@ export const OTPForm = ({
     timeRemaining,
     setTimeRemaining,
     handleSendOTP,
+    phoneNumber,
 }: {
     otp: string
     setOtp: React.Dispatch<SetStateAction<string>>
@@ -140,11 +142,12 @@ export const OTPForm = ({
     timeRemaining: number
     setTimeRemaining: React.Dispatch<SetStateAction<number>>
     handleSendOTP: () => void
+    phoneNumber: string
 }) => {
     const [searchParams, setSearchParams] = useSearchParams()
 
     return (
-        <Stack alignItems="flex-start" gap={2}>
+        <Stack alignItems="flex-start" p={2} gap={2}>
             <IconButton
                 onClick={() => {
                     setTimeRemaining(0)
@@ -174,7 +177,6 @@ export const OTPForm = ({
                                     e.preventDefault()
                                     searchParams.set('conditionsOpen', 'true')
                                     setSearchParams(searchParams)
-                                    // setConditionsDialogOpen(true)
                                 }}
                             >
                                 purchase terms and conditions
@@ -190,7 +192,7 @@ export const OTPForm = ({
                 <Card sx={{ p: 2, borderRadius: 3 }}>
                     <Stack gap={2} alignItems="flex-start">
                         <Typography variant="body1">
-                            OTP sent to XXXXX X3010
+                            OTP sent to {maskPhoneNumber(phoneNumber)}
                         </Typography>
                         <InputWrapper label="OTP">
                             <MuiOtpInput

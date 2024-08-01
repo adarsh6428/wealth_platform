@@ -19,11 +19,11 @@ export const VerificationSuccessful = () => {
     const [searchParams] = useSearchParams()
     const { agentDetails, quotationDetails } = useProposalCustomerData()
 
-    const isOpen = searchParams.get('success')
+    const isOpen = searchParams.get('success')?.toLowerCase() === 'true'
 
     return (
         <Dialog
-            open={!!isOpen}
+            open={isOpen}
             onClose={() => navigate(-1)}
             fullScreen
             PaperProps={{

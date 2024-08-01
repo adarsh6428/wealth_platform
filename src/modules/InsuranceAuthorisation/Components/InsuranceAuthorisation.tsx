@@ -1,4 +1,4 @@
-import { Box, Container } from '@mui/material'
+import { Box } from '@mui/material'
 import { LobList } from 'src/utilities'
 import { OTPForm, ProposalDocumentFormData, VerificationSuccessful } from '.'
 import { useHandleInsuranceAuth, useProposalCustomerData } from '../Hooks'
@@ -6,6 +6,19 @@ import { InsuranceAuthFooter } from './Footer'
 import { InsuranceAuthHeader } from './Header'
 
 export const InsuranceAuthorisation = () => {
+    const {
+        pages,
+        isLoading,
+        proposalId,
+        customerData,
+        tokenDetails,
+        agentDetails,
+        formattedSectionsInput,
+        quotationDetails,
+        uploadedDocumentsData,
+        groupAndRepeaterByPage,
+    } = useProposalCustomerData()
+
     const {
         otp,
         setOtp,
@@ -16,18 +29,7 @@ export const InsuranceAuthorisation = () => {
         timeRemaining,
         handleVerifyOTP,
         setTimeRemaining,
-    } = useHandleInsuranceAuth()
-
-    const {
-        pages,
-        isLoading,
-        customerData,
-        agentDetails,
-        formattedSectionsInput,
-        quotationDetails,
-        uploadedDocumentsData,
-        groupAndRepeaterByPage,
-    } = useProposalCustomerData()
+    } = useHandleInsuranceAuth(proposalId, tokenDetails)
 
     const customerName = `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`
     const agentName = `${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`
@@ -53,17 +55,16 @@ export const InsuranceAuthorisation = () => {
                     formattedSectionsInput={formattedSectionsInput}
                 />
             ) : (
-                <Container>
-                    <OTPForm
-                        otp={otp}
-                        setOtp={setOtp}
-                        authForm={authForm}
-                        setIsOtpSent={setIsOtpSent}
-                        timeRemaining={timeRemaining}
-                        setTimeRemaining={setTimeRemaining}
-                        handleSendOTP={handleSendOTP}
-                    />
-                </Container>
+                <OTPForm
+                    otp={otp}
+                    setOtp={setOtp}
+                    authForm={authForm}
+                    setIsOtpSent={setIsOtpSent}
+                    timeRemaining={timeRemaining}
+                    setTimeRemaining={setTimeRemaining}
+                    handleSendOTP={handleSendOTP}
+                    phoneNumber={customerData?.mobileNo ?? ''}
+                />
             )}
 
             <InsuranceAuthFooter

@@ -129,7 +129,18 @@ const AdditionalInformationCards = ({
         <Box>
             {pages?.map((page) => {
                 const title = page.StepGroupName
-                if (page.VisibleCondition === 0) return null
+                if (
+                    // condition if the page is needed to show & if the sub childs has length > 0
+                    page.VisibleCondition === 0 ||
+                    groupAndRepeaterByPage?.[page.ControlId].every(
+                        (group) =>
+                            group.VisibleCondition === 0 ||
+                            (formattedSectionsInput?.[group.ControlId]
+                                ?.length ?? 0) === 0
+                    )
+                ) {
+                    return null
+                }
                 return (
                     <Stack gap={2} mb={2} key={page.ControlId}>
                         <Typography mt={1} variant="h4">
@@ -163,7 +174,16 @@ const AdditionalInformationCards = ({
                                                 {group.Caption}
                                             </Typography>
                                             <IconButton>
-                                                <ExpandMore />
+                                                <ExpandMore
+                                                    sx={{
+                                                        transform:
+                                                            isCollapseOpen ===
+                                                            group.Id
+                                                                ? 'rotate(180deg)'
+                                                                : '',
+                                                        transition: '0.3s',
+                                                    }}
+                                                />
                                             </IconButton>
                                         </Stack>
                                         <Collapse

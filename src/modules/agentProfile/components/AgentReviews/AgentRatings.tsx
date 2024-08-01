@@ -22,7 +22,6 @@ export const AgentRatings = () => {
     const navigate = useNavigate()
     const theme = useTheme()
     const { agentReviewData } = useAgentProfile()
-
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -125,7 +124,10 @@ export const AgentRatings = () => {
                                 />
 
                                 <Stack sx={{ mt: 1.5 }}>
-                                    <Typography variant="body2" sx={{ mt: 1 }}>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ mt: 1, wordBreak: 'break-all' }}
+                                    >
                                         {item?.reviewtext}
                                     </Typography>
                                 </Stack>

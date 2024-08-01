@@ -69,6 +69,9 @@ export const useNotifications = (userID: string) => {
                 notificationSeenPayload
             )
     )
+
+    console.log(notificationData, userId)
+
     const getNotificationDetails = useQuery(
         ['getNotificationDetails', notificationData, UpdateNotificationdetail],
         () =>
@@ -79,6 +82,7 @@ export const useNotifications = (userID: string) => {
         {
             onSuccess: (res) => {
                 if (res?.data?.response.notificationdetails.length > 0) {
+                    // sort by latest first
                     const sortedNotifications =
                         res.data.response.notificationdetails.sort(
                             (a: INotification, b: INotification) =>

@@ -21,10 +21,12 @@ export const NotificationDetails = ({
     open,
     setFilterDetailsOpen,
     currentNotification,
+    agentType,
 }: {
     open: boolean
     setFilterDetailsOpen: React.Dispatch<SetStateAction<boolean>>
     currentNotification: INotification | undefined
+    agentType: 'AGENT-MANAGER' | 'AGENT'
 }) => {
     const navigate = useNavigate()
 
@@ -180,6 +182,7 @@ export const NotificationDetails = ({
             <NotificationDetailsStyled>
                 <Box sx={{ position: 'relative', height: '100Vh' }}>
                     <DialogTitle
+                        // TODO: styles to classname
                         component={Stack}
                         direction="row"
                         alignItems="center"
@@ -243,6 +246,7 @@ export const NotificationDetails = ({
                                     flexDirection="row"
                                     justifyContent="space-between"
                                     sx={{
+                                        // move the styles to classname
                                         pt: 1,
                                     }}
                                     className="notificationContent"
@@ -256,7 +260,7 @@ export const NotificationDetails = ({
                             </Box>
                         </Card>
                     </Box>
-                    {showGoToPageBtn && (
+                    {showGoToPageBtn && agentType === 'AGENT' && (
                         <ButtonContainer>
                             <LoadingButton
                                 loading={false}

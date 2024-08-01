@@ -53,23 +53,19 @@ interface IProps {
     }[]
 }
 
-const AgentManagerHeader = ({
-    setOpenNotification,
-}: {
-    setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
-}) => {
+const AgentManagerHeader = () => {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
     const { loggedInData: agentLoggedInData } = useAgentManagerStore()
-    const userId = agentLoggedInData?.userid
-    const { notifications, notificationsCount, UpdateNotificationASSeen } =
-        useNotifications(userId ?? '')
-
-    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
     const { activityShow, setActivityShow } = useAgentManagerContext()
+
+    const userId = agentLoggedInData?.userid
+
+    const { notificationsCount } = useNotifications(userId ?? '')
+    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -205,8 +201,8 @@ const AgentManagerHeader = ({
                                 },
                             }}
                             onClick={() => {
-                                console.log('HUEYY111')
-                                setOpenNotification(true)
+                                searchParams.set('notification-panel', 'open')
+                                setSearchParams(searchParams)
                             }}
                         >
                             <IconButton className="blue-block-bg">
@@ -216,8 +212,8 @@ const AgentManagerHeader = ({
                     ) : (
                         <Badge
                             onClick={() => {
-                                console.log('HUEYY22', notifications)
-                                setOpenNotification(true)
+                                searchParams.set('notification-panel', 'open')
+                                setSearchParams(searchParams)
                                 // UpdateNotificationASSeen.mutate()
                             }}
                         >
@@ -391,7 +387,7 @@ export function AgentManagerLayout() {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
-    const [openNotification, setOpenNotification] = useState<boolean>(false)
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const sidebarContents = [
         {
@@ -489,7 +485,7 @@ export function AgentManagerLayout() {
             {modulesWithNoAppBarInMobile?.some((item) =>
                 pathname?.includes(item)
             ) && !isDesktop ? null : (
-                <AgentManagerHeader setOpenNotification={setOpenNotification} />
+                <AgentManagerHeader />
             )}
             <Box
                 component="main"
@@ -516,8 +512,8 @@ export function AgentManagerLayout() {
                 />
             )}
             <Notification
-                openNotification={openNotification}
-                setOpenNotification={setOpenNotification}
+                userId={agentLoggedInData?.userid ?? ''}
+                agentType="AGENT-MANAGER"
             />
         </Stack>
     )

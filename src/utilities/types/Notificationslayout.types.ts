@@ -1,4 +1,4 @@
 export interface INotificationProps {
-    openNotification: boolean
-    setOpenNotification: React.Dispatch<React.SetStateAction<boolean>>
+    userId: string
+    agentType: 'AGENT-MANAGER' | 'AGENT'
 }

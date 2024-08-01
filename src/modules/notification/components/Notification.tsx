@@ -19,12 +19,14 @@ import {
     useTheme,
 } from '@mui/material'
 import { format, isToday, parse } from 'date-fns'
-import React, { Fragment, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Fragment } from 'react/jsx-runtime'
 import { Header } from 'src/components'
-import { useLoginStore } from 'src/providers'
 import { INotification } from 'src/utilities'
+// TODO: add export
 import { getXdatesArray } from 'src/utilities/helpers/getXdatesArray'
+// TODO: add export
 import { INotificationProps } from 'src/utilities/types/Notificationslayout.types'
 import { useNotifications } from '../hooks/useNotifications'
 import { NotificationDetails } from './NotificationDetails'
@@ -36,6 +38,7 @@ const NotificationDateLine = ({ date }: { date: string }) => (
             display: 'flex',
             p: 2,
             textAlign: 'center',
+            // TODO: use classname
         }}
     >
         <Box className="vertical-line" />
@@ -103,6 +106,7 @@ const NotificationCard = ({
                 <Stack
                     flexDirection="row"
                     justifyContent="space-between"
+                    // TODO: move the sx to class
                     sx={{
                         pt: 1,
                     }}
@@ -124,6 +128,7 @@ const NoNotificationBox = () => (
             p: 3,
             mb: 1,
             background: 'black',
+            // TODO: use classname
         }}
     >
         <Stack flexDirection="row" gap={1}>
@@ -152,51 +157,47 @@ const AllCaughtUp = () => (
             minHeight: '80vh',
             textAlign: 'center',
             px: 3,
+            // TODO: use classname
         }}
     >
         <CheckCircle className="doneIcon" sx={{ fontSize: '55px' }} />
-        <Typography variant="h5">Great, you’re all caught up!</Typography>
+        <Typography variant="h5">Great, you&apos;re all caught up!</Typography>
         <Typography>
-            You’ve taken actions on all the recent notifications.
+            You&apos;ve taken actions on all the recent notifications.
         </Typography>
     </Box>
 )
 
-export const Notification = ({
-    openNotification,
-    setOpenNotification,
-}: INotificationProps) => {
+export const Notification = ({ userId, agentType }: INotificationProps) => {
+    type ITabs = 'ALL' | 'UNREAD'
+
     const theme = useTheme()
     const navigate = useNavigate()
-    // const { isMobile } = useViewPort()
+    const [searchParams, setSearchParams] = useSearchParams()
     const [filterDialogOpen, setFilterDialogOpen] = useState(false)
     const [notificationDetailsOpen, setFilterDetailsOpen] = useState(false)
     const [currentNotification, setCurrentNotification] = useState<
         INotification | undefined
     >()
-    // const [age, setAge] = useState('')
-    const [activeBtn, setActiveBtn] = useState<'ALL' | 'UNREAD'>('ALL')
+    const [activeBtn, setActiveBtn] = useState<ITabs>('ALL')
     const [visibleNotificationsArray, setVisibleNotificationsArray] =
         useState<string[]>()
+
     const [visibleNotificationsCount, setVisibleNotificationsCount] =
         useState<number>(7)
-    const { loggedInData: userLoggedInData } = useLoginStore()
-    const userId = userLoggedInData?.userid
+
     const {
+        form,
         notifications,
         notificationData,
         notificationsMaster,
-        // notificationsCount,
-        // getNotificationDetails,
-        // totalnewnotification,
         setNotificationData,
         UpdateNotificationdetail,
-        form,
     } = useNotifications(userId ?? '')
 
     const datesArray = useMemo(() => {
         const Alldates = getXdatesArray(
-            9,
+            9, // todo: make max notifications size rather than week make it 60 days
             notificationData?.fromDate ?? null, // min
             notificationData.toDate ?? null // max
         ) // This is to get all dates from x weeks we allow history for 2 months, which has roughly 9 weeks.
@@ -213,24 +214,13 @@ export const Notification = ({
         setVisibleNotificationsCount((prev) => prev + 7)
     }
 
-    // const isItToday = (dateString: string): boolean => {
-    //     const inputDate = new Date(dateString)
-    //     const today = new Date()
-
-    //     return (
-    //         inputDate.getDate() === today.getDate() &&
-    //         inputDate.getMonth() === today.getMonth() &&
-    //         inputDate.getFullYear() === today.getFullYear()
-    //     )
-    // }
-
-    const notificationTypeHandler = (notificationType: string) => {
-        if (notificationType === 'UNREAD')
+    const notificationTypeHandler = (notificationType: ITabs) => {
+        if (notificationType === 'UNREAD') {
             setNotificationData((prev) => ({
                 ...prev,
                 notificationStatus: 'UNREAD',
             }))
-        else {
+        } else {
             setNotificationData((prev) => ({
                 ...prev,
                 notificationStatus: null,
@@ -245,7 +235,8 @@ export const Notification = ({
                 statuscode: 'READ',
             })
         }
-        if (notification?.activityid) {
+
+        if (notification?.activityid && agentType === 'AGENT') {
             navigate(`/?activity=${notification.activityid}`)
         } else {
             setCurrentNotification(notification)
@@ -255,8 +246,11 @@ export const Notification = ({
     }
 
     const notificationCloseHandler = () => {
-        setOpenNotification(false)
+        // setOpenNotification(false)
+        // navigate(-1)
         setFilterDialogOpen(false)
+        searchParams.delete('notification-panel')
+        setSearchParams(searchParams)
     }
 
     const showNotificationChip =
@@ -267,7 +261,7 @@ export const Notification = ({
     return (
         <Drawer
             anchor="right"
-            open={openNotification}
+            open={searchParams.get('notification-panel') === 'open'}
             onClose={() => notificationCloseHandler()}
             PaperProps={{
                 sx: {
@@ -296,7 +290,7 @@ export const Notification = ({
 
                 <Stack flexDirection="row" p={2} gap={2}>
                     {showNotificationChip ? (
-                        <Stack gap={2} flexDirection="row">
+                        <>
                             {!!notificationData.notificationCode && (
                                 <Chip
                                     variant="filled"
@@ -310,6 +304,7 @@ export const Notification = ({
                                         ''
                                     }
                                     sx={{
+                                        // TODO: use classname
                                         backgroundColor:
                                             theme.palette.primary.dark,
                                         padding: theme.spacing(1),
@@ -371,6 +366,7 @@ export const Notification = ({
                                             : ''
                                     }`}
                                     sx={{
+                                        // todo: use classname
                                         backgroundColor:
                                             theme.palette.primary.dark,
                                         padding: theme.spacing(1),
@@ -396,7 +392,7 @@ export const Notification = ({
                                     }}
                                 />
                             )}
-                        </Stack>
+                        </>
                     ) : (
                         <>
                             <Button
@@ -419,6 +415,7 @@ export const Notification = ({
                                         activeBtn === 'UNREAD'
                                             ? '#0A5F75'
                                             : '#1A2A30',
+                                    // TODO: use theme colors
                                 }}
                                 onClick={() => {
                                     setActiveBtn('UNREAD')
@@ -511,7 +508,7 @@ export const Notification = ({
                                 variant="text"
                                 sx={{ fontSize: '16px' }}
                                 onClick={seeOlderNotificationClickHandler}
-                                disabled={visibleNotificationsCount >= 63}
+                                disabled={visibleNotificationsCount >= 63} // 7 * 9
                             >
                                 SEE OLDER NOTIFICATIONS
                                 <KeyboardArrowDown className="icon-color" />
@@ -569,6 +566,7 @@ export const Notification = ({
                     open={notificationDetailsOpen}
                     setFilterDetailsOpen={setFilterDetailsOpen}
                     currentNotification={currentNotification}
+                    agentType={agentType}
                 />
             </StyledNotification>
         </Drawer>

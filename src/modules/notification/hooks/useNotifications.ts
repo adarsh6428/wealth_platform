@@ -120,6 +120,7 @@ export const useNotifications = (userID: string) => {
             onSuccess: (res) => {
                 setNotificationsMaster(res?.data?.response)
             },
+            enabled: !!userId,
         }
     )
     const UpdateNotificationASSeen = useMutation(

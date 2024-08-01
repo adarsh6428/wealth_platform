@@ -19,7 +19,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { format, isToday, parse } from 'date-fns'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { Fragment, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useLoginStore } from 'src/providers'
@@ -29,6 +29,138 @@ import { INotificationProps } from 'src/utilities/types/Notificationslayout.type
 import { useNotifications } from '../hooks/useNotifications'
 import { NotificationDetails } from './NotificationDetails'
 import { NotificationFilter } from './NotificationFilter'
+
+const NotificationDateLine = ({ date }: { date: string }) => (
+    <Box
+        sx={{
+            display: 'flex',
+            p: 2,
+            textAlign: 'center',
+        }}
+    >
+        <Box className="vertical-line" />
+        <Box
+            sx={{
+                px: 2,
+                mt: -1.2,
+                width: 'max-content',
+            }}
+        >
+            <Typography
+                sx={{
+                    width: 'max-content',
+                }}
+            >
+                {isToday(new Date(date))
+                    ? 'Today'
+                    : `${format(new Date(date), 'dd-MMM-yy EEEE')}`}
+            </Typography>
+        </Box>
+        <Box className="vertical-line" />
+    </Box>
+)
+
+const NotificationCard = ({
+    statusCode,
+    title,
+    date,
+    content,
+    handleClick,
+}: {
+    statusCode: string
+    title: string
+    date: string
+    content: string
+    handleClick: () => void
+}) => (
+    <Card
+        sx={{
+            p: 2,
+            mb: 0.5,
+        }}
+        // TODO: CLSX classname
+        className={
+            statusCode === 'UNREAD' || statusCode === 'UNSEEN' ? '' : 'unset-bg'
+        }
+        onClick={handleClick}
+    >
+        <Stack flexDirection="row">
+            {
+                // TODO: CLSX classname
+                statusCode === 'UNREAD' || statusCode === 'UNSEEN' ? (
+                    <Box className="dot-point" />
+                ) : (
+                    <Box className="no-dot-point" />
+                )
+            }
+            <Box width="100%">
+                <Stack flexDirection="row" justifyContent="space-between">
+                    <Typography variant="h6">{title}</Typography>
+                    <Typography variant="body2" className="notificationContent">
+                        {`${format(new Date(date), 'hh:mm a')}`}
+                    </Typography>
+                </Stack>
+                <Stack
+                    flexDirection="row"
+                    justifyContent="space-between"
+                    sx={{
+                        pt: 1,
+                    }}
+                    className="notificationContent"
+                >
+                    <Typography variant="body2">{content}</Typography>
+                    <IconButton>
+                        <ChevronRight className="icon-color" />
+                    </IconButton>
+                </Stack>
+            </Box>
+        </Stack>
+    </Card>
+)
+
+const NoNotificationBox = () => (
+    <Box
+        sx={{
+            p: 3,
+            mb: 1,
+            background: 'black',
+        }}
+    >
+        <Stack flexDirection="row" gap={1}>
+            <IconButton>
+                <Notifications />
+            </IconButton>
+            <Typography
+                sx={{
+                    pt: 1,
+                    opacity: 0.7,
+                }}
+            >
+                No notifications on this day
+            </Typography>
+        </Stack>
+    </Box>
+)
+
+const AllCaughtUp = () => (
+    <Box
+        sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '80vh',
+            textAlign: 'center',
+            px: 3,
+        }}
+    >
+        <CheckCircle className="doneIcon" sx={{ fontSize: '55px' }} />
+        <Typography variant="h5">Great, you’re all caught up!</Typography>
+        <Typography>
+            You’ve taken actions on all the recent notifications.
+        </Typography>
+    </Box>
+)
 
 export const Notification = ({
     openNotification,
@@ -43,7 +175,7 @@ export const Notification = ({
         INotification | undefined
     >()
     // const [age, setAge] = useState('')
-    const [activeBtn, setActiveBtn] = useState('ALL')
+    const [activeBtn, setActiveBtn] = useState<'ALL' | 'UNREAD'>('ALL')
     const [visibleNotificationsArray, setVisibleNotificationsArray] =
         useState<string[]>()
     const [visibleNotificationsCount, setVisibleNotificationsCount] =
@@ -62,10 +194,6 @@ export const Notification = ({
         form,
     } = useNotifications(userId ?? '')
 
-    useEffect(() => {
-        console.log('notificationData', notificationData)
-    }, [notificationData])
-
     const datesArray = useMemo(() => {
         const Alldates = getXdatesArray(
             9,
@@ -80,10 +208,6 @@ export const Notification = ({
 
     const notificationsPresent = (day: string) =>
         notifications?.filter((notif) => Object.keys(notif).includes(day))
-
-    useEffect(() => {
-        console.log('notifications', notifications)
-    }, [notifications])
 
     const seeOlderNotificationClickHandler = () => {
         setVisibleNotificationsCount((prev) => prev + 7)
@@ -307,7 +431,7 @@ export const Notification = ({
                     )}
                 </Stack>
 
-                <>
+                {activeBtn === 'ALL' && (
                     <Box>
                         {visibleNotificationsArray?.map((day) => {
                             const date = day
@@ -326,230 +450,112 @@ export const Notification = ({
                                         notificationData.notificationCode ===
                                             'all'
 
-                                    // const condition =
-                                    //     notification.notificationcode?.toLowerCase() ===
-                                    //     notificationData.notificationCode?.toLowerCase()
+                                    const condition =
+                                        notification.notificationcode?.toLowerCase() ===
+                                        notificationData.notificationCode?.toLowerCase()
 
-                                    return defaultOrNull // || condition
+                                    return defaultOrNull || condition
                                 })
                             return (
                                 <React.Fragment key={date + day}>
-                                    {/* {filteredDayNotifications?.length > */}
-                                    {dayNotificationArray?.length > 0 ? (
+                                    {filteredDayNotifications?.length > 0 ? (
                                         <React.Fragment key={date}>
-                                            <Box
-                                                sx={{
-                                                    display: 'flex',
-                                                    p: 2,
-                                                    textAlign: 'center',
-                                                }}
-                                            >
-                                                <Box className="vertical-line" />
-                                                <Box
-                                                    sx={{
-                                                        px: 2,
-                                                        mt: -1.2,
-                                                        width: 'max-content',
-                                                    }}
-                                                >
-                                                    <Typography
-                                                        sx={{
-                                                            width: 'max-content',
-                                                        }}
-                                                    >
-                                                        {isToday(
-                                                            new Date(
-                                                                filteredDayNotifications[0]?.notificationdate
-                                                            )
-                                                        )
-                                                            ? 'Today'
-                                                            : `${format(new Date(filteredDayNotifications[0]?.notificationdate), 'dd-MMM-yy EEEE')}`}
-                                                    </Typography>
-                                                </Box>
-                                                <Box className="vertical-line" />
-                                            </Box>
+                                            <NotificationDateLine
+                                                date={
+                                                    filteredDayNotifications[0]
+                                                        ?.notificationdate
+                                                }
+                                            />
                                             {filteredDayNotifications?.map(
                                                 (notification) => (
-                                                    <Box
-                                                        onClick={() =>
-                                                            handleNotificationClick(
-                                                                notification
-                                                            )
+                                                    <NotificationCard
+                                                        statusCode={
+                                                            notification?.statuscode
+                                                        }
+                                                        title={
+                                                            notification?.notificationtitle
+                                                        }
+                                                        date={
+                                                            notification?.notificationdate
+                                                        }
+                                                        content={
+                                                            notification?.notificationcontent
                                                         }
                                                         key={
                                                             notification.notificationId
                                                         }
-                                                    >
-                                                        <Card
-                                                            sx={{
-                                                                p: 2,
-                                                                mb: 0.5,
-                                                            }}
-                                                            className={
-                                                                notification?.statuscode ===
-                                                                    'UNREAD' ||
-                                                                notification?.statuscode ===
-                                                                    'UNSEEN'
-                                                                    ? ''
-                                                                    : 'unset-bg'
-                                                            }
-                                                        >
-                                                            <Stack flexDirection="row">
-                                                                {notification?.statuscode ===
-                                                                    'UNREAD' ||
-                                                                notification?.statuscode ===
-                                                                    'UNSEEN' ? (
-                                                                    <Box className="dot-point" />
-                                                                ) : (
-                                                                    <Box className="no-dot-point" />
-                                                                )}
-                                                                <Box width="100%">
-                                                                    <Stack
-                                                                        flexDirection="row"
-                                                                        justifyContent="space-between"
-                                                                    >
-                                                                        <Typography variant="h6">
-                                                                            {
-                                                                                notification?.notificationtitle
-                                                                            }
-                                                                        </Typography>
-                                                                        <Typography
-                                                                            variant="body2"
-                                                                            className="notificationContent"
-                                                                        >
-                                                                            {`${format(new Date(notification?.notificationdate?.split('Z')[0]), 'hh:mm a')}`}
-                                                                        </Typography>
-                                                                    </Stack>
-                                                                    <Stack
-                                                                        flexDirection="row"
-                                                                        justifyContent="space-between"
-                                                                        sx={{
-                                                                            pt: 1,
-                                                                        }}
-                                                                        className="notificationContent"
-                                                                    >
-                                                                        <Typography variant="body2">
-                                                                            {
-                                                                                notification?.notificationcontent
-                                                                            }
-                                                                        </Typography>
-                                                                        <IconButton>
-                                                                            {/* {(notification?.statuscode ===
-                                                                                'UNSEEN') ? ( */}
-                                                                            <ChevronRight className="icon-color" />
-                                                                            {/* ) : null} */}
-                                                                        </IconButton>
-                                                                    </Stack>
-                                                                </Box>
-                                                            </Stack>
-                                                        </Card>
-                                                    </Box>
+                                                        handleClick={() =>
+                                                            handleNotificationClick(
+                                                                notification
+                                                            )
+                                                        }
+                                                    />
                                                 )
                                             )}
                                         </React.Fragment>
-                                    ) : activeBtn === 'ALL' ? (
-                                        <React.Fragment key={date}>
-                                            <Box
-                                                sx={{
-                                                    display: 'flex',
-                                                    p: 2,
-                                                    textAlign: 'center',
-                                                }}
-                                            >
-                                                <Box className="vertical-line" />
-                                                <Box
-                                                    sx={{
-                                                        px: 2,
-                                                        mt: -1.2,
-                                                        width: 'max-content',
-                                                    }}
-                                                >
-                                                    <Typography
-                                                        sx={{
-                                                            width: 'max-content',
-                                                        }}
-                                                    >
-                                                        {isToday(new Date(date))
-                                                            ? 'Today'
-                                                            : `${format(new Date(date), 'dd-MMM-yy EEEE')}`}
-                                                        {
-                                                            // : `${date} ${getDayOfWeekFromDate(date)}`
-                                                        }
-                                                    </Typography>
-                                                </Box>
-                                                <Box className="vertical-line" />
-                                            </Box>
-                                            <Box
-                                                sx={{
-                                                    p: 3,
-                                                    mb: 1,
-                                                    background: 'black',
-                                                }}
-                                            >
-                                                <Stack
-                                                    flexDirection="row"
-                                                    gap={1}
-                                                >
-                                                    <IconButton>
-                                                        <Notifications />
-                                                    </IconButton>
-                                                    <Typography
-                                                        sx={{
-                                                            pt: 1,
-                                                            opacity: 0.7,
-                                                        }}
-                                                    >
-                                                        No notifications on this
-                                                        day
-                                                    </Typography>
-                                                </Stack>
-                                            </Box>
-                                        </React.Fragment>
                                     ) : (
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                justifyContent: 'center',
-                                                alignItems: 'center',
-                                                minHeight: '80vh',
-                                                textAlign: 'center',
-                                                px: 3,
-                                            }}
-                                        >
-                                            <CheckCircle
-                                                className="doneIcon"
-                                                sx={{ fontSize: '55px' }}
-                                            />
-                                            <Typography variant="h5">
-                                                Great, you’re all caught up!
-                                            </Typography>
-                                            <Typography>
-                                                You’ve taken actions on all the
-                                                recent notifications.
-                                            </Typography>
-                                        </Box>
+                                        <React.Fragment key={date}>
+                                            <NotificationDateLine date={date} />
+                                            <NoNotificationBox />
+                                        </React.Fragment>
                                     )}
                                 </React.Fragment>
                             )
                         })}
-                    </Box>
-                    <Card
-                        className="flex-container sticky-button"
-                        sx={{ p: 3, mt: 2 }}
-                    >
-                        <Button
-                            className="icon-color"
-                            variant="text"
-                            sx={{ fontSize: '16px' }}
-                            onClick={seeOlderNotificationClickHandler}
-                            disabled={visibleNotificationsCount >= 63}
+                        <Card
+                            className="flex-container sticky-button"
+                            sx={{ p: 3, mt: 2 }}
                         >
-                            SEE OLDER NOTIFICATIONS
-                            <KeyboardArrowDown className="icon-color" />
-                        </Button>
-                    </Card>
-                </>
+                            <Button
+                                className="icon-color"
+                                variant="text"
+                                sx={{ fontSize: '16px' }}
+                                onClick={seeOlderNotificationClickHandler}
+                                disabled={visibleNotificationsCount >= 63}
+                            >
+                                SEE OLDER NOTIFICATIONS
+                                <KeyboardArrowDown className="icon-color" />
+                            </Button>
+                        </Card>
+                    </Box>
+                )}
+
+                {activeBtn === 'UNREAD' && (
+                    <Box>
+                        {(notifications?.length ?? 0) > 0 ? (
+                            notifications?.map((notification) => {
+                                const date = Object.keys(notification)[0]
+                                const dateNotificationsArr =
+                                    Object.values(notification).flat()
+                                return (
+                                    <Fragment key={date}>
+                                        <NotificationDateLine date={date} />
+                                        {dateNotificationsArr?.map((notify) => (
+                                            <NotificationCard
+                                                statusCode={notify?.statuscode}
+                                                title={
+                                                    notify?.notificationtitle
+                                                }
+                                                date={notify?.notificationdate}
+                                                content={
+                                                    notify?.notificationcontent
+                                                }
+                                                key={notify.notificationId}
+                                                handleClick={() =>
+                                                    handleNotificationClick(
+                                                        notify
+                                                    )
+                                                }
+                                            />
+                                        ))}
+                                    </Fragment>
+                                )
+                            })
+                        ) : (
+                            <AllCaughtUp />
+                        )}
+                    </Box>
+                )}
 
                 <NotificationFilter
                     open={filterDialogOpen}
@@ -559,13 +565,11 @@ export const Notification = ({
                     form={form}
                 />
 
-                {/* {notificationDetailsOpen && ( */}
                 <NotificationDetails
                     open={notificationDetailsOpen}
                     setFilterDetailsOpen={setFilterDetailsOpen}
                     currentNotification={currentNotification}
                 />
-                {/* )} */}
             </StyledNotification>
         </Drawer>
     )

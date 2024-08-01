@@ -28,11 +28,10 @@ export const useNotifications = (userID: string) => {
             notificationCode: null,
             notificationStatus: null,
         })
-    const [notificationPayload, setNotificationPayload] =
-        useState<iNotificationPayload>({
-            userID: '',
-            notificationStatus: 'UNSEEN',
-        })
+    const notificationPayload: iNotificationPayload = {
+        userID: '',
+        notificationStatus: 'UNSEEN',
+    }
     const userId = userID
 
     const groupNotificationsByDate = (
@@ -83,8 +82,8 @@ export const useNotifications = (userID: string) => {
                     const sortedNotifications =
                         res.data.response.notificationdetails.sort(
                             (a: INotification, b: INotification) =>
-                                new Date(a.notificationdate).getTime() -
-                                new Date(b.notificationdate).getTime()
+                                new Date(b.notificationdate).getTime() -
+                                new Date(a.notificationdate).getTime()
                         )
                     // Group sorted notifications by date
                     const groupedNotifications =
@@ -93,7 +92,9 @@ export const useNotifications = (userID: string) => {
                         res.data.response.totalnewnotification
                     )
                     setNotifications(groupedNotifications)
+                    return
                 }
+                setNotifications([])
             },
             enabled: !!userId,
         }

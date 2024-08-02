@@ -351,6 +351,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                             }}
                             label="Customers"
                             value="customers"
+                            aria-expanded="false"
+                            aria-label="Toggle menu"
                         />
                         <Tab
                             sx={{
@@ -361,6 +363,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                             }}
                             label="Prospects"
                             value="prospects"
+                            aria-expanded="false"
+                            aria-label="Toggle menu"
                         />
                     </TabList>
 

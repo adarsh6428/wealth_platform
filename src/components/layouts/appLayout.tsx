@@ -94,7 +94,11 @@ const HomeHeader = () => {
                         sx={{ p: 0 }}
                         onClick={() => navigate('/')}
                     >
-                        <Box component="img" src="/assets/images/logo.svg" />
+                        <Box
+                            component="img"
+                            src="/assets/images/logo.svg"
+                            alt="logo"
+                        />
                     </IconButton>
                 )}
                 <Typography variant="h6">
@@ -132,7 +136,7 @@ const HomeHeader = () => {
                             },
                         }}
                     >
-                        <IconButton>
+                        <IconButton aria-label="notification">
                             <NotificationsNoneOutlined />
                         </IconButton>
                     </Badge>
@@ -145,12 +149,12 @@ const HomeHeader = () => {
                             UpdateNotificationASSeen.mutate()
                         }}
                     >
-                        <IconButton>
+                        <IconButton aria-label="notification">
                             <NotificationsNoneOutlined />
                         </IconButton>
                     </Badge>
                 )}
-                <IconButton onClick={handleClick}>
+                <IconButton onClick={handleClick} aria-label="profile">
                     <Person />
                 </IconButton>
                 <Menu

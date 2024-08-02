@@ -40,7 +40,10 @@ export const Header: React.FC<IHeaderProps> = ({
         zIndex={100}
     >
         {variant === 'primary' && !disableBack && (
-            <IconButton onClick={options?.iconAction?.primary}>
+            <IconButton
+                onClick={options?.iconAction?.primary}
+                aria-label="back-btn"
+            >
                 {options?.icon?.primary ?? <ArrowBack />}
             </IconButton>
         )}

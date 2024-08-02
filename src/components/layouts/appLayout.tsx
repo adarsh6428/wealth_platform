@@ -28,10 +28,17 @@ import {
     useTheme,
 } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import {
+    Link,
+    Outlet,
+    useLocation,
+    useNavigate,
+    useSearchParams,
+} from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useLearn } from 'src/modules/learning'
+import { Notification } from 'src/modules/notification/components'
 import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import {
     useAddClientContext,
@@ -55,13 +62,17 @@ const HomeHeader = () => {
     const theme = useTheme()
     const location = useLocation()
     const navigate = useNavigate()
-    const { notificationsCount, UpdateNotificationASSeen } = useNotifications()
     const { pathname } = location
     const {
         loggedInData: userLoggedInData,
         expireLogin,
         reset,
     } = useLoginStore()
+    const userId = userLoggedInData?.userid
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { notificationsCount, UpdateNotificationASSeen } = useNotifications(
+        userId ?? ''
+    )
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -114,9 +125,8 @@ const HomeHeader = () => {
                         max={99}
                         color="error"
                         onClick={() => {
-                            navigate(
-                                `/${userLoggedInData?.userid}/notification`
-                            )
+                            searchParams.set('notification-panel', 'open')
+                            setSearchParams(searchParams)
                             UpdateNotificationASSeen.mutate()
                         }}
                         badgeContent={notificationsCount?.toString() ?? null}
@@ -139,9 +149,8 @@ const HomeHeader = () => {
                 ) : (
                     <Badge
                         onClick={() => {
-                            navigate(
-                                `/${userLoggedInData?.userid}/notification`
-                            )
+                            searchParams.set('notification-panel', 'open')
+                            setSearchParams(searchParams)
                             UpdateNotificationASSeen.mutate()
                         }}
                     >
@@ -331,12 +340,13 @@ const modulesWithNoAppBarInMobile = [
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
+    const navigate = useNavigate()
     const { pathname } = useLocation()
     const { isUserLearning } = useAgentContext()
     const { isDesktop, isMobile } = useViewPort()
-    const [selectedTab, setSelectedTab] = useState(0)
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { setIsAddClientOpen } = useAddClientContext()
-    const navigate = useNavigate()
+    const [selectedTab, setSelectedTab] = useState(0)
     useEffect(() => {
         if (pathname.includes('/sell')) {
             setSelectedTab(2)
@@ -433,6 +443,7 @@ export function AppLayout() {
             >
                 <Outlet />
             </Box>
+
             {isDesktop ? (
                 modulesWithNoAppBarInDesktop.some((item) =>
                     pathname?.includes(item)
@@ -452,6 +463,10 @@ export function AppLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
+            <Notification
+                userId={userLoggedInData?.userid ?? ''}
+                agentType="AGENT"
+            />
         </Stack>
     )
 }

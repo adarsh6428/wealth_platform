@@ -2,10 +2,12 @@ import {
     AccountBalanceOutlined,
     DashboardOutlined,
     KeyboardArrowDownOutlined,
+    NotificationsNoneOutlined,
     Person,
     PersonAdd,
 } from '@mui/icons-material'
 import {
+    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -36,6 +38,8 @@ import {
 } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { Notification } from 'src/modules/notification/components'
+import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import { useAgentManagerContext, useAgentManagerStore } from 'src/providers'
 
 interface IProps {
@@ -55,9 +59,13 @@ const AgentManagerHeader = () => {
     const location = useLocation()
     const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
-
-    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const { activityShow, setActivityShow } = useAgentManagerContext()
+
+    const userId = agentLoggedInData?.userid
+
+    const { notificationsCount } = useNotifications(userId ?? '')
+    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -179,22 +187,41 @@ const AgentManagerHeader = () => {
                     {/* // TODO: TO be used on integrating the functions */}
                     {/* <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
-                    </IconButton>
-                    <Badge
-                        badgeContent={4}
-                        color="error"
-                        sx={{
-                            '.MuiBadge-badge': {
-                                top: '5px',
-                                right: '5px',
-                                color: theme.palette.common.white,
-                            },
-                        }}
-                    >
-                        <IconButton className="blue-block-bg">
-                            <NotificationsNoneOutlined />
-                        </IconButton>
-                    </Badge> */}
+                    </IconButton> */}
+                    {notificationsCount > 0 ? (
+                        <Badge
+                            badgeContent={4}
+                            color="error"
+                            className="blue-block-bg"
+                            sx={{
+                                '.MuiBadge-badge': {
+                                    top: '5px',
+                                    right: '5px',
+                                    color: theme.palette.common.white,
+                                },
+                            }}
+                            onClick={() => {
+                                searchParams.set('notification-panel', 'open')
+                                setSearchParams(searchParams)
+                            }}
+                        >
+                            <IconButton className="blue-block-bg">
+                                <NotificationsNoneOutlined />
+                            </IconButton>
+                        </Badge>
+                    ) : (
+                        <Badge
+                            onClick={() => {
+                                searchParams.set('notification-panel', 'open')
+                                setSearchParams(searchParams)
+                                // UpdateNotificationASSeen.mutate()
+                            }}
+                        >
+                            <IconButton className="blue-block-bg">
+                                <NotificationsNoneOutlined />
+                            </IconButton>
+                        </Badge>
+                    )}
                     <IconButton
                         className="blue-block-bg"
                         onClick={handleHeaderMenuOpen}
@@ -360,6 +387,7 @@ export function AgentManagerLayout() {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const sidebarContents = [
         {
@@ -483,6 +511,10 @@ export function AgentManagerLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
+            <Notification
+                userId={agentLoggedInData?.userid ?? ''}
+                agentType="AGENT-MANAGER"
+            />
         </Stack>
     )
 }

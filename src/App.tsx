@@ -110,7 +110,6 @@ import {
     SystematicWithdrawalPlan,
     TransactionsPage,
 } from './modules/mutualFunds'
-import { Notification } from './modules/notification/components'
 import { Proposal } from './modules/proposalForm'
 import { AuthStatus } from './modules/static'
 import { UploadDocumentsPage } from './modules/uploadDocument'
@@ -191,12 +190,6 @@ function App() {
                                                         path="/:agentId/agent-profile"
                                                         element={
                                                             <AgentMainProfile />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:agentId/notification"
-                                                        element={
-                                                            <Notification />
                                                         }
                                                     />
                                                     <Route

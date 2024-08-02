@@ -70,8 +70,6 @@ export const useNotifications = (userID: string) => {
             )
     )
 
-    console.log(notificationData, userId)
-
     const getNotificationDetails = useQuery(
         ['getNotificationDetails', notificationData, UpdateNotificationdetail],
         () =>

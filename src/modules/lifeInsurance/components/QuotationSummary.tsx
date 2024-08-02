@@ -31,7 +31,11 @@ import {
     useLifeInsuranceQuotationContext,
     useLifePolicyContext,
 } from 'src/providers'
-import { ISaveApplication, getDifferenceInYearsFromNow } from 'src/utilities'
+import {
+    ISaveApplication,
+    getDifferenceInYearsFromNow,
+    handleDownloadFile,
+} from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import {
     useGenerateProposalForm,
@@ -76,6 +80,25 @@ export const QuotationSummary = () => {
     const headerSubTitle = `${customerData?.fullName} - ${getDifferenceInYearsFromNow(customerData?.dob ?? '')}${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`
 
     const imgData = selectedProduct?.companyID
+
+    const handleRedirect = async (contentHeading: string) => {
+        const content = selectedProduct?.productContent?.filter(
+            (linkType) => linkType.contentHeading === contentHeading
+        )
+        if (content?.[0]?.contentURL) {
+            if (contentHeading === 'brouchure') {
+                const blob = await fetch(content[0]?.contentURL).then((res) =>
+                    res.blob()
+                )
+                handleDownloadFile(
+                    blob,
+                    // eslint-disable-next-line no-unsafe-optional-chaining
+                    `${content[0]?.contentHeading + content[0]?.productId}.pdf`
+                )
+            } else if (contentHeading === 'Video')
+                window.open(content[0]?.contentURL, '_blank') // '_blank' opens the link in a new tab
+        }
+    }
 
     return (
         <Container sx={{ px: 0 }}>
@@ -125,7 +148,9 @@ export const QuotationSummary = () => {
                                 borderRadius={3}
                             />
                             <Stack direction="row">
-                                <IconButton>
+                                <IconButton
+                                    onClick={() => handleRedirect('Video')}
+                                >
                                     <Box
                                         component="img"
                                         src="/assets/icons/play_circle.svg"

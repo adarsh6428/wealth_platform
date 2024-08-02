@@ -109,24 +109,31 @@ export const useCustomerNote = () => {
     )
 
     const { loggedInData: userLoggedInData } = useLoginStore()
-
+    const [addNoteSuccess, setAddNoteSuccess] = useState(false)
     const postCustomerNote = () => {
-        postComment.mutate({
-            ...(activeComment && { id: activeComment }), // Edit Comment
-            comments: commentText,
-            customerId: customerData?.customerId ?? '',
-            createdBy: userLoggedInData?.userid ?? '',
-            category: 'NOTES',
-            lstdocument: (docs ?? [])?.map((doc) => ({
-                docfile: doc.image.slice(doc.image.indexOf(',') + 1),
-                // docfile: makeBase64(doc.image),
-                docname: doc.name,
-                contentyype: doc.image.substring(
-                    doc.image.indexOf('data:') + 5,
-                    doc.image.indexOf(';')
-                ),
-            })),
-        })
+        postComment.mutate(
+            {
+                ...(activeComment && { id: activeComment }), // Edit Comment
+                comments: commentText,
+                customerId: customerData?.customerId ?? '',
+                createdBy: userLoggedInData?.userid ?? '',
+                category: 'NOTES',
+                lstdocument: (docs ?? [])?.map((doc) => ({
+                    docfile: doc.image.slice(doc.image.indexOf(',') + 1),
+                    // docfile: makeBase64(doc.image),
+                    docname: doc.name,
+                    contentyype: doc.image.substring(
+                        doc.image.indexOf('data:') + 5,
+                        doc.image.indexOf(';')
+                    ),
+                })),
+            },
+            {
+                onSuccess: () => {
+                    setAddNoteSuccess(true)
+                },
+            }
+        )
     }
 
     const handleDeleteDoc = (docName: string) => {
@@ -198,5 +205,7 @@ export const useCustomerNote = () => {
         isViewDocOpen,
         handleDeleteCommentAttachment,
         handleDeleteComment,
+        addNoteSuccess,
+        setAddNoteSuccess,
     }
 }

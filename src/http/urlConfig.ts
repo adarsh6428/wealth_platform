@@ -104,7 +104,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     AllTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AllTransactions?clientCode=${apiArgs?.clientCode}`,
     getUserTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Transactions`,
     HoldingBySchemeCodeAndFolioNo: `${MUTUAL_FUNDS_BASE_URL}/MF/api/HoldingBySchemeCodeAndFolioNo`,
-    getMfSetupClientAuthentication: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Clientauthentication/${apiArgs?.bseClientCode}`,
+    getMfSetupClientAuthentication: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Clientauthentication/${apiArgs?.bseClientCode}/${apiArgs?.userId}`,
     postMfSetupUpdateClientAuth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updateclientauthenticationstatus`,
     getCustomersWithPendingApplications: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetPendingApplication/${apiArgs?.userId}`,
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,

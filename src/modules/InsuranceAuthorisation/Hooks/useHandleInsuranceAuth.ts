@@ -14,7 +14,7 @@ export const useHandleInsuranceAuth = (
     const [isOtpSent, setIsOtpSent] = useState(false)
     const [timeRemaining, setTimeRemaining] = useState(0)
     const [searchParams, setSearchParams] = useSearchParams()
-    const [refData, setRefData] = useState<string>('')
+    const [messageId, setMessageId] = useState<string>('')
 
     const authForm = useForm({
         defaultValues: {
@@ -41,6 +41,7 @@ export const useHandleInsuranceAuth = (
                 uniqueid: proposalId ?? '',
                 messagetype: 'PROPOSALFORMVERIFYOTP',
                 isSms: true,
+                isSMSOTP: true,
             },
             {
                 ...(tokenDetails && {
@@ -52,12 +53,13 @@ export const useHandleInsuranceAuth = (
         )
     )
 
-    const verifyOtp = useMutation(['verifyOtpInsurance'], () =>
+    const verifyOtp = useMutation(['verifyProposalForm'], () =>
         authAxios.post(
-            getApiUrl('emailOrMobileVerifyOtp'),
+            getApiUrl('verifyProposalForm'),
             {
-                refData,
+                messageId,
                 otp,
+                proposaluniqueid: proposalId ?? '',
             },
             {
                 ...(tokenDetails && {
@@ -67,24 +69,15 @@ export const useHandleInsuranceAuth = (
                 }),
             }
         )
-    )
-
-    const updateJourneyStatus = useMutation(
-        ['updateJourneyStatus'],
-        (params: {
-            proposalUniqueId: string
-            stage: 'PYMT' | 'DOC' | 'PFSD' | 'JRNY'
-            status: 'CMPL' | 'PEND' | 'NA'
-        }) => authAxios.put('updateJourneyStatus', params)
     )
 
     const handleSendOTP = () => {
         sendOtp.mutate(undefined, {
             onSuccess: (res) => {
-                const data = res.data.reponse
+                const data = res.data.response
                 setIsOtpSent(true)
                 setTimeRemaining(data.expiryTimer ?? 60)
-                setRefData(data.messageID)
+                setMessageId(data.messageID)
                 const remainingTimeTimer = setInterval(() => {
                     setTimeRemaining((prevTime) => {
                         if (prevTime - 1 <= 0) {
@@ -102,21 +95,11 @@ export const useHandleInsuranceAuth = (
     const handleVerifyOTP = authForm.handleSubmit(() => {
         verifyOtp.mutate(undefined, {
             onSuccess: (res) => {
-                // TODO: add a condition for resp
-                updateJourneyStatus.mutate(
-                    {
-                        proposalUniqueId: proposalId ?? '',
-                        stage: 'DOC',
-                        status: 'CMPL',
-                    },
-                    {
-                        onSuccess: (res) => {
-                            searchParams.set('success', 'true')
-                            setSearchParams(searchParams)
-                            setIsOtpSent(false)
-                        },
-                    }
-                )
+                if (res.data.response === 'MVER') {
+                    searchParams.set('success', 'true')
+                    setSearchParams(searchParams)
+                    setIsOtpSent(false)
+                }
             },
         })
     })

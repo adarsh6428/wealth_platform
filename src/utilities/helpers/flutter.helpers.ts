@@ -66,6 +66,14 @@ export const handleExternalSiteOpen = (url: string) => {
     })
 }
 
+export const downloadFileUsingURL = (url: string) => {
+    window.flutter_inappwebview
+        ?.callHandler('DownloadFileFromUrl', url)
+        .then(() => {
+            console.log('Successfully Download URL')
+        })
+}
+
 export const externalRedirect = (
     link: string | undefined | null,
     target = '_blank',

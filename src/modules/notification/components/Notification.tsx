@@ -100,7 +100,8 @@ const NotificationCard = ({
                 <Stack flexDirection="row" justifyContent="space-between">
                     <Typography variant="h6">{title}</Typography>
                     <Typography variant="body2" className="notificationContent">
-                        {`${format(new Date(date), 'hh:mm a')}`}
+                        {format(new Date(date.split('Z')[0] ?? 0), 'hh:mm a')}
+                        {/* {`${format(new Date(date), 'hh:mm a')}`} */}
                     </Typography>
                 </Stack>
                 <Stack

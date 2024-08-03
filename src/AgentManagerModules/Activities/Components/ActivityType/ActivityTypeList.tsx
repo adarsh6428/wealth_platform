@@ -2,10 +2,8 @@ import { MoreVert, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
-    Chip,
     CircularProgress,
     Container,
-    Divider,
     IconButton,
     OutlinedInput,
     Stack,
@@ -25,8 +23,8 @@ import { PriorityIcons } from '../Common'
 
 export const ActivityTypeList = () => {
     const theme = useTheme()
-    const [currentActivityActiveChip, setCurrentActivityActiveChip] =
-        useState<string>('ACTV')
+    // const [currentActivityActiveChip, setCurrentActivityActiveChip] =
+    //     useState<string>('ACTV')
     const [rowSelectionModel, setRowSelectionModel] =
         useState<GridRowSelectionModel>([])
     const [isActivityOpenSection, setIsActivityOpenSection] = useState<
@@ -44,9 +42,9 @@ export const ActivityTypeList = () => {
         setRowSelectionModel([])
     }
 
-    const handleCurrentActiveTab = (value: string) => {
-        setCurrentActivityActiveChip(value)
-    }
+    // const handleCurrentActiveTab = (value: string) => {
+    //     setCurrentActivityActiveChip(value)
+    // }
 
     const handleIsActivityOpen = (val: 'agent' | 'client' | 'activity') => {
         setIsActivityOpenSection(val)
@@ -120,6 +118,7 @@ export const ActivityTypeList = () => {
                     onClick={(event) => {
                         event.stopPropagation()
                     }}
+                    aria-label="Options"
                 >
                     <MoreVert />
                 </IconButton>
@@ -135,7 +134,7 @@ export const ActivityTypeList = () => {
         <Container>
             {rowSelectionModel.length === 0 ? (
                 <Stack className="chip-filter-container">
-                    <Stack className="chip-container">
+                    {/* <Stack className="chip-container">
                         <Chip
                             label="Live"
                             className={`chip-item ${
@@ -186,7 +185,8 @@ export const ActivityTypeList = () => {
                             }`}
                             onClick={() => handleCurrentActiveTab('EXPY')}
                         />
-                    </Stack>
+                    </Stack> */}
+                    <Box />
 
                     <Stack className="filter-search-container">
                         <OutlinedInput
@@ -196,10 +196,13 @@ export const ActivityTypeList = () => {
                             value={searchValue}
                             onChange={handleSearchValue}
                             endAdornment={
-                                <IconButton>
+                                <IconButton aria-label="Search Button">
                                     <SearchOutlined />
                                 </IconButton>
                             }
+                            inputProps={{
+                                'aria-label': 'Search Input',
+                            }}
                         />
                     </Stack>
                 </Stack>

@@ -110,7 +110,7 @@ export const ProfilePortfolio = () => {
                                 </IconButton>
                             }
                             inputProps={{
-                                'aria-label': 'Search Icon',
+                                'aria-label': 'Search Input',
                             }}
                         />
                     </Stack>

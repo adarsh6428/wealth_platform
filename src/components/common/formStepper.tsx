@@ -53,7 +53,7 @@ export const FormStepper = <T,>({
                             onChange(prevStep.value, 'prev')
                         }
                     }}
-                    aria-label="arrowCricleLeft"
+                    aria-label="Previous Button"
                 >
                     <ArrowCircleLeftOutlined />
                 </IconButton>
@@ -124,7 +124,7 @@ export const FormStepper = <T,>({
                             onChange(nextStep.value, 'next')
                         }
                     }}
-                    aria-label="arrowCricleRight"
+                    aria-label="Next Button"
                 >
                     <ArrowCircleRightOutlined />
                 </IconButton>

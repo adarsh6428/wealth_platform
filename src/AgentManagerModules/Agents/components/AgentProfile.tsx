@@ -123,7 +123,10 @@ export const AgentProfile = () => {
         <AgentProfileStyle>
             <StyledHeader>
                 <Container className="container">
-                    <IconButton onClick={() => navigate(-1)}>
+                    <IconButton
+                        onClick={() => navigate(-1)}
+                        aria-label="back button"
+                    >
                         <ArrowBack />
                     </IconButton>
                     {isDesktop && (
@@ -162,8 +165,13 @@ export const AgentProfile = () => {
                                         '/assets/icons/addUserIcon.svg'
                                     }
                                     borderRadius="100%"
-                                    sx={{ width: '80px', height: '80px' }}
+                                    sx={{
+                                        width: '80px',
+                                        height: '80px',
+                                        objectFit: 'contain',
+                                    }}
                                     border="2px solid white"
+                                    alt={`${agentDetailAPI?.firstName} logo`}
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">

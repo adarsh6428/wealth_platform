@@ -69,7 +69,12 @@ export const DownloadApp = () => {
             <Container className="main-container">
                 <Stack className="card-one card">
                     <Stack p={0} className="flex-row" gap={1}>
-                        <IconButton size="large" sx={{ padding: 0 }}>
+                        <IconButton
+                            size="large"
+                            sx={{ padding: 0 }}
+                            aria-label="Download button"
+                            disableRipple
+                        >
                             <DownloadForOfflineOutlined className="download-icon" />
                         </IconButton>
                         <Typography variant="h5" className="card-title">
@@ -102,6 +107,7 @@ export const DownloadApp = () => {
                                         src="/assets/images/play-store.png"
                                         width="100px"
                                         height="100px"
+                                        alt="Play Store QR Code"
                                     />
                                 </Stack>
                                 <Stack>
@@ -113,6 +119,7 @@ export const DownloadApp = () => {
                                         src="/assets/images/app-store.png"
                                         width="100px"
                                         height="100px"
+                                        alt="Coming soon image"
                                     />
                                 </Stack>
                             </Stack>
@@ -165,7 +172,11 @@ export const DownloadApp = () => {
 
                 <Stack className="card-two card" p={4} mb={3} gap={3}>
                     <Stack p={0} className="flex-row" gap={1}>
-                        <IconButton sx={{ padding: 0 }} disableRipple>
+                        <IconButton
+                            sx={{ padding: 0 }}
+                            disableRipple
+                            aria-label="Email Button"
+                        >
                             <DraftsOutlined />
                         </IconButton>
                         <Typography variant="h5" className="card-title">
@@ -175,7 +186,11 @@ export const DownloadApp = () => {
                     </Stack>
                     <Box>
                         <Stack p={0} className="flex-row" gap={1}>
-                            <IconButton sx={{ padding: 0 }} disableRipple>
+                            <IconButton
+                                sx={{ padding: 0 }}
+                                disableRipple
+                                aria-label="Agent ID"
+                            >
                                 <BadgeOutlined />
                             </IconButton>
                             <Typography
@@ -199,7 +214,11 @@ export const DownloadApp = () => {
                     <Divider />
                     <Box>
                         <Stack p={0} className="flex-row" gap={1}>
-                            <IconButton sx={{ padding: 0 }} disableRipple>
+                            <IconButton
+                                sx={{ padding: 0 }}
+                                disableRipple
+                                aria-label="Important Documents"
+                            >
                                 <FolderCopyOutlined />
                             </IconButton>
                             <Typography

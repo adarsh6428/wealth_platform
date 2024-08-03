@@ -161,6 +161,7 @@ export const OnboardingStepperForm = () => {
                             <Link
                                 style={{ textDecoration: 'none' }}
                                 to="/agent-onboarding/logout"
+                                aria-label="Logout button"
                             >
                                 <LogoutOutlined color="info" />
                             </Link>

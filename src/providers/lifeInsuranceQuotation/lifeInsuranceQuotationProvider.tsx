@@ -738,7 +738,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                 '@LI_GENDER',
                 '@PROPOSER_AGE',
                 '@PROPOSER_GENDER',
-                '@SameProposer',
+                '@SAMEPROPOSER',
                 '@FREEZEDATE',
                 ...sequencedFields.map((field) => field.id),
                 ...riderWithFields

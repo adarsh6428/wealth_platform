@@ -95,6 +95,7 @@ export const Carousel = <T,>({
                                     e.stopPropagation()
                                     instanceRef.current?.prev()
                                 }}
+                                aria-label="back"
                             >
                                 <ArrowBackIos fontSize="large" />
                             </IconButton>
@@ -111,6 +112,7 @@ export const Carousel = <T,>({
                                     e.stopPropagation()
                                     instanceRef.current?.next()
                                 }}
+                                aria-label="forward"
                             >
                                 <ArrowForwardIos fontSize="large" />
                             </IconButton>
@@ -133,6 +135,7 @@ export const Carousel = <T,>({
                             <IconButton
                                 // eslint-disable-next-line react/no-array-index-key
                                 key={idx}
+                                aria-label="indicator"
                                 onClick={() => {
                                     instanceRef.current?.moveToIdx(idx)
                                 }}

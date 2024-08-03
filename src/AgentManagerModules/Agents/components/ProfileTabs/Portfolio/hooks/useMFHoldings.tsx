@@ -126,8 +126,8 @@ export const useMFHoldings = () => {
             headerClassName: 'hiring-table-header',
             align: 'center',
             width: 50,
-            renderCell: () => (
-                <IconButton>
+            renderCell: (params) => (
+                <IconButton aria-label={params.row.id}>
                     <ReadMoreOutlined sx={{ color: 'info.light' }} />
                 </IconButton>
             ),

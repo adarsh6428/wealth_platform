@@ -112,6 +112,7 @@ export const ReporteeActivity = () => {
                     onClick={(event) => {
                         event.stopPropagation()
                     }}
+                    aria-label="Options"
                 >
                     <MoreVert />
                 </IconButton>
@@ -148,10 +149,13 @@ export const ReporteeActivity = () => {
                         value={reporteeSearch}
                         onChange={handleReporteeSearchValue}
                         endAdornment={
-                            <IconButton>
+                            <IconButton aria-label="Search Button">
                                 <SearchOutlined />
                             </IconButton>
                         }
+                        inputProps={{
+                            'aria-label': 'Search Input',
+                        }}
                     />
                 </Stack>
             </Stack>

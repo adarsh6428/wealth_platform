@@ -2,10 +2,12 @@ import {
     AccountBalanceOutlined,
     DashboardOutlined,
     KeyboardArrowDownOutlined,
+    NotificationsNoneOutlined,
     Person,
     PersonAdd,
 } from '@mui/icons-material'
 import {
+    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -36,6 +38,8 @@ import {
 } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { Notification } from 'src/modules/notification/components'
+import { useNotifications } from 'src/modules/notification/hooks/useNotifications'
 import { useAgentManagerContext, useAgentManagerStore } from 'src/providers'
 
 interface IProps {
@@ -55,9 +59,13 @@ const AgentManagerHeader = () => {
     const location = useLocation()
     const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
-
-    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const { activityShow, setActivityShow } = useAgentManagerContext()
+
+    const userId = agentLoggedInData?.userid
+
+    const { notificationsCount } = useNotifications(userId ?? '')
+    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -98,7 +106,11 @@ const AgentManagerHeader = () => {
             <Container className="header-container">
                 <Box className="logo-container">
                     {!isDesktop && (
-                        <Box component="img" src="/assets/images/logo.svg" />
+                        <Box
+                            component="img"
+                            alt="Logo"
+                            src="/assets/images/logo.svg"
+                        />
                     )}
                     <Typography variant="h6">
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
@@ -179,25 +191,45 @@ const AgentManagerHeader = () => {
                     {/* // TODO: TO be used on integrating the functions */}
                     {/* <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
-                    </IconButton>
-                    <Badge
-                        badgeContent={4}
-                        color="error"
-                        sx={{
-                            '.MuiBadge-badge': {
-                                top: '5px',
-                                right: '5px',
-                                color: theme.palette.common.white,
-                            },
-                        }}
-                    >
-                        <IconButton className="blue-block-bg">
-                            <NotificationsNoneOutlined />
-                        </IconButton>
-                    </Badge> */}
+                    </IconButton> */}
+                    {notificationsCount > 0 ? (
+                        <Badge
+                            badgeContent={4}
+                            color="error"
+                            className="blue-block-bg"
+                            sx={{
+                                '.MuiBadge-badge': {
+                                    top: '5px',
+                                    right: '5px',
+                                    color: theme.palette.common.white,
+                                },
+                            }}
+                            onClick={() => {
+                                searchParams.set('notification-panel', 'open')
+                                setSearchParams(searchParams)
+                            }}
+                        >
+                            <IconButton className="blue-block-bg">
+                                <NotificationsNoneOutlined />
+                            </IconButton>
+                        </Badge>
+                    ) : (
+                        <Badge
+                            onClick={() => {
+                                searchParams.set('notification-panel', 'open')
+                                setSearchParams(searchParams)
+                                // UpdateNotificationASSeen.mutate()
+                            }}
+                        >
+                            <IconButton className="blue-block-bg">
+                                <NotificationsNoneOutlined />
+                            </IconButton>
+                        </Badge>
+                    )}
                     <IconButton
                         className="blue-block-bg"
                         onClick={handleHeaderMenuOpen}
+                        aria-label="Profile"
                     >
                         <Person />
                     </IconButton>
@@ -261,7 +293,10 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
             variant="permanent"
             anchor="left"
         >
-            <List sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <List
+                sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
+                aria-label="secondary mailbox folder"
+            >
                 {sidebarContents.map((item, index) => (
                     <ListItem disablePadding key={item.value}>
                         <ListItemButton
@@ -360,6 +395,7 @@ export function AgentManagerLayout() {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const sidebarContents = [
         {
@@ -371,6 +407,7 @@ export function AgentManagerLayout() {
                     justifyContent="center"
                     component="img"
                     src="/assets/images/logo.svg"
+                    alt="logo"
                 />
             ),
             onClick: () => {
@@ -392,6 +429,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="Approvals logo"
                     src="/assets/icons/approval_delegation.svg"
                 />
             ),
@@ -406,6 +444,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="Hiring logo"
                     src="/assets/icons/hiringAgent.svg"
                 />
             ),
@@ -420,6 +459,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="My Agents logo"
                     src="/assets/icons/myAgents.svg"
                 />
             ),
@@ -442,6 +482,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="Activities logo"
                     src="/assets/icons/activities.svg"
                 />
             ),
@@ -483,6 +524,10 @@ export function AgentManagerLayout() {
                     sidebarContents={sidebarContents}
                 />
             )}
+            <Notification
+                userId={agentLoggedInData?.userid ?? ''}
+                agentType="AGENT-MANAGER"
+            />
         </Stack>
     )
 }

@@ -70,9 +70,10 @@ export const AddKycCertiticates = () => {
                 maxWidth="md"
                 open={isWelcomeDialogOpen}
                 PaperProps={{
-                    style: {
+                    sx: {
                         background: theme.palette.common.darkBlue,
                     },
+                    'aria-label': 'Welcome Dialog',
                 }}
             >
                 <AddCertificateDialogStyles>
@@ -82,6 +83,7 @@ export const AddKycCertiticates = () => {
                         justifyContent="center"
                         component="img"
                         src="/assets/images/logo.svg"
+                        alt="Logo"
                     />
 
                     <Typography variant="h3" className="dialog-title">

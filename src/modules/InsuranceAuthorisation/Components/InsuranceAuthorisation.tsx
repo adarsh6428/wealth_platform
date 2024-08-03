@@ -64,6 +64,8 @@ export const InsuranceAuthorisation = () => {
                     setTimeRemaining={setTimeRemaining}
                     handleSendOTP={handleSendOTP}
                     phoneNumber={customerData?.mobileNo ?? ''}
+                    customerName={customerName}
+                    agentName={agentName}
                 />
             )}
 

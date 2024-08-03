@@ -17,12 +17,20 @@ import { FormProvider, UseFormReturn } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckboxInput, InputWrapper } from 'src/components'
 import { maskPhoneNumber } from 'src/utilities'
+import { InsuranceTermsConditionContent } from './TermsConditionsContent'
 
-const TermsAndConditions = () => {
+const TermsAndConditions = ({
+    customerName,
+    agentName,
+    agentCompany,
+}: {
+    customerName: string
+    agentName: string
+    agentCompany: string
+}) => {
     const theme = useTheme()
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
-
     const isOpen = searchParams.get('conditionsOpen')
 
     return (
@@ -52,73 +60,20 @@ const TermsAndConditions = () => {
             </DialogTitle>
             <DialogContent>
                 <Stack gap={0.5}>
-                    <Typography variant="body1" fontWeight={700} mt={1}>
-                        &lt;LEGAL INPUTS REQUIRED&gt;
-                    </Typography>
-                    <Typography variant="body2">
-                        I, [Client&apos;s Name], hereby declare and authorize
-                        [Agent&apos;s Name/Company], hereinafter referred to as
-                        the &quot;Agent&quot;, to collect and process my
-                        personal data for the purpose of suggesting products and
-                        selling them to me. By providing this authorization, I
-                        acknowledge and agree to the following terms and
-                        conditions:
-                    </Typography>
-                    <Typography variant="body1" fontWeight={700} mt={1}>
-                        &lt;LEGAL INPUTS REQUIRED&gt;
-                    </Typography>
-                    <Typography variant="body2">
-                        1. Consent to Data Collection: I grant the Agent
-                        permission to collect, store, and process my personal
-                        data, including but not limited to my name, contact
-                        information, purchase history, browsing behavior, and
-                        any other relevant information required for the purpose
-                        of product recommendations.
-                    </Typography>
-                    <Typography variant="body1" fontWeight={700} mt={1}>
-                        &lt;LEGAL INPUTS REQUIRED&gt;
-                    </Typography>
-                    <Typography variant="body2">
-                        1. Purpose of Data Usage: I understand and acknowledge
-                        that the Agent will utlize my personal data to suggest
-                        products tailored to my preferences, interests and
-                        needs. These recommendations may be based on my past
-                        purchases, browsing history, demographic information,
-                        and other relevant factors.
-                    </Typography>
-                    <Typography variant="body1" fontWeight={700} mt={1}>
-                        &lt;LEGAL INPUTS REQUIRED&gt;
-                    </Typography>
-                    <Typography variant="body2">
-                        1. Data Processing and Analysis: The Agent is authoruzed
-                        to analyze my personal data using algorithms, artificial
-                        intelligence, and machine learning techniques to
-                        generate personalized product recommendations. This
-                        analysis may involve identifying patterns, preferences,
-                        and
-                    </Typography>
-                    <Typography variant="body1" fontWeight={700} mt={1}>
-                        &lt;LEGAL INPUTS REQUIRED&gt;
-                    </Typography>
-                    <Typography variant="body2">
-                        1. Consent to Data Collection: I grant the Agent
-                        permission to collect, store, and process my personal
-                        data, including but not limited to my name, contact
-                        information, purchase history, browsing history, and any
-                        other relevant information required for the purpose of
-                        product recommendations.
-                    </Typography>
-                    <Typography variant="body1" fontWeight={700}>
-                        &lt;LEGAL INPUTS REQUIRED&gt;
-                    </Typography>
-                    <Typography variant="body2">
-                        1. Purpose of Data Usage: I understand and acknowledge
-                        that the Agent will utlize my personal data to suggest
-                        products tailored to my preferences, interests and
-                        needs. These recommendations may be based on my past
-                        purchases, browsing history, demographic information,
-                        and other relevant factors.
-                    </Typography>
+                    {InsuranceTermsConditionContent.map((item) => (
+                        <>
+                            <Typography variant="body1" fontWeight={700} mt={1}>
+                                {item.title}
+                            </Typography>
+                            <Typography variant="body2">
+                                {item.description(
+                                    customerName,
+                                    agentName,
+                                    agentCompany
+                                )}
+                            </Typography>
+                        </>
+                    ))}
                 </Stack>
             </DialogContent>
         </Dialog>
@@ -134,6 +89,8 @@ export const OTPForm = ({
     setTimeRemaining,
     handleSendOTP,
     phoneNumber,
+    customerName,
+    agentName,
 }: {
     otp: string
     setOtp: React.Dispatch<SetStateAction<string>>
@@ -143,6 +100,8 @@ export const OTPForm = ({
     setTimeRemaining: React.Dispatch<SetStateAction<number>>
     handleSendOTP: () => void
     phoneNumber: string
+    customerName: string
+    agentName: string
 }) => {
     const [searchParams, setSearchParams] = useSearchParams()
 
@@ -223,7 +182,11 @@ export const OTPForm = ({
                 </Card>
             </FormProvider>
 
-            <TermsAndConditions />
+            <TermsAndConditions
+                customerName={customerName}
+                agentName={agentName}
+                agentCompany="WealthRight"
+            />
         </Stack>
     )
 }

@@ -22,9 +22,13 @@ export const CountrySelect: FC = () => {
                 ref={anchor}
                 startIcon={
                     <Box
-                        sx={{ width: 20, background: 'white' }}
+                        sx={{
+                            width: 20,
+                            background: 'white',
+                        }}
                         component="img"
                         src={`/assets/flags/${country}.svg`}
+                        alt={`${country}-flag`}
                     />
                 }
                 endIcon={isMenuOpen ? <ArrowDropUp /> : <ArrowDropDown />}

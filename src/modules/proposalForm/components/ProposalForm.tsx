@@ -30,6 +30,7 @@ export const ProposalForm = () => {
                                 <Box
                                     component="img"
                                     src="/assets/icons/save.svg"
+                                    alt="save"
                                 />
                             ),
                             secondary: <MoreVert />,

@@ -66,6 +66,7 @@ export const DirectSale = () => {
                         <Box
                             component="img"
                             src="/assets/icons/hr_resting.svg"
+                            alt="hr_resting"
                         />
                     ),
                     link: `/${customerId}/health-insurance/INDM/coverage-steps`,
@@ -85,6 +86,7 @@ export const DirectSale = () => {
                         <Box
                             component="img"
                             src="/assets/icons/personal_injury.svg"
+                            alt="personal_injury"
                         />
                     ),
                     link: `/${customerId}/health-insurance/ACC/coverage-steps`,
@@ -111,6 +113,7 @@ export const DirectSale = () => {
                         <Box
                             component="img"
                             src="/assets/icons/motorcycle.svg"
+                            alt="motorcycle"
                         />
                     ),
                     link: '',
@@ -197,7 +200,10 @@ export const DirectSale = () => {
                                         alignItems="center"
                                         gap={2}
                                     >
-                                        <IconButton className="product-icon">
+                                        <IconButton
+                                            className="product-icon"
+                                            aria-label="direct-sale"
+                                        >
                                             {product.icon}
                                         </IconButton>
                                         <Typography variant="h5">
@@ -224,7 +230,10 @@ export const DirectSale = () => {
                                         alignItems="center"
                                         gap={2}
                                     >
-                                        <IconButton className="product-icon">
+                                        <IconButton
+                                            className="product-icon"
+                                            aria-label="product"
+                                        >
                                             {product.icon}
                                         </IconButton>
                                         <Typography variant="h5">

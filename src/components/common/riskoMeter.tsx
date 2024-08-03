@@ -15,6 +15,7 @@ export const Riskometer = ({
                 height="92px"
                 component="img"
                 src="/assets/images/scoreMeterDial.svg"
+                alt="scoreMeter"
             />
             <Box
                 sx={{
@@ -32,6 +33,7 @@ export const Riskometer = ({
                 height={92}
                 component="img"
                 src="/assets/images/scoreNeedle.svg"
+                alt="scoreNeedle"
             />
         </Stack>
         {riskProfileText && (

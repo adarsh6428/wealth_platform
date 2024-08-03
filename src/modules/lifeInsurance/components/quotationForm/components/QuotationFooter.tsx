@@ -26,7 +26,10 @@ export const QuotationFooter = ({
     return (
         <ButtonContainer sx={{ pl: 1.5 }}>
             <Stack direction="row" flex={1}>
-                <IconButton onClick={() => setOpenPremiumBreakDialog(true)}>
+                <IconButton
+                    onClick={() => setOpenPremiumBreakDialog(true)}
+                    aria-label="Payable Premium Info"
+                >
                     <InfoOutlined />
                 </IconButton>
                 <Stack>

@@ -47,6 +47,9 @@ export const AdditionalFiltersMobile = () => {
                             fontWeight: 700,
                         },
                     }}
+                    inputProps={{
+                        'aria-label': 'Life Cover',
+                    }}
                 >
                     {lifeCoverValueOptions.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
@@ -81,6 +84,9 @@ export const AdditionalFiltersMobile = () => {
                             fontWeight: 700,
                         },
                     }}
+                    inputProps={{
+                        'aria-label': 'Coverage',
+                    }}
                 >
                     {coverageYearsOptionsValues.map((option) => (
                         <MenuItem key={option.value} value={option.value}>
@@ -114,6 +120,9 @@ export const AdditionalFiltersMobile = () => {
                             fontSize: 16,
                             fontWeight: 700,
                         },
+                    }}
+                    inputProps={{
+                        'aria-label': 'Payment',
                     }}
                 >
                     {paymentOptions.map((option) => (

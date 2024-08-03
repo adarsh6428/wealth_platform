@@ -25,7 +25,13 @@ export function ProductsRecommendationPage() {
     return (
         <Stack>
             {componentToRender}
-            <Dialog fullScreen open={!!productId}>
+            <Dialog
+                fullScreen
+                open={!!productId}
+                PaperProps={{
+                    'aria-label': 'Premium Breakup dialog',
+                }}
+            >
                 <PlanDetails />
             </Dialog>
         </Stack>

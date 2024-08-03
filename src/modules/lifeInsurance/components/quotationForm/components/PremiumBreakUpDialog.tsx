@@ -16,6 +16,9 @@ export const PremiumBreakUpDialog = () => {
             fullScreen
             open={openPremiumBreakDialog}
             onClose={() => setOpenPremiumBreakDialog(false)}
+            PaperProps={{
+                'aria-label': 'Premium Breakup',
+            }}
         >
             <DialogHeader
                 title="Premium Break-Up"

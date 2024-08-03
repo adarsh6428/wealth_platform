@@ -63,7 +63,7 @@ export function PlanDetails() {
     const DetailsHeader = () => (
         <DetailsHeaderStyled>
             <Typography variant="h6">Plan Details</Typography>
-            <IconButton onClick={OnCloseClick}>
+            <IconButton onClick={OnCloseClick} aria-label="Close Button">
                 <Close />
             </IconButton>
         </DetailsHeaderStyled>
@@ -104,6 +104,7 @@ export function PlanDetails() {
                                     }}
                                     bgcolor="common.white"
                                     borderRadius={3}
+                                    alt={selectedProduct?.productName}
                                 />
                                 <Typography variant="h6">
                                     {selectedProduct?.productName}
@@ -240,16 +241,18 @@ export function PlanDetails() {
                             <Button
                                 sx={{ py: 1.5 }}
                                 onClick={() => handleRedirect('Video')}
+                                aria-label="Video"
                             >
                                 <PlayCircleFilledWhiteOutlined />
                             </Button>
                             <Button
                                 sx={{ py: 1.5 }}
                                 onClick={() => handleRedirect('brouchure')}
+                                aria-label="Download"
                             >
                                 <FileDownloadOutlined />
                             </Button>
-                            <Button sx={{ py: 1.5 }}>
+                            <Button sx={{ py: 1.5 }} aria-label="Share">
                                 <Share />
                             </Button>
                         </ButtonGroup>
@@ -381,11 +384,7 @@ function CustomTabPanel(props: TabPanelProps) {
             aria-labelledby={`simple-tab-${index}`}
             {...other}
         >
-            {value === index && (
-                <Box paddingTop={3}>
-                    <Typography>{children}</Typography>
-                </Box>
-            )}
+            {value === index && <Box paddingTop={3}>{children}</Box>}
         </Box>
     )
 }

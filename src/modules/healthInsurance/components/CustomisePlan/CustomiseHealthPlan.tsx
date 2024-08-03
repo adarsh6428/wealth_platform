@@ -68,21 +68,19 @@ export const CustomiseHealthPlan = () => {
                     <FormProvider {...customInputsForm}>
                         <Box>
                             <Stack className="page-title-block">
-                                {mainProduct?.companyId && (
-                                    <Box
-                                        component="img"
-                                        src={`/assets/company-logos/${mainProduct?.companyId}.png`}
-                                        alt={mainProduct?.productName}
-                                        sx={{
-                                            borderRadius: 2,
-                                            width: '100px',
-                                            height: '50px',
-                                            padding: '4px',
-                                            objectFit: 'contain',
-                                            backgroundColor: 'common.white',
-                                        }}
-                                    />
-                                )}
+                                <Box
+                                    component="img"
+                                    srcSet={`/assets/company-logos/${mainProduct?.companyId}.png, /assets/images/logo.svg`}
+                                    alt={mainProduct?.productName}
+                                    sx={{
+                                        borderRadius: 2,
+                                        width: '100px',
+                                        height: '50px',
+                                        padding: '4px',
+                                        objectFit: 'contain',
+                                        backgroundColor: 'common.white',
+                                    }}
+                                />
 
                                 <Typography variant="h6" flex={1}>
                                     {(mainProduct?.suggestionName?.length ??

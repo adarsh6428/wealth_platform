@@ -172,6 +172,8 @@ export const TextInput: FC<ITextInputProps> = ({
                 inputProps={{
                     maxLength,
                     inputMode: type === 'number' ? 'numeric' : 'text',
+
+                    'aria-label': String(label) ?? '',
                 }}
                 type="text"
                 {...props}

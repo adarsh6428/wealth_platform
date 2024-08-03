@@ -192,7 +192,6 @@ export function Cart() {
                                         <Box
                                             component="img"
                                             src="/assets/icons/deleteIcon.svg"
-                                            alt="delete-icon"
                                         />
                                     </IconButton>
                                 </Stack>

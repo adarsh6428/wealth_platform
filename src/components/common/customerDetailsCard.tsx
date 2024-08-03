@@ -117,7 +117,6 @@ export const CustomerDetailsCard = ({
                                     width: 36,
                                 }}
                                 disableRipple
-                                aria-label="call-btn"
                             >
                                 <CallOutlined
                                     sx={{
@@ -140,7 +139,6 @@ export const CustomerDetailsCard = ({
                                     width: 36,
                                 }}
                                 disableRipple
-                                aria-label="email-btn"
                             >
                                 <EmailOutlined
                                     sx={{

@@ -41,7 +41,6 @@ export const PremiumBreakup = () => {
                                 height: '60px',
                                 borderRadius: 3,
                             }}
-                            alt="motorInsImg"
                         />
                         <Typography variant="h6" sx={{ pt: 2.3 }}>
                             {locationData?.productName}

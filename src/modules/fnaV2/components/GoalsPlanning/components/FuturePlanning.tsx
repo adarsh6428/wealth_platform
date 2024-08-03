@@ -223,13 +223,11 @@ const GoalsCard = ({
                                 <Box
                                     component="img"
                                     src="/assets/icons/history.svg"
-                                    alt="history"
                                 />
                             ) : (
                                 <Box
                                     component="img"
                                     src="/assets/icons/check_circle.svg"
-                                    alt="check_circle"
                                 />
                             )}
                             <Stack gap={0.5}>

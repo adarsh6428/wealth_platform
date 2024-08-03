@@ -220,11 +220,7 @@ const MetricsCard = ({
     return (
         <Stack gap={0.5}>
             <Stack direction="row" gap={1}>
-                <IconButton
-                    sx={{ p: 0 }}
-                    onClick={() => onInfoClick()}
-                    aria-label="info"
-                >
+                <IconButton sx={{ p: 0 }} onClick={() => onInfoClick()}>
                     <InfoOutlined color="secondary" />
                 </IconButton>
                 <Typography
@@ -244,7 +240,6 @@ const MetricsCard = ({
                     value={(current / (total || 1)) * 100}
                     sx={{ flex: 1, bgcolor: 'primary.dark' }}
                     color="info"
-                    aria-label="productivity-determinate"
                 />
                 <Typography variant="caption" sx={{ opacity: 0.5 }}>
                     {current} / {total}

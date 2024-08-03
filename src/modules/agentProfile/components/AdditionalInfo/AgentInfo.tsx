@@ -241,7 +241,6 @@ export function AgentInfo() {
                                 height={60}
                                 width={60}
                                 border="2px solid white"
-                                alt="user-icon"
                             />
                             <Button variant="text" component="label">
                                 Retake / Re-upload photo

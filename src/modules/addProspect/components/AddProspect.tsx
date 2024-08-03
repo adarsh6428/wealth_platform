@@ -91,7 +91,6 @@ export const AddProspectPage = () => {
                                 <Box
                                     component="img"
                                     src="/assets/icons/calendar_clock.svg"
-                                    alt="calendar_clock"
                                 />
                             ),
                         },
@@ -151,15 +150,11 @@ export const AddProspectPage = () => {
                                     px: 1.5,
                                     py: 2.5,
                                 }}
-                                aria-label="toggle prospect"
-                                aria-expanded="false"
                             />
                             <Tab
                                 label={`Comments (${prospectComments?.length ?? 0})`}
                                 value="2"
                                 sx={{ flex: 1, color: 'common.white', py: 2.5 }}
-                                aria-label="toggle prospect"
-                                aria-expanded="false"
                             />
                         </TabList>
                         <TabPanel value="1">
@@ -379,7 +374,6 @@ export const AddProspectPage = () => {
                                                                             onClick={
                                                                                 handleSaveDateTime
                                                                             }
-                                                                            aria-label="border-color"
                                                                         >
                                                                             <BorderColorOutlined />
                                                                         </IconButton>
@@ -506,7 +500,6 @@ export const AddProspectPage = () => {
                                 sx={{ flex: 1, p: 1.5, gap: 1 }}
                                 variant="text"
                                 href={`mailto:${customerData.emailId}`}
-                                aria-label="email"
                             >
                                 <EmailOutlined /> Email
                             </Button>
@@ -523,7 +516,6 @@ export const AddProspectPage = () => {
                                 sx={{ flex: 1, p: 1.5, gap: 1 }}
                                 variant="text"
                                 href={`tel:${customerData.mobileNo}`}
-                                aria-label="phone"
                             >
                                 <PhoneOutlined /> Call
                             </Button>

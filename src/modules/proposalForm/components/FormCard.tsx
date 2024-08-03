@@ -49,7 +49,7 @@ export const FormCard = ({
                 <Typography my={1} fontSize={18} variant="h6">
                     {group.Caption}
                 </Typography>
-                <IconButton aria-label="expandIn">
+                <IconButton>
                     <ExpandMore
                         sx={{
                             color: 'info.light',

@@ -83,7 +83,6 @@ export const Analytics = () => {
                                 (crossSell?.totaltarget || 1)) *
                             100
                         }
-                        aria-label="cross-sell"
                     />
                 }
                 current={crossSell?.totalcompleted ?? 0}
@@ -103,7 +102,6 @@ export const Analytics = () => {
                                 (policies?.totaltarget || 1)) *
                             100
                         }
-                        aria-label="cross-sell"
                     />
                 }
                 current={policies?.totalcompleted ?? 0}

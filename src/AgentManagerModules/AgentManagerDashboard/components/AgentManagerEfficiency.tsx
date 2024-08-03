@@ -128,6 +128,7 @@ export const AgentManagerEfficiency = () => {
                                                     onMouseLeave={() =>
                                                         setOpenTooltip(null)
                                                     }
+                                                    aria-label={data.label}
                                                 >
                                                     <InfoOutlined
                                                         sx={{
@@ -314,6 +315,7 @@ export const AgentManagerEfficiency = () => {
                                                         onMouseLeave={() =>
                                                             setOpenTooltip(null)
                                                         }
+                                                        aria-label={item.title}
                                                     >
                                                         <InfoOutlined
                                                             sx={{

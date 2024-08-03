@@ -59,6 +59,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                             }
                             setShowPassword((prev: boolean) => !prev)
                         }}
+                        aria-label="Show / Hide password"
                     >
                         {showPassword ? (
                             <VisibilityOffOutlined

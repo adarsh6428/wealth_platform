@@ -53,6 +53,9 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                     borderRadius: '8px',
                     ...sx,
                 }}
+                inputProps={{
+                    'aria-label': String(label) ?? '',
+                }}
                 {...props}
                 value={value}
             >

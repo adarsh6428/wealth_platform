@@ -61,6 +61,7 @@ const CustomFooter = ({
                                 (parseInt(page ?? '0', 10) - 1).toString()
                             )
                         }}
+                        aria-label="Previous Page"
                     >
                         Previous Page
                     </Button>
@@ -87,6 +88,7 @@ const CustomFooter = ({
                             (parseInt(page ?? '0', 10) + 1).toString()
                         )
                     }}
+                    aria-label="Next Page"
                 >
                     Next Page
                 </Button>
@@ -224,10 +226,13 @@ export const HiringAgent = () => {
                                     value={searchValue}
                                     onChange={handleSearchValue}
                                     endAdornment={
-                                        <IconButton>
+                                        <IconButton aria-label="Search">
                                             <SearchOutlined />
                                         </IconButton>
                                     }
+                                    inputProps={{
+                                        'aria-label': 'Search',
+                                    }}
                                 />
                             </Stack>
                         </Stack>
@@ -265,6 +270,7 @@ export const HiringAgent = () => {
                                             />
                                         ),
                                     }}
+                                    aria-label="Hiring Agents"
                                 />
                             </Box>
                         )}
@@ -304,6 +310,7 @@ export const HiringAgent = () => {
                                             />
                                         ),
                                     }}
+                                    aria-label="Rejected Agents"
                                 />
                             </Box>
                         )}

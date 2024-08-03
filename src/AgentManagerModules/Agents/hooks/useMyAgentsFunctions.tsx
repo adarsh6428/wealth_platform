@@ -204,6 +204,7 @@ export const useMyAgentsFunction = () => {
                             event.stopPropagation()
                             handleMenuClick(event, params.row.id)
                         }}
+                        aria-label={`${params.row.id}Options`}
                     >
                         <MoreVert />
                     </IconButton>

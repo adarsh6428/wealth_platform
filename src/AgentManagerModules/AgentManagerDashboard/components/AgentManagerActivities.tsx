@@ -126,6 +126,7 @@ export const AgentManagerActivities = () => {
                                                         : 'rotate(180deg)',
                                                 transition: '0.3s',
                                             }}
+                                            aria-label="Todo Activities Expand"
                                         >
                                             <ExpandLess />
                                         </IconButton>
@@ -222,6 +223,7 @@ export const AgentManagerActivities = () => {
                                                         : 'rotate(180deg)',
                                                 transition: '0.3s',
                                             }}
+                                            aria-label="Pending Activities Expand"
                                         >
                                             <ExpandLess />
                                         </IconButton>

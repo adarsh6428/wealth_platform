@@ -35,7 +35,7 @@ export const RepeaterCard = ({
                     {repeater.Caption}
                 </Typography>
                 {onToggleExpand ? (
-                    <IconButton>
+                    <IconButton aria-label="expand-icon">
                         <ExpandMore
                             sx={{
                                 color: 'info.light',

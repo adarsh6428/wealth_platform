@@ -31,6 +31,7 @@ export const RetirementFNA = ({
                     <Box
                         component="img"
                         src="/assets/icons/play_shapes_icon.svg"
+                        alt="play_shapes_icon"
                     />
                     <Typography variant="h6">
                         {RetirementQuestions.label}

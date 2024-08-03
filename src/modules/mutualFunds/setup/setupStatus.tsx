@@ -369,10 +369,12 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                                                 sx={{
                                                     p: 0,
                                                 }}
+                                                aria-label="mfs-icon"
                                             >
                                                 <Box
                                                     component="img"
                                                     src="/assets/icons/arrow_right_alt.svg"
+                                                    alt="arrow_right_alt"
                                                 />
                                             </IconButton>
                                         </Stack>

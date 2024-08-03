@@ -18,7 +18,11 @@ export const GoalsUnplannedCard = () => {
     return (
         <Card sx={{ borderRadius: 4, mb: 2 }}>
             <Stack p={2} gap={1} alignItems="center">
-                <Box component="img" src="/assets/icons/release_alert.svg" />
+                <Box
+                    component="img"
+                    src="/assets/icons/release_alert.svg"
+                    alt="release_alert"
+                />
                 <Typography variant="h5">
                     Goals aren&apos;t planned yet!
                 </Typography>

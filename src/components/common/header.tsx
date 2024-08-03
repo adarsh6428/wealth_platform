@@ -80,12 +80,18 @@ export const Header: React.FC<IHeaderProps> = ({
             </Typography>
         </Stack>
         {variant === 'secondary' && (
-            <IconButton onClick={options?.iconAction?.primary}>
+            <IconButton
+                onClick={options?.iconAction?.primary}
+                aria-label="primary"
+            >
                 {options?.icon?.primary}
             </IconButton>
         )}
         {options?.icon ? (
-            <IconButton onClick={options?.iconAction?.secondary}>
+            <IconButton
+                onClick={options?.iconAction?.secondary}
+                aria-label="secondary"
+            >
                 {options?.icon.secondary}
             </IconButton>
         ) : (

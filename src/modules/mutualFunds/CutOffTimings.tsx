@@ -41,10 +41,10 @@ export const CutOffTimings = ({ sx, ...rest }: StackProps) => {
                 alignItems="center"
                 onClick={handleToggleExpand}
             >
-                <Typography variant="h6" fontWeight={800}>
+                <Typography variant="body1" fontWeight={800}>
                     Mutual Fund Cut Off Timings
                 </Typography>
-                <IconButton>
+                <IconButton aria-label="keyBoardArrow">
                     <KeyboardArrowDown
                         sx={{
                             color: 'info.light',

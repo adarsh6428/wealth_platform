@@ -263,6 +263,7 @@ const FnaProfile = ({
                         sx={{
                             color: futurePlanning ? 'success' : 'error.dark',
                         }}
+                        aria-label="future-planing"
                     >
                         {futurePlanning ? (
                             <Check sx={{ color: 'common.lightGreen' }} />
@@ -617,7 +618,9 @@ export const ClientProfile = () => {
                         },
                         icon: {
                             secondary: (
-                                <DescriptionOutlined aria-label="description-btn" />
+                                <IconButton aria-label="description-btn">
+                                    <DescriptionOutlined />
+                                </IconButton>
                             ),
                         },
                     }}

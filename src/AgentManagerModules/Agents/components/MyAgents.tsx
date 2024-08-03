@@ -173,10 +173,13 @@ export const MyAgents = () => {
                                 value={searchValue}
                                 onChange={handleSearchValue}
                                 endAdornment={
-                                    <IconButton>
+                                    <IconButton aria-label="Search">
                                         <SearchOutlined />
                                     </IconButton>
                                 }
+                                inputProps={{
+                                    'aria-label': 'Search',
+                                }}
                             />
                         </Stack>
                     </Stack>

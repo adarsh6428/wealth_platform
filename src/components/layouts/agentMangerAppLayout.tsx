@@ -106,7 +106,11 @@ const AgentManagerHeader = () => {
             <Container className="header-container">
                 <Box className="logo-container">
                     {!isDesktop && (
-                        <Box component="img" src="/assets/images/logo.svg" />
+                        <Box
+                            component="img"
+                            alt="Logo"
+                            src="/assets/images/logo.svg"
+                        />
                     )}
                     <Typography variant="h6">
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
@@ -225,6 +229,7 @@ const AgentManagerHeader = () => {
                     <IconButton
                         className="blue-block-bg"
                         onClick={handleHeaderMenuOpen}
+                        aria-label="Profile"
                     >
                         <Person />
                     </IconButton>
@@ -288,7 +293,10 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
             variant="permanent"
             anchor="left"
         >
-            <List sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <List
+                sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
+                aria-label="secondary mailbox folder"
+            >
                 {sidebarContents.map((item, index) => (
                     <ListItem disablePadding key={item.value}>
                         <ListItemButton
@@ -399,6 +407,7 @@ export function AgentManagerLayout() {
                     justifyContent="center"
                     component="img"
                     src="/assets/images/logo.svg"
+                    alt="logo"
                 />
             ),
             onClick: () => {
@@ -420,6 +429,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="Approvals logo"
                     src="/assets/icons/approval_delegation.svg"
                 />
             ),
@@ -434,6 +444,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="Hiring logo"
                     src="/assets/icons/hiringAgent.svg"
                 />
             ),
@@ -448,6 +459,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="My Agents logo"
                     src="/assets/icons/myAgents.svg"
                 />
             ),
@@ -470,6 +482,7 @@ export function AgentManagerLayout() {
                 <Box
                     justifyContent="center"
                     component="img"
+                    alt="Activities logo"
                     src="/assets/icons/activities.svg"
                 />
             ),

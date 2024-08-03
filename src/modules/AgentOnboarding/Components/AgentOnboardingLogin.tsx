@@ -25,6 +25,7 @@ export const AgentOnboardingLogin = () => {
                 component="img"
                 className="cover-img-container"
                 src="/assets/images/AgentOnBoardingLogin.png"
+                alt="login agent onboarding"
             />
             <Box className="login-page-container">
                 <FormProvider {...agentLoginForm}>

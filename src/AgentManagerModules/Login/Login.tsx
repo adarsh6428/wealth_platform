@@ -26,6 +26,7 @@ export const AdminLogin = () => {
                 component="img"
                 className="cover-img-container"
                 src="/assets/images/agent-manager-login.png"
+                alt="login agent manager"
             />
             <Box className="login-page-container">
                 <FormProvider {...agentManagerLoginForm}>

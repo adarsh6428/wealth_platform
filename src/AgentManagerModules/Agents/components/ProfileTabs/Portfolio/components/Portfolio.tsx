@@ -105,10 +105,13 @@ export const ProfilePortfolio = () => {
                             value={searchValue}
                             onChange={handleSearchValue}
                             endAdornment={
-                                <IconButton>
+                                <IconButton aria-label="Search Icon">
                                     <SearchOutlined />
                                 </IconButton>
                             }
+                            inputProps={{
+                                'aria-label': 'Search Input',
+                            }}
                         />
                     </Stack>
                 </Stack>

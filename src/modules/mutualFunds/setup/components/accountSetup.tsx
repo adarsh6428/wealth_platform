@@ -93,7 +93,6 @@ export const MutualFundsAccountSetup = () => {
                             <Box
                                 component="img"
                                 src="/assets/icons/encrypted_icon.svg"
-                                alt="encrypted"
                             />
                         ),
                     },

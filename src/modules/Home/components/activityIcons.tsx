@@ -3,231 +3,82 @@ import { Box } from '@mui/material'
 export const getActivityIcon = (activityName: string) => {
     switch (activityName) {
         case 'NEW_LEARNING_MATERIAL':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/Learning.svg"
-                    alt="learning"
-                />
-            )
+            return <Box component="img" src="/assets/icons/Learning.svg" />
         case 'NEW_LEADS_ASSIGNED':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/person_add.svg"
-                    alt="person_add"
-                />
-            )
+            return <Box component="img" src="/assets/icons/person_add.svg" />
         case 'PITCH_PRODUCT':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/category.svg"
-                    alt="category"
-                />
-            )
+            return <Box component="img" src="/assets/icons/category.svg" />
         case 'COMPLETE_FNA_GOAL':
             return (
                 <Box
                     component="img"
                     src="/assets/icons/assignment_turned_in.svg"
-                    alt="assignment_turned_in"
                 />
             )
         case 'RETAKE_FNA_GOAL':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/reset_image.svg"
-                    alt="reset_image"
-                />
-            )
+            return <Box component="img" src="/assets/icons/reset_image.svg" />
         case 'COLLECT_PAYMENT':
             return (
                 <Box
                     component="img"
                     src="/assets/icons/shopping_cart_checkout.svg"
-                    alt="shopping_cart_checkout"
                 />
             )
         case 'COLLECT_FAILED_PAYMENT':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/credit_score.svg"
-                    alt="credit_score"
-                />
-            )
+            return <Box component="img" src="/assets/icons/credit_score.svg" />
         case 'CLIENT_REGISTRATION_FAILED':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/person_alert.svg"
-                    alt="person_alert"
-                />
-            )
+            return <Box component="img" src="/assets/icons/person_alert.svg" />
         case 'REGISTER_MANDATE':
             return (
-                <Box
-                    component="img"
-                    src="/assets/icons/app_registration.svg"
-                    alt="app_registration"
-                />
+                <Box component="img" src="/assets/icons/app_registration.svg" />
             )
         case 'MANDATE_REGISTRATION_FAILED':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/data_alert.svg"
-                    alt="data_alert"
-                />
-            )
+            return <Box component="img" src="/assets/icons/data_alert.svg" />
         case 'MANDATE_APPROVAL_FAILED':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/data_alert.svg"
-                    alt="data_alert"
-                />
-            )
+            return <Box component="img" src="/assets/icons/data_alert.svg" />
         case 'MUTUAL_FUND_TRANSACTION_FAILED':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/data_alert.svg"
-                    alt="data_alert"
-                />
-            )
+            return <Box component="img" src="/assets/icons/data_alert.svg" />
         case 'UPSELL_CROSS_SELL':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/storefront.svg"
-                    alt="storefront"
-                />
-            )
+            return <Box component="img" src="/assets/icons/storefront.svg" />
         case 'COMPLETE_APPLICATION':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/beenhere.svg"
-                    alt="beenhere"
-                />
-            )
+            return <Box component="img" src="/assets/icons/beenhere.svg" />
         case 'ADDITIONAL_INVESTMENT':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/add_card.svg"
-                    alt="add_card"
-                />
-            )
+            return <Box component="img" src="/assets/icons/add_card.svg" />
         case 'NFO':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/add_business.svg"
-                    alt="add_business"
-                />
-            )
+            return <Box component="img" src="/assets/icons/add_business.svg" />
         case 'APPROVE_MF_TRADE':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/fact_check.svg"
-                    alt="fact_check"
-                />
-            )
+            return <Box component="img" src="/assets/icons/fact_check.svg" />
         case 'MEETING':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/group.svg"
-                    alt="group"
-                />
-            )
+            return <Box component="img" src="/assets/icons/group.svg" />
         case 'RENEWAL_PAYMENT_COLLECTION':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/history.svg"
-                    alt="history"
-                />
-            )
+            return <Box component="img" src="/assets/icons/history.svg" />
         case 'RENEWAL_PAYMENT_NOTICE':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/restart_alt.svg"
-                    alt="restart_alt"
-                />
-            )
+            return <Box component="img" src="/assets/icons/restart_alt.svg" />
         case 'RENEWAL_OF_SIP':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/rotate_left.svg"
-                    alt="rotate_left"
-                />
-            )
+            return <Box component="img" src="/assets/icons/rotate_left.svg" />
         case 'BIRTHDAY_GREETINGS':
-            return (
-                <Box component="img" src="/assets/icons/cake.svg" alt="cake" />
-            )
+            return <Box component="img" src="/assets/icons/cake.svg" />
         case 'ANNIVERSARY_WISHESH':
             return (
-                <Box
-                    component="img"
-                    src="/assets/icons/bookmark_heart.svg"
-                    alt="bookmark_heart"
-                />
+                <Box component="img" src="/assets/icons/bookmark_heart.svg" />
             )
         case 'MARRIAGE_WISHESH':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/celebration.svg"
-                    alt="celebration"
-                />
-            )
+            return <Box component="img" src="/assets/icons/celebration.svg" />
         case 'GENERAL_CATCH_UP':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/waving_hand.svg"
-                    alt="waving_hand"
-                />
-            )
+            return <Box component="img" src="/assets/icons/waving_hand.svg" />
         case 'CERTIFICATION_RENEWAL':
             return (
-                <Box
-                    component="img"
-                    src="/assets/icons/developer_guide.svg"
-                    alt="developer_guide"
-                />
+                <Box component="img" src="/assets/icons/developer_guide.svg" />
             )
         case 'REGULATORY_TRAINING':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/local_library.svg"
-                    alt="local_library"
-                />
-            )
+            return <Box component="img" src="/assets/icons/local_library.svg" />
         case 'PRODUCT_TRAINING':
-            return (
-                <Box
-                    component="img"
-                    src="/assets/icons/school.svg"
-                    alt="school"
-                />
-            )
+            return <Box component="img" src="/assets/icons/school.svg" />
         case 'SKILL_DEVELOPMENT':
             return (
                 <Box
                     component="img"
                     src="/assets/icons/cast_for_education.svg"
-                    alt="cast_for_education"
                 />
             )
         default:

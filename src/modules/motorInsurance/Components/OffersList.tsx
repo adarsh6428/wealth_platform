@@ -267,7 +267,7 @@ export const MotorOffersList = () => {
                                 alignItems="center"
                                 justifyContent="space-between"
                             >
-                                <IconButton aria-label="add-ons">
+                                <IconButton>
                                     <Category />
                                 </IconButton>
                                 <Stack gap={0.5}>
@@ -281,7 +281,6 @@ export const MotorOffersList = () => {
                             </Stack>
                             <IconButton
                                 onClick={() => setAddOnDialogOpen(true)}
-                                aria-label="openoutlined"
                             >
                                 <OpenInFullOutlined />
                             </IconButton>
@@ -298,13 +297,10 @@ export const MotorOffersList = () => {
                             {motorPremiumMasterList?.length} Offers Found!
                         </Typography>
                         <Box>
-                            <IconButton
-                                onClick={handleSearchIconClick}
-                                aria-label="search"
-                            >
+                            <IconButton onClick={handleSearchIconClick}>
                                 <Search />
                             </IconButton>
-                            <IconButton aria-label="share">
+                            <IconButton>
                                 <Share />
                             </IconButton>
                         </Box>

@@ -265,7 +265,6 @@ const FinancialAnalysisCard = ({
                             <DoughnutProgress
                                 value={value}
                                 variant="secondary"
-                                aria-label="progressBar"
                             />
                         </IconButton>
                     </Stack>
@@ -348,12 +347,10 @@ const FinancialAnalysisCard = ({
                                 )
                             } else onBtnClick()
                         }}
-                        aria-label="arrow_circle"
                     >
                         <Box
                             component="img"
                             src="/assets/icons/arrow_circle_right.svg"
-                            alt="arrow_circle_right"
                         />
                     </IconButton>
                 </Stack>

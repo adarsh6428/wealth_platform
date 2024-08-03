@@ -44,7 +44,6 @@ export function PhoneInput({
                 inputProps={{
                     inputMode: 'numeric',
                     maxLength: maxLength || '',
-                    'aria-label': 'phone',
                 }}
                 {...register(name)}
                 value={field?.value}

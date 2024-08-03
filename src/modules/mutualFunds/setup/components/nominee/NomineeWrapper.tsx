@@ -75,7 +75,6 @@ export const NomineeWrapper = () => {
                             <Box
                                 component="img"
                                 src="/assets/icons/encrypted_icon.svg"
-                                alt="encryp"
                             />
                         ),
                     },
@@ -110,7 +109,6 @@ export const NomineeWrapper = () => {
                         component="img"
                         src="/assets/icons/adjustIcon.svg"
                         onClick={() => setIsEditNomineeShareOpen(true)}
-                        alt="adjust"
                     />
                 </Stack>
                 <NomineeShareDialog

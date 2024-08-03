@@ -18,10 +18,7 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
                 <Box
                     component="img"
                     src="/assets/icons/cubes.svg"
-                    sx={{
-                        display: isDesktop ? 'none' : 'inherit',
-                    }}
-                    alt="cubes"
+                    sx={{ display: isDesktop ? 'none' : 'inherit' }}
                 />
                 <Typography
                     variant="h5"

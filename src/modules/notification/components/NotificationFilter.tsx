@@ -1,44 +1,40 @@
 import { Close } from '@mui/icons-material'
-import {
-    Box,
-    Button,
-    DialogTitle,
-    Drawer,
-    IconButton,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { Box, Button, Drawer, Stack, Typography } from '@mui/material'
+import { differenceInDays, format, startOfDay, subMonths } from 'date-fns'
 import { SetStateAction } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { DateInput, DropDown } from 'src/components'
-import { formatDate } from 'src/utilities'
-import { useNotifications } from '../hooks/useNotifications'
+import { FieldValues, FormProvider, UseFormReturn } from 'react-hook-form'
+import { DateInput, DropDown, Header, PLACEHOLDER_VALUE } from 'src/components'
+import { iNotificationMaster, iNotificationPayload } from 'src/utilities'
 
 export const NotificationFilter = ({
     open,
     setFilterDialogOpen,
+    setNotificationData,
+    notificationsMaster,
+    form,
 }: {
     open: boolean
     setFilterDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    setNotificationData: React.Dispatch<SetStateAction<iNotificationPayload>>
+    notificationsMaster: iNotificationMaster[]
+    form: UseFormReturn<FieldValues, unknown, undefined>
 }) => {
-    const { setNotificationData, notificationsMaster } = useNotifications()
-    const form = useForm({
-        // resolver: yupResolver(
-        //     yup.object({
-        //         fromDate: yup.date().required('Required Field'),
-        //         toDate: yup.date().required('Required Field'),
-        //     })
-        // ),
-    })
-
     const applyFilterHandler = form.handleSubmit((values) => {
-        // console.log("values", values)
         setNotificationData((prev) => ({
             ...prev,
-            notificationCode: values.notificationType,
-            fromDate: values?.fromDate ? formatDate(values.fromDate) : null,
-            toDate: values?.toDate ? formatDate(values.toDate) : null,
+            notificationCode:
+                values.notificationType !== PLACEHOLDER_VALUE
+                    ? values.notificationType
+                    : null,
+            fromDate: values?.fromDate
+                ? format(new Date(values.fromDate ?? 0), 'dd-MM-yyyy')
+                : // formatDate(values.fromDate)
+                  null,
+            toDate: values?.toDate
+                ? format(new Date(values.toDate ?? 0), 'dd-MM-yyyy')
+                : null,
         }))
+        setFilterDialogOpen(false)
         // setNotificationData(prev => ({...prev, notificationCode: notificationType, fromDate: formatDate(fromDate), toDate: formatDate(toDate)}))
     })
 
@@ -56,25 +52,20 @@ export const NotificationFilter = ({
             }}
         >
             <Box sx={{ position: 'relative', height: '100Vh' }}>
-                <DialogTitle
-                    component={Stack}
-                    direction="row"
-                    alignItems="center"
-                    gap={2}
-                    justifyContent="space-between"
-                    position="sticky"
-                    top={0}
-                    zIndex={100}
-                    border={0}
-                    sx={{ background: '#1A2A30' }}
-                >
-                    <Typography variant="h6" className="text-content">
-                        Filter - Notifications
-                    </Typography>
-                    <IconButton onClick={() => setFilterDialogOpen(false)}>
-                        <Close />
-                    </IconButton>
-                </DialogTitle>
+                <Header
+                    disableBack
+                    options={{
+                        text: {
+                            title: 'Filter - Notifications',
+                        },
+                        icon: {
+                            secondary: <Close />,
+                        },
+                        iconAction: {
+                            secondary: () => setFilterDialogOpen(false),
+                        },
+                    }}
+                />
 
                 <FormProvider {...form}>
                     <Box px={2}>
@@ -96,6 +87,8 @@ export const NotificationFilter = ({
                             label="From Date"
                             placeholder=""
                             fullWidth
+                            disableFuture
+                            minDate={subMonths(new Date(), 2)}
                         />
                         <DateInput
                             variant="light"
@@ -103,8 +96,19 @@ export const NotificationFilter = ({
                             label="To Date"
                             placeholder=""
                             fullWidth
+                            minDate={form.watch('fromDate') ?? new Date()}
+                            disableFuture
                         />
-                        <Typography>Period of 31 days selected</Typography>
+                        {!!form.watch('fromDate') && !!form.watch('toDate') && (
+                            <Typography>
+                                Period of{' '}
+                                {differenceInDays(
+                                    startOfDay(form.watch('toDate')),
+                                    startOfDay(form.watch('fromDate'))
+                                ) + 1}{' '}
+                                days selected
+                            </Typography>
+                        )}
                     </Box>
                     <Box
                         sx={{
@@ -121,7 +125,7 @@ export const NotificationFilter = ({
                             sx={{ background: '#0F172A' }}
                         >
                             <Button
-                                sx={{ background: 'none', opacity: 0.6 }}
+                                sx={{ background: 'none' }}
                                 onClick={() => form.reset()}
                             >
                                 RESET FILTERS

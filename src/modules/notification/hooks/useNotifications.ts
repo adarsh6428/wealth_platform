@@ -1,9 +1,8 @@
 import { format } from 'date-fns'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLoginStore } from 'src/providers'
 import {
     GroupedNotifications,
     INotification,
@@ -12,7 +11,7 @@ import {
     INotificationSeenPayload,
 } from 'src/utilities/types/notifications.types'
 
-export const useNotifications = () => {
+export const useNotifications = (userID: string) => {
     const [notifications, setNotifications] =
         useState<{ [key: string]: INotification[] }[]>()
     const [notificationsCount, setNotificationsCount] = useState<number>(0)
@@ -29,15 +28,11 @@ export const useNotifications = () => {
             notificationCode: null,
             notificationStatus: null,
         })
-    const [notificationPayload, setNotificationPayload] =
-        useState<iNotificationPayload>({
-            userID: '',
-            notificationStatus: 'UNSEEN',
-        })
-    const { loggedInData: userLoggedInData } = useLoginStore()
-    const userId = userLoggedInData?.userid
-
-    const { pathname } = useLocation()
+    const notificationPayload: iNotificationPayload = {
+        userID: '',
+        notificationStatus: 'UNSEEN',
+    }
+    const userId = userID
 
     const groupNotificationsByDate = (
         notifications: INotification[]
@@ -74,6 +69,7 @@ export const useNotifications = () => {
                 notificationSeenPayload
             )
     )
+
     const getNotificationDetails = useQuery(
         ['getNotificationDetails', notificationData, UpdateNotificationdetail],
         () =>
@@ -84,11 +80,12 @@ export const useNotifications = () => {
         {
             onSuccess: (res) => {
                 if (res?.data?.response.notificationdetails.length > 0) {
+                    // sort by latest first
                     const sortedNotifications =
                         res.data.response.notificationdetails.sort(
                             (a: INotification, b: INotification) =>
-                                new Date(a.notificationdate).getTime() -
-                                new Date(b.notificationdate).getTime()
+                                new Date(b.notificationdate).getTime() -
+                                new Date(a.notificationdate).getTime()
                         )
                     // Group sorted notifications by date
                     const groupedNotifications =
@@ -97,12 +94,14 @@ export const useNotifications = () => {
                         res.data.response.totalnewnotification
                     )
                     setNotifications(groupedNotifications)
+                    return
                 }
+                setNotifications([])
             },
-            enabled: window.location.pathname.includes('/notification'),
+            enabled: !!userId,
         }
     )
-    const getNotificationCount = useQuery(
+    useQuery(
         ['getNotificationCount'],
         () =>
             authAxios.post(getApiUrl('getNotificationCount'), {
@@ -114,7 +113,7 @@ export const useNotifications = () => {
                 setNotificationsCount(res?.data?.response)
             },
             refetchInterval: 60000,
-            enabled: !!userLoggedInData,
+            enabled: !!userId,
         }
     )
     const getNotificationMaster = useQuery(
@@ -124,6 +123,7 @@ export const useNotifications = () => {
             onSuccess: (res) => {
                 setNotificationsMaster(res?.data?.response)
             },
+            enabled: !!userId,
         }
     )
     const UpdateNotificationASSeen = useMutation(
@@ -133,6 +133,15 @@ export const useNotifications = () => {
                 getApiUrl('UpdateNotificationASSeen', { userId: userId ?? '' })
             )
     )
+
+    const form = useForm({
+        // resolver: yupResolver(
+        //     yup.object({
+        //         fromDate: yup.date().required('Required Field'),
+        //         toDate: yup.date().required('Required Field'),
+        //     })
+        // ),
+    })
 
     return {
         notifications,
@@ -145,5 +154,6 @@ export const useNotifications = () => {
         UpdateNotificationASSeen,
         totalnewnotification,
         UpdateNotificationdetail,
+        form,
     }
 }

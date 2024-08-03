@@ -299,6 +299,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                     width={94}
                     justifyContent="center"
                     component="img"
+                    alt="Logo"
                     src="/assets/images/logo.svg"
                 />
 

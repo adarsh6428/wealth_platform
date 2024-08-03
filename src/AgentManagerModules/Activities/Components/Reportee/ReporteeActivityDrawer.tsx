@@ -123,6 +123,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
                                 <Stack flexDirection="row" alignItems="center">
                                     <IconButton
                                         onClick={() => setIsActivityOpen(false)}
+                                        aria-label="Back Button"
                                     >
                                         <West />
                                     </IconButton>
@@ -133,6 +134,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
                                 <IconButton
                                     onClick={handleReporteeActivityDrawer}
                                     disableRipple
+                                    aria-label="Close"
                                 >
                                     <Close />
                                 </IconButton>
@@ -145,6 +147,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
                                 <IconButton
                                     onClick={handleReporteeActivityDrawer}
                                     disableRipple
+                                    aria-label="Close"
                                 >
                                     <Close />
                                 </IconButton>

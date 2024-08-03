@@ -78,7 +78,7 @@ export const ProfileDocuments = () => {
                                 <Box className="image-section">
                                     <img
                                         src={item.docpath}
-                                        alt="Uploaded"
+                                        alt={`${documentName[item.shortname]} Uploaded`}
                                         style={{
                                             maxWidth: '100%',
                                             maxHeight: '350px',

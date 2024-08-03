@@ -53,7 +53,10 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
             <PortfolioDetailsDrawerStyles>
                 <Stack className="content-between">
                     <Typography variant="h5">More Details</Typography>
-                    <IconButton onClick={() => handlePortfolioDetailsDrawer()}>
+                    <IconButton
+                        onClick={() => handlePortfolioDetailsDrawer()}
+                        aria-label="Close more details"
+                    >
                         <Close />
                     </IconButton>
                 </Stack>
@@ -71,6 +74,7 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
                         width={140}
                         height={70}
                         component="img"
+                        alt="Images"
                         src="https://picsum.photos/140/70"
                     />
                     <Chip label={portfolioInfo?.status} />

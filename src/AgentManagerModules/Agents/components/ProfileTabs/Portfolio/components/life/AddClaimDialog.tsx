@@ -48,7 +48,10 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                 <Container>
                     <Stack className="content-between mtb">
                         <Typography variant="h6">Add New Claim</Typography>
-                        <IconButton onClick={handleShowClaimDialog}>
+                        <IconButton
+                            onClick={handleShowClaimDialog}
+                            aria-label="Close button"
+                        >
                             <Close />
                         </IconButton>
                     </Stack>

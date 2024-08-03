@@ -73,6 +73,7 @@ export const ClosureReschedulingActivity = ({
                         <Box
                             justifyContent="center"
                             component="img"
+                            alt="Closure Request"
                             src="/assets/icons/closure_request.svg"
                         />
                         <Typography variant="h5">Closure Request</Typography>
@@ -95,6 +96,7 @@ export const ClosureReschedulingActivity = ({
                         <Box
                             justifyContent="center"
                             component="img"
+                            alt="Rescheduling Request"
                             src="/assets/icons/closure_request.svg"
                         />
                         <Typography variant="h5">
@@ -420,6 +422,7 @@ const SecondaryComment = ({
                             <IconButton
                                 onClick={() => handleOpenClose((p) => !p)}
                                 sx={{ p: 2 }}
+                                aria-label="Expand Less"
                             >
                                 <ExpandLess />
                             </IconButton>
@@ -427,6 +430,7 @@ const SecondaryComment = ({
                             <IconButton
                                 onClick={() => handleOpenClose((p) => !p)}
                                 sx={{ p: 2 }}
+                                aria-label="Expand More"
                             >
                                 <ExpandMore />
                             </IconButton>

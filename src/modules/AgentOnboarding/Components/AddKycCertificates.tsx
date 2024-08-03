@@ -166,19 +166,26 @@ export const AddKycCertiticates = () => {
                     <Box>
                         <Stack className="step one">
                             {isValid ? (
-                                <Icon className="step-icon success">
+                                <IconButton
+                                    className="step-icon success"
+                                    aria-label="Certificates button"
+                                >
                                     <Check
                                         width="100%"
                                         height="92px"
                                         fontSize="large"
                                     />
-                                </Icon>
+                                </IconButton>
                             ) : (
-                                <IconButton className="step-icon">
+                                <IconButton
+                                    className="step-icon"
+                                    aria-label="ribbon button"
+                                >
                                     <Box
                                         width="100%"
                                         height="92px"
                                         component="img"
+                                        alt="Ribbon img"
                                         src="/assets/icons/agent-certificate.svg"
                                     />
                                 </IconButton>
@@ -375,6 +382,7 @@ export const AddKycCertiticates = () => {
                                                                 width="24"
                                                                 component="img"
                                                                 className="upload-doc-img"
+                                                                alt="Upload Doc"
                                                                 src="/assets/icons/upload-doc.svg"
                                                             />
                                                             <Typography variant="body1">

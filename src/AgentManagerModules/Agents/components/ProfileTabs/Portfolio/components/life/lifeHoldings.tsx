@@ -1,7 +1,7 @@
 import { ReadMoreOutlined } from '@mui/icons-material'
 import { Box, Chip, IconButton, Stack, Typography } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { PortfolioContentData, PortfolioDetailsDrawer } from '.'
 
 type StatusColors = {
@@ -116,7 +116,7 @@ export const LifeHoldings = () => {
             align: 'center',
             width: 50,
             renderCell: () => (
-                <IconButton>
+                <IconButton aria-label="Options">
                     <ReadMoreOutlined />
                 </IconButton>
             ),

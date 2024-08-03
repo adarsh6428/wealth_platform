@@ -196,6 +196,7 @@ export const ActivityContent = ({
                                         }}
                                         disableRipple
                                         className="call"
+                                        aria-label="Call"
                                     >
                                         <LocalPhoneOutlined />
                                     </IconButton>
@@ -236,6 +237,7 @@ export const ActivityContent = ({
                                         }}
                                         disableRipple
                                         className="call"
+                                        aria-label="Call"
                                     >
                                         <LocalPhoneOutlined />
                                     </IconButton>

@@ -134,6 +134,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         <Box
                                             key={docs.userDocId}
                                             component="img"
+                                            alt={documentName[docs.shortname]}
                                             src={docs.docpath}
                                             sx={{
                                                 maxHeight: '300px',
@@ -205,6 +206,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 <Box
                                                     key={doc.userDocId}
                                                     component="img"
+                                                    alt="Doc"
                                                     maxWidth="100%"
                                                     maxHeight="500px"
                                                     src={doc.docpath}

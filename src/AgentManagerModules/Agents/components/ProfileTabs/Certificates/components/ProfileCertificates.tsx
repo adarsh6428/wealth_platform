@@ -363,7 +363,7 @@ export const ProfileCertificates = () => {
                                     <Card className="upload-doc">
                                         <img
                                             src={item.file}
-                                            alt="Uploaded"
+                                            alt={`${item.name} Uploaded`}
                                             style={{
                                                 maxWidth: '100%',
                                                 maxHeight: '350px',
@@ -409,6 +409,7 @@ export const ProfileCertificates = () => {
                                                 <Box
                                                     width="24"
                                                     component="img"
+                                                    alt="Upload doc"
                                                     className="upload-doc-img"
                                                     src="/assets/icons/upload-doc.svg"
                                                 />

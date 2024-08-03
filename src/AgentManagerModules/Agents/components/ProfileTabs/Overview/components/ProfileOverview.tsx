@@ -83,6 +83,7 @@ export const ProfileOverview = () => (
                             <ListItemIcon>
                                 <Box
                                     component="img"
+                                    alt="Training and Certifications"
                                     src="/assets/icons/clock_loader_40.svg"
                                 />
                             </ListItemIcon>
@@ -99,6 +100,7 @@ export const ProfileOverview = () => (
                             <ListItemIcon>
                                 <Box
                                     component="img"
+                                    alt="Average Premium Increase"
                                     src="/assets/icons/clock_loader_60.svg"
                                 />
                             </ListItemIcon>

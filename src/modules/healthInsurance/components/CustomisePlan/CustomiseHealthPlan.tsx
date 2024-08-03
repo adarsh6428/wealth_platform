@@ -68,18 +68,21 @@ export const CustomiseHealthPlan = () => {
                     <FormProvider {...customInputsForm}>
                         <Box>
                             <Stack className="page-title-block">
-                                <Box
-                                    component="img"
-                                    src={`/assets/company-logos/${mainProduct?.companyId}.png`}
-                                    sx={{
-                                        borderRadius: 2,
-                                        width: '100px',
-                                        height: '50px',
-                                        padding: '4px',
-                                        objectFit: 'contain',
-                                        backgroundColor: 'common.white',
-                                    }}
-                                />
+                                {mainProduct?.companyId && (
+                                    <Box
+                                        component="img"
+                                        src={`/assets/company-logos/${mainProduct?.companyId}.png`}
+                                        alt={mainProduct?.productName}
+                                        sx={{
+                                            borderRadius: 2,
+                                            width: '100px',
+                                            height: '50px',
+                                            padding: '4px',
+                                            objectFit: 'contain',
+                                            backgroundColor: 'common.white',
+                                        }}
+                                    />
+                                )}
 
                                 <Typography variant="h6" flex={1}>
                                     {(mainProduct?.suggestionName?.length ??
@@ -196,6 +199,9 @@ export const CustomiseHealthPlan = () => {
                     setShowPremiumBreakup(false)
                 }}
                 fullScreen
+                PaperProps={{
+                    'aria-label': 'Premium Breakup dialog',
+                }}
             >
                 <PremiumBreakup
                     setShowPremiumBreakup={setShowPremiumBreakup}

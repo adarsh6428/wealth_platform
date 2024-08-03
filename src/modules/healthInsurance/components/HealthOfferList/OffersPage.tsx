@@ -87,6 +87,7 @@ export const HealthInsuranceOffers = () => {
                         </Stack>
                         <IconButton
                             onClick={() => handleDialogFeaturePreferences(true)}
+                            aria-label="Feature Preferences"
                         >
                             <OpenInFull />
                         </IconButton>
@@ -114,10 +115,14 @@ export const HealthInsuranceOffers = () => {
                             <IconButton
                                 sx={{ padding: theme.spacing(1.25) }}
                                 onClick={handleSearchIconClick}
+                                aria-label="Handle Search"
                             >
                                 <Search />
                             </IconButton>
-                            <IconButton sx={{ padding: theme.spacing(1.25) }}>
+                            <IconButton
+                                sx={{ padding: theme.spacing(1.25) }}
+                                aria-label="Share"
+                            >
                                 <Share />
                             </IconButton>
                         </Stack>

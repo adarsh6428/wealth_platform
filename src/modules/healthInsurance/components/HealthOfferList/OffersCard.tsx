@@ -70,6 +70,7 @@ export const OffersCard = ({
                             objectFit: 'contain',
                             backgroundColor: 'common.white',
                         }}
+                        alt={data.productName}
                     />
 
                     <Typography

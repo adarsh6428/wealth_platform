@@ -52,6 +52,7 @@ export const TopFeatures = ({
                                 transform: `rotate(${openMenu === 'Top Features' ? '0' : '180deg'})`,
                                 transition: '0.3s',
                             }}
+                            aria-label="Expand Top Features"
                         >
                             <ExpandLess />
                         </IconButton>
@@ -64,7 +65,10 @@ export const TopFeatures = ({
                                     className="plan-details"
                                     key={topfeat.FeaturesName}
                                 >
-                                    <IconButton className="list-check-item">
+                                    <IconButton
+                                        className="list-check-item"
+                                        aria-label={topfeat.FeaturesName}
+                                    >
                                         <Check />
                                     </IconButton>
                                     <Box flex="1">
@@ -111,6 +115,7 @@ export const TopFeatures = ({
                                     transform: `rotate(${openMenu === 'Additional Features' ? '0' : '180deg'})`,
                                     transition: '0.3s',
                                 }}
+                                aria-label="Expand Additional Features"
                             >
                                 <ExpandLess />
                             </IconButton>
@@ -123,7 +128,10 @@ export const TopFeatures = ({
                                         className="plan-details"
                                         key={addFeat.FeaturesName}
                                     >
-                                        <IconButton className="list-check-item">
+                                        <IconButton
+                                            className="list-check-item"
+                                            aria-label={addFeat.FeaturesName}
+                                        >
                                             <Check />
                                         </IconButton>
                                         <Box flex="1">
@@ -173,6 +181,7 @@ export const TopFeatures = ({
                                     transform: `rotate(${openMenu === 'Value Added Services' ? '0' : '180deg'})`,
                                     transition: '0.3s',
                                 }}
+                                aria-label="Expand Value Added Services"
                             >
                                 <ExpandLess />
                             </IconButton>
@@ -185,7 +194,10 @@ export const TopFeatures = ({
                                         className="plan-details"
                                         key={valueFeat.FeaturesName}
                                     >
-                                        <IconButton className="list-check-item">
+                                        <IconButton
+                                            className="list-check-item"
+                                            aria-label={valueFeat.FeaturesName}
+                                        >
                                             <Check />
                                         </IconButton>
                                         <Box flex="1">

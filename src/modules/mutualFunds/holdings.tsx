@@ -115,6 +115,8 @@ export function Holdings() {
                                 ).length ?? 0
                             })`}
                             value="all"
+                            aria-label="toggleMFP"
+                            aria-expanded="false"
                         />
                         {existingHolders.isSelfExisting && (
                             <Tab
@@ -129,6 +131,8 @@ export function Holdings() {
                                         ?.length ?? 0
                                 })`}
                                 value="self"
+                                aria-label="toggleMFP"
+                                aria-expanded="false"
                             />
                         )}
                         {dynamicTabs.map((tab) => (
@@ -328,6 +332,7 @@ export function Holdings() {
                                             </Typography>
                                             <IconButton
                                                 sx={{ alignItems: 'center' }}
+                                                aria-label="arrowDownUp"
                                             >
                                                 {!isShowingTransactions ? (
                                                     <KeyboardArrowDownOutlined />
@@ -551,6 +556,7 @@ export function Holdings() {
                                         src="/assets/icons/lab_profile_icon.svg"
                                         width="24px"
                                         height="24px"
+                                        alt="lab_profile_icon"
                                     />
                                 }
                                 sx={{

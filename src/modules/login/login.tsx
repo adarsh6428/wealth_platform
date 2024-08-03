@@ -44,6 +44,7 @@ export default function Login() {
                                     className="brand-logo"
                                     component="img"
                                     src="/assets/images/logo.png"
+                                    alt="logo"
                                 />
                                 <Typography
                                     variant="h2"

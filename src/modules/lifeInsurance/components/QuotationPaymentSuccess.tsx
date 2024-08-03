@@ -64,7 +64,10 @@ export function QuotationPaymentSuccess({
         <Dialog
             open={openDialog}
             fullScreen={isMobile}
-            PaperProps={{ sx: { bgcolor: 'background.default' } }}
+            PaperProps={{
+                sx: { bgcolor: 'background.default' },
+                'aria-label': 'payment-success',
+            }}
         >
             <Header
                 options={{
@@ -95,34 +98,40 @@ export function QuotationPaymentSuccess({
                             alignSelf: 'center',
                             mb: 1,
                         }}
+                        aria-label="check"
                     >
                         <Check fontSize="large" />
                     </Fab>
 
-                    <Typography variant="h4" mb={4}>
+                    <Typography variant="body1" fontSize={24} mb={4}>
                         Payment Successful!
                     </Typography>
-                    <Typography variant="h6">
+                    <Typography variant="body1" fontWeight={700}>
                         {`Amount: ${symbol} ${quotationDetailsList?.premiumtocollect} paid`}
                     </Typography>
-                    <Typography variant="h6">
+                    <Typography variant="body1" fontWeight={700}>
                         {`Quotation Id: ${quotationDetailsList?.quotationid}`}
                     </Typography>
-                    <Typography variant="h6">
+                    <Typography variant="body1" fontWeight={700}>
                         {`Proposal Id: ${proposalId}`}
                     </Typography>
 
                     <Stack direction="row" alignItems="center">
-                        <Typography variant="h6">{`payment Id: #${paymentId}`}</Typography>
+                        <Typography
+                            variant="body1"
+                            fontWeight={700}
+                        >{`payment Id: #${paymentId}`}</Typography>
                         <IconButton
                             sx={{ py: 0 }}
                             onClick={() =>
                                 navigator.clipboard.writeText(`${paymentId}`)
                             }
+                            aria-label="contnet"
                         >
                             <Box
                                 component="img"
                                 src="/assets/icons/content_copy.svg"
+                                alt="content_copy"
                             />
                         </IconButton>
                     </Stack>

@@ -86,7 +86,9 @@ const TextWithIcon = ({
     wordWrap = false,
 }: ITextWithIconProps) => (
     <Stack direction="row" gap={1} alignItems="center">
-        <IconButton sx={{ color: iconColor, p: 0 }}>{icon}</IconButton>
+        <IconButton sx={{ color: iconColor, p: 0 }} aria-label="portfolio-btn">
+            {icon}
+        </IconButton>
         <Stack direction="column" gap={1}>
             <Typography
                 noWrap
@@ -136,6 +138,7 @@ const FnaPending = ({
             borderRadius="100%"
             height={100}
             width={100}
+            alt="hour-glass"
         />
         <Typography fontSize={18} fontWeight={800}>
             {name}&apos;s financial profile assessment is pending!
@@ -260,6 +263,7 @@ const FnaProfile = ({
                         sx={{
                             color: futurePlanning ? 'success' : 'error.dark',
                         }}
+                        aria-label="future-planing"
                     >
                         {futurePlanning ? (
                             <Check sx={{ color: 'common.lightGreen' }} />
@@ -528,27 +532,27 @@ export const ClientProfile = () => {
             text: `${getGender()} , ${userAge}`,
             icon:
                 customerData?.gender.toLowerCase() === 'm' ? (
-                    <Male />
+                    <Male aria-label="male" />
                 ) : (
-                    <Female />
+                    <Female aria-label="female" />
                 ),
         },
         {
             text: customerData?.smokingStatus ? 'Smoker' : 'Non Smoker',
             icon: customerData?.smokingStatus ? (
-                <SmokingRooms />
+                <SmokingRooms aria-label="smoking-room" />
             ) : (
-                <SmokeFree />
+                <SmokeFree aria-label="smoking-free" />
             ),
         },
         {
             text:
                 customerData?.customerAddresses[0]?.cityName || 'Not Available',
-            icon: <LocationOnOutlined />,
+            icon: <LocationOnOutlined aria-label="loaction" />,
         },
         {
             text: 'Marital Status Unknown',
-            icon: <GroupOutlined />,
+            icon: <GroupOutlined aria-label="group" />,
         },
     ]
     const portfolioOptions = [
@@ -613,7 +617,11 @@ export const ClientProfile = () => {
                                 ),
                         },
                         icon: {
-                            secondary: <DescriptionOutlined />,
+                            secondary: (
+                                <IconButton aria-label="description-btn">
+                                    <DescriptionOutlined />
+                                </IconButton>
+                            ),
                         },
                     }}
                 />
@@ -660,6 +668,7 @@ export const ClientProfile = () => {
                                     ],
                                 })
                             }
+                            alt="user"
                         />
                         <Stack direction="column" gap={1}>
                             <Typography
@@ -835,7 +844,7 @@ export const ClientProfile = () => {
                                 >
                                     {customerData?.firstName}&apos;s Portfolio
                                 </Typography>
-                                <IconButton color="info">
+                                <IconButton color="info" aria-label="share-btn">
                                     <Share />
                                 </IconButton>
                             </Stack>

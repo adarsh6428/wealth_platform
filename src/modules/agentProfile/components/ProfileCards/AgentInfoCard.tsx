@@ -31,6 +31,7 @@ export const AgentInfoCard = ({
                         height={60}
                         width={60}
                         border="2px solid white"
+                        alt="user-icon"
                     />
                     <Stack>
                         <Typography

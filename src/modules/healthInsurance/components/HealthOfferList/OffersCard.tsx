@@ -61,7 +61,7 @@ export const OffersCard = ({
                 <Stack gap={2} alignItems="center" flexDirection="row">
                     <Box
                         component="img"
-                        src={`/assets/company-logos/${data.companyId}.png`}
+                        srcSet={`/assets/company-logos/${data.companyId}.png, /assets/images/logo.svg`}
                         sx={{
                             borderRadius: 2,
                             width: '100px',
@@ -70,6 +70,7 @@ export const OffersCard = ({
                             objectFit: 'contain',
                             backgroundColor: 'common.white',
                         }}
+                        alt={data.productName}
                     />
 
                     <Typography

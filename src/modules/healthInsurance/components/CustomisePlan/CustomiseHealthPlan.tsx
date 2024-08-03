@@ -70,7 +70,8 @@ export const CustomiseHealthPlan = () => {
                             <Stack className="page-title-block">
                                 <Box
                                     component="img"
-                                    src={`/assets/company-logos/${mainProduct?.companyId}.png`}
+                                    srcSet={`/assets/company-logos/${mainProduct?.companyId}.png, /assets/images/logo.svg`}
+                                    alt={mainProduct?.productName}
                                     sx={{
                                         borderRadius: 2,
                                         width: '100px',
@@ -196,6 +197,9 @@ export const CustomiseHealthPlan = () => {
                     setShowPremiumBreakup(false)
                 }}
                 fullScreen
+                PaperProps={{
+                    'aria-label': 'Premium Breakup dialog',
+                }}
             >
                 <PremiumBreakup
                     setShowPremiumBreakup={setShowPremiumBreakup}

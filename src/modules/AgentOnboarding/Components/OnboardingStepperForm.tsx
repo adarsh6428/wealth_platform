@@ -11,7 +11,7 @@ import {
     Chip,
     Dialog,
     Divider,
-    IconButton,
+    Icon,
     List,
     ListItem,
     ListItemIcon,
@@ -204,14 +204,14 @@ const RejectedAgentDialog = () => {
             }}
         >
             <Stack alignItems="center" gap={2}>
-                <IconButton disableRipple>
+                <Icon>
                     <ErrorOutlineOutlined
                         sx={{
                             fontSize: theme.spacing(7.5),
                             color: theme.palette.common.redWarning,
                         }}
                     />
-                </IconButton>
+                </Icon>
 
                 <Typography variant="h6">
                     Your application is rejected by Agent Manager

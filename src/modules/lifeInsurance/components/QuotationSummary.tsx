@@ -146,14 +146,17 @@ export const QuotationSummary = () => {
                                 }}
                                 bgcolor="common.white"
                                 borderRadius={3}
+                                alt={planData.name}
                             />
                             <Stack direction="row">
                                 <IconButton
                                     onClick={() => handleRedirect('Video')}
+                                    aria-label="Video Play"
                                 >
                                     <Box
                                         component="img"
                                         src="/assets/icons/play_circle.svg"
+                                        alt="Video Icon"
                                     />
                                 </IconButton>
                                 <Divider orientation="vertical" />
@@ -167,10 +170,12 @@ export const QuotationSummary = () => {
                                         }
                                         generateQuotationPDF(quotationId ?? '')
                                     }}
+                                    aria-label="Download BI"
                                 >
                                     <Box
                                         component="img"
                                         src="/assets/icons/download.svg"
+                                        alt="Download Icon"
                                     />
                                 </IconButton>
                             </Stack>

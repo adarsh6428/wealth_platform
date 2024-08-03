@@ -23,7 +23,7 @@ const RadioOptionLabel = ({
 }) => (
     <>
         <Typography variant="body1">{term}</Typography>
-        <Typography variant="h6" mt={1}>
+        <Typography variant="body1" fontWeight={700} mt={1}>
             {`₹${parseInt(premium, 10).toLocaleString('en-IN')}`}
         </Typography>
         <Typography variant="body2" sx={{ fontSize: '11px' }}>
@@ -62,7 +62,9 @@ export const PlanDetailsHeader = ({ modalValuesPrPt }: IPlanDetailsHeader) => {
                 Plan Details
             </Typography>
 
-            <Typography variant="h6">Plan Term</Typography>
+            <Typography variant="body1" fontWeight={700}>
+                Plan Term
+            </Typography>
             <CustomTermPlanStyles>
                 <RadioGroup
                     className="plan-term-container"

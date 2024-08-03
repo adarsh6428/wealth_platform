@@ -101,6 +101,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                     <IconButton
                         sx={{ alignItems: 'center', p: 0 }}
                         onClick={() => setIsAddCommentOpen(true)}
+                        aria-label="Open Comments"
                     >
                         <AddCommentOutlined />
                     </IconButton>
@@ -172,6 +173,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                                         )
                                                     }
                                                     sx={{ p: 0 }}
+                                                    aria-label="Comment Options"
                                                 >
                                                     <MoreVert
                                                         sx={{

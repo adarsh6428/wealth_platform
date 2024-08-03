@@ -91,6 +91,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                             <IconButton
                                 className="close-item"
                                 onClick={onCloseDialog}
+                                aria-label="Close button"
                             >
                                 <Close />
                             </IconButton>

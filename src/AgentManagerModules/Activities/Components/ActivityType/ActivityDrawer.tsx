@@ -78,6 +78,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                             ? handleIsActivityOpen('agent')
                                             : handleIsActivityOpen('client')
                                     }
+                                    aria-label="Back button"
                                 >
                                     <West />
                                 </IconButton>
@@ -91,6 +92,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                         <IconButton
                             onClick={handleActivityDrawer}
                             disableRipple
+                            aria-label="Close"
                         >
                             <Close />
                         </IconButton>

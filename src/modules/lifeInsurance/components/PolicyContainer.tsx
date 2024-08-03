@@ -136,6 +136,7 @@ export const ProductContainer = () => {
             <Box className="icon-container">
                 <IconButton
                     onClick={() => setIsSearchExpanded(!isSearchExpanded)}
+                    aria-label="Search"
                 >
                     <Search />
                 </IconButton>
@@ -178,7 +179,7 @@ export const ProductContainer = () => {
                     </Box>
                 )}
                 <IconButton>
-                    <Share />
+                    <Share aria-label="Share" />
                 </IconButton>
             </Box>
         </HeaderIconsStyled>

@@ -269,6 +269,10 @@ export function HealthMemberCover() {
                                                         }
                                                         name={`insurerMemberGroup.${index}.isActive`}
                                                         checked={group.isActive}
+                                                        inputProps={{
+                                                            'aria-label':
+                                                                group.label,
+                                                        }}
                                                     />
                                                 }
                                                 label=""

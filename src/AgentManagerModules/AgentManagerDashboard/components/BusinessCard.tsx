@@ -61,11 +61,13 @@ export const BusinessCard: React.FC<IBusinessCard> = ({
                         {variant === 'high' ? (
                             <Box
                                 component="img"
+                                alt="high"
                                 src="/assets/icons/arrow_outward.svg"
                             />
                         ) : (
                             <Box
                                 component="img"
+                                alt="low"
                                 src="/assets/icons/arrow_inward.svg"
                             />
                         )}

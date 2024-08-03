@@ -68,8 +68,11 @@ export const InsurancePlanCard = ({
                         sx={{ objectFit: 'contain', objectPosition: 'center' }}
                         bgcolor="common.white"
                         borderRadius={3}
+                        alt={product.productName}
                     />
-                    <Typography variant="h6">{product.productName}</Typography>
+                    <Typography variant="body1" fontWeight={700}>
+                        {product.productName}
+                    </Typography>
                 </Stack>
                 {/* <IconButton>
                     <MoreVert />

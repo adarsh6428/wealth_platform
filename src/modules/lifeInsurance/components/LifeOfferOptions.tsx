@@ -12,7 +12,7 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { RadioButtonsWithDivider } from 'src/components'
 import { ButtonContainer } from 'src/components/inputs/buttonContainer'
-import { useFnaGoalContext } from 'src/providers'
+import { useCustomerContext, useFnaGoalContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
 import { OffersRecommendationSchema } from '../lifeInsurance.constants'
 
@@ -20,6 +20,7 @@ export function LifeOfferOptions() {
     const [searchParams, setSearchParams] = useSearchParams()
     const { getLifeOffers } = useLifePolicyContext()
     const { clientFnaData, getClientFna } = useFnaGoalContext()
+    const { customerData } = useCustomerContext()
 
     const annualIncome =
         (clientFnaData?.custFNAList?.[0]?.input?.formValues?.monthlyIncome ??
@@ -84,8 +85,8 @@ export function LifeOfferOptions() {
                         With Wealth-Right,
                     </Typography>
                     <Typography width="70%" variant="h4" fontWeight={800}>
-                        Rohan has a companion in building a brighter future
-                        through expert life insurance guidance.
+                        {customerData?.firstName} has a companion in building a
+                        brighter future through expert life insurance guidance.
                     </Typography>
                 </Stack>
                 <Box flex={1}>
@@ -95,7 +96,11 @@ export function LifeOfferOptions() {
                     <Box>
                         {OffersRecommendationSchema.map((item) => (
                             <Box key={item.key} className="card-container">
-                                <Typography paddingTop={2} variant="h6">
+                                <Typography
+                                    paddingTop={2}
+                                    variant="body1"
+                                    fontWeight={700}
+                                >
                                     {item.label}
                                 </Typography>
                                 <Card className="card">

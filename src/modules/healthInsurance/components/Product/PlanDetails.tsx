@@ -71,18 +71,21 @@ export const HealthPlanDetails = () => {
                 <Container sx={{ px: 0 }}>
                     <Box sx={{ padding: 2.5 }}>
                         <Stack className="product-header-img">
-                            <Box
-                                component="img"
-                                src={`/assets/company-logos/${mainProduct?.companyId}.png`}
-                                sx={{
-                                    borderRadius: 2,
-                                    width: '100px',
-                                    height: '50px',
-                                    objectFit: 'contain',
-                                    padding: '4px',
-                                    backgroundColor: 'common.white',
-                                }}
-                            />
+                            {mainProduct?.companyId && (
+                                <Box
+                                    component="img"
+                                    src={`/assets/company-logos/${mainProduct?.companyId}.png`}
+                                    alt={mainProduct?.productName}
+                                    sx={{
+                                        borderRadius: 2,
+                                        width: '100px',
+                                        height: '50px',
+                                        objectFit: 'contain',
+                                        padding: '4px',
+                                        backgroundColor: 'common.white',
+                                    }}
+                                />
+                            )}
 
                             <Typography variant="h6" flex={1}>
                                 {(mainProduct?.suggestionName.length ?? 0) > 0
@@ -123,7 +126,10 @@ export const HealthPlanDetails = () => {
                     </Box>
 
                     <Stack className="action-buttons-container">
-                        <IconButton className="action-buttons">
+                        <IconButton
+                            className="action-buttons"
+                            aria-label="Play Video"
+                        >
                             {/* // TODO: Integrate the video of product */}
                             <Slideshow />
                         </IconButton>
@@ -139,6 +145,7 @@ export const HealthPlanDetails = () => {
                             component="a"
                             href={`/assets/HealthBrochure/${brochureMapping[(mainProduct?.productID?.toString() as keyof typeof brochureMapping) ?? '10001']}.pdf`}
                             download
+                            aria-label="Download Brochure"
                         >
                             <FileDownloadOutlined />
                         </IconButton>

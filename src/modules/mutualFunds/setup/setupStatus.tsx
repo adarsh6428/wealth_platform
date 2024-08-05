@@ -136,7 +136,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             hidden: false,
             value: EFundSetupSteps.accountSetup,
             showChipsandAllowRedirection:
-                bseClientDetails?.isElogAuthentication,
+                !bseClientDetails || bseClientDetails?.isElogAuthentication,
             onClick: () => {
                 if (
                     bseClientDetails &&

@@ -59,7 +59,7 @@ export const FnaInfo = () => {
                         },
                         icon: {
                             secondary: showFnaPreview ? (
-                                <BorderColorOutlined />
+                                <BorderColorOutlined aria-label="back-btn" />
                             ) : null,
                         },
                     }}

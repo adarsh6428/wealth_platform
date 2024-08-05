@@ -64,7 +64,10 @@ export const FNAReportCard = ({
                     {title}
                 </Typography>
                 <Stack alignItems="center" direction="row" gap={2}>
-                    <DoughnutProgress value={value} />
+                    <DoughnutProgress
+                        value={value}
+                        aria-label="backup-saving"
+                    />
                     <Stack flex={1} gap={1} direction="column">
                         {Object.entries(data).map(([key, val]) => (
                             <Stack
@@ -109,11 +112,12 @@ export const FNAReportCard = ({
                 </Stack>
                 <Divider />
                 <Stack direction="row" gap={2} alignItems="center">
-                    <IconButton>
+                    <IconButton aria-label="thumbUp">
                         {current <= 0 || current < ideal ? (
                             <Box
                                 component="img"
                                 src="/assets/icons/reviews.svg"
+                                alt="reviews"
                             />
                         ) : (
                             <ThumbUp sx={{ color: 'common.lightGreen' }} />

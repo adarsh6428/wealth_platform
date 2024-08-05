@@ -197,10 +197,14 @@ const IncomeBreakdown = ({ value }: IIncomeBreakdownProps) => (
                 Income Breakdown
             </Typography>
             <LinearProgress
-                sx={{ height: 10, bgcolor: 'primary.dark' }}
+                sx={{
+                    height: 10,
+                    bgcolor: 'primary.dark',
+                }}
                 color="info"
                 variant="determinate"
                 value={value}
+                aria-label="income-breakdown"
             />
             <Stack direction="row" justifyContent="space-between">
                 <Stack direction="row" gap={2} alignItems="center" flex={1}>

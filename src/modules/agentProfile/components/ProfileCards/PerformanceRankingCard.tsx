@@ -26,7 +26,11 @@ export const PerformanceRankingCard = () => {
                 </IconButton>
             </Stack>
             <Stack flexDirection="row">
-                <Box component="img" src="/assets/images/cone-left.svg" />
+                <Box
+                    component="img"
+                    src="/assets/images/cone-left.svg"
+                    alt="cone-left"
+                />
                 <Card
                     sx={{
                         flex: 1,
@@ -58,7 +62,11 @@ export const PerformanceRankingCard = () => {
                     </Stack>
                     <BeltStars color={beltNameMap[apiBeltData]?.color} />
                 </Card>
-                <Box component="img" src="/assets/images/cone-right.svg" />
+                <Box
+                    component="img"
+                    src="/assets/images/cone-right.svg"
+                    alt="cone-right"
+                />
             </Stack>
         </Stack>
     )

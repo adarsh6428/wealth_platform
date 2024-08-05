@@ -431,6 +431,7 @@ export interface IBseClientDetails {
     isCustomerAuthenticated: boolean
     isMandateRegistrationDone: boolean
     isFatcDeclarationDone: boolean
+    isElogAuthentication: boolean
     eligibleFatcaDeclarationCustomerIds: string[]
     pendingFatcaDeclarationCustomerIds: string[]
 }

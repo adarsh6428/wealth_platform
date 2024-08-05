@@ -19,7 +19,7 @@ export function MutualFundsHeader({
     const { customerData } = useCustomerContext()
     return (
         <MFHeaderStyled>
-            <IconButton onClick={() => navigate(-1)}>
+            <IconButton onClick={() => navigate(-1)} aria-label="arrowback-btn">
                 <ArrowBackIcon />
             </IconButton>
 
@@ -50,6 +50,7 @@ export function MutualFundsHeader({
                             if (shareTransactionsCallback)
                                 shareTransactionsCallback()
                         }}
+                        alt="share-icon"
                     />
                 </IconButton>
             ) : null}

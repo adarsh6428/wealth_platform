@@ -41,7 +41,11 @@ export const DueDateComponent = ({ id }: { id: string }) => {
         <Box>
             <Button
                 startIcon={
-                    <Box component="img" src="/assets/icons/event.svg" />
+                    <Box
+                        component="img"
+                        src="/assets/icons/event.svg"
+                        alt="event"
+                    />
                 }
                 variant="text"
                 id="basic-button"

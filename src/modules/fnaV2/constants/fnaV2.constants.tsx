@@ -316,6 +316,7 @@ export const investingAttitude: IInvestingAttitudeGroup = {
                         <Box
                             component="img"
                             src="/assets/icons/water_lock.svg"
+                            alt="water_lock"
                         />
                     ),
                 },
@@ -334,6 +335,7 @@ export const investingAttitude: IInvestingAttitudeGroup = {
                         <Box
                             component="img"
                             src="/assets/icons/psychiatry.svg"
+                            alt="psychiatry"
                         />
                     ),
                 },
@@ -353,6 +355,7 @@ export const investingAttitude: IInvestingAttitudeGroup = {
                         <Box
                             component="img"
                             src="/assets/icons/potted_plant.svg"
+                            alt="potted_plant"
                         />
                     ),
                 },
@@ -369,7 +372,13 @@ export const investingAttitude: IInvestingAttitudeGroup = {
                     value: 40,
                     riskLevel: 'HIGH RISK, HIGH RETURNS',
                     riskColor: '#ED4D46',
-                    icon: <Box component="img" src="/assets/icons/park.svg" />,
+                    icon: (
+                        <Box
+                            component="img"
+                            src="/assets/icons/park.svg"
+                            alt="park"
+                        />
+                    ),
                 },
             ],
         },

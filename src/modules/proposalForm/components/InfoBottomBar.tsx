@@ -25,7 +25,7 @@ export const InfoBottomBar = ({
 }: InfoBottomBarProps) => (
     <ButtonContainer sx={{ pl: 1 }}>
         <Stack direction="row" gap={0.5} flex={1}>
-            <IconButton onClick={infoClick}>
+            <IconButton onClick={infoClick} aria-label="info-outline">
                 <InfoOutlined />
             </IconButton>
             <Stack>

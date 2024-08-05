@@ -111,6 +111,9 @@ import {
     TransactionsPage,
 } from './modules/mutualFunds'
 import { Proposal } from './modules/proposalForm'
+
+import { InsuranceAuthorisation } from './modules/InsuranceAuthorisation'
+
 import { AuthStatus } from './modules/static'
 import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
@@ -172,6 +175,10 @@ function App() {
                                 <Route
                                     path="/:customerId/agent-profile/reviews"
                                     element={<AgentReviews />}
+                                />
+                                <Route
+                                    path="/InsuranceAuthorisation/:customerId/:quotationId"
+                                    element={<InsuranceAuthorisation />}
                                 />
                                 <Route
                                     path="/"

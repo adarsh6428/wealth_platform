@@ -191,6 +191,7 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
         form,
         notifications,
         notificationData,
+        getNotificationCount,
         notificationsMaster,
         setNotificationData,
         UpdateNotificationdetail,
@@ -251,6 +252,7 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
         // navigate(-1)
         setFilterDialogOpen(false)
         searchParams.delete('notification-panel')
+        getNotificationCount.refetch()
         setSearchParams(searchParams)
     }
 

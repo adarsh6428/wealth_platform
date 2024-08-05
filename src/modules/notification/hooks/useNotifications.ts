@@ -101,7 +101,7 @@ export const useNotifications = (userID: string) => {
             enabled: !!userId,
         }
     )
-    useQuery(
+    const getNotificationCount = useQuery(
         ['getNotificationCount'],
         () =>
             authAxios.post(getApiUrl('getNotificationCount'), {
@@ -146,6 +146,7 @@ export const useNotifications = (userID: string) => {
     return {
         notifications,
         notificationsCount,
+        getNotificationCount,
         getNotificationDetails,
         notificationData,
         setNotificationData,

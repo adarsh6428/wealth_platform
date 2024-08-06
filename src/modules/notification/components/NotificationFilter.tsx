@@ -3,7 +3,12 @@ import { Box, Button, Drawer, Stack, Typography } from '@mui/material'
 import { differenceInDays, format, startOfDay, subMonths } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FieldValues, FormProvider, UseFormReturn } from 'react-hook-form'
-import { DateInput, DropDown, Header, PLACEHOLDER_VALUE } from 'src/components'
+import {
+    AutoCompleteInput,
+    DateInput,
+    Header,
+    PLACEHOLDER_VALUE,
+} from 'src/components'
 import { iNotificationMaster, iNotificationPayload } from 'src/utilities'
 
 export const NotificationFilter = ({
@@ -20,10 +25,12 @@ export const NotificationFilter = ({
     form: UseFormReturn<FieldValues, unknown, undefined>
 }) => {
     const applyFilterHandler = form.handleSubmit((values) => {
+        console.log(values)
         setNotificationData((prev) => ({
             ...prev,
             notificationCode:
-                values.notificationType !== PLACEHOLDER_VALUE
+                values.notificationType !== PLACEHOLDER_VALUE &&
+                !values.notificationType.includes('all')
                     ? values.notificationType
                     : null,
             fromDate: values?.fromDate
@@ -69,7 +76,7 @@ export const NotificationFilter = ({
 
                 <FormProvider {...form}>
                     <Box px={2}>
-                        <DropDown
+                        <AutoCompleteInput
                             placeholder="Notification Type"
                             options={[
                                 { label: 'All Types', value: 'all' },
@@ -78,8 +85,11 @@ export const NotificationFilter = ({
                                     value: ddn.notificationcode,
                                 })),
                             ]}
+                            variant="light"
                             label="Notification Type"
                             name="notificationType"
+                            disableClearable
+                            multiple
                         />
                         <DateInput
                             variant="light"

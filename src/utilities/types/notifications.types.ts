@@ -25,7 +25,7 @@ export interface iNotificationPayload {
     notificationDate?: string | null
     fromDate?: string | null
     toDate?: string | null
-    notificationCode?: string | null
+    notificationCode?: string[] | null
     notificationStatus: string | null
 }
 

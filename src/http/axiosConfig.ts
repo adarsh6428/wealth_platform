@@ -7,6 +7,7 @@ import axios, {
 } from 'axios'
 import { toast } from 'react-toastify'
 import {
+    IUserSessionData,
     useAgentManagerStore,
     useAgentOnboardStore,
     useLoginStore,
@@ -101,8 +102,8 @@ const handleUnauthorized = async (error: AxiosError) => {
 
     try {
         const response = await authAxios.get(
-            getApiUrl('refreshToken', {
-                refreshToken: encodeURIComponent(refreshToken),
+            getApiUrl('getTokenUser', {
+                userId: store.getState().loggedInData?.userid ?? '',
             })
         )
         const res = response?.data?.response as ITokenDetails | null
@@ -116,7 +117,7 @@ const handleUnauthorized = async (error: AxiosError) => {
                     refreshToken: res?.refreshToken,
                     expiresIn: res?.expiresIn,
                 },
-            })
+            } as IUserSessionData)
         }
         // Re-run the original request that was intercepted
     } catch (error) {

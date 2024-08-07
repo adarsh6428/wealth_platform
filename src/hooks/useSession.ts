@@ -28,11 +28,11 @@ export const useSession = () => {
         storeToUse().getState()?.loggedInData?.tokenDetails?.refreshToken
 
     const { mutate: refreshTokenMutate } = useMutation(
-        ['refreshToken'],
-        (refreshToken: string) =>
+        ['getTokenUser'],
+        (userId: string) =>
             axios.get(
-                getApiUrl('refreshToken', {
-                    refreshToken: encodeURIComponent(refreshToken),
+                getApiUrl('getTokenUser', {
+                    userId,
                 })
             ),
         {
@@ -56,11 +56,12 @@ export const useSession = () => {
     useEffect(() => {
         const store = storeToUse()
         const tokenDetails = store.getState().loggedInData?.tokenDetails
+        const userId = storeToUse().getState()?.loggedInData?.userid
         if (!tokenDetails || MAX_TIMEOUT < Number(tokenDetails?.expiresIn))
             return
         const timer = setTimeout(
             () => {
-                refreshTokenMutate(tokenDetails.refreshToken)
+                refreshTokenMutate(userId ?? '')
             },
             Number(tokenDetails?.expiresIn) * 1000 - 30 * 1000 // 30 seconds before expiry
             // 2147483647 is max value for setTimeout current value on PROD is 2591970000

@@ -71,7 +71,7 @@ export function PlanDetails() {
 
     if (!selectedProduct) return
 
-    const handleRedirect = async (contentHeading: string) => {
+    const handleRedirect = async (contentHeading: 'brochure' | 'Video') => {
         const content = selectedProduct?.productContent?.filter(
             (linkType) => linkType.contentHeading === contentHeading
         )

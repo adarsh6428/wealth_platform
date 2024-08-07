@@ -203,7 +203,7 @@ export const NewVehicleDetails = () => {
                         // href={`/${customerId}/${motor}/motor-insurance/offers-list?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`}
                         fullWidth
                     >
-                        See Offers
+                        CONFIRM & NEXT
                     </Button>
                 </ButtonContainer>
             </Container>

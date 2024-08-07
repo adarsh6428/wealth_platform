@@ -76,8 +76,7 @@ export function PlanDetails() {
             (linkType) => linkType.contentHeading === contentHeading
         )
         if (content[0]?.contentURL) {
-            if (contentHeading === 'brouchure') {
-                console.log('calling download file from URL 1')
+            if (contentHeading === 'brochure') {
                 if (window.flutter_inappwebview) {
                     downloadFileUsingURL(content[0]?.contentURL)
                 }
@@ -248,7 +247,7 @@ export function PlanDetails() {
                             </Button>
                             <Button
                                 sx={{ py: 1.5 }}
-                                onClick={() => handleRedirect('brouchure')}
+                                onClick={() => handleRedirect('brochure')}
                                 aria-label="Download"
                             >
                                 <FileDownloadOutlined />

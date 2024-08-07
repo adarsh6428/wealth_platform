@@ -67,6 +67,7 @@ export const handleExternalSiteOpen = (url: string) => {
 }
 
 export const downloadFileUsingURL = (url: string) => {
+    console.log('calling download file from URL 2')
     window.flutter_inappwebview
         ?.callHandler('DownloadFileFromUrl', url)
         .then(() => {

@@ -77,6 +77,7 @@ export function PlanDetails() {
         )
         if (content[0]?.contentURL) {
             if (contentHeading === 'brouchure') {
+                console.log('calling download file from URL 1')
                 if (window.flutter_inappwebview) {
                     downloadFileUsingURL(content[0]?.contentURL)
                 }

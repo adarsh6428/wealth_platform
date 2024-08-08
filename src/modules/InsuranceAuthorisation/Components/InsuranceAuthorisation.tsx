@@ -13,8 +13,8 @@ export const InsuranceAuthorisation = () => {
         customerData,
         tokenDetails,
         agentDetails,
-        formattedSectionsInput,
         quotationDetails,
+        formattedSectionsInput,
         uploadedDocumentsData,
         groupAndRepeaterByPage,
     } = useProposalCustomerData()
@@ -29,7 +29,11 @@ export const InsuranceAuthorisation = () => {
         timeRemaining,
         handleVerifyOTP,
         setTimeRemaining,
-    } = useHandleInsuranceAuth(proposalId, tokenDetails)
+    } = useHandleInsuranceAuth(
+        proposalId ?? '',
+        tokenDetails,
+        customerData?.mobileNo ?? null
+    )
 
     const customerName = `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`
     const agentName = `${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`

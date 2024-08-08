@@ -14,7 +14,7 @@ import {
 } from 'src/utilities'
 
 export const useProposalCustomerData = () => {
-    const { customerId, quotationId } = useParams()
+    const { customerId, proposalId } = useParams()
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [tokenDetails, setTokenDetails] =
@@ -24,7 +24,7 @@ export const useProposalCustomerData = () => {
     const [agentDetails, setAgentDetails] =
         useState<Nullable<IagentDetails>>(null)
 
-    const [proposalId, setProposalId] = useState('')
+    const [quotationId, setQuotationId] = useState('')
     const [quotationDetails, setQuotationDetails] =
         useState<Nullable<IQuotationDetails>>(null)
 
@@ -128,6 +128,7 @@ export const useProposalCustomerData = () => {
         {
             onSuccess: (res) => {
                 const data = res.data.response
+                setQuotationId(data?.quotationid)
                 // show the success screen
                 if (data.isotpverified.toUpperCase() === 'CMPL') {
                     searchParams.set('success', 'true')
@@ -157,9 +158,6 @@ export const useProposalCustomerData = () => {
         {
             onSuccess: (res) => {
                 const data: IQuotationDetails = res.data.response
-                setProposalId(
-                    data?.quotationidmappingList?.[0]?.proposaluniqueid
-                )
                 setQuotationDetails(data)
             },
             enabled: !!tokenDetails && !!quotationId,
@@ -189,7 +187,7 @@ export const useProposalCustomerData = () => {
                 const data: IInitialProposalData = JSON.parse(res.data.response)
                 setProposalFormDataResponse(data.PFProductMappingFormData)
             },
-            enabled: !!agentDetails && !!tokenDetails,
+            enabled: !!quotationId && !!agentDetails && !!tokenDetails,
         }
     )
 

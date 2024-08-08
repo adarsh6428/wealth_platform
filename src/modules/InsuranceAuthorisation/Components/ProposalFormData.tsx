@@ -55,9 +55,14 @@ export const ProposalDocumentFormData = ({
         <StyledProposalDocumentFormData>
             <TabContext value={value}>
                 <Box sx={{ backgroundColor: 'primary.dark' }}>
-                    <Typography variant="h4" sx={{ padding: theme.spacing(2) }}>
-                        {lobName ? `${lobName} - Proposal Form` : ''}
-                    </Typography>
+                    {lobName ? (
+                        <Typography
+                            variant="h4"
+                            sx={{ padding: theme.spacing(2) }}
+                        >
+                            {`${lobName} - Proposal Form`}
+                        </Typography>
+                    ) : null}
 
                     <TabList
                         onChange={handleChange}

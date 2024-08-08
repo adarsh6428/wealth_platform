@@ -8,7 +8,8 @@ import { ITokenDetails, Nullable, yup } from 'src/utilities'
 
 export const useHandleInsuranceAuth = (
     proposalId: Nullable<string>,
-    tokenDetails: Nullable<ITokenDetails>
+    tokenDetails: Nullable<ITokenDetails>,
+    mobileNumber: Nullable<string>
 ) => {
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState(false)
@@ -42,6 +43,7 @@ export const useHandleInsuranceAuth = (
                 messagetype: 'PROPOSALFORMVERIFYOTP',
                 isSms: true,
                 isSMSOTP: true,
+                Receivernumber: mobileNumber ?? '',
             },
             {
                 ...(tokenDetails && {

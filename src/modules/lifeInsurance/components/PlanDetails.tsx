@@ -23,11 +23,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
-import {
-    downloadFileUsingURL,
-    handleDownloadFile,
-    TabPanelProps,
-} from 'src/utilities'
+import { handleDownloadFile, TabPanelProps } from 'src/utilities'
 import { PlanBenefits } from './PlanBenefits'
 
 const QUOTATION_FORM_PRODUCT_ID = 60001
@@ -81,14 +77,14 @@ export function PlanDetails() {
         )
         if (content[0]?.contentURL) {
             if (contentHeading === 'brochure') {
-                if (window.flutter_inappwebview) {
-                    downloadFileUsingURL(content[0]?.contentURL)
-                } else {
-                    const blob = await fetch(content[0]?.contentURL).then((r) =>
-                        r.blob()
-                    )
-                    handleDownloadFile(blob, 'policy-brochure')
-                }
+                // if (window.flutter_inappwebview) {
+                //     downloadFileUsingURL(content[0]?.contentURL)
+                // } else {
+                const blob = await fetch(content[0]?.contentURL).then((r) =>
+                    r.blob()
+                )
+                handleDownloadFile(blob, 'policy-brochure')
+                // }
             } else if (contentHeading === 'Video')
                 window.open(content[0]?.contentURL, '_blank') // '_blank' opens the link in a new tab
         }

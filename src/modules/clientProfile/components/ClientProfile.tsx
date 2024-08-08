@@ -398,7 +398,7 @@ const FnaScoreHistory = ({
         if (lastScore === secondLastScore) {
             return 'Financial Score is constant!'
         }
-        return 'Financial Score is decrease!'
+        return 'Financial Score is decreasing!'
     }
 
     return (

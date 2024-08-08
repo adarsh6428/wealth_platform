@@ -32,7 +32,8 @@ export const InsuranceAuthorisation = () => {
     } = useHandleInsuranceAuth(
         proposalId ?? '',
         tokenDetails,
-        customerData?.mobileNo ?? null
+        customerData?.mobileNo ?? null,
+        customerData?.firstName ?? null
     )
 
     const customerName = `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`

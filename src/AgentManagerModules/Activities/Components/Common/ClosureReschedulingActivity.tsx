@@ -159,7 +159,7 @@ const SecondaryComment = ({
                         <TimelineDot
                             sx={{
                                 backgroundColor:
-                                    messageLogs[0].createdBy === userId
+                                    messageLogs[0].createdby === userId
                                         ? '#0E86A6'
                                         : '',
                                 padding: '6px',
@@ -179,7 +179,7 @@ const SecondaryComment = ({
                                 justifyContent="space-between"
                             >
                                 <Typography variant="h6">
-                                    {messageLogs[0].createdBy === userId
+                                    {messageLogs[0].createdby === userId
                                         ? 'You'
                                         : `${AgentData?.firstName} ${AgentData?.lastName}`}
                                 </Typography>
@@ -213,7 +213,7 @@ const SecondaryComment = ({
                             </Typography>
 
                             {messageLogs[0].stages === 'REQUEST_RESCHEDULE' &&
-                                messageLogs[0].createdBy !== userId && (
+                                messageLogs[0].createdby !== userId && (
                                     <Typography
                                         variant="body2"
                                         sx={{ fontWeight: 700 }}
@@ -303,7 +303,7 @@ const SecondaryComment = ({
                                         justifyContent="space-between"
                                     >
                                         <Typography variant="h6">
-                                            {message.createdBy === userId
+                                            {message.createdby === userId
                                                 ? 'You'
                                                 : `${AgentData?.firstName} ${AgentData?.lastName}`}
                                         </Typography>
@@ -344,7 +344,7 @@ const SecondaryComment = ({
                                     </Typography>
 
                                     {message.stages === 'REQUEST_RESCHEDULE' &&
-                                        message.createdBy !== userId && (
+                                        message.createdby !== userId && (
                                             <Typography
                                                 variant="body2"
                                                 sx={{ fontWeight: 700 }}

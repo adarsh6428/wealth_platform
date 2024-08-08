@@ -152,7 +152,7 @@ export interface IMessageLogs {
     remark: string
     stages: string
     status: string
-    createdBy: string
+    createdby: string
     createdon: string
     isdeleted: boolean
 }

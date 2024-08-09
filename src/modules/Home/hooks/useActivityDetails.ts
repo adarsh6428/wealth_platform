@@ -239,14 +239,12 @@ export const useActivityDetails = ({
             enabled: !!activity?.id,
             onSuccess: (res) => {
                 const data = res.data.response
-                const updateArray = data.map(
-                    (item: { nextactivitydate: string }) => ({
+                const updateArray =
+                    data?.map((item: { nextactivitydate: string }) => ({
                         ...item,
                         nextActivityDate: item.nextactivitydate,
-                    })
-                )
+                    })) ?? []
                 setActivityClosureSchedule(updateArray)
-                console.log(activityClosureSchedule)
             },
         }
     )

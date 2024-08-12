@@ -263,18 +263,21 @@ export const NotificationDetails = ({
                             </Box>
                         </Card>
                     </Box>
-                    {showGoToPageBtn && agentType === 'Agent' && (
-                        <ButtonContainer>
-                            <LoadingButton
-                                loading={false}
-                                fullWidth
-                                onClick={() => goToPageHandler()}
-                                variant="contained"
-                            >
-                                Go To Page
-                            </LoadingButton>
-                        </ButtonContainer>
-                    )}
+                    {showGoToPageBtn &&
+                        (agentType === 'Agent' ||
+                            currentNotification?.notificationcode ===
+                                'AHAP') && (
+                            <ButtonContainer>
+                                <LoadingButton
+                                    loading={false}
+                                    fullWidth
+                                    onClick={() => goToPageHandler()}
+                                    variant="contained"
+                                >
+                                    Go To Page
+                                </LoadingButton>
+                            </ButtonContainer>
+                        )}
                 </Box>
             </NotificationDetailsStyled>
         </Drawer>

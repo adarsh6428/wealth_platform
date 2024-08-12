@@ -33,8 +33,8 @@ import {
 } from 'src/providers'
 import {
     ISaveApplication,
+    downloadFileUsingURL,
     getDifferenceInYearsFromNow,
-    handleDownloadFile,
 } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
 import {
@@ -81,20 +81,15 @@ export const QuotationSummary = () => {
 
     const imgData = selectedProduct?.companyID
 
-    const handleRedirect = async (contentHeading: string) => {
+    const handleRedirect = async (contentHeading: 'brochure' | 'Video') => {
         const content = selectedProduct?.productContent?.filter(
             (linkType) => linkType.contentHeading === contentHeading
         )
         if (content?.[0]?.contentURL) {
-            if (contentHeading === 'brouchure') {
-                const blob = await fetch(content[0]?.contentURL).then((res) =>
-                    res.blob()
-                )
-                handleDownloadFile(
-                    blob,
-                    // eslint-disable-next-line no-unsafe-optional-chaining
-                    `${content[0]?.contentHeading + content[0]?.productId}.pdf`
-                )
+            if (contentHeading === 'brochure') {
+                if (window.flutter_inappwebview) {
+                    downloadFileUsingURL(content[0]?.contentURL)
+                }
             } else if (contentHeading === 'Video')
                 window.open(content[0]?.contentURL, '_blank') // '_blank' opens the link in a new tab
         }

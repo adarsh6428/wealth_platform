@@ -71,7 +71,7 @@ export const useNomineeWrapper = () => {
                 setNomineesAuthenticated(isNomineesAuthenticated)
 
                 // update bseClientDetails nominee authentication status
-                getBseClientDetails?.refetch()
+                // getBseClientDetails?.refetch() // moved to addUpdateNominee
             },
         }
     )
@@ -152,13 +152,19 @@ export const useNomineeWrapper = () => {
         {
             onSuccess: () => {
                 getCustomerNominees.refetch()
+
                 // setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
-                if (!bseClientDetails?.isCustomerAuthenticated) {
-                    setIsAuthPrimaryClientOpen(true)
-                } else {
-                    authenticateNomineesBSE.mutate()
-                    // setOpenNomineeAuthentication(true)
-                }
+                getBseClientDetails?.refetch().then((res) => {
+                    const isCustomerAuthenticated =
+                        res.data?.data?.response.isCustomerAuthenticated // Not using bseClientDetails since states updates asynchronously
+
+                    if (!isCustomerAuthenticated) {
+                        setIsAuthPrimaryClientOpen(true)
+                    } else {
+                        authenticateNomineesBSE.mutate()
+                        // setOpenNomineeAuthentication(true)
+                    }
+                })
             },
         }
     )

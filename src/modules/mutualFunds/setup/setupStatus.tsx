@@ -135,7 +135,16 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             disabled: false,
             hidden: false,
             value: EFundSetupSteps.accountSetup,
+            showChipsandAllowRedirection:
+                !bseClientDetails || bseClientDetails?.isElogAuthentication,
             onClick: () => {
+                if (
+                    bseClientDetails &&
+                    !bseClientDetails?.isElogAuthentication
+                ) {
+                    return
+                }
+
                 const editAcc = !bseClientDetails?.investingFor
                     ? 'true'
                     : 'false'
@@ -167,6 +176,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             disabled: !bseClientDetails?.investingFor,
             hidden: bseClientDetails?.investingFor.toLowerCase() === 'minor',
             value: EFundSetupSteps.nomineeDetails,
+            showChipsandAllowRedirection: true,
             onClick: () => {
                 setActiveFundSetupStep(EFundSetupSteps.nomineeDetails, {
                     [fundStepStatusParam]: 'false',
@@ -199,6 +209,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             hidden: false,
             value: EFundSetupSteps.fatcaRegistration,
             description: fatcaDescription,
+            showChipsandAllowRedirection: true,
             onClick: () => {
                 setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
                     [fundStepStatusParam]: 'false',
@@ -336,23 +347,29 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                                                     <CheckCircle />
                                                 )}
                                             </Fab>
-                                            <Chip
-                                                size="small"
-                                                sx={{
-                                                    bgcolor: getColor(
-                                                        step.status.type
-                                                    ),
-                                                }}
-                                                label={
-                                                    <Typography
-                                                        variant="caption"
-                                                        fontWeight={700}
-                                                        textTransform="uppercase"
-                                                    >
-                                                        {step.status.message}
-                                                    </Typography>
-                                                }
-                                            />
+
+                                            {step.showChipsandAllowRedirection && (
+                                                <Chip
+                                                    size="small"
+                                                    sx={{
+                                                        bgcolor: getColor(
+                                                            step.status.type
+                                                        ),
+                                                    }}
+                                                    label={
+                                                        <Typography
+                                                            variant="caption"
+                                                            fontWeight={700}
+                                                            textTransform="uppercase"
+                                                        >
+                                                            {
+                                                                step.status
+                                                                    .message
+                                                            }
+                                                        </Typography>
+                                                    }
+                                                />
+                                            )}
                                         </Stack>
                                         <Stack
                                             direction="row"
@@ -365,18 +382,21 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                                             >
                                                 {step.title}
                                             </Typography>
-                                            <IconButton
-                                                sx={{
-                                                    p: 0,
-                                                }}
-                                                aria-label="mfs-icon"
-                                            >
-                                                <Box
-                                                    component="img"
-                                                    src="/assets/icons/arrow_right_alt.svg"
-                                                    alt="arrow_right_alt"
-                                                />
-                                            </IconButton>
+
+                                            {step.showChipsandAllowRedirection && (
+                                                <IconButton
+                                                    sx={{
+                                                        p: 0,
+                                                    }}
+                                                    aria-label="mfs-icon"
+                                                >
+                                                    <Box
+                                                        component="img"
+                                                        src="/assets/icons/arrow_right_alt.svg"
+                                                        alt="arrow_right_alt"
+                                                    />
+                                                </IconButton>
+                                            )}
                                         </Stack>
                                         {!!step.description?.length && (
                                             <Stack gap={1}>

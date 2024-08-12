@@ -36,7 +36,6 @@ export const NotificationDetails = ({
 
     const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
-
     useEffect(() => {
         if (currentNotification?.customerid) {
             setCustomerId(currentNotification?.customerid)
@@ -143,6 +142,11 @@ export const NotificationDetails = ({
                 Code: 'SWPREN',
                 redirectTo: '',
             },
+            {
+                label: 'Hiring Approval Pending',
+                Code: 'AHAP',
+                redirectTo: `/agent-manager/hiring?page=0&category=APED`,
+            },
         ],
         [BSEId, customerId, userId]
     )
@@ -153,7 +157,6 @@ export const NotificationDetails = ({
         )
         setShowGoToPageBtn(filteredNotification[0]?.redirectTo !== '')
     }, [currentNotification?.notificationcode, notificationsRedirections])
-
     const notificationObject = useMemo(
         () =>
             notificationsRedirections.filter(

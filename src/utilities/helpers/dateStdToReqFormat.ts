@@ -30,14 +30,14 @@ export function convertTimestamp(timestamp: string): string {
 
 export function formatDateRelative(d: string) {
     if (isToday(new Date(d))) {
-        return `Today, ${format(new Date(d), 'KK:mm a')}`
+        return `Today, ${format(new Date(d.split('Z')[0]), 'KK:mm a')}`
     }
 
     if (isYesterday(new Date(d))) {
-        return `Yesterday, ${format(new Date(d), 'KK:mm a')}`
+        return `Yesterday, ${format(new Date(d.split('Z')[0]), 'KK:mm a')}`
     }
 
-    return format(new Date(d), 'dd-MMM-yy, KK:mm a')
+    return format(new Date(d.split('Z')[0]), 'dd-MMM-yy, KK:mm a')
 }
 
 export const getFriendlyDateOfMonth = (sipDate: number) => {

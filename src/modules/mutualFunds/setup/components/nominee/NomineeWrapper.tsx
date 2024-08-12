@@ -60,7 +60,7 @@ export const NomineeWrapper = () => {
             .filter(({ nomineeId, isActive }) => nomineeId || isActive)
             .find((nominee) => !nomineeSchema.isValidSync(nominee))
 
-        setNomineeError(invalidForm as TNomineeSchema)
+        setNomineeError(invalidForm as unknown as TNomineeSchema)
         if (totalShare === 100 && !invalidForm) return handleNext()
         console.log({ invalidForm })
         return false

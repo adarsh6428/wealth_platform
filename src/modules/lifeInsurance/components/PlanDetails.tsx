@@ -23,7 +23,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
-import { downloadFileUsingURL, TabPanelProps } from 'src/utilities'
+import { handleDownloadFile, TabPanelProps } from 'src/utilities'
 import { PlanBenefits } from './PlanBenefits'
 
 const QUOTATION_FORM_PRODUCT_ID = 60001
@@ -71,15 +71,20 @@ export function PlanDetails() {
 
     if (!selectedProduct) return
 
-    const handleRedirect = async (contentHeading: string) => {
+    const handleRedirect = async (contentHeading: 'brochure' | 'Video') => {
         const content = selectedProduct?.productContent?.filter(
             (linkType) => linkType.contentHeading === contentHeading
         )
         if (content[0]?.contentURL) {
-            if (contentHeading === 'brouchure') {
-                if (window.flutter_inappwebview) {
-                    downloadFileUsingURL(content[0]?.contentURL)
-                }
+            if (contentHeading === 'brochure') {
+                // if (window.flutter_inappwebview) {
+                //     downloadFileUsingURL(content[0]?.contentURL)
+                // } else {
+                const blob = await fetch(content[0]?.contentURL).then((r) =>
+                    r.blob()
+                )
+                handleDownloadFile(blob, 'policy-brochure')
+                // }
             } else if (contentHeading === 'Video')
                 window.open(content[0]?.contentURL, '_blank') // '_blank' opens the link in a new tab
         }
@@ -247,7 +252,7 @@ export function PlanDetails() {
                             </Button>
                             <Button
                                 sx={{ py: 1.5 }}
-                                onClick={() => handleRedirect('brouchure')}
+                                onClick={() => handleRedirect('brochure')}
                                 aria-label="Download"
                             >
                                 <FileDownloadOutlined />

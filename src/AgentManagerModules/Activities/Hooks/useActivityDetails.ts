@@ -151,7 +151,13 @@ export const useActivityReschedulingClosure = ({
         {
             enabled: !!activity?.id,
             onSuccess: (res) => {
-                setActivityClosureSchedule(res.data.response)
+                const data = res.data.response
+                const updateArray =
+                    data?.map((item: { nextactivitydate: string }) => ({
+                        ...item,
+                        nextActivityDate: item.nextactivitydate,
+                    })) ?? []
+                setActivityClosureSchedule(updateArray)
             },
         }
     )

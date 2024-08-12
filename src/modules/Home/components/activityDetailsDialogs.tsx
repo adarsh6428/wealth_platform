@@ -23,7 +23,6 @@ import {
     styled,
 } from '@mui/material'
 import { AxiosResponse } from 'axios'
-import { format } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Document, Page } from 'react-pdf'
@@ -234,7 +233,7 @@ export const ActivityRescheduleDialog = ({
         handleRequestforClosureSchedule({
             remark: values.remark,
             stages: 'REQUEST_RESCHEDULE',
-            date: format(new Date(values.date ?? ''), 'dd-MM-yyyy'),
+            date: new Date(values.date ?? '').toISOString(),
         })
         formRequestForScheduling.reset()
         setIsActivityRescheduling(false)

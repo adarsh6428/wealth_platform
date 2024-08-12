@@ -177,7 +177,7 @@ function App() {
                                     element={<AgentReviews />}
                                 />
                                 <Route
-                                    path="/InsuranceAuthorisation/:customerId/:quotationId"
+                                    path="/InsuranceAuthorisation/:customerId/:proposalId"
                                     element={<InsuranceAuthorisation />}
                                 />
                                 <Route

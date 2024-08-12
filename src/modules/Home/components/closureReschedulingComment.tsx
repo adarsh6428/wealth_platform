@@ -130,7 +130,7 @@ const SecondaryComment = ({
                         <TimelineDot
                             sx={{
                                 backgroundColor:
-                                    messageLogs[0].createdBy ===
+                                    messageLogs[0].createdby ===
                                     userLoggedInData?.userid
                                         ? '#0E86A6'
                                         : '',
@@ -151,10 +151,10 @@ const SecondaryComment = ({
                                 justifyContent="space-between"
                             >
                                 <Typography variant="h6">
-                                    {messageLogs[0].createdBy ===
+                                    {messageLogs[0].createdby ===
                                     userLoggedInData?.userid
                                         ? 'You'
-                                        : messageLogs[0].createdBy}
+                                        : messageLogs[0].createdby}
                                 </Typography>
                                 <Typography variant="body2" fontSize="11px">
                                     {formatDateRelative(
@@ -186,7 +186,7 @@ const SecondaryComment = ({
                             </Typography>
 
                             {messageLogs[0].stages === 'REQUEST_RESCHEDULE' &&
-                                messageLogs[0].createdBy ===
+                                messageLogs[0].createdby ===
                                     userLoggedInData?.userid && (
                                     <Typography
                                         variant="body2"
@@ -226,10 +226,10 @@ const SecondaryComment = ({
                                         justifyContent="space-between"
                                     >
                                         <Typography variant="h6">
-                                            {message.createdBy ===
+                                            {message.createdby ===
                                             userLoggedInData?.userid
                                                 ? 'You'
-                                                : message.createdBy}
+                                                : message.createdby}
                                         </Typography>
 
                                         <Typography

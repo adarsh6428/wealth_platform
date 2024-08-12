@@ -213,7 +213,7 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
         notifications?.filter((notif) => Object.keys(notif).includes(day))
 
     const seeOlderNotificationClickHandler = () => {
-        setVisibleNotificationsCount((prev) => prev + 7)
+        setVisibleNotificationsCount((prev) => prev + 7) // Getting each week data
     }
 
     const notificationTypeHandler = (notificationType: ITabs) => {
@@ -297,15 +297,7 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
                             {!!notificationData.notificationCode && (
                                 <Chip
                                     variant="filled"
-                                    label={
-                                        notificationsMaster.find(
-                                            (item) =>
-                                                item.notificationcode ===
-                                                notificationData.notificationCode
-                                        )?.notificationtype ??
-                                        notificationData.notificationCode ??
-                                        ''
-                                    }
+                                    label={`${notificationData.notificationCode?.length} types`}
                                     sx={{
                                         // TODO: use classname
                                         backgroundColor:
@@ -447,12 +439,20 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
                                     const defaultOrNull =
                                         notificationData.notificationCode ===
                                             null ||
-                                        notificationData.notificationCode ===
+                                        notificationData.notificationCode?.includes(
                                             'all'
+                                        )
 
                                     const condition =
-                                        notification.notificationcode?.toLowerCase() ===
-                                        notificationData.notificationCode?.toLowerCase()
+                                        notificationData.notificationCode?.some(
+                                            (item) =>
+                                                item.toLowerCase() ===
+                                                notification.notificationcode?.toLowerCase()
+                                        )
+
+                                    // const condition =
+                                    //     notification.notificationcode?.toLowerCase() ===
+                                    //     notificationData.notificationCode?.toLowerCase()
 
                                     return defaultOrNull || condition
                                 })

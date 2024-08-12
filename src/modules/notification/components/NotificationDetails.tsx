@@ -26,7 +26,7 @@ export const NotificationDetails = ({
     open: boolean
     setFilterDetailsOpen: React.Dispatch<SetStateAction<boolean>>
     currentNotification: INotification | undefined
-    agentType: 'AGENT-MANAGER' | 'AGENT'
+    agentType: 'AgentManager' | 'Agent'
 }) => {
     const navigate = useNavigate()
 
@@ -263,21 +263,18 @@ export const NotificationDetails = ({
                             </Box>
                         </Card>
                     </Box>
-                    {showGoToPageBtn &&
-                        (agentType === 'AGENT' ||
-                            currentNotification?.notificationcode ===
-                                'AHAP') && (
-                            <ButtonContainer>
-                                <LoadingButton
-                                    loading={false}
-                                    fullWidth
-                                    onClick={() => goToPageHandler()}
-                                    variant="contained"
-                                >
-                                    Go To Page
-                                </LoadingButton>
-                            </ButtonContainer>
-                        )}
+                    {showGoToPageBtn && agentType === 'Agent' && (
+                        <ButtonContainer>
+                            <LoadingButton
+                                loading={false}
+                                fullWidth
+                                onClick={() => goToPageHandler()}
+                                variant="contained"
+                            >
+                                Go To Page
+                            </LoadingButton>
+                        </ButtonContainer>
+                    )}
                 </Box>
             </NotificationDetailsStyled>
         </Drawer>

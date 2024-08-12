@@ -11,7 +11,10 @@ import {
     INotificationSeenPayload,
 } from 'src/utilities/types/notifications.types'
 
-export const useNotifications = (userID: string) => {
+export const useNotifications = (
+    userID: string,
+    agentType: 'AgentManager' | 'Agent'
+) => {
     const [notifications, setNotifications] =
         useState<{ [key: string]: INotification[] }[]>()
     const [notificationsCount, setNotificationsCount] = useState<number>(0)
@@ -76,6 +79,7 @@ export const useNotifications = (userID: string) => {
             authAxios.post(getApiUrl('getNotificationDetails'), {
                 ...notificationData,
                 userID: userId,
+                loginType: agentType,
             }),
         {
             onSuccess: (res) => {
@@ -107,6 +111,7 @@ export const useNotifications = (userID: string) => {
             authAxios.post(getApiUrl('getNotificationCount'), {
                 ...notificationPayload,
                 userID: userId,
+                loginType: agentType,
             }),
         {
             onSuccess: (res) => {

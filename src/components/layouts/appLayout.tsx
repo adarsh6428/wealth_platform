@@ -70,8 +70,10 @@ const HomeHeader = () => {
     } = useLoginStore()
     const userId = userLoggedInData?.userid
     const [searchParams, setSearchParams] = useSearchParams()
+    const agentType = 'Agent'
     const { notificationsCount, UpdateNotificationASSeen } = useNotifications(
-        userId ?? ''
+        userId ?? '',
+        agentType
     )
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -469,7 +471,7 @@ export function AppLayout() {
             )}
             <Notification
                 userId={userLoggedInData?.userid ?? ''}
-                agentType="AGENT"
+                agentType="Agent"
             />
         </Stack>
     )

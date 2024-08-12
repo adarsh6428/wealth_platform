@@ -26,7 +26,7 @@ export const NotificationDetails = ({
     open: boolean
     setFilterDetailsOpen: React.Dispatch<SetStateAction<boolean>>
     currentNotification: INotification | undefined
-    agentType: 'AGENT-MANAGER' | 'AGENT'
+    agentType: 'AgentManager' | 'Agent'
 }) => {
     const navigate = useNavigate()
 
@@ -260,7 +260,7 @@ export const NotificationDetails = ({
                             </Box>
                         </Card>
                     </Box>
-                    {showGoToPageBtn && agentType === 'AGENT' && (
+                    {showGoToPageBtn && agentType === 'Agent' && (
                         <ButtonContainer>
                             <LoadingButton
                                 loading={false}

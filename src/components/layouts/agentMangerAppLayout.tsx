@@ -63,8 +63,8 @@ const AgentManagerHeader = () => {
     const { activityShow, setActivityShow } = useAgentManagerContext()
 
     const userId = agentLoggedInData?.userid
-
-    const { notificationsCount } = useNotifications(userId ?? '')
+    const agentType = 'AgentManager'
+    const { notificationsCount } = useNotifications(userId ?? '', agentType)
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -526,7 +526,7 @@ export function AgentManagerLayout() {
             )}
             <Notification
                 userId={agentLoggedInData?.userid ?? ''}
-                agentType="AGENT-MANAGER"
+                agentType="AgentManager"
             />
         </Stack>
     )

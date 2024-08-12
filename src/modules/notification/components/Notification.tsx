@@ -195,7 +195,7 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
         notificationsMaster,
         setNotificationData,
         UpdateNotificationdetail,
-    } = useNotifications(userId ?? '')
+    } = useNotifications(userId ?? '', agentType)
 
     const datesArray = useMemo(() => {
         const Alldates = getXdatesArray(
@@ -238,7 +238,7 @@ export const Notification = ({ userId, agentType }: INotificationProps) => {
             })
         }
 
-        if (notification?.activityid && agentType === 'AGENT') {
+        if (notification?.activityid && agentType === 'Agent') {
             navigate(`/?activity=${notification.activityid}`)
         } else {
             setCurrentNotification(notification)

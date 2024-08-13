@@ -9,7 +9,6 @@ import {
     IOptions,
     IQuotationDetailList,
     IQuotationDetails,
-    ISaveApplication,
     ISavePayment,
 } from 'src/utilities'
 import { useLifeInsuranceQuotationContext } from '../context'
@@ -69,28 +68,29 @@ export const usePoliciesPayment = () => {
             enabled: !!quotationId,
         }
     )
-    useQuery(
-        ['postSaveApplication'],
-        () =>
-            authAxios.post(
-                getApiUrl('postSaveApplication', {
-                    quotationId: quotationId ?? generatedBI?.quotationId ?? '',
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                const response = res.data?.response as ISaveApplication[]
-                const proposalId = response?.find(
-                    ({ proposaluniqueid }) => !!proposaluniqueid
-                )?.proposaluniqueid
-                if (proposalId) {
-                    searchParams.set('proposalId', proposalId)
-                    setSearchParams(searchParams)
-                }
-            },
-            enabled: !!quotationId,
-        }
-    )
+
+    // useQuery(
+    //     ['postSaveApplication'],
+    //     () =>
+    //         authAxios.post(
+    //             getApiUrl('postSaveApplication', {
+    //                 quotationId: quotationId ?? generatedBI?.quotationId ?? '',
+    //             })
+    //         ),
+    //     {
+    //         onSuccess: (res) => {
+    //             const response = res.data?.response as ISaveApplication[]
+    //             const proposalId = response?.find(
+    //                 ({ proposaluniqueid }) => !!proposaluniqueid
+    //             )?.proposaluniqueid
+    //             if (proposalId) {
+    //                 searchParams.set('proposalId', proposalId)
+    //                 setSearchParams(searchParams)
+    //             }
+    //         },
+    //         enabled: !!quotationId,
+    //     }
+    // )
 
     const savePaymentDetails = useMutation(
         ['savePaymentDetails'],

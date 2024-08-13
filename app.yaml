@@ -8,8 +8,9 @@ automatic_scaling:
         target_utilization: 0.6
 
 network:
-    name: projects/prj-prod-host-406607/global/networks/vpc-prod-shared-host-01
-    subnetwork_name: sb-prod-as1-web-01
+    # name: projects/prj-prod-host-406607/global/networks/vpc-prod-shared-host-01 # Prod
+    name: projects/prj-uat-host/global/networks/vpc-uat-shared-host-01 # Pre-Prod
+    subnetwork_name: sb-uat-as1-web-01
 
 resources:
     cpu: 1

@@ -185,12 +185,12 @@ export const usePoliciesPayment = () => {
                     savePaymentDetails.mutate(data)
                 },
                 modal: {
-                    ondismiss: () => {
-                        // If the payment is dismissed or fails, navigate to failure screen
-                        navigate(
-                            `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
-                        )
-                    },
+                    // ondismiss: () => {
+                    //     // If the payment is dismissed or fails, navigate to failure screen
+                    //     navigate(
+                    //         `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
+                    //     )
+                    // },
                 },
                 prefill: {
                     name: 'test',
@@ -212,11 +212,33 @@ export const usePoliciesPayment = () => {
             }
             const paymentObject = new Razorpay(options)
 
-            paymentObject.on('payment.failed', () => {
-                navigate(
-                    `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
-                )
-            })
+            paymentObject.on(
+                'payment.failed',
+                (response: {
+                    razorpay_payment_id: string
+                    razorpay_order_id: string
+                    razorpay_signature: string
+                }) => {
+                    const data = {
+                        proposaluniqueid: proposalUniqueId ?? '0',
+                        requesttranid: response.razorpay_payment_id,
+                        requesttranamt: 0,
+                        responcetranid: response.razorpay_payment_id,
+                        responcetranamt: 0,
+                        responcetranstatus: 'FAILED',
+                        paymentref: 'string',
+                        paymentmode: 'RAZORPAY',
+                    }
+
+                    savePaymentDetails.mutate(data, {
+                        onSuccess: () => {
+                            navigate(
+                                `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
+                            )
+                        },
+                    })
+                }
+            )
 
             paymentObject.open()
         } catch (error) {

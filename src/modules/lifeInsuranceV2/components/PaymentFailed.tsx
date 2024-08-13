@@ -1,6 +1,6 @@
 import { Cancel } from '@mui/icons-material'
 import { Box, Button, Container, Typography } from '@mui/material'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import {
     useCustomerContext,
@@ -12,6 +12,7 @@ export function PaymentFailed() {
     const { customerId, productId, quotationId, insuranceType } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData, userAge } = useCustomerContext()
+    const [searchParams] = useSearchParams()
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
@@ -23,6 +24,7 @@ export function PaymentFailed() {
     } else {
         title = 'Health Insurance'
     }
+    const proposalUniqueId = searchParams.get('proposalUniqueId')
 
     const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
         insuranceType !== 'motor-insurance'
@@ -88,7 +90,7 @@ export function PaymentFailed() {
                         variant="contained"
                         onClick={() => {
                             navigate(
-                                `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`
+                                `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}?proposalId=${proposalUniqueId}`
                             )
                         }}
                     >

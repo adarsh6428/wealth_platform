@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import useRazorpay from 'react-razorpay'
+import useRazorpay, { RazorpayOptions } from 'react-razorpay'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { useUpdateJourneyStatus } from 'src/modules/lifeInsurance/hooks/useUpdateJourneyStatus'
+import { useLoginStore } from 'src/providers/authUserLogin'
 import {
-    IOptions,
     IQuotationDetailList,
     IQuotationDetails,
     ISavePayment,
@@ -24,6 +24,9 @@ export const usePoliciesPayment = () => {
     const [Razorpay] = useRazorpay()
     // const amount = quotationDetailsList?.grosspremium ?? 1234 * 100
     const amount = Math.round(quotationDetailsList?.grosspremium ?? 0) * 100
+
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
 
     // const UniqueID = quotationDetailsList?.productid ?? '123456789'
     const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
@@ -151,7 +154,7 @@ export const usePoliciesPayment = () => {
 
     async function displayRazorpay() {
         try {
-            const options: IOptions = {
+            const options: RazorpayOptions = {
                 key: 'rzp_test_VQNG64JidAlK8G', // Enter the Key ID generated from the Dashboard
                 // key_secret: 'JuLQkhFfm6MTGpe2Cmee1ByX',
                 amount: Math.min(amount, 4980000)?.toString(),
@@ -180,6 +183,7 @@ export const usePoliciesPayment = () => {
                         responcetranstatus: 'SUCCESS',
                         paymentref: 'string',
                         paymentmode: 'RAZORPAY',
+                        createdby: userId ?? '',
                     }
 
                     savePaymentDetails.mutate(data)
@@ -228,12 +232,13 @@ export const usePoliciesPayment = () => {
                         responcetranstatus: 'FAILED',
                         paymentref: 'string',
                         paymentmode: 'RAZORPAY',
+                        createdby: userId ?? '',
                     }
 
                     savePaymentDetails.mutate(data, {
                         onSuccess: () => {
                             navigate(
-                                `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail`
+                                `/${customerId}/${insuranceType}/${productId}/${quotationId}/payment-fail?proposalUniqueId=${proposalUniqueId}`
                             )
                         },
                     })

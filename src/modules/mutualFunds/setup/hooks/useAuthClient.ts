@@ -2,7 +2,11 @@ import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLoginStore, useMFSetupFormContext } from 'src/providers'
+import {
+    useLoginStore,
+    useMFSetupFormContext,
+    useMutualFundsContext,
+} from 'src/providers'
 import { isWebUrl } from 'src/utilities'
 
 export const useAuthClient = () => {
@@ -12,7 +16,7 @@ export const useAuthClient = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
     const bseId =
         bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
-
+    const { fundDetails } = useMutualFundsContext()
     const postClientAuth = useMutation(
         ['postMfSetupUpdateClientAuth'],
         (values: { status: 'Y' | 'N' }) =>
@@ -20,6 +24,7 @@ export const useAuthClient = () => {
                 bseClientCode:
                     bseClientDetails?.bseRegistrationId || bseId || '',
                 status: values.status,
+                productName: fundDetails?.fundName,
             }),
         {
             onSuccess: (res) => {

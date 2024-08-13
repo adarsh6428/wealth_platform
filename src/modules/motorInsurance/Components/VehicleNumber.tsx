@@ -26,7 +26,7 @@ export const VehicleNumber = () => {
     })
 
     const handleSubmitForm = form.handleSubmit(() =>
-        navigate(`/${customerId}/motor-insurance/vehicle-details`)
+        navigate(`/${customerId}/${motor}/motor-insurance/vehicle-details`)
     )
 
     return (

@@ -82,6 +82,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const { pathname } = useLocation()
 
     const [funds, setFunds] = useState<IFundDetails[]>([])
+    const searchFundId = searchParam.get('fundId')
     // TODO: Remove BSEStarClientCode from params use bseId instead
     const { fundId, customerId, goalId, BSEStarClientCode } = useParams()
     const urlId = searchParam.get('urlId')
@@ -375,14 +376,16 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         ['getMutualFundDetails'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getMutualFundDetails', { fundId: fundId ?? '' })
+                getApiUrl('getMutualFundDetails', {
+                    fundId: fundId ?? searchFundId ?? '',
+                })
             ),
         {
             onSuccess: (res) => {
                 setFundDetails(res?.data.response)
             },
             onError: (error) => console.log(error),
-            enabled: !!fundId,
+            enabled: !!fundId || !!searchFundId,
         }
     )
 

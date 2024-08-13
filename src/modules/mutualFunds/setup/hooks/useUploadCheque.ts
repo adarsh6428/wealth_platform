@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
-import { useMFSetupFormContext } from 'src/providers'
+import { useMFSetupFormContext, useMutualFundsContext } from 'src/providers'
 import {
     IArtifacts,
     ISendUploadedDocs,
@@ -53,7 +53,7 @@ export const useChequeUpload = (onDialogClose: () => void) => {
 
     const bseId = searchParams.get('bseId')
     const documentDetail = ChequeArtifact
-
+    const { fundDetails } = useMutualFundsContext()
     // const documentDetail = useMemo(() => {
     //     const searchParams = searchParam.get('upload')
     //     return requiredDocsFormat?.find(
@@ -86,6 +86,7 @@ export const useChequeUpload = (onDialogClose: () => void) => {
                 bseClientCode:
                     bseClientDetails?.bseRegistrationId || bseId || '',
                 status: values.status,
+                productName: fundDetails?.fundName,
             }),
         {
             onSuccess: (res) => {

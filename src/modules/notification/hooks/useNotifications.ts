@@ -123,7 +123,12 @@ export const useNotifications = (
     )
     const getNotificationMaster = useQuery(
         ['getNotificationMaster'],
-        () => authAxios.get(getApiUrl('getNotificationMaster')),
+        () =>
+            authAxios.get(
+                getApiUrl('getNotificationMaster', {
+                    loginType: agentType,
+                })
+            ),
         {
             onSuccess: (res) => {
                 setNotificationsMaster(res?.data?.response)

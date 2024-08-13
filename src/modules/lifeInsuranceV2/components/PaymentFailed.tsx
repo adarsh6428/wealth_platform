@@ -68,7 +68,7 @@ export function PaymentFailed() {
                         fontWeight="fontWeightBold"
                         mb={2}
                     >
-                        Payement Failed
+                        Payment Failed
                     </Typography>
                     <Typography>
                         Network connectivity issues were encountered during the

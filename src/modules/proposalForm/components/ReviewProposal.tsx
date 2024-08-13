@@ -359,6 +359,7 @@ export function ReviewProposal() {
                             {
                                 onSuccess: () => {
                                     searchParams.set('isPFSubmitted', 'true')
+                                    searchParams.set('proposalId', proposalId)
                                     navigate({
                                         pathname: `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}`,
                                         search: searchParams.toString(),

@@ -14,7 +14,8 @@ automatic_scaling:
 network:
     # name: projects/prj-prod-host-406607/global/networks/vpc-prod-shared-host-01 # Prod
     name: projects/prj-uat-host/global/networks/vpc-uat-shared-host-01 # Pre-Prod
-    subnetwork_name: sb-uat-as1-web-01
+    # subnetwork_name: sb-prod-as1-web-01 # Prod
+    subnetwork_name: sb-uat-as1-web-01 # Pre-Prod
 
 resources:
     cpu: 1

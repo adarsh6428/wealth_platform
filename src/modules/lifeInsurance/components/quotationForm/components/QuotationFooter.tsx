@@ -1,12 +1,8 @@
-import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
-import { IconButton, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import React from 'react'
 import { ButtonContainer } from 'src/components'
-import {
-    useCountryContext,
-    useLifeInsuranceQuotationContext,
-} from 'src/providers'
+import { useCountryContext } from 'src/providers'
 
 interface BottomButtonProps {
     amount?: number
@@ -22,16 +18,16 @@ export const QuotationFooter = ({
     loading = false,
 }: BottomButtonProps) => {
     const { formatCurrency } = useCountryContext()
-    const { setOpenPremiumBreakDialog } = useLifeInsuranceQuotationContext()
+    // const { setOpenPremiumBreakDialog } = useLifeInsuranceQuotationContext()
     return (
         <ButtonContainer sx={{ pl: 1.5 }}>
             <Stack direction="row" flex={1}>
-                <IconButton
+                {/* <IconButton
                     onClick={() => setOpenPremiumBreakDialog(true)}
                     aria-label="Payable Premium Info"
                 >
                     <InfoOutlined />
-                </IconButton>
+                </IconButton> */}
                 <Stack>
                     <Stack direction="row" gap={0.5}>
                         <Typography

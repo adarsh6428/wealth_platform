@@ -29,13 +29,7 @@ export const usePremiumBreakup = ({
         }
     )
 
-    const handlePayNow = () => {
-        navigate(
-            `/${customerId}/health-insurance/products/${productID}/pay-premium/${quotationId}`
-        )
-    }
-
-    const handlePayLater = () => {
+    const handleRedirection = (arg: 'paynow' | 'paylater') => {
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
@@ -43,9 +37,16 @@ export const usePremiumBreakup = ({
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
                 if (!proposalId) return
-                navigate(
-                    `/${customerId}/health-insurance/proposal-form/${proposalId}?productId=${productID}&quotationId=${quotationId}`
-                )
+                if (arg === 'paynow') {
+                    navigate(
+                        `/${customerId}/health-insurance/products/${productID}/pay-premium/${quotationId}/${proposalId}`
+                    )
+                }
+                if (arg === 'paylater') {
+                    navigate(
+                        `/${customerId}/health-insurance/proposal-form/${proposalId}?productId=${productID}&quotationId=${quotationId}`
+                    )
+                }
             },
         })
     }
@@ -54,7 +55,6 @@ export const usePremiumBreakup = ({
 
     return {
         isQuotaionRedirectLoading,
-        handlePayLater,
-        handlePayNow,
+        handleRedirection,
     }
 }

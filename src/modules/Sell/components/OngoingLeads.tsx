@@ -55,7 +55,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                 redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/proposal-form/${lead.proposalUniqueId}?productId=${lead.productId}&quotationId=${lead.quotationId}&review=true&tab=1`
                 break
             case 'Payment Pending':
-                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/products/${lead.productId}/pay-premium/${lead.quotationId}?proposalId=${lead.proposalUniqueId}&isPFSubmitted=true&isPaying=true`
+                redirectUrl = `/${lead.customerId}/${categoryMap(lead.category)}/products/${lead.productId}/pay-premium/${lead.quotationId}/${lead.proposalUniqueId}?isPFSubmitted=true&isPaying=true`
                 break
             case 'In Submission':
                 redirectUrl = `#`

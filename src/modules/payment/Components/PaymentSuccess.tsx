@@ -3,42 +3,36 @@ import {
     Box,
     Button,
     Dialog,
-    Divider,
     Fab,
     IconButton,
     Stack,
     Typography,
-    styled,
 } from '@mui/material'
-import { Fragment } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext, useCustomerContext } from 'src/providers'
-import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
-import { getValueToDisplay } from '../helper'
+import { usePoliciesPayment } from '../Hooks'
 
 interface IPaymentDialogProps {
     openDialog: boolean
-    onClose: () => void
+    // onClose: () => void
 }
 
 export function QuotationPaymentSuccess({
-    onClose,
+    // onClose,
     openDialog,
 }: IPaymentDialogProps) {
     const { customerId, quotationId, insuranceType } = useParams()
-    // const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
-    const { symbol, formatCurrency } = useCountryContext()
+    const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const { quotationDetailsList, quotationDataOutputStringObj } =
         usePoliciesPayment()
     const [searchParams] = useSearchParams()
-    const proposalId = searchParams.get('proposalId')
     const paymentId = searchParams.get('paymentId') ?? '#xxxx-xxxx'
-    const { productId } = useParams()
+    const { productId, proposalId } = useParams()
 
     const onProposalFill = () => {
         // if (!quotationId) {
@@ -103,7 +97,12 @@ export function QuotationPaymentSuccess({
                         <Check fontSize="large" />
                     </Fab>
 
-                    <Typography variant="body1" fontSize={24} mb={4}>
+                    <Typography
+                        variant="body1"
+                        fontSize={24}
+                        mb={4}
+                        fontWeight={700}
+                    >
                         Payment Successful!
                     </Typography>
                     <Typography variant="body1" fontWeight={700}>
@@ -255,117 +254,117 @@ export function QuotationPaymentSuccess({
     )
 }
 
-interface IPlanInfo {
-    coverage: number
-    claimSettlement: number
-    premiumPaymentTerm: number
-    policyTerm: number
-}
+// interface IPlanInfo {
+//     coverage: number
+//     claimSettlement: number
+//     premiumPaymentTerm: number
+//     policyTerm: number
+// }
 
-const PlanInfo = ({
-    claimSettlement,
-    coverage,
-    policyTerm,
-    premiumPaymentTerm,
-}: IPlanInfo) => {
-    const { formatCurrency } = useCountryContext()
-    return (
-        <Stack gap={1.5}>
-            <Stack direction="row" gap={1} className="chip-container">
-                {['Trending', 'Waiver of Premium on Disability'].map(
-                    (tag, index) => (
-                        <Fragment key={tag}>
-                            {index !== 0 && (
-                                <Divider
-                                    orientation="vertical"
-                                    color="secondary"
-                                />
-                            )}
-                            <Typography
-                                variant="body2"
-                                fontSize={11}
-                                color="common.lightgrey"
-                            >
-                                {tag}
-                            </Typography>
-                        </Fragment>
-                    )
-                )}
-            </Stack>
-            <CustomGrid>
-                <Stack gap={0.5}>
-                    <Typography
-                        variant="body2"
-                        fontSize={11}
-                        color="common.lightgrey"
-                    >
-                        Coverage
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                        {formatCurrency(coverage, {
-                            notation: 'compact',
-                        })}
-                        / M
-                    </Typography>
-                </Stack>
-                <Stack gap={0.5} className="coverage-upto">
-                    <Typography
-                        variant="body2"
-                        fontSize={11}
-                        color="common.lightgrey"
-                    >
-                        Coverage upto
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                        {getValueToDisplay(policyTerm)} Years
-                    </Typography>
-                </Stack>
+// const PlanInfo = ({
+//     claimSettlement,
+//     coverage,
+//     policyTerm,
+//     premiumPaymentTerm,
+// }: IPlanInfo) => {
+//     const { formatCurrency } = useCountryContext()
+//     return (
+//         <Stack gap={1.5}>
+//             <Stack direction="row" gap={1} className="chip-container">
+//                 {['Trending', 'Waiver of Premium on Disability'].map(
+//                     (tag, index) => (
+//                         <Fragment key={tag}>
+//                             {index !== 0 && (
+//                                 <Divider
+//                                     orientation="vertical"
+//                                     color="secondary"
+//                                 />
+//                             )}
+//                             <Typography
+//                                 variant="body2"
+//                                 fontSize={11}
+//                                 color="common.lightgrey"
+//                             >
+//                                 {tag}
+//                             </Typography>
+//                         </Fragment>
+//                     )
+//                 )}
+//             </Stack>
+//             <CustomGrid>
+//                 <Stack gap={0.5}>
+//                     <Typography
+//                         variant="body2"
+//                         fontSize={11}
+//                         color="common.lightgrey"
+//                     >
+//                         Coverage
+//                     </Typography>
+//                     <Typography variant="body2" fontWeight={700}>
+//                         {formatCurrency(coverage, {
+//                             notation: 'compact',
+//                         })}
+//                         / M
+//                     </Typography>
+//                 </Stack>
+//                 <Stack gap={0.5} className="coverage-upto">
+//                     <Typography
+//                         variant="body2"
+//                         fontSize={11}
+//                         color="common.lightgrey"
+//                     >
+//                         Coverage upto
+//                     </Typography>
+//                     <Typography variant="body2" fontWeight={700}>
+//                         {getValueToDisplay(policyTerm)} Years
+//                     </Typography>
+//                 </Stack>
 
-                <Stack gap={0.5}>
-                    <Typography
-                        variant="body2"
-                        fontSize={11}
-                        color="common.lightgrey"
-                    >
-                        Claim Settled
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                        {claimSettlement}%
-                    </Typography>
-                </Stack>
-                <Stack gap={0.5}>
-                    <Typography
-                        variant="body2"
-                        fontSize={11}
-                        color="common.lightgrey"
-                    >
-                        Premium Paying Term
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                        {getValueToDisplay(premiumPaymentTerm)} Years
-                    </Typography>
-                </Stack>
-                <Stack gap={0.5}>
-                    <Typography
-                        variant="body2"
-                        fontSize={11}
-                        color="common.lightgrey"
-                    >
-                        Max Tenure Limit
-                    </Typography>
-                    <Typography variant="body2" fontWeight={700}>
-                        {getValueToDisplay(policyTerm)} Years
-                    </Typography>
-                </Stack>
-            </CustomGrid>
-        </Stack>
-    )
-}
-const CustomGrid = styled(Box)(({ theme }) => ({
-    display: 'grid',
-    gridTemplateColumns: 'repeat(3, minmax(52px, auto))',
-    gap: theme.spacing(2),
-    '.coverage-upto': {
-        gridColumnEnd: 'span 2',
-    },
-}))
+//                 <Stack gap={0.5}>
+//                     <Typography
+//                         variant="body2"
+//                         fontSize={11}
+//                         color="common.lightgrey"
+//                     >
+//                         Claim Settled
+//                     </Typography>
+//                     <Typography variant="body2" fontWeight={700}>
+//                         {claimSettlement}%
+//                     </Typography>
+//                 </Stack>
+//                 <Stack gap={0.5}>
+//                     <Typography
+//                         variant="body2"
+//                         fontSize={11}
+//                         color="common.lightgrey"
+//                     >
+//                         Premium Paying Term
+//                     </Typography>
+//                     <Typography variant="body2" fontWeight={700}>
+//                         {getValueToDisplay(premiumPaymentTerm)} Years
+//                     </Typography>
+//                 </Stack>
+//                 <Stack gap={0.5}>
+//                     <Typography
+//                         variant="body2"
+//                         fontSize={11}
+//                         color="common.lightgrey"
+//                     >
+//                         Max Tenure Limit
+//                     </Typography>
+//                     <Typography variant="body2" fontWeight={700}>
+//                         {getValueToDisplay(policyTerm)} Years
+//                     </Typography>
+//                 </Stack>
+//             </CustomGrid>
+//         </Stack>
+//     )
+// }
+// const CustomGrid = styled(Box)(({ theme }) => ({
+//     display: 'grid',
+//     gridTemplateColumns: 'repeat(3, minmax(52px, auto))',
+//     gap: theme.spacing(2),
+//     '.coverage-upto': {
+//         gridColumnEnd: 'span 2',
+//     },
+// }))

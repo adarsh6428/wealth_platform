@@ -77,10 +77,9 @@ import {
 import {
     CustomizePlanDialog,
     LifeInsuranceWrapper,
-    PoliciesPayment,
     ProductsRecommendationPage,
 } from './modules/lifeInsurance'
-import { AdditionalDocument, PaymentFailed } from './modules/lifeInsuranceV2'
+import { AdditionalDocument } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
     MotorOffersList,
@@ -114,6 +113,7 @@ import { Proposal } from './modules/proposalForm'
 
 import { InsuranceAuthorisation } from './modules/InsuranceAuthorisation'
 
+import { PaymentFailed, PoliciesPayment } from './modules/payment'
 import { AuthStatus } from './modules/static'
 import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
@@ -426,12 +426,6 @@ function App() {
                                                                 <PlanDetails />
                                                             }
                                                         />
-                                                        {/* <Route
-                                                            path="/:customerId/motor-insurance/payment"
-                                                            element={
-                                                                <MotorInsurancePayment />
-                                                            }
-                                                        /> */}
                                                     </Route>
 
                                                     <Route
@@ -605,18 +599,7 @@ function App() {
                                                                         <CustomizePlanDialog />
                                                                     }
                                                                 />
-                                                                <Route
-                                                                    path="/:customerId/:insuranceType/products/:productId/pay-premium/:quotationId"
-                                                                    element={
-                                                                        <PoliciesPayment />
-                                                                    }
-                                                                />
-                                                                <Route
-                                                                    path="/:customerId/:insuranceType/:productId/:quotationId/payment-fail"
-                                                                    element={
-                                                                        <PaymentFailed />
-                                                                    }
-                                                                />
+
                                                                 <Route
                                                                     element={
                                                                         <ProposalProvider />
@@ -632,6 +615,19 @@ function App() {
                                                             </Route>
                                                         </Route>
                                                     </Route>
+                                                    <Route
+                                                        path="/:customerId/:insuranceType/products/:productId/pay-premium/:quotationId/:proposalId"
+                                                        element={
+                                                            <PoliciesPayment />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/:insuranceType/:productId/:quotationId/payment-fail/:proposalId"
+                                                        element={
+                                                            <PaymentFailed />
+                                                        }
+                                                    />
+
                                                     {/* <Route
                                                         element={
                                                             <LifeInsuranceProvider />

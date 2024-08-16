@@ -29,24 +29,32 @@ export const PlanDetails = () => {
     const { customerId } = useParams()
     const { postSaveApplication } = useGenerateProposalForm()
 
-    const onProposalFill = () => {
+    const handleRedirection = (arg: 'paynow' | 'paylater') => {
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
                 const proposalId = response?.find(
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
-
                 if (!proposalId) return
-                navigate({
-                    pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
-                    search: createSearchParams({
-                        productId: (locationData.productID ?? '').toString(),
-                        quotationId: (
-                            locationData.quotationNo ?? ''
-                        ).toString(),
-                    })?.toString(),
-                })
+                if (arg === 'paynow') {
+                    navigate(
+                        `/${customerId}/motor-insurance/products/${locationData.productID}/pay-premium/${quotationId}/${proposalId}`
+                    )
+                }
+                if (arg === 'paylater') {
+                    navigate({
+                        pathname: `/${customerId}/motor-insurance/proposal-form/${proposalId}`,
+                        search: createSearchParams({
+                            productId: (
+                                locationData.productID ?? ''
+                            ).toString(),
+                            quotationId: (
+                                locationData.quotationNo ?? ''
+                            ).toString(),
+                        })?.toString(),
+                    })
+                }
             },
         })
     }
@@ -132,13 +140,13 @@ export const PlanDetails = () => {
                         border: '2px solid #0E86A6',
                         color: '#0E86A6',
                     }}
-                    onClick={onProposalFill}
+                    onClick={() => handleRedirection('paylater')}
                 >
                     PAY LATER
                 </Button>
                 <Button
                     variant="contained"
-                    href={`/${customerId}/motor-insurance/products/${locationData?.productID}/pay-premium/${locationData?.quotationNo}`}
+                    onClick={() => handleRedirection('paynow')}
                     fullWidth
                 >
                     PAY NOW

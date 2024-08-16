@@ -3,12 +3,9 @@ import { LoadingButton } from '@mui/lab'
 import { Container, Stack, Typography } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { PaymentSuccessForInsurance } from 'src/modules/lifeInsuranceV2'
-import {
-    useCustomerContext,
-    useLifeInsuranceQuotationContext,
-} from 'src/providers'
-import { usePoliciesPayment } from 'src/providers/lifeInsuranceQuotation/hooks'
+import { useCustomerContext } from 'src/providers'
+import { usePoliciesPayment } from '../Hooks'
+import { PaymentSuccessForInsurance } from './PaymentSuccessForInsurance'
 
 const TitleMap = {
     'motor-insurance': 'Motor Insurance',
@@ -19,7 +16,6 @@ const TitleMap = {
 export const PoliciesPayment = () => {
     const navigate = useNavigate()
     const { customerData, userAge } = useCustomerContext()
-    const { productMaster } = useLifeInsuranceQuotationContext()
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
@@ -30,13 +26,6 @@ export const PoliciesPayment = () => {
     const {
         quotationDetailsList,
         displayRazorpay,
-        openPaymentDialog,
-        setOpenPaymentDialog,
-        openPaymenSuccessDialog,
-        setOpenPaymenSuccessDialog,
-        openMotorPaymenSuccessDialog,
-        setOpenMotorPaymenSuccessDialog,
-        productValuePairs,
         quotationDataOutputStringObj,
     } = usePoliciesPayment()
     const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
@@ -95,7 +84,7 @@ export const PoliciesPayment = () => {
 
             <PaymentSuccessForInsurance
                 quotationData={quotationDetailsList}
-                quotationDataOutputStringObj={quotationDataOutputStringObj}
+                // quotationDataOutputStringObj={quotationDataOutputStringObj}
             />
             <script src="https://checkout.razorpay.com/v1/checkout.js" />
         </Container>

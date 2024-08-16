@@ -44,8 +44,10 @@ export const PremiumBreakup = ({
 }: IPremiumBreakup) => {
     const [paymentOptionsOpen, setPaymentOptionsOpen] = useState(false)
 
-    const { isQuotaionRedirectLoading, handlePayLater, handlePayNow } =
-        usePremiumBreakup({ quotationId, productID })
+    const { isQuotaionRedirectLoading, handleRedirection } = usePremiumBreakup({
+        quotationId,
+        productID,
+    })
 
     return (
         <Container sx={{ px: 0 }}>
@@ -228,8 +230,7 @@ export const PremiumBreakup = ({
                 <PayOptionsDialog
                     paymentOptionsOpen={paymentOptionsOpen}
                     setPaymentOptionsOpen={setPaymentOptionsOpen}
-                    handlePayNow={handlePayNow}
-                    handlePayLater={handlePayLater}
+                    handleRedirection={handleRedirection}
                 />
             </PremiumBreakupStyle>
         </Container>
@@ -239,13 +240,11 @@ export const PremiumBreakup = ({
 const PayOptionsDialog = ({
     paymentOptionsOpen,
     setPaymentOptionsOpen,
-    handlePayNow,
-    handlePayLater,
+    handleRedirection,
 }: {
     paymentOptionsOpen: boolean
     setPaymentOptionsOpen: React.Dispatch<SetStateAction<boolean>>
-    handlePayNow: () => void
-    handlePayLater: () => void
+    handleRedirection: (arg: 'paynow' | 'paylater') => void
 }) => (
     <Dialog
         open={paymentOptionsOpen}
@@ -273,10 +272,16 @@ const PayOptionsDialog = ({
             </IconButton>
         </Stack>
         <Stack gap={2}>
-            <Button variant="contained" onClick={() => handlePayNow()}>
+            <Button
+                variant="contained"
+                onClick={() => handleRedirection('paynow')}
+            >
                 Pay Now - Send Link to Client
             </Button>
-            <Button variant="outlined" onClick={() => handlePayLater()}>
+            <Button
+                variant="outlined"
+                onClick={() => handleRedirection('paylater')}
+            >
                 Pay Later
             </Button>
         </Stack>

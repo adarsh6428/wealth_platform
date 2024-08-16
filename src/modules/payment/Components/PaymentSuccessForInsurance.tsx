@@ -12,10 +12,10 @@ import { useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { QuotationPaymentSuccess } from 'src/modules/lifeInsurance/components/QuotationPaymentSuccess'
 import { useGenerateQuotationPDFMutation } from 'src/modules/lifeInsurance/hooks'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import { IQuotationDetailList } from 'src/utilities'
+import { QuotationPaymentSuccess } from './PaymentSuccess'
 
 enum COMPONENT_TYPE_ENUM {
     completed_by_now = 'completed_by_now',
@@ -26,12 +26,12 @@ enum COMPONENT_TYPE_ENUM {
 
 interface IPaymentSuccessForLifeProps {
     quotationData: IQuotationDetailList | null
-    quotationDataOutputStringObj: Record<string, string>
+    // quotationDataOutputStringObj: Record<string, string>
 }
 
 export function PaymentSuccessForInsurance({
     quotationData,
-    quotationDataOutputStringObj,
+    // quotationDataOutputStringObj,
 }: IPaymentSuccessForLifeProps) {
     const navigate = useNavigate()
     const theme = useTheme()
@@ -40,12 +40,12 @@ export function PaymentSuccessForInsurance({
     const { customerData } = useCustomerContext()
     const [searchParams, setSearchParams] = useSearchParams()
     const { isMobile } = useViewPort()
-    const { quotationId } = useParams()
+    const { quotationId, proposalId } = useParams()
     const isPaymentDone = searchParams.get('isPaymentDone')
     const isPFSubmitted = searchParams.get('isPFSubmitted')
     const isPayedVia = searchParams.get('isPayedVia')
-    const proposalId = searchParams.get('proposalId')
-    const productId = searchParams.get('productId')
+    // const proposalId = searchParams.get('proposalId')
+    // const productId = searchParams.get('productId')
     const isPaying = searchParams.get('isPaying')
     const paymentId = searchParams.get('paymentId') ?? 'paymentId'
     const generateQuotationPDF = useGenerateQuotationPDFMutation()
@@ -84,7 +84,7 @@ export function PaymentSuccessForInsurance({
 
     if (currentComponentType === COMPONENT_TYPE_ENUM.only_amount_paid) {
         //  when user chose pay now and payment is successful
-        return <QuotationPaymentSuccess openDialog onClose={() => {}} />
+        return <QuotationPaymentSuccess openDialog />
     }
 
     return (

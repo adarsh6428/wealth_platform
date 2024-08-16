@@ -539,7 +539,7 @@ const PayOptionsDialog = ({
     const { productMaster } = useLifeInsuranceQuotationContext()
     const [searchParams] = useSearchParams()
 
-    const onProposalFill = () => {
+    const handleRedirection = (arg: 'paynow' | 'paylater') => {
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
@@ -547,13 +547,22 @@ const PayOptionsDialog = ({
                     ({ proposaluniqueid }) => !!proposaluniqueid
                 )?.proposaluniqueid
                 if (!proposalId) return
-                navigate({
-                    pathname: `/${customerId}/life-insurance/proposal-form/${proposalId}`,
-                    search: createSearchParams({
-                        productId: (productMaster?.ProductId ?? '').toString(),
-                        quotationId: (quotationId ?? '').toString(),
-                    })?.toString(),
-                })
+                if (arg === 'paynow') {
+                    navigate(
+                        `/${customerId}/life-insurance/products/${productId}/pay-premium/${quotationId}/${proposalId}`
+                    )
+                }
+                if (arg === 'paylater') {
+                    navigate({
+                        pathname: `/${customerId}/life-insurance/proposal-form/${proposalId}`,
+                        search: createSearchParams({
+                            productId: (
+                                productMaster?.ProductId ?? ''
+                            ).toString(),
+                            quotationId: (quotationId ?? '').toString(),
+                        })?.toString(),
+                    })
+                }
             },
         })
     }
@@ -590,15 +599,15 @@ const PayOptionsDialog = ({
                 <Button
                     variant="contained"
                     onClick={() => {
-                        navigate(
-                            `/${customerId}/life-insurance/products/${productId}/pay-premium/${quotationId}`
-                        )
-                        setOpenPayOptionsDialog(false)
+                        handleRedirection('paynow')
                     }}
                 >
                     Pay Now - Send Link to Client
                 </Button>
-                <Button variant="outlined" onClick={onProposalFill}>
+                <Button
+                    variant="outlined"
+                    onClick={() => handleRedirection('paylater')}
+                >
                     Pay Later
                 </Button>
             </Stack>

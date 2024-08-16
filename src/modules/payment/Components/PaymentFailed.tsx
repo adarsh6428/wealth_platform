@@ -13,6 +13,8 @@ export function PaymentFailed() {
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData, userAge } = useCustomerContext()
     const [searchParams] = useSearchParams()
+    const isPFSubmitted = searchParams.get('isPFSubmitted')
+    const isPaying = searchParams.get('isPaying')
     const smokingStatus = customerData?.smokingStatus
         ? 'Smoking'
         : 'Non Smoking'
@@ -24,7 +26,7 @@ export function PaymentFailed() {
     } else {
         title = 'Health Insurance'
     }
-    const proposalUniqueId = searchParams.get('proposalUniqueId')
+    const { proposalId } = useParams()
 
     const headerSubTitle = `${customerData?.firstName} ${customerData?.lastName ?? ''}${
         insuranceType !== 'motor-insurance'
@@ -89,8 +91,12 @@ export function PaymentFailed() {
                         }}
                         variant="contained"
                         onClick={() => {
+                            const params = new URLSearchParams({
+                                ...(isPFSubmitted && { isPFSubmitted }),
+                                ...(isPaying && { isPaying }),
+                            })
                             navigate(
-                                `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}?proposalId=${proposalUniqueId}`
+                                `/${customerId}/${insuranceType}/products/${productId}/pay-premium/${quotationId}/${proposalId}?${params.toString()}`
                             )
                         }}
                     >

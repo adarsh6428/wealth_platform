@@ -189,6 +189,17 @@ const HomeHeader = () => {
                     >
                         My Profile
                     </MenuItem>
+
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem
+                        sx={{ py: 0.5 }}
+                        onClick={() => {
+                            navigate(`/${userLoggedInData?.userid}/refer-earn`)
+                        }}
+                    >
+                        Refer And Earn
+                    </MenuItem>
+
                     {/* 
                     // TODO: To be integrated
                     <Divider sx={{ my: '0 !important' }} />
@@ -343,6 +354,7 @@ const modulesWithNoAppBarInMobile = [
     '/productivity',
     '/notification',
     '/customer-notes',
+    '/refer-earn',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {

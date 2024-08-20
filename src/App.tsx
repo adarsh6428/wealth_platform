@@ -114,6 +114,7 @@ import { Proposal } from './modules/proposalForm'
 import { InsuranceAuthorisation } from './modules/InsuranceAuthorisation'
 
 import { PaymentFailed, PoliciesPayment } from './modules/payment'
+import { ReferEarn } from './modules/referal/component'
 import { AuthStatus } from './modules/static'
 import { UploadDocumentsPage } from './modules/uploadDocument'
 import {
@@ -198,6 +199,10 @@ function App() {
                                                         element={
                                                             <AgentMainProfile />
                                                         }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/refer-earn"
+                                                        element={<ReferEarn />}
                                                     />
                                                     <Route
                                                         path="/:agentId/productivity"

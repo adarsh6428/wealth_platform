@@ -527,6 +527,7 @@ export interface CustomerHoldings {
 }
 
 export interface Holding {
+    units: number
     bseId?: string
     schemeCode: string
     folioNumber: string

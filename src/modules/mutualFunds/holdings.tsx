@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import {
     ArrowBack,
     Close,
@@ -15,6 +16,8 @@ import {
     Collapse,
     Container,
     Dialog,
+    DialogContent,
+    DialogTitle,
     Divider,
     IconButton,
     MenuItem,
@@ -26,11 +29,12 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { Link, useParams } from 'react-router-dom'
-import { ButtonContainer, LoadingAnimation } from 'src/components'
+import { ButtonContainer, DropDown, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
-import { Nullable } from 'src/utilities'
+import { Nullable, yup } from 'src/utilities'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
 
@@ -51,6 +55,9 @@ export function Holdings() {
     const [selectedTab, setSelectedTab] = useState<'holding' | 'systematic'>(
         'holding'
     )
+    const [isSIPPauseDialogOpen, setIsSIPPauseDialogOpen] = useState(false)
+    const [isSIPTerminateDialogOpen, setIsSIPTerminateDialogOpen] =
+        useState(false)
     const theme = useTheme()
     const { formatCurrency } = useCountryContext()
     const { customerId } = useParams()
@@ -114,6 +121,19 @@ export function Holdings() {
                 return <KeyboardDoubleArrowUp />
         }
     }
+    const Form = useForm({
+        defaultValues: {
+            installments: '',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                installments: yup.string().required(),
+            })
+        ),
+    })
+    const handlePauseSIPDialog = Form.handleSubmit((values) => {
+        console.log(values)
+    })
 
     return (
         <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
@@ -702,7 +722,7 @@ export function Holdings() {
                                                                         variant="overline"
                                                                     >
                                                                         {
-                                                                            holding.schemeName
+                                                                            holding?.schemeName
                                                                         }
                                                                     </Typography>
                                                                 </Stack>
@@ -718,7 +738,17 @@ export function Holdings() {
                                                                             11
                                                                         }
                                                                     >
-                                                                        X Units
+                                                                        {Number(
+                                                                            Math.trunc(
+                                                                                (holding?.units ??
+                                                                                    0) *
+                                                                                    100
+                                                                            ) /
+                                                                                100
+                                                                        ).toFixed(
+                                                                            2
+                                                                        )}{' '}
+                                                                        Units
                                                                     </Typography>
                                                                     <Typography
                                                                         variant="overline"
@@ -935,6 +965,11 @@ export function Holdings() {
                                                             <Button
                                                                 variant="outlined"
                                                                 fullWidth
+                                                                onClick={() =>
+                                                                    setIsSIPTerminateDialogOpen(
+                                                                        true
+                                                                    )
+                                                                }
                                                                 sx={{
                                                                     color: 'common.white',
                                                                     borderColor:
@@ -944,14 +979,14 @@ export function Holdings() {
                                                                 Terminate
                                                             </Button>
                                                             <Button
-                                                                variant="outlined"
-                                                                // onClick={() => setShowReportDialog(true)}
+                                                                variant="contained"
+                                                                onClick={() =>
+                                                                    setIsSIPPauseDialogOpen(
+                                                                        true
+                                                                    )
+                                                                }
                                                                 fullWidth
-                                                                sx={{
-                                                                    color: 'common.white',
-                                                                    borderColor:
-                                                                        'common.white',
-                                                                }}
+                                                                color="primary"
                                                             >
                                                                 Pause
                                                             </Button>
@@ -1141,6 +1176,134 @@ export function Holdings() {
                             </Stack>
                         )}
                     </ReportsDialog>
+                    <Dialog
+                        PaperProps={{
+                            sx: {
+                                borderRadius: 2,
+                            },
+                        }}
+                        open={isSIPPauseDialogOpen}
+                        onClose={() => setIsSIPPauseDialogOpen(false)}
+                    >
+                        <DialogTitle pb={0.5}>
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    justifyContent: 'space-between',
+                                }}
+                            >
+                                <Typography variant="h5">Pause SIP?</Typography>
+                                <IconButton
+                                    onClick={() =>
+                                        setIsSIPPauseDialogOpen(false)
+                                    }
+                                    sx={{
+                                        padding: 0,
+                                        color: theme.palette.grey[500],
+                                    }}
+                                >
+                                    <Close />
+                                </IconButton>
+                            </Stack>
+                        </DialogTitle>
+                        <DialogContent>
+                            <Typography variant="body2" mb={2}>
+                                No investments for scheduled time
+                            </Typography>
+                            <FormProvider {...Form}>
+                                <DropDown
+                                    name="installments"
+                                    label="Number of Installments"
+                                    variant="dark"
+                                    options={[
+                                        {
+                                            label: '01',
+                                            value: '01',
+                                        },
+                                        {
+                                            label: '02',
+                                            value: '02',
+                                        },
+                                        {
+                                            label: '03',
+                                            value: '03',
+                                        },
+                                    ]}
+                                />
+                            </FormProvider>
+
+                            <Box mt={2}>
+                                <Button
+                                    fullWidth
+                                    onClick={handlePauseSIPDialog}
+                                    variant="contained"
+                                    color="primary"
+                                >
+                                    SEND CONFIRMATION LINK
+                                </Button>
+                            </Box>
+                        </DialogContent>
+                    </Dialog>
+                    <Dialog
+                        PaperProps={{
+                            sx: {
+                                borderRadius: 2,
+                            },
+                        }}
+                        open={isSIPTerminateDialogOpen}
+                        onClose={() => setIsSIPTerminateDialogOpen(false)}
+                    >
+                        <DialogTitle>
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    justifyContent: 'space-between',
+                                }}
+                            >
+                                <Typography variant="h5">
+                                    Terminate SIP?
+                                </Typography>
+                                <IconButton
+                                    onClick={() =>
+                                        setIsSIPTerminateDialogOpen(false)
+                                    }
+                                    sx={{
+                                        padding: 0,
+                                        color: theme.palette.grey[500],
+                                    }}
+                                >
+                                    <Close />
+                                </IconButton>
+                            </Stack>
+                        </DialogTitle>
+                        <DialogContent>
+                            <Typography variant="body2" mb={2}>
+                                No further instalments will be invested
+                            </Typography>
+                            <Stack mt={2} spacing={2}>
+                                <Button
+                                    fullWidth
+                                    // onClick={handleDialog}
+                                    variant="contained"
+                                    sx={{
+                                        color: 'common.white',
+                                        backgroundColor:
+                                            theme.palette.error.main,
+                                    }}
+                                >
+                                    SEND CONFIRMATION LINK
+                                </Button>
+                                <Button
+                                    fullWidth
+                                    // onClick={handleDialog}
+                                    variant="contained"
+                                    color="primary"
+                                >
+                                    No
+                                </Button>
+                            </Stack>
+                        </DialogContent>
+                    </Dialog>
                 </TabContext>
             )}
         </Container>

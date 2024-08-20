@@ -540,6 +540,9 @@ export interface Holding {
     goal: string
     xirr: number
 }
+export type GroupedHoldings = {
+    [folioNumber: string]: Holding[]
+}
 
 export interface JointHolderDetails {
     customerId: string

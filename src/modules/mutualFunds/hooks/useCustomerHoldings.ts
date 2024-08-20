@@ -3,7 +3,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { AllTransaction, Holding, IHoldings, Nullable } from 'src/utilities'
+import {
+    AllTransaction,
+    GroupedHoldings,
+    Holding,
+    IHoldings,
+    Nullable,
+} from 'src/utilities'
 
 export interface IHoldingsArray {
     currentValue: number
@@ -94,13 +100,16 @@ export const useCustomerHoldings = () => {
                 (item) => !!item.minor
             )
         const jointUsers = jointHoldings?.map((item) => ({
-            label: `Joint (${item.jointLifeHolder1?.customerName?.[0] ?? ''}${
-                item.jointLifeHolder2?.customerName?.[0] ?? ''
+            label: `Joint (${holdings.parentCustomerName.split(' ')[0]}, ${item.jointLifeHolder1?.customerName?.split(' ')[0].toLocaleUpperCase() ?? ''}${
+                item.jointLifeHolder2?.customerName
+                    ? `, ${item.jointLifeHolder2.customerName.split(' ')[0]}`
+                    : ''
             })`,
             value: item,
         }))
+
         const minorUsers = (minorHoldings ?? []).map((item) => ({
-            label: `Minor (${item.minor?.customerName?.[0] ?? ''}${
+            label: `Minor (${holdings.parentCustomerName.split(' ')[0]}, ${item.minor?.customerName?.split(' ')[0] ?? ''}${
                 item.minor?.customerId?.toString().slice(-3) ?? ''
             })`,
             value: item,
@@ -118,8 +127,14 @@ export const useCustomerHoldings = () => {
         ]
     }, [holdings])
 
-    const { transactions, userHoldings, holdingSummaryValues } = useMemo(() => {
+    const {
+        transactions,
+        userHoldings,
+        holdingSummaryValues,
+        groupedHoldings,
+    } = useMemo(() => {
         let userHoldings: Holding[] = []
+        let groupedHoldings: GroupedHoldings = {}
         let transactions: AllTransaction[] = []
         let holdingSummaryValues = {
             totalValue: 0,
@@ -194,6 +209,15 @@ export const useCustomerHoldings = () => {
                     ...item,
                     bseId: holdingSummaryValues.bseId,
                 })) ?? []
+
+            groupedHoldings = userHoldings?.reduce((acc, holding) => {
+                if (!acc[holding.folioNumber]) {
+                    acc[holding.folioNumber] = []
+                }
+                acc[holding.folioNumber].push(holding)
+                return acc
+            }, {} as GroupedHoldings)
+            console.log(groupedHoldings)
         } else {
             const selectedTabHoldings = dynamicTabs.find(
                 (item) => item.label === tabValue || tabValue === 'all'
@@ -232,6 +256,13 @@ export const useCustomerHoldings = () => {
                         bseId: holdingSummaryValues.bseId,
                     })
                 ) ?? []
+            groupedHoldings = userHoldings?.reduce((acc, holding) => {
+                if (!acc[holding.folioNumber]) {
+                    acc[holding.folioNumber] = []
+                }
+                acc[holding.folioNumber].push(holding)
+                return acc
+            }, {} as GroupedHoldings)
             transactions = selectedTabHoldings?.value?.allTransactions ?? []
         }
         // if (tabValue === 'joint') {
@@ -291,6 +322,7 @@ export const useCustomerHoldings = () => {
             holdingSummaryValues,
             transactions: transactions ?? [],
             userHoldings: userHoldings ?? [],
+            groupedHoldings: groupedHoldings ?? {},
         }
     }, [
         dynamicTabs,
@@ -319,6 +351,7 @@ export const useCustomerHoldings = () => {
         setTabValue,
         transactions,
         userHoldings,
+        groupedHoldings,
         existingHolders,
         totalHoldings,
         jointHoldings,

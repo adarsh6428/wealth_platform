@@ -5,6 +5,7 @@ import { Header } from 'src/components'
 import { useAgentContext } from 'src/providers'
 import {
     AgentInfoCard,
+    AumGrowthCard,
     ClientsRatingForAgent,
     MetricesAdditionalInfo,
     PerformanceRankingCard,
@@ -73,6 +74,10 @@ export const AgentMainProfile = () => {
                         <MonthsEarning />
                     </Grid>
                     */}
+
+                    <Grid item xs={12}>
+                        <AumGrowthCard />
+                    </Grid>
 
                     {/*
                     // TODO: Badges to be integrated

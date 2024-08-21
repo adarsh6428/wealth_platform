@@ -1,8 +1,16 @@
-import { ReadMoreOutlined } from '@mui/icons-material'
-import { IconButton, Stack, Typography } from '@mui/material'
+import { InfoOutlined, ReadMoreOutlined } from '@mui/icons-material'
+import {
+    Box,
+    Divider,
+    IconButton,
+    Menu,
+    MenuItem,
+    Stack,
+    Typography,
+} from '@mui/material'
 import { GridColDef } from '@mui/x-data-grid/models/colDef/gridColDef'
 import { AxiosError, AxiosResponse } from 'axios'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -10,23 +18,23 @@ import {
     AllTransaction,
     Holding,
     IHoldings,
+    IMfHoldings,
     RelatedCustomerTransactionsAndHolding,
 } from 'src/utilities'
-
-interface IMfHoldings {
-    clientCode: string
-    currentvalue: number
-    fullname: string
-    investingFor: string
-    return: number
-    transactionCount: number
-    xirr: number
-}
 
 export const useMFHoldings = () => {
     const [searchParams] = useSearchParams()
     const [agentMFHoldings, setAgentMFHoldings] = useState<IMfHoldings[]>([])
     const [currentCustomerId, setCurrentCustomerId] = useState<string>('')
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation()
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = useCallback(() => {
+        setAnchorEl(null)
+    }, [])
 
     const getAgentMFHoldings = useQuery(
         ['AgentHoldings'],
@@ -53,17 +61,93 @@ export const useMFHoldings = () => {
             headerName: 'Customer',
             sortable: true,
             disableColumnMenu: true,
-            flex: 4,
+            flex: 5,
             headerClassName: 'hiring-table-header',
             minWidth: 180,
-            renderCell: (params) => (
-                <Stack>
-                    <Typography variant="h6">{params.row.fullname}</Typography>
-                    <Typography variant="body2" className="user-id">
-                        {params.row.clientCode} | {params.row.investingFor}
-                    </Typography>
-                </Stack>
-            ),
+            renderCell: (params) => {
+                const {
+                    fullname,
+                    clientCode,
+                    investingFor,
+                    jointLife1CustomerName,
+                    jointLife2CustomerName,
+                    minorCustomerName,
+                } = params.row
+                let jointNames = []
+                if (investingFor === 'JOINT') {
+                    jointNames = [
+                        jointLife1CustomerName,
+                        jointLife2CustomerName,
+                    ].filter((name) => name)
+                }
+                if (investingFor === 'MINOR') {
+                    jointNames = [minorCustomerName].filter((name) => name)
+                }
+                const jointLength = jointNames.length
+
+                return (
+                    <Stack>
+                        <Stack
+                            direction="row"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            spacing={0}
+                        >
+                            <Typography variant="h6">
+                                {fullname}
+                                {investingFor === 'JOINT' ||
+                                investingFor === 'MINOR'
+                                    ? `, +${jointLength}`
+                                    : ''}
+                            </Typography>
+                            {(investingFor === 'JOINT' ||
+                                investingFor === 'MINOR') && (
+                                <>
+                                    <IconButton
+                                        onClick={handleClick}
+                                        aria-label=""
+                                    >
+                                        <InfoOutlined
+                                            sx={{
+                                                color: 'info.light',
+                                            }}
+                                        />
+                                    </IconButton>
+                                    <Menu
+                                        anchorEl={anchorEl}
+                                        open={open}
+                                        onClose={handleClose}
+                                        PaperProps={{
+                                            style: {
+                                                background: 'primary.dark',
+                                            },
+                                        }}
+                                    >
+                                        {jointNames.map((name, index) => (
+                                            <Box key={name}>
+                                                <MenuItem sx={{ py: 0.5 }}>
+                                                    {name}
+                                                </MenuItem>
+                                                {index <
+                                                    jointNames.length - 1 && (
+                                                    <Divider
+                                                        sx={{
+                                                            my: '0 !important',
+                                                        }}
+                                                    />
+                                                )}
+                                            </Box>
+                                        ))}
+                                    </Menu>
+                                </>
+                            )}
+                        </Stack>
+                        <Typography variant="body2" className="user-id">
+                            {clientCode} | {investingFor}
+                        </Typography>
+                    </Stack>
+                )
+            },
         },
         {
             field: 'transactionCount',
@@ -79,7 +163,7 @@ export const useMFHoldings = () => {
             headerName: 'Total Value',
             sortable: true,
             disableColumnMenu: true,
-            flex: 4,
+            flex: 3,
             minWidth: 180,
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
@@ -95,7 +179,7 @@ export const useMFHoldings = () => {
             headerName: 'Total Returns',
             sortable: true,
             disableColumnMenu: true,
-            flex: 4,
+            flex: 3,
             minWidth: 180,
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (

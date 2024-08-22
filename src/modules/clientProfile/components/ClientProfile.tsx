@@ -375,10 +375,8 @@ const FnaScoreHistory = ({
         return gradient
     }
 
-    // TODO: set the target condition
-    const isBelowTarget = true
+    let isBelowTarget = true
 
-    // TODO: set the graph data
     const fnaGraphData = {
         data: scoreY,
         labels: dateX,
@@ -393,11 +391,13 @@ const FnaScoreHistory = ({
         const secondLastScore = score[score.length - 2]
 
         if (lastScore > secondLastScore) {
+            isBelowTarget = false
             return 'Financial Score is improving!'
         }
         if (lastScore === secondLastScore) {
             return 'Financial Score is constant!'
         }
+        isBelowTarget = true
         return 'Financial Score is decreasing!'
     }
 
@@ -435,9 +435,8 @@ const FnaScoreHistory = ({
                                     title: {
                                         display: false,
                                     },
-                                    // grid: {
-                                    //     color: '#485559',
-                                    // },
+                                    min: 0,
+                                    max: 10,
                                 },
                             },
                             plugins: {

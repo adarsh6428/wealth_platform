@@ -1,4 +1,24 @@
-import { AddReactionOutlined, Outbox, WestOutlined } from '@mui/icons-material'
+import { yupResolver } from '@hookform/resolvers/yup'
+import {
+    AddReactionOutlined,
+    Close,
+    DomainVerification,
+    Done,
+    KeyboardArrowRightOutlined,
+    Outbox,
+    QuizOutlined,
+    WestOutlined,
+} from '@mui/icons-material'
+import {
+    Timeline,
+    TimelineConnector,
+    TimelineContent,
+    TimelineDot,
+    TimelineItem,
+    timelineItemClasses,
+    TimelineSeparator,
+} from '@mui/lab'
+
 import {
     Box,
     Button,
@@ -8,14 +28,27 @@ import {
     Divider,
     Drawer,
     IconButton,
+    List,
+    ListItem,
+    ListItemIcon,
+    ListItemText,
     Stack,
     styled,
     Typography,
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { ButtonContainer, Header } from 'src/components'
+import {
+    ButtonContainer,
+    DropDown,
+    Header,
+    PhoneInput,
+    TextInput,
+} from 'src/components'
+import { yup } from 'src/utilities'
+import { ReferEarnTab } from './ReferEarnTab'
 
 export const ReferEarn = () => {
     const navigate = useNavigate()
@@ -23,6 +56,21 @@ export const ReferEarn = () => {
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [isHowWorks, setIsHowWorks] = useState(false)
     const [inviteSent, setInviteSent] = useState(false)
+
+    const form = useForm({
+        defaultValues: {},
+        resolver: yupResolver(yup.object().shape({})),
+    })
+
+    const referEarnTabForm = useForm()
+
+    const roleMasterData = [
+        {
+            roleName: '',
+            rolecode: '',
+        },
+    ]
+
     return (
         <AgentProfileStyles>
             <Header
@@ -36,6 +84,18 @@ export const ReferEarn = () => {
                 }}
             />
             <Container>
+                <Card sx={{ padding: 2, mt: 2 }}>
+                    <Stack flexDirection="row" justifyContent="space-between">
+                        <Stack flexDirection="row" gap={2}>
+                            <QuizOutlined />
+                            <Typography variant="h6">
+                                See how it works
+                            </Typography>
+                        </Stack>
+                        <KeyboardArrowRightOutlined />
+                    </Stack>
+                </Card>
+
                 <Card
                     sx={{
                         backgroundColor: theme.palette.primary.dark,
@@ -83,6 +143,7 @@ export const ReferEarn = () => {
                         />
                     </Card>
                 </Card>
+
                 <Card sx={{ py: 2.5, px: 2, borderRadius: 2 }}>
                     <Box
                         sx={{
@@ -123,6 +184,11 @@ export const ReferEarn = () => {
                         SEE HOW IT WORKS
                     </Typography>
                 </Card>
+
+                {/* Other Model */}
+                <FormProvider {...referEarnTabForm}>
+                    <ReferEarnTab />
+                </FormProvider>
             </Container>
 
             <Drawer
@@ -159,59 +225,66 @@ export const ReferEarn = () => {
                         <Box>.</Box>
                     </DialogTitle>
                     <Container>
-                        <Stack flexDirection="row" gap={2} sx={{ py: 2.5 }}>
-                            <Box
-                                sx={{
-                                    backgroundColor: theme.palette.primary.dark,
-                                    width: '56px',
-                                    height: '56px',
-                                    borderRadius: '100%',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    padding: '24px',
-                                }}
-                            >
-                                <Typography variant="h4">1</Typography>
-                            </Box>
-
-                            <Box>
-                                <Typography variant="h6">
-                                    Add New Note
-                                </Typography>
-                                <Typography variant="body2">
-                                    Tell other potential agents about the
-                                    app&apos;s benefits.
-                                </Typography>
-                            </Box>
-                        </Stack>
-
-                        <Stack flexDirection="row" gap={2} sx={{ py: 2.5 }}>
-                            <Box
-                                sx={{
-                                    backgroundColor: theme.palette.primary.dark,
-                                    width: '56px',
-                                    height: '56px',
-                                    borderRadius: '100%',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    padding: '24px',
-                                }}
-                            >
-                                <Typography variant="h4">2</Typography>
-                            </Box>
-
-                            <Box>
-                                <Typography variant="h6">
-                                    Add New Note
-                                </Typography>
-                                <Typography variant="body2">
-                                    Tell other potential agents about the
-                                    app&apos;s benefits.
-                                </Typography>
-                            </Box>
-                        </Stack>
+                        <Timeline
+                            sx={{
+                                [`& .${timelineItemClasses.root}:before`]: {
+                                    flex: 0,
+                                    p: 0,
+                                    paddingLeft: 1,
+                                },
+                                padding: 0,
+                            }}
+                        >
+                            <TimelineItem>
+                                <TimelineSeparator>
+                                    <TimelineDot color="primary">1</TimelineDot>
+                                    <TimelineConnector />
+                                </TimelineSeparator>
+                                <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <Typography variant="h6" component="span">
+                                        Add New Note
+                                    </Typography>
+                                    <Typography>
+                                        Tell other potential agents about the
+                                        app&apos;s benefits.
+                                    </Typography>
+                                </TimelineContent>
+                            </TimelineItem>
+                            <TimelineItem>
+                                <TimelineSeparator>
+                                    <TimelineConnector />
+                                    <TimelineDot color="primary">2</TimelineDot>
+                                    <TimelineConnector />
+                                </TimelineSeparator>
+                                <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <Typography variant="h6" component="span">
+                                        Invite Agents From Your App
+                                    </Typography>
+                                    <Typography>
+                                        Your app sends them a unique link when
+                                        you invite them on this platform.
+                                    </Typography>
+                                </TimelineContent>
+                            </TimelineItem>
+                            <TimelineItem>
+                                <TimelineSeparator>
+                                    <TimelineConnector
+                                        sx={{ bgcolor: 'secondary.main' }}
+                                    />
+                                    <TimelineDot color="primary">3</TimelineDot>
+                                </TimelineSeparator>
+                                <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <Typography variant="h6" component="span">
+                                        New Agent Signs Up
+                                    </Typography>
+                                    <Typography>
+                                        When someone uses your referral code
+                                        during signup, they&apos;re linked to
+                                        you.
+                                    </Typography>
+                                </TimelineContent>
+                            </TimelineItem>
+                        </Timeline>
 
                         <Card sx={{ py: 2.5, px: 2, borderRadius: 2 }}>
                             <Stack
@@ -290,67 +363,120 @@ export const ReferEarn = () => {
                             <WestOutlined />
                         </IconButton>
                     </DialogTitle>
+                    <InviteAgentStyles>
+                        <Box sx={{ p: 3 }}>
+                            <FormProvider {...form}>
+                                <Stack gap={1}>
+                                    <TextInput
+                                        name="name"
+                                        label="Name *"
+                                        placeholder="Enter Full Name"
+                                        alphabetsOnly
+                                        maxLength={50}
+                                        variant="light"
+                                    />
+                                    <PhoneInput
+                                        label="Phone *"
+                                        name="phone"
+                                        placeholder="Enter Phone"
+                                        variant="light"
+                                        numericOnly
+                                        maxLength={10}
+                                    />
+                                    <TextInput
+                                        name="email"
+                                        label="Email *"
+                                        placeholder="Enter Email"
+                                        maxLength={50}
+                                        variant="light"
+                                    />
 
-                    <Box sx={{ p: 3 }}>
-                        {/* <FormProvider>
-                            <form>
-                                <TextInput
-                                    name="name"
-                                    label="Name *"
-                                    placeholder="Enter Full Name"
-                                    className="input-dark-bg"
-                                    alphabetsOnly
-                                    maxLength={50}
-                                />
-                                <PhoneInput
-                                    label="Phone *"
-                                    name="phone"
-                                    placeholder="Enter Phone"
-                                    className="input-dark-bg"
-                                    variant="dark"
-                                    numericOnly
-                                    maxLength={10}
-                                />
-                                <TextInput
-                                    name="email"
-                                    label="Email *"
-                                    placeholder="Enter Email"
-                                    className="input-dark-bg"
-                                    maxLength={50}
-                                />
-                            </form>
-                        </FormProvider> */}
+                                    <DropDown
+                                        options={roleMasterData.map(
+                                            (roleItem) => ({
+                                                label: roleItem.roleName,
+                                                value: roleItem.rolecode,
+                                            })
+                                        )}
+                                        label="Role and Permissions"
+                                        name="role"
+                                        className="form-list-item-dropdown"
+                                    />
 
-                        <Card
-                            sx={{
-                                py: 2.5,
-                                px: 2,
-                                borderRadius: 2,
-                                backgroundColor: theme.palette.common.darkBlue,
-                            }}
-                        >
-                            <Outbox />
-                            <Typography>
-                                WealthRight will send an onboarding invitation
-                                link for this invite.
-                            </Typography>
-                            <Typography sx={{ my: 3 }}>
-                                Once they onboard and start sales you will start
-                                earning a commission.
-                            </Typography>
+                                    <List>
+                                        <ListItem className="form-list-item">
+                                            <ListItemIcon className="form-list-item-icon">
+                                                <Done />
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                className="form-list-item-text"
+                                                primary="Sell pre-underwritten Insurance policies"
+                                            />
+                                        </ListItem>
+                                        <ListItem className="form-list-item">
+                                            <ListItemIcon className="form-list-item-icon">
+                                                <Done />
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                className="form-list-item-text"
+                                                primary="Sell complex insurance policies via BQP"
+                                            />
+                                        </ListItem>
+                                        <ListItem className="form-list-item">
+                                            <ListItemIcon className="form-list-item-icon">
+                                                <Done />
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                className="form-list-item-text"
+                                                primary="Onboard more agents"
+                                            />
+                                        </ListItem>
+                                        <ListItem className="form-list-item">
+                                            <ListItemIcon className="form-list-item-icon">
+                                                <Done />
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                className="form-list-item-text"
+                                                primary="Another feature that could be decided later"
+                                            />
+                                        </ListItem>
+                                    </List>
+                                </Stack>
+                            </FormProvider>
 
-                            <Typography
+                            <Card
                                 sx={{
-                                    textAlign: 'center',
-                                    fontWeight: 700,
-                                    color: theme.palette.info.light,
+                                    py: 2.5,
+                                    px: 2,
+                                    borderRadius: 2,
+                                    backgroundColor:
+                                        theme.palette.common.darkBlue,
+                                    mt: 2,
                                 }}
-                                onClick={() => setIsHowWorks(true)}
                             >
-                                SEE HOW IT WORKS
-                            </Typography>
-                        </Card>
-                    </Box>
+                                <Outbox />
+                                <Typography>
+                                    WealthRight will send an onboarding
+                                    invitation link for this invite.
+                                </Typography>
+                                <Typography sx={{ my: 3 }}>
+                                    Once they onboard and start sales you will
+                                    start earning a commission.
+                                </Typography>
+
+                                <Typography
+                                    sx={{
+                                        textAlign: 'center',
+                                        fontWeight: 700,
+                                        color: theme.palette.info.light,
+                                    }}
+                                    onClick={() => setIsHowWorks(true)}
+                                >
+                                    SEE HOW IT WORKS
+                                </Typography>
+                            </Card>
+                        </Box>
+                    </InviteAgentStyles>
                 </Box>
                 <ButtonContainer>
                     <Button fullWidth onClick={() => setInviteSent(true)}>
@@ -371,55 +497,90 @@ export const ReferEarn = () => {
                     },
                 }}
             >
-                <Box sx={{ position: 'relative', height: '100Vh' }}>
-                    <DialogTitle
-                        component={Stack}
-                        direction="row"
-                        alignItems="center"
-                        gap={2}
-                        justifyContent="space-between"
-                        position="sticky"
-                        top={0}
-                        zIndex={100}
-                        border={0}
-                        sx={{ background: theme.palette.background.paper }}
-                    >
-                        <IconButton onClick={() => setInviteSent(false)}>
-                            <WestOutlined />
-                        </IconButton>
-                    </DialogTitle>
-
-                    <Box sx={{ p: 3 }}>
-                        <Card
+                <Box
+                    sx={{
+                        position: 'relative',
+                        height: '100Vh',
+                    }}
+                >
+                    <Container>
+                        <Box
                             sx={{
-                                py: 2.5,
-                                px: 2,
-                                borderRadius: 2,
-                                backgroundColor: theme.palette.common.darkBlue,
+                                height: '100vh', // Full viewport height
+                                display: 'flex', // Set Box as a flex container
+                                justifyContent: 'center', // Center the Card horizontally
+                                alignItems: 'center', // Center the Card vertically
                             }}
                         >
-                            <Outbox />
-                            <Typography>
-                                WealthRight will send an onboarding invitation
-                                link for this invite.
-                            </Typography>
-                            <Typography sx={{ my: 3 }}>
-                                Once they onboard and start sales you will start
-                                earning a commission.
-                            </Typography>
-
-                            <Typography
-                                sx={{
-                                    textAlign: 'center',
-                                    fontWeight: 700,
-                                    color: theme.palette.info.light,
-                                }}
-                                onClick={() => setIsHowWorks(true)}
+                            <Card
+                                sx={{ py: 2.5, px: 2, borderRadius: 2, mt: 2 }}
                             >
-                                SEE HOW IT WORKS
-                            </Typography>
-                        </Card>
-                    </Box>
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        justifyContent: 'flex-end',
+                                    }}
+                                >
+                                    <IconButton
+                                        onClick={() => setInviteSent(false)}
+                                        sx={{ textAlign: 'right' }}
+                                    >
+                                        <Close />
+                                    </IconButton>
+                                </Box>
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        padding: '25px',
+                                        backgroundColor:
+                                            theme.palette.success.light,
+                                        width: '140px',
+                                        height: '140px',
+                                        margin: 'auto',
+                                        borderRadius: '100%',
+                                    }}
+                                >
+                                    <DomainVerification
+                                        sx={{ width: '48px', height: '48px' }}
+                                    />
+                                </Box>
+
+                                <Typography
+                                    sx={{
+                                        p: 3,
+                                        textAlign: 'center',
+                                    }}
+                                    variant="h3"
+                                >
+                                    Invite sent!
+                                </Typography>
+
+                                <Typography
+                                    sx={{
+                                        textAlign: 'center',
+                                    }}
+                                    variant="h4"
+                                >
+                                    Vikram has been invited to WealthRight!
+                                </Typography>
+
+                                <Typography
+                                    sx={{
+                                        backgroundColor:
+                                            theme.palette.common.darkBlue,
+                                        p: 1.5,
+                                        textAlign: 'center',
+                                        mt: 2.5,
+                                    }}
+                                >
+                                    Invite SMS has been sent to their mentioned
+                                    phone number.
+                                </Typography>
+                            </Card>
+                        </Box>
+                    </Container>
                 </Box>
             </Drawer>
         </AgentProfileStyles>
@@ -510,5 +671,19 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
         backgroundColor: theme.palette.primary.dark,
         borderRadius: '12px',
         padding: theme.spacing(2),
+    },
+}))
+
+const InviteAgentStyles = styled(Box)(({ theme }) => ({
+    '.form-list-item': {
+        padding: 0,
+        alignItems: 'center',
+        '& .form-list-item-icon': {
+            minWidth: '32px',
+            color: theme.palette.common.lightGreen,
+        },
+        '& .form-list-item-text span': {
+            fontSize: '13px',
+        },
     },
 }))

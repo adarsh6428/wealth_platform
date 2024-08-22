@@ -37,6 +37,7 @@ import {
     AgentGoalList,
     AgentInfo,
     AgentMainProfile,
+    AgentMfAUMDashboard,
     AgentProfileDetails,
     AgentProfileEditDetails,
     AgentProfilePerformanceTier,
@@ -250,6 +251,12 @@ function App() {
                                                         path="/:agentId/agent-profile/earning"
                                                         element={
                                                             <AgentEarning />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/mf-dashboard"
+                                                        element={
+                                                            <AgentMfAUMDashboard />
                                                         }
                                                     />
                                                     <Route

@@ -157,6 +157,14 @@ export const useMFHoldings = () => {
             flex: 4,
             minWidth: 180,
             headerClassName: 'hiring-table-header',
+            renderCell: (params) => {
+                const { transactionCount } = params.row
+                return (
+                    <Typography variant="body2">
+                        {transactionCount === 0 ? 'None' : transactionCount}
+                    </Typography>
+                )
+            },
         },
         {
             field: 'currentvalue',

@@ -135,7 +135,9 @@ export function AgentInfo() {
         },
         {
             label: 'DOB',
-            value: convertTimestamp(agentDetails?.dob ?? new Date().toString()),
+            value: agentDetails?.dob
+                ? format(new Date(agentDetails?.dob), 'dd-MMM-yyyy')
+                : '-',
         },
     ]
 

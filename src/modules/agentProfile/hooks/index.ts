@@ -1,4 +1,5 @@
 export * from './useAgentBankAccounts'
+export * from './useAgentMfAUMDashboard'
 export * from './useAgentProfile'
 export * from './useAgentProfilePerformance'
 export * from './useAgentReviews'

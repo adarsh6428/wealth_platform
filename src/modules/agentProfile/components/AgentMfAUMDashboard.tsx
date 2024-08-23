@@ -5,28 +5,62 @@ import {
     Container,
     Divider,
     IconButton,
+    Menu,
+    MenuItem,
     Stack,
     Typography,
 } from '@mui/material'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useCountryContext } from 'src/providers'
+import { useAgentMfAUMDashboard } from '../hooks'
 import { AumSIPChart } from './AumSIPChart'
 
 export const AgentMfAUMDashboard = () => {
     const navigate = useNavigate()
+    const { agentAUMData, filteredAUMData, setFilteredAUMData } =
+        useAgentMfAUMDashboard()
+    const { formatCurrency } = useCountryContext()
+    const [selectedMonths, setSelectedMonths] = useState<number>(9)
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+
+    const extractData = (months: number) => {
+        if (!agentAUMData) return
+
+        const { aumGrowthCharts } = agentAUMData
+        const filtered = aumGrowthCharts.slice(-months)
+        setFilteredAUMData(filtered)
+    }
+
+    const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+
+    const handleMenuClose = () => {
+        setAnchorEl(null)
+    }
+
+    const handleMenuItemClick = (months: number) => {
+        setSelectedMonths(months)
+        extractData(months)
+        handleMenuClose()
+    }
+
+    const PeriodArray = filteredAUMData.map((item) => item.labelName)
+    const ValuesArray = filteredAUMData.map((item) => item.aumMonth)
+
     const chartData = [
         {
             id: 1,
             title: 'AUM Growth',
-            status: 'improving',
             labelText: 'AUM is',
-            values: [10, 20, 30, 40, 50],
-            period: ['jan', 'feb', 'mar', 'apr', 'may'],
+            values: ValuesArray,
+            period: PeriodArray,
         },
         {
             id: 2,
             title: 'Clients with Active SIPs',
-            status: 'stagnant',
             labelText: 'Total SIP Clients are',
             values: [10, 10, 12, 11, 11],
             period: ['jan', 'feb', 'mar', 'apr', 'may'],
@@ -34,7 +68,6 @@ export const AgentMfAUMDashboard = () => {
         {
             id: 3,
             title: 'Average SIP Amount',
-            status: 'decreasing',
             labelText: 'SIP amounts are',
             values: [50, 45, 40, 30, 20],
             period: ['jan', 'feb', 'mar', 'apr', 'may'],
@@ -77,7 +110,15 @@ export const AgentMfAUMDashboard = () => {
                                     variant="h6"
                                     sx={{ color: 'text.secondary' }}
                                 >
-                                    $ 1,90,49,149
+                                    {formatCurrency(
+                                        Math.trunc(
+                                            (agentAUMData?.totalAUM ?? 0) * 100
+                                        ) / 100,
+                                        {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                        }
+                                    )}
                                 </Typography>
                             </Stack>
                             <Box
@@ -103,7 +144,7 @@ export const AgentMfAUMDashboard = () => {
                                 variant="h6"
                                 sx={{ fontWeight: 'bold' }}
                             >
-                                Across 36 clients
+                                Across {agentAUMData?.totalClient ?? 0} clients
                             </Typography>
                             <Link to="/" style={{ textDecoration: 'none' }}>
                                 <Typography color="info.main" fontWeight={700}>
@@ -126,19 +167,39 @@ export const AgentMfAUMDashboard = () => {
                                 variant="body1"
                                 sx={{ color: 'text.secondary' }}
                             >
-                                Over the past 9 months
+                                Over the past {selectedMonths} months
                             </Typography>
                         </Stack>
-                        <IconButton>
+                        <IconButton onClick={handleMenuClick}>
                             <FilterList color="info" />
                         </IconButton>
+                        <Menu
+                            anchorEl={anchorEl}
+                            open={Boolean(anchorEl)}
+                            onClose={handleMenuClose}
+                        >
+                            {[3, 6, 9].map((months) => (
+                                <MenuItem
+                                    key={months}
+                                    selected={selectedMonths === months}
+                                    onClick={() => handleMenuItemClick(months)}
+                                    sx={{
+                                        fontWeight:
+                                            selectedMonths === months
+                                                ? 'bold'
+                                                : 'normal',
+                                    }}
+                                >
+                                    {months} Months
+                                </MenuItem>
+                            ))}
+                        </Menu>
                     </Stack>
                     <Stack>
-                        {chartData.map((chart, index) => (
+                        {chartData.map((chart) => (
                             <AumSIPChart
                                 key={chart.id}
                                 title={chart.title}
-                                status={chart.status}
                                 labelText={chart.labelText}
                                 dateX={chart.period}
                                 scoreY={chart.values}

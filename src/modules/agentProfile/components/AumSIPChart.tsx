@@ -4,7 +4,6 @@ import { Line } from 'react-chartjs-2'
 
 type ChartWithLabelProps = {
     title: string
-    status: string
     labelText: string
     dateX: string[] | undefined
     scoreY: number[]
@@ -12,7 +11,6 @@ type ChartWithLabelProps = {
 
 export const AumSIPChart = ({
     title,
-    status,
     labelText,
     dateX,
     scoreY,
@@ -27,13 +25,46 @@ export const AumSIPChart = ({
     }
 
     // TODO: set the target condition
-    const isBelowTarget = true
+    // const isBelowTarget = true
 
-    // TODO: set the graph data
     const GraphData = {
         data: scoreY,
         labels: dateX,
     }
+
+    const compareLastTwoScores = (score: number[]) => {
+        if (score.length < 2) {
+            return 'Not enough data'
+        }
+
+        const lastScore = score[score.length - 1]
+        const secondLastScore = score[score.length - 2]
+
+        if (lastScore > secondLastScore) {
+            return 'improving!'
+        }
+        if (lastScore === secondLastScore) {
+            return 'Stagnant.'
+        }
+        return 'decreasing!'
+    }
+
+    const status = compareLastTwoScores(scoreY)
+
+    const getColor = (value: string) => {
+        switch (value) {
+            case 'improving':
+                return '#185A27'
+            case 'Stagnant':
+                return '#846C17'
+            case 'decreasing':
+                return '#6A2320'
+            default:
+                return '#185A27'
+        }
+    }
+
+    const graphTheme = getColor(status.slice(0, -1))
 
     return (
         <>
@@ -72,9 +103,9 @@ export const AumSIPChart = ({
                                     title: {
                                         display: false,
                                     },
-                                    // grid: {
-                                    //     color: '#485559',
-                                    // },
+                                    grid: {
+                                        color: '#485559',
+                                    },
                                 },
                             },
                             plugins: {
@@ -95,10 +126,10 @@ export const AumSIPChart = ({
                                 {
                                     data: GraphData.data,
                                     fill: 'origin',
-                                    borderColor: isBelowTarget
-                                        ? `${theme.palette.common.redWarning}`
-                                        : `${theme.palette.common.incomeLeft}`,
-                                    // borderColor: `${theme.palette.common.incomeLeft}`,
+                                    // borderColor: isBelowTarget
+                                    //     ? `${theme.palette.common.redWarning}`
+                                    //     : `${theme.palette.common.incomeLeft}`,
+                                    borderColor: `${graphTheme}`,
                                     tension: 0,
                                     pointRadius: 1,
                                     borderWidth: 1.5,
@@ -110,15 +141,14 @@ export const AumSIPChart = ({
                 </Stack>
                 <Typography
                     sx={{
-                        // TODO: condition for rendering the bg
-                        backgroundColor: 'common.darkGreen',
+                        backgroundColor: graphTheme,
                         padding: theme.spacing(1, 2),
                         width: '100%',
                         borderRadius: 3,
                     }}
                     variant="body1"
                 >
-                    {labelText} {status}!
+                    {labelText} {status}
                 </Typography>
             </Stack>
         </>

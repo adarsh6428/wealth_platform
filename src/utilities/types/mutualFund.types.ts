@@ -694,3 +694,14 @@ export interface IGetMandateDetailsById {
     dateofupload: string | null
     bseclientRegistration: string | null
 }
+
+export interface IGetAUMGrowth {
+    totalAUM: number
+    totalClient: number
+    aumGrowthCharts: AUMGrowthChart[]
+}
+export interface AUMGrowthChart {
+    caption: string
+    labelName: string
+    aumMonth: number
+}

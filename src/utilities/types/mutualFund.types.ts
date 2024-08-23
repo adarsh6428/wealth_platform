@@ -529,6 +529,7 @@ export interface IMfHoldings {
     return: number
     transactionCount: number
     xirr: number
+    overAllXirr: number
     jointLife1CustomerName: Nullable<string>
     jointLife2CustomerName: Nullable<string>
     minorCustomerName: Nullable<string>

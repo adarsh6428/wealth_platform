@@ -38,7 +38,7 @@ export const MutualFundHoldings = ({
         data.forEach((item) => {
             const {
                 clientCode,
-                xirr,
+                overAllXirr,
                 currentvalue,
                 transactionCount,
                 return: returnValue,
@@ -57,7 +57,7 @@ export const MutualFundHoldings = ({
                     transactionCount: 0,
                     currentvalue: 0,
                     return: 0,
-                    xirr,
+                    overAllXirr,
                     jointLife1CustomerName,
                     jointLife2CustomerName,
                     minorCustomerName,

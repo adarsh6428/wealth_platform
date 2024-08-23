@@ -199,7 +199,7 @@ export const useMFHoldings = () => {
             minWidth: 100,
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
-                <Typography variant="body2">{`${params.row.xirr}%`}</Typography>
+                <Typography variant="body2">{`${params.row.overAllXirr}%`}</Typography>
             ),
         },
         {

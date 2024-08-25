@@ -11,7 +11,7 @@ import {
     Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { useAgentMfAUMDashboard } from '../hooks'
@@ -21,6 +21,7 @@ export const AgentMfAUMDashboard = () => {
     const navigate = useNavigate()
     const { agentAUMData, filteredAUMData, setFilteredAUMData } =
         useAgentMfAUMDashboard()
+    const { agentId } = useParams()
     const { formatCurrency } = useCountryContext()
     const [selectedMonths, setSelectedMonths] = useState<number>(9)
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -146,7 +147,10 @@ export const AgentMfAUMDashboard = () => {
                             >
                                 Across {agentAUMData?.totalClient ?? 0} clients
                             </Typography>
-                            <Link to="/" style={{ textDecoration: 'none' }}>
+                            <Link
+                                to={`/${agentId}/agent-profile/all-clients-holdings`}
+                                style={{ textDecoration: 'none' }}
+                            >
                                 <Typography color="info.main" fontWeight={700}>
                                     View all
                                 </Typography>

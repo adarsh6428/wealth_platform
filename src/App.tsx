@@ -46,6 +46,7 @@ import {
     AgentReports,
     AgentReviews,
     AgentSales,
+    AllClientHoldings,
     Productivity,
 } from './modules/agentProfile'
 import {
@@ -257,6 +258,12 @@ function App() {
                                                         path="/:agentId/agent-profile/mf-dashboard"
                                                         element={
                                                             <AgentMfAUMDashboard />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/all-clients-holdings"
+                                                        element={
+                                                            <AllClientHoldings />
                                                         }
                                                     />
                                                     <Route

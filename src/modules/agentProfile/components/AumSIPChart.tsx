@@ -54,13 +54,25 @@ export const AumSIPChart = ({
     const getColor = (value: string) => {
         switch (value) {
             case 'improving':
-                return '#185A27'
+                return {
+                    lineColor: '#268653',
+                    labelColor: '#185A27',
+                }
             case 'Stagnant':
-                return '#846C17'
+                return {
+                    lineColor: '#C3B730',
+                    labelColor: '#846C17',
+                }
             case 'decreasing':
-                return '#6A2320'
+                return {
+                    lineColor: '#F15959',
+                    labelColor: '#6A2320',
+                }
             default:
-                return '#185A27'
+                return {
+                    lineColor: '#268653',
+                    labelColor: '#185A27',
+                }
         }
     }
 
@@ -129,10 +141,10 @@ export const AumSIPChart = ({
                                     // borderColor: isBelowTarget
                                     //     ? `${theme.palette.common.redWarning}`
                                     //     : `${theme.palette.common.incomeLeft}`,
-                                    borderColor: `${graphTheme}`,
+                                    borderColor: `${graphTheme.lineColor}`,
                                     tension: 0,
                                     pointRadius: 1,
-                                    borderWidth: 1.5,
+                                    borderWidth: 2,
                                     backgroundColor: backgroundGradient,
                                 },
                             ],
@@ -141,7 +153,7 @@ export const AumSIPChart = ({
                 </Stack>
                 <Typography
                     sx={{
-                        backgroundColor: graphTheme,
+                        backgroundColor: graphTheme.labelColor,
                         padding: theme.spacing(1, 2),
                         width: '100%',
                         borderRadius: 3,

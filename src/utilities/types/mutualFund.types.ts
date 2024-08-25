@@ -521,6 +521,20 @@ export interface AllTransaction {
     freqencyType: string
 }
 
+export interface IMfHoldings {
+    clientCode: string
+    currentvalue: number
+    fullname: string
+    investingFor: string
+    return: number
+    transactionCount: number
+    xirr: number
+    overAllXirr: number
+    jointLife1CustomerName: Nullable<string>
+    jointLife2CustomerName: Nullable<string>
+    minorCustomerName: Nullable<string>
+}
+
 export interface CustomerHoldings {
     xirrOverAll: Nullable<number>
     holdings: Holding[]

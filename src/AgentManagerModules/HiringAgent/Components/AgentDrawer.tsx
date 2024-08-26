@@ -463,12 +463,14 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     Date of Birth
                                                 </Typography>
                                                 <Typography variant="h6">
-                                                    {format(
-                                                        new Date(
-                                                            agentDetailAPI?.dob
-                                                        ),
-                                                        'do MMM, yyyy'
-                                                    )}
+                                                    {agentDetailAPI?.dob
+                                                        ? format(
+                                                              new Date(
+                                                                  agentDetailAPI?.dob
+                                                              ),
+                                                              'do MMM, yyyy'
+                                                          )
+                                                        : '-'}
                                                 </Typography>
                                             </Grid>
                                             <Grid xs={6} item>
@@ -479,7 +481,8 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     Gender
                                                 </Typography>
                                                 <Typography variant="h6">
-                                                    {agentDetailAPI?.gender}
+                                                    {agentDetailAPI?.gender ||
+                                                        '-'}
                                                 </Typography>
                                             </Grid>
                                         </Grid>
@@ -560,7 +563,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 <Typography variant="h6">
                                                     Overall Confidence Score
                                                 </Typography>
-                                                <Stack flexDirection="row">
+                                                {/* <Stack flexDirection="row">
                                                     <Check className="check-color" />
                                                     <Typography
                                                         variant="body2"
@@ -568,7 +571,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     >
                                                         Good credit score
                                                     </Typography>
-                                                </Stack>
+                                                </Stack> */}
                                                 <Stack flexDirection="row">
                                                     <Check className="check-color" />
                                                     <Typography

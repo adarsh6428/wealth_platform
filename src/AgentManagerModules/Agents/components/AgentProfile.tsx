@@ -98,17 +98,19 @@ export const AgentProfile = () => {
                   agentDetailAPI?.gender?.toLowerCase() === 'female' ? (
                     <FemaleOutlined className="white-icon" />
                 ) : (
-                    ''
+                    '-'
                 ),
-            text: `${calculateAge(
-                agentDetailAPI?.dob ?? ''
-            )}, ${agentDetailAPI?.gender}`,
+            text: agentDetailAPI?.dob
+                ? `${calculateAge(
+                      agentDetailAPI?.dob ?? ''
+                  )}, ${agentDetailAPI?.gender}`
+                : '-',
         },
         {
             icon: <CakeOutlined className="white-icon" />,
-            text: convertTimestamp(
-                agentDetailAPI?.dob ?? new Date().toString()
-            ),
+            text: agentDetailAPI?.dob
+                ? convertTimestamp(agentDetailAPI?.dob)
+                : '-',
         },
         {
             icon: <HomeOutlined className="white-icon" />,

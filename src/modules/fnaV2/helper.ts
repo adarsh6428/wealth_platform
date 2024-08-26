@@ -1,6 +1,6 @@
 import { differenceInYears } from 'date-fns'
 import { ICustomerContext } from 'src/providers'
-import { TFnaFormSchema } from 'src/utilities'
+import { IRetirementData, Nullable, TFnaFormSchema } from 'src/utilities'
 import { ERiskProfileCode } from './constants'
 
 export interface IFnaAnalysisGroup {
@@ -124,9 +124,11 @@ export const calculateRiskProfile = ({
 export const calculateFNA = ({
     customerData,
     values,
+    retirementData,
 }: {
     customerData: ICustomerContext['customerData']
     values: TFnaFormSchema
+    retirementData: Nullable<IRetirementData>
 }) => {
     const { pendingLoan } = values
     const monthlyIncome = Number(values.monthlyIncome ?? 0)
@@ -174,6 +176,19 @@ export const calculateFNA = ({
         gap: medicalGap,
         status: medicalGap > 0 ? 'deficit' : 'surplus',
     }
+    // Retirement Fund
+    const retirementRecommendation = Number(
+        retirementData?.formValues.corpus ?? 0
+    )
+    const retirementGap =
+        retirementRecommendation -
+        Number(retirementData?.formValues?.saved ?? 0)
+    const retirement: IFnaAnalysisGroup = {
+        recommended: retirementRecommendation,
+        current: Number(retirementData?.formValues.saved ?? 0),
+        gap: retirementGap,
+        status: retirementGap > 0 ? 'deficit' : 'surplus',
+    }
     // Risk Profile
     const riskProfile = calculateRiskProfile({ customerData, values })
     return {
@@ -181,6 +196,7 @@ export const calculateFNA = ({
         lifeProtection,
         medical,
         riskProfile,
+        retirement,
     }
 }
 
@@ -188,15 +204,17 @@ export const calculateFNAScore = ({
     backupSavings,
     lifeProtection,
     medical,
+    retirement,
 }: {
     backupSavings: IFnaAnalysisGroup
     lifeProtection: IFnaAnalysisGroup
     medical: IFnaAnalysisGroup
+    retirement: IFnaAnalysisGroup
 }) => {
     const backupSavingsScore = getGroupFNAScore(backupSavings)
     const lifeProtectionScore = getGroupFNAScore(lifeProtection)
     const medicalScore = getGroupFNAScore(medical)
-    const retirementScore = 0 // TODO: calculate retirement score
+    const retirementScore = getGroupFNAScore(retirement)
     const goalsScore = 0 // TODO: calculate goals score
 
     return {

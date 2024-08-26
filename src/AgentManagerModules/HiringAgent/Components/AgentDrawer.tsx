@@ -406,7 +406,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     agentDetailAPI?.createdon ??
                                                         new Date().toString()
                                                 ),
-                                                'do MMM, yyyy'
+                                                'dd-MMM-yyyy'
                                             )}
                                         </Typography>
                                     </Grid>

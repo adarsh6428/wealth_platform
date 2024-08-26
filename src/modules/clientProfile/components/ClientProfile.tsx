@@ -59,6 +59,7 @@ interface IFnaProfileProps {
     savings: 'surplus' | 'deficit' | 'none'
     medicalShields: 'surplus' | 'deficit' | 'none'
     lifeProtection: 'surplus' | 'deficit' | 'none'
+    retirement: 'surplus' | 'deficit' | 'none'
     futurePlanning: boolean
     isFNAExpired: boolean
 }
@@ -67,6 +68,7 @@ interface IFnaOutput {
     backupSavings: BackupSavings
     lifeProtection: BackupSavings
     medical: BackupSavings
+    retirement: BackupSavings
     riskProfile: string
 }
 
@@ -158,6 +160,7 @@ const FnaProfile = ({
     futurePlanning,
     lifeProtection,
     medicalShields,
+    retirement,
     savings,
     score,
     isFNAExpired,
@@ -209,6 +212,10 @@ const FnaProfile = ({
         {
             text: 'Life Protection',
             icon: getFnaIcon(lifeProtection),
+        },
+        {
+            text: 'Retirement Fund',
+            icon: getFnaIcon(retirement),
         },
     ]
     const { isDesktop } = useViewPort()
@@ -815,6 +822,11 @@ export const ClientProfile = () => {
                                 savings={
                                     fnaOutput?.backupSavings?.status
                                         ? fnaOutput?.backupSavings.status
+                                        : 'none'
+                                }
+                                retirement={
+                                    fnaOutput?.retirement?.status
+                                        ? fnaOutput?.retirement.status
                                         : 'none'
                                 }
                                 isFNAExpired={isFNAExpired}

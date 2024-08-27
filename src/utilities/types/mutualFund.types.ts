@@ -540,9 +540,23 @@ export interface Holding {
     distinctOrderType: Nullable<string[]>
     goal: string
     xirr: number
+    systematicInvestmentResponse: SystematicPlanHolding[]
 }
 export type GroupedHoldings = {
     [folioNumber: string]: Holding[]
+}
+export interface SystematicPlanHolding {
+    id: number
+    fromschemename: string
+    toschemename: string
+    amount: number
+    ceasedate?: string
+    startdate?: string
+    enddate?: string
+    trtype: string
+    bseregistrationno: string
+    bseId: string | undefined
+    folioNumber: string
 }
 
 export interface JointHolderDetails {

@@ -56,6 +56,7 @@ export function Holdings() {
         transactions,
         // userHoldings,
         groupedHoldings,
+        systematicPlanHolding,
         holdingSummaryValues,
         setTabValue,
         tabValue,
@@ -66,39 +67,6 @@ export function Holdings() {
         dynamicTabs,
     } = useCustomerHoldings()
     const { isMobile } = useViewPort()
-    const systematicPlans = [
-        {
-            id: 1,
-            fromschemename:
-                'Franklin India Smaller Companies Direct Fund Growth',
-            toschemename: null,
-            amount: 56555,
-            orderDate: '2024-08-03',
-            startdate: '2024-01-03',
-            enddate: '2028-01-03',
-            trtype: 'SIP',
-        },
-        {
-            id: 2,
-            fromschemename: 'Quant Small Cap Fund',
-            toschemename: null,
-            amount: 15000,
-            orderDate: '2024-08-03',
-            startdate: '2024-01-03',
-            enddate: '2028-01-03',
-            trtype: 'SWP',
-        },
-        {
-            id: 3,
-            fromschemename: 'Tata Digital India Fund Direct Growth',
-            toschemename: 'Tata Defense Fund',
-            amount: 10000,
-            orderDate: '2024-08-03',
-            startdate: '2024-01-03',
-            enddate: '2028-01-03',
-            trtype: 'STP',
-        },
-    ]
 
     return (
         <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
@@ -489,7 +457,8 @@ export function Holdings() {
                                     onClick={() => setSelectedTab('systematic')}
                                     disableRipple
                                 >
-                                    Systematic Plans (4)
+                                    Systematic Plans (
+                                    {systematicPlanHolding.length})
                                 </Button>
                             </Stack>
                             <Stack direction="column" gap={2} p={2}>
@@ -852,13 +821,15 @@ export function Holdings() {
                                     )}
                                     {selectedTab === 'systematic' && (
                                         <Box>
-                                            {systematicPlans.map((plan) => (
-                                                <SystematicPlanCard
-                                                    key={plan.id}
-                                                    plan={plan}
-                                                    collapsible
-                                                />
-                                            ))}
+                                            {systematicPlanHolding.map(
+                                                (plan) => (
+                                                    <SystematicPlanCard
+                                                        key={plan.id}
+                                                        plan={plan}
+                                                        collapsible
+                                                    />
+                                                )
+                                            )}
                                         </Box>
                                     )}
                                 </Stack>

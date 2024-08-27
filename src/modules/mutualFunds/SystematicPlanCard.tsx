@@ -24,21 +24,13 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { DropDown } from 'src/components'
+import { DropDown, TextInput } from 'src/components'
 import { useCountryContext } from 'src/providers'
-import { yup } from 'src/utilities'
+import { SystematicPlanHolding, yup } from 'src/utilities'
+import { sipCancelationReason } from 'src/utilities/masters'
 
 type PlanCardProps = {
-    plan: {
-        id: number
-        fromschemename: string
-        toschemename: string | null
-        amount: number
-        orderDate?: string
-        startdate?: string
-        enddate?: string
-        trtype: string
-    }
+    plan: SystematicPlanHolding
     collapsible?: boolean
 }
 
@@ -79,187 +71,184 @@ export const SystematicPlanCard = ({
     const handlePauseSIPDialog = Form.handleSubmit((values) => {
         console.log(values)
     })
+    const handleCloseDialog = () => {
+        setIsSIPTerminateDialogOpen(false)
+    }
 
     return (
-        <>
+        <Stack
+            bgcolor="background.paper"
+            borderRadius={4}
+            direction="column"
+            justifyContent="space-between"
+            p={2}
+            mb={2}
+        >
             <Stack
-                bgcolor="background.paper"
-                borderRadius={4}
-                direction="column"
+                direction="row"
                 justifyContent="space-between"
-                p={2}
+                gap={1}
                 mb={2}
             >
+                <Stack spacing={1}>
+                    <Typography
+                        lineHeight={1.5}
+                        textTransform="inherit"
+                        variant="overline"
+                        fontWeight={plan.trtype === 'STP' ? 'normal' : 'bold'}
+                    >
+                        {plan.fromschemename}
+                    </Typography>
+                    {plan.trtype === 'STP' && (
+                        <>
+                            <ArrowDownward />
+                            <Typography
+                                lineHeight={1.5}
+                                textTransform="inherit"
+                                variant="overline"
+                            >
+                                {plan.toschemename}
+                            </Typography>
+                        </>
+                    )}
+                </Stack>
+                <Box>
+                    <Chip
+                        icon={getChipIcon(plan.trtype)}
+                        label={plan.trtype}
+                        sx={{ backgroundColor: 'primary.dark' }}
+                    />
+                </Box>
+            </Stack>
+            <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+                <Typography variant="body1">
+                    {format(
+                        new Date(plan.startdate ?? new Date()),
+                        'dd-MMM-yy'
+                    )}
+                </Typography>
+                <Box
+                    sx={{
+                        flexGrow: 1,
+                        height: 2,
+                        backgroundColor: 'grey.500',
+                    }}
+                />
+                <Typography variant="body1">
+                    {format(new Date(plan.enddate ?? new Date()), 'dd-MMM-yy')}
+                </Typography>
+            </Stack>
+            <Stack direction="row" justifyContent="space-between" mb={1}>
+                <Stack
+                    sx={{
+                        paddingLeft: 1.5,
+                        borderLeft: `4px solid ${theme.palette.info.dark}`,
+                    }}
+                >
+                    <Typography variant="body1">
+                        {format(
+                            new Date(plan.ceasedate ?? new Date()),
+                            'dd-MMM'
+                        )}
+                    </Typography>
+                    <Typography variant="body1">Due in 12 days</Typography>
+                </Stack>
+                <Stack>
+                    <Typography variant="overline">
+                        {formatCurrency(plan.amount)}
+                    </Typography>
+                    <Typography variant="h2" fontSize={11}>
+                        every month
+                    </Typography>
+                </Stack>
+            </Stack>
+            {collapsible ? (
+                <>
+                    <Stack justifyContent="center" alignItems="center">
+                        <IconButton
+                            onClick={() =>
+                                setShowSysTerminatebtn((prev) => !prev)
+                            }
+                            sx={{ alignItems: 'center', padding: 0 }}
+                            aria-label="toggle collapse"
+                        >
+                            {showSysTerminatebtn ? (
+                                <KeyboardArrowUpOutlined
+                                    color="info"
+                                    fontSize="large"
+                                />
+                            ) : (
+                                <KeyboardArrowDownOutlined
+                                    color="info"
+                                    fontSize="large"
+                                />
+                            )}
+                        </IconButton>
+                    </Stack>
+                    <Collapse in={showSysTerminatebtn}>
+                        <Stack
+                            direction="row"
+                            spacing={2}
+                            justifyContent="space-between"
+                        >
+                            <Button
+                                variant="outlined"
+                                fullWidth
+                                onClick={() =>
+                                    setIsSIPTerminateDialogOpen(true)
+                                }
+                                sx={{
+                                    color: 'common.white',
+                                    borderColor: 'common.white',
+                                }}
+                            >
+                                Terminate
+                            </Button>
+                            {plan.trtype === 'SIP' && (
+                                <Button
+                                    variant="contained"
+                                    onClick={() =>
+                                        setIsSIPPauseDialogOpen(true)
+                                    }
+                                    fullWidth
+                                    color="primary"
+                                >
+                                    Pause
+                                </Button>
+                            )}
+                        </Stack>
+                    </Collapse>
+                </>
+            ) : (
                 <Stack
                     direction="row"
+                    spacing={2}
                     justifyContent="space-between"
-                    gap={1}
-                    mb={2}
                 >
-                    <Stack spacing={1}>
-                        <Typography
-                            lineHeight={1.5}
-                            textTransform="inherit"
-                            variant="overline"
-                            fontWeight={
-                                plan.trtype === 'STP' ? 'normal' : 'bold'
-                            }
-                        >
-                            {plan.fromschemename}
-                        </Typography>
-                        {plan.trtype === 'STP' && (
-                            <>
-                                <ArrowDownward />
-                                <Typography
-                                    lineHeight={1.5}
-                                    textTransform="inherit"
-                                    variant="overline"
-                                >
-                                    {plan.toschemename}
-                                </Typography>
-                            </>
-                        )}
-                    </Stack>
-                    <Box>
-                        <Chip
-                            icon={getChipIcon(plan.trtype)}
-                            label={plan.trtype}
-                            sx={{ backgroundColor: 'primary.dark' }}
-                        />
-                    </Box>
-                </Stack>
-                <Stack direction="row" alignItems="center" spacing={1} mb={2}>
-                    <Typography variant="body1">
-                        {format(
-                            new Date(plan.startdate ?? new Date()),
-                            'dd-MMM-yy'
-                        )}
-                    </Typography>
-                    <Box
+                    <Button
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => setIsSIPTerminateDialogOpen(true)}
                         sx={{
-                            flexGrow: 1,
-                            height: 2,
-                            backgroundColor: 'grey.500',
-                        }}
-                    />
-                    <Typography variant="body1">
-                        {format(
-                            new Date(plan.enddate ?? new Date()),
-                            'dd-MMM-yy'
-                        )}
-                    </Typography>
-                </Stack>
-                <Stack direction="row" justifyContent="space-between" mb={1}>
-                    <Stack
-                        sx={{
-                            paddingLeft: 1.5,
-                            borderLeft: `4px solid ${theme.palette.info.dark}`,
+                            color: 'common.white',
+                            borderColor: 'common.white',
                         }}
                     >
-                        <Typography variant="body1">
-                            {format(
-                                new Date(plan.orderDate ?? new Date()),
-                                'dd-MMM'
-                            )}
-                        </Typography>
-                        <Typography variant="body1">Due in 12 days</Typography>
-                    </Stack>
-                    <Stack>
-                        <Typography variant="overline">
-                            {formatCurrency(plan.amount)}
-                        </Typography>
-                        <Typography variant="h2" fontSize={11}>
-                            every month
-                        </Typography>
-                    </Stack>
-                </Stack>
-                {collapsible ? (
-                    <>
-                        <Stack justifyContent="center" alignItems="center">
-                            <IconButton
-                                onClick={() =>
-                                    setShowSysTerminatebtn((prev) => !prev)
-                                }
-                                sx={{ alignItems: 'center', padding: 0 }}
-                                aria-label="toggle collapse"
-                            >
-                                {showSysTerminatebtn ? (
-                                    <KeyboardArrowUpOutlined
-                                        color="info"
-                                        fontSize="large"
-                                    />
-                                ) : (
-                                    <KeyboardArrowDownOutlined
-                                        color="info"
-                                        fontSize="large"
-                                    />
-                                )}
-                            </IconButton>
-                        </Stack>
-                        <Collapse in={showSysTerminatebtn}>
-                            <Stack
-                                direction="row"
-                                spacing={2}
-                                justifyContent="space-between"
-                            >
-                                <Button
-                                    variant="outlined"
-                                    fullWidth
-                                    onClick={() =>
-                                        setIsSIPTerminateDialogOpen(true)
-                                    }
-                                    sx={{
-                                        color: 'common.white',
-                                        borderColor: 'common.white',
-                                    }}
-                                >
-                                    Terminate
-                                </Button>
-                                {plan.trtype === 'SIP' && (
-                                    <Button
-                                        variant="contained"
-                                        onClick={() =>
-                                            setIsSIPPauseDialogOpen(true)
-                                        }
-                                        fullWidth
-                                        color="primary"
-                                    >
-                                        Pause
-                                    </Button>
-                                )}
-                            </Stack>
-                        </Collapse>
-                    </>
-                ) : (
-                    <Stack
-                        direction="row"
-                        spacing={2}
-                        justifyContent="space-between"
-                    >
+                        Terminate
+                    </Button>
+                    {plan.trtype === 'SIP' && (
                         <Button
-                            variant="outlined"
+                            variant="contained"
+                            onClick={() => setIsSIPPauseDialogOpen(true)}
                             fullWidth
-                            onClick={() => setIsSIPTerminateDialogOpen(true)}
-                            sx={{
-                                color: 'common.white',
-                                borderColor: 'common.white',
-                            }}
+                            color="primary"
                         >
-                            Terminate
+                            Pause
                         </Button>
-                        {plan.trtype === 'SIP' && (
-                            <Button
-                                variant="contained"
-                                onClick={() => setIsSIPPauseDialogOpen(true)}
-                                fullWidth
-                                color="primary"
-                            >
-                                Pause
-                            </Button>
-                        )}
-                    </Stack>
-                )}
-            </Stack>
+                    )}
+                </Stack>
+            )}
+
             <Dialog
                 PaperProps={{
                     sx: {
@@ -326,61 +315,131 @@ export const SystematicPlanCard = ({
                     </Box>
                 </DialogContent>
             </Dialog>
-            <Dialog
-                PaperProps={{
-                    sx: {
-                        borderRadius: 2,
-                    },
-                }}
-                open={isSIPTerminateDialogOpen}
-                onClose={() => setIsSIPTerminateDialogOpen(false)}
-            >
-                <DialogTitle>
-                    <Stack
+            <TerminateSIPDialog
+                isOpen={isSIPTerminateDialogOpen}
+                onClose={handleCloseDialog}
+                trtype={plan.trtype}
+            />
+        </Stack>
+    )
+}
+
+type TerminateSIPDialogProps = {
+    isOpen: boolean
+    onClose: () => void
+    trtype: string
+}
+
+const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
+    isOpen,
+    onClose,
+    trtype,
+}) => {
+    const theme = useTheme()
+    const SIPForm = useForm({
+        defaultValues: {
+            reason: '',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                reason: yup.string().required(),
+                otherReason: yup
+                    .string()
+                    .notRequired()
+                    .nullable()
+                    .when('reason', {
+                        is: (value: string) => value === '13',
+                        then: (schema) =>
+                            schema.required(
+                                'Select reason for Unable to Reach'
+                            ),
+                    }),
+            })
+        ),
+    })
+
+    const handleSystematicDialog = SIPForm.handleSubmit((values) => {
+        console.log(values)
+    })
+
+    return (
+        <Dialog
+            PaperProps={{
+                sx: {
+                    borderRadius: 2,
+                },
+            }}
+            open={isOpen}
+            onClose={onClose}
+        >
+            <DialogTitle>
+                <Stack
+                    sx={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                    }}
+                >
+                    <Typography variant="h5">{`Terminate ${trtype}?`}</Typography>
+                    <IconButton
+                        onClick={onClose}
                         sx={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
+                            padding: 0,
+                            color: theme.palette.grey[500],
                         }}
                     >
-                        <Typography variant="h5">Terminate SIP?</Typography>
-                        <IconButton
-                            onClick={() => setIsSIPTerminateDialogOpen(false)}
-                            sx={{
-                                padding: 0,
-                                color: theme.palette.grey[500],
-                            }}
-                        >
-                            <Close />
-                        </IconButton>
-                    </Stack>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography variant="body2" mb={2}>
-                        No further instalments will be invested
-                    </Typography>
-                    <Stack mt={2} spacing={2}>
-                        <Button
-                            fullWidth
-                            // onClick={handleDialog}
-                            variant="contained"
-                            sx={{
-                                color: 'common.white',
-                                backgroundColor: theme.palette.error.main,
-                            }}
-                        >
-                            SEND CONFIRMATION LINK
-                        </Button>
-                        <Button
-                            fullWidth
-                            // onClick={handleDialog}
-                            variant="contained"
-                            color="primary"
-                        >
-                            No
-                        </Button>
-                    </Stack>
-                </DialogContent>
-            </Dialog>
-        </>
+                        <Close />
+                    </IconButton>
+                </Stack>
+            </DialogTitle>
+            <DialogContent>
+                <Typography variant="body2" mb={2}>
+                    No further installments will be invested.
+                </Typography>
+                {trtype === 'SIP' && (
+                    <FormProvider {...SIPForm}>
+                        <DropDown
+                            placeholder="Non availability of Funds"
+                            options={sipCancelationReason}
+                            variant="dark"
+                            label="Select reason for cancellation"
+                            name="reason"
+                        />
+                        {SIPForm.watch('reason') === '13' && (
+                            <TextInput
+                                name="otherReason"
+                                label="Please specify the reason"
+                                placeholder="Enter reason"
+                                fullWidth
+                                multiline
+                                minRows={4}
+                            />
+                        )}
+                    </FormProvider>
+                )}
+
+                <Stack mt={2} spacing={2}>
+                    <Button
+                        fullWidth
+                        onClick={handleSystematicDialog}
+                        variant="contained"
+                        sx={{
+                            color: 'common.white',
+                            backgroundColor: theme.palette.error.main,
+                        }}
+                    >
+                        SEND CONFIRMATION LINK
+                    </Button>
+                    <Button
+                        fullWidth
+                        // onClick={handleDialog} // Add your handler function here
+                        variant="contained"
+                        color="primary"
+                        onClick={onClose}
+                    >
+                        No
+                    </Button>
+                </Stack>
+            </DialogContent>
+        </Dialog>
     )
 }

@@ -9,6 +9,7 @@ import {
     Holding,
     IHoldings,
     Nullable,
+    SystematicPlanHolding,
 } from 'src/utilities'
 
 export interface IHoldingsArray {
@@ -132,10 +133,12 @@ export const useCustomerHoldings = () => {
         userHoldings,
         holdingSummaryValues,
         groupedHoldings,
+        systematicPlanHolding,
     } = useMemo(() => {
         let userHoldings: Holding[] = []
         let groupedHoldings: GroupedHoldings = {}
         let transactions: AllTransaction[] = []
+        let systematicPlanHolding: SystematicPlanHolding[] = []
         let holdingSummaryValues = {
             totalValue: 0,
             investedValue: 0,
@@ -217,7 +220,14 @@ export const useCustomerHoldings = () => {
                 acc[holding.folioNumber].push(holding)
                 return acc
             }, {} as GroupedHoldings)
-            console.log(groupedHoldings)
+
+            systematicPlanHolding = userHoldings.flatMap((item) =>
+                (item.systematicInvestmentResponse || []).map((response) => ({
+                    ...response,
+                    bseId: item.bseId,
+                    folioNumber: item.folioNumber,
+                }))
+            )
         } else {
             const selectedTabHoldings = dynamicTabs.find(
                 (item) => item.label === tabValue || tabValue === 'all'
@@ -264,6 +274,13 @@ export const useCustomerHoldings = () => {
                 return acc
             }, {} as GroupedHoldings)
             transactions = selectedTabHoldings?.value?.allTransactions ?? []
+            systematicPlanHolding = userHoldings.flatMap((item) =>
+                (item.systematicInvestmentResponse || []).map((response) => ({
+                    ...response,
+                    bseId: item.bseId,
+                    folioNumber: item.folioNumber,
+                }))
+            )
         }
         // if (tabValue === 'joint') {
         //     const jointValues =
@@ -323,6 +340,7 @@ export const useCustomerHoldings = () => {
             transactions: transactions ?? [],
             userHoldings: userHoldings ?? [],
             groupedHoldings: groupedHoldings ?? {},
+            systematicPlanHolding: systematicPlanHolding ?? [],
         }
     }, [
         dynamicTabs,
@@ -352,6 +370,7 @@ export const useCustomerHoldings = () => {
         transactions,
         userHoldings,
         groupedHoldings,
+        systematicPlanHolding,
         existingHolders,
         totalHoldings,
         jointHoldings,

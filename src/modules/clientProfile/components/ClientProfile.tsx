@@ -502,6 +502,8 @@ export const ClientProfile = () => {
     const { isFNAExpired, clientFnaData, formattedExpiryDate } =
         useFnaGoalContext()
 
+    const currentFNA = clientFnaData?.custFNAList?.[0]
+
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
     const [showUserPortfolio, setShowUserPortfolio] = useState(false)
@@ -524,13 +526,13 @@ export const ClientProfile = () => {
         }
     }
     const getCustomerFnaScore = () => {
-        if ((customerData?.fnaScore ?? 0) <= 0) {
+        if ((currentFNA?.score ?? 0) <= 0) {
             return 0
         }
-        if ((customerData?.fnaScore ?? 0) > 10) {
+        if ((currentFNA?.score ?? 0) > 10) {
             return 10
         }
-        return customerData?.fnaScore ?? 0
+        return currentFNA?.score ?? 0
     }
 
     const userInfo = [
@@ -588,11 +590,9 @@ export const ClientProfile = () => {
     //     { label: 'HDFC Click  Protect', value: 'hdfc3' },
     //     { label: 'HDFC  2 Protect', value: 'hdfc4' },
     // ]
-    const fnaOutput: IFnaOutput | undefined =
-        clientFnaData?.custFNAList?.[0]?.output
+    const fnaOutput: IFnaOutput | undefined = currentFNA?.output
 
-    const fnaInput: IFnaInput | undefined =
-        clientFnaData?.custFNAList?.[0]?.input
+    const fnaInput: IFnaInput | undefined = currentFNA?.input
 
     const fnaUpdatedDate = differenceInDays(
         new Date(),

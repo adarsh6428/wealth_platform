@@ -1,8 +1,14 @@
 import {
     ArrowBack,
+    ArrowDownward,
     Close,
+    KeyboardArrowDown,
     KeyboardArrowDownOutlined,
+    KeyboardArrowRight,
+    KeyboardArrowUp,
     KeyboardArrowUpOutlined,
+    KeyboardDoubleArrowDown,
+    KeyboardDoubleArrowRight,
 } from '@mui/icons-material'
 import { TabContext } from '@mui/lab'
 import {
@@ -65,8 +71,28 @@ export function Holdings() {
         // selfHoldings,
         getCustomerHoldings,
         dynamicTabs,
+        handlePostToCart,
     } = useCustomerHoldings()
     const { isMobile } = useViewPort()
+
+    const getChipIcon = (type: string) => {
+        switch (type) {
+            case 'SIP':
+                return <KeyboardDoubleArrowDown color="secondary" />
+            case 'STP':
+                return <KeyboardDoubleArrowRight color="secondary" />
+            case 'SWP':
+                return <KeyboardDoubleArrowDown color="secondary" />
+            case 'Lumpsum':
+                return <KeyboardArrowUp color="secondary" />
+            case 'Switch':
+                return <KeyboardArrowRight color="secondary" />
+            case 'Redemption':
+                return <KeyboardArrowDown color="secondary" />
+            default:
+                return <KeyboardArrowUp color="secondary" />
+        }
+    }
 
     return (
         <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
@@ -99,9 +125,10 @@ export function Holdings() {
                                 '.MuiSelect-select': {
                                     display: 'flex',
                                     alignItems: 'center',
+                                    p: 1,
                                 },
                                 '&:before, &:after': {
-                                    borderColor: 'transparent', // Remove the underline (optional)
+                                    borderColor: 'transparent',
                                 },
                                 '& .MuiSelect-icon': {
                                     color: theme.palette.common.white,
@@ -118,7 +145,7 @@ export function Holdings() {
                                         left: '0 !important',
                                         borderRadius: 4,
                                         margin: theme.spacing(0, 2),
-                                        padding: theme.spacing(0, 2),
+                                        padding: theme.spacing(0, 1),
                                         minWidth:
                                             '-webkit-fill-available !important',
                                         '.MuiMenuItem-root:not(:last-child)': {
@@ -484,7 +511,11 @@ export function Holdings() {
                                                     >
                                                         <Typography variant="h6">
                                                             Transactions in
-                                                            Progress
+                                                            Progress (
+                                                            {
+                                                                transactions.length
+                                                            }
+                                                            )
                                                         </Typography>
                                                         <IconButton
                                                             sx={{
@@ -522,7 +553,7 @@ export function Holdings() {
                                                                         <Stack
                                                                             direction="column"
                                                                             gap={
-                                                                                1
+                                                                                0.5
                                                                             }
                                                                             key={
                                                                                 t.fundName +
@@ -537,15 +568,86 @@ export function Holdings() {
                                                                                 direction="row"
                                                                                 justifyContent="space-between"
                                                                                 alignItems="center"
+                                                                                mb={
+                                                                                    1
+                                                                                }
                                                                             >
                                                                                 <Chip
                                                                                     label="In Progress"
                                                                                     sx={{
                                                                                         backgroundColor:
-                                                                                            'warning.light',
+                                                                                            'warning.dark',
                                                                                         fontWeight: 700,
                                                                                     }}
+                                                                                    size="small"
                                                                                 />
+                                                                                <Chip
+                                                                                    label={
+                                                                                        t.type
+                                                                                    }
+                                                                                    icon={getChipIcon(
+                                                                                        t.type
+                                                                                    )}
+                                                                                    sx={{
+                                                                                        backgroundColor:
+                                                                                            'primary.dark',
+                                                                                        fontWeight: 700,
+                                                                                    }}
+                                                                                    size="small"
+                                                                                />
+                                                                            </Stack>
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                alignItems="center"
+                                                                                justifyContent="space-between"
+                                                                                gap={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                <Stack
+                                                                                    spacing={
+                                                                                        1
+                                                                                    }
+                                                                                >
+                                                                                    <Typography
+                                                                                        lineHeight={
+                                                                                            1.5
+                                                                                        }
+                                                                                        textTransform="inherit"
+                                                                                        variant="overline"
+                                                                                        fontWeight={
+                                                                                            t.type ===
+                                                                                                'STP' ||
+                                                                                            t.type ===
+                                                                                                'SWITCH'
+                                                                                                ? 'normal'
+                                                                                                : 'bold'
+                                                                                        }
+                                                                                    >
+                                                                                        {
+                                                                                            t.fundName
+                                                                                        }
+                                                                                    </Typography>
+                                                                                    {t.type ===
+                                                                                        'STP' ||
+                                                                                        (t.type ===
+                                                                                            'SWITCH' && (
+                                                                                            <>
+                                                                                                <ArrowDownward />
+                                                                                                <Typography
+                                                                                                    lineHeight={
+                                                                                                        1.5
+                                                                                                    }
+                                                                                                    textTransform="inherit"
+                                                                                                    variant="overline"
+                                                                                                >
+                                                                                                    {
+                                                                                                        t.toscheme
+                                                                                                    }
+                                                                                                </Typography>
+                                                                                            </>
+                                                                                        ))}
+                                                                                </Stack>
                                                                                 <Typography
                                                                                     variant="body2"
                                                                                     fontSize={
@@ -560,6 +662,27 @@ export function Holdings() {
                                                                                     )}
                                                                                 </Typography>
                                                                             </Stack>
+                                                                            <Typography
+                                                                                variant="overline"
+                                                                                lineHeight={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                {formatCurrency(
+                                                                                    Math.trunc(
+                                                                                        Number(
+                                                                                            t.amount ??
+                                                                                                0
+                                                                                        ) *
+                                                                                            100
+                                                                                    ) /
+                                                                                        100,
+                                                                                    {
+                                                                                        minimumFractionDigits: 2,
+                                                                                        maximumFractionDigits: 2,
+                                                                                    }
+                                                                                )}
+                                                                            </Typography>
                                                                             <Stack
                                                                                 direction="row"
                                                                                 justifyContent="space-between"
@@ -567,32 +690,16 @@ export function Holdings() {
                                                                                     2
                                                                                 }
                                                                             >
-                                                                                <Typography
-                                                                                    variant="overline"
-                                                                                    textTransform="inherit"
-                                                                                    lineHeight={
-                                                                                        1.5
-                                                                                    }
-                                                                                >
+                                                                                <Typography variant="body2">
+                                                                                    Folio{' '}
                                                                                     {
-                                                                                        t.fundName
+                                                                                        t.foliono
                                                                                     }
                                                                                 </Typography>
-                                                                                <Typography variant="overline">
-                                                                                    {formatCurrency(
-                                                                                        Math.trunc(
-                                                                                            Number(
-                                                                                                t.amount ??
-                                                                                                    0
-                                                                                            ) *
-                                                                                                100
-                                                                                        ) /
-                                                                                            100,
-                                                                                        {
-                                                                                            minimumFractionDigits: 2,
-                                                                                            maximumFractionDigits: 2,
-                                                                                        }
-                                                                                    )}
+                                                                                <Typography variant="body2">
+                                                                                    {t?.units ??
+                                                                                        '-'}{' '}
+                                                                                    Units
                                                                                 </Typography>
                                                                             </Stack>
                                                                         </Stack>
@@ -654,28 +761,29 @@ export function Holdings() {
                                                                             }
                                                                             mb={
                                                                                 2
-                                                                            } // Add margin bottom for spacing between cards
+                                                                            }
                                                                         >
                                                                             {/* <Stack
-                                                                    fontSize={
-                                                                        11
-                                                                    }
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                >
-                                                                    <Typography variant="body2">
-                                                                        {GoalsSchema[
-                                                                            holding.goal as keyof typeof GoalsSchema
-                                                                        ]
-                                                                            ?.title ??
-                                                                            'Independent Purchase'}
-                                                                    </Typography>
-                                                                    <Typography variant="body2">
-                                                                        {holding.distinctOrderType?.join(
-                                                                            ', '
-                                                                        )}
-                                                                    </Typography>
-                                                                </Stack> */}
+                                                                                    fontSize={
+                                                                                        11
+                                                                                    }
+                                                                                    direction="row"
+                                                                                    justifyContent="space-between"
+                                                                                 >
+                                                                                <Typography variant="body2">
+                                                                                    {GoalsSchema[
+                                                                                        holding.goal as keyof typeof GoalsSchema
+                                                                                    ]
+                                                                                        ?.title ??
+                                                                                        'Independent Purchase'}
+                                                                                </Typography>
+                                                                                <Typography variant="body2">
+                                                                                    {holding.distinctOrderType?.join(
+                                                                                        ', '
+                                                                                    )}
+                                                                                </Typography>
+                                                                            </Stack> 
+                                                                            */}
                                                                             <Stack
                                                                                 direction="row"
                                                                                 justifyContent="space-between"
@@ -809,6 +917,51 @@ export function Holdings() {
                                                                                     )}
                                                                                 </Typography>
                                                                             </Stack>
+                                                                            {holding
+                                                                                .systematicInvestmentResponse
+                                                                                .length >
+                                                                                0 && (
+                                                                                <Stack
+                                                                                    direction="row"
+                                                                                    justifyContent="flex-start"
+                                                                                    gap={
+                                                                                        1
+                                                                                    }
+                                                                                >
+                                                                                    {/* {[ 
+                                                                                            ...new Map(
+                                                                                                holding.systematicInvestmentResponse.map((item) => [item.trtype, item])
+                                                                                            ).values(),
+                                                                                        ].map((s) => ( 
+                                                                                        
+                                                                                        ))} */}
+                                                                                    {holding.systematicInvestmentResponse.map(
+                                                                                        (
+                                                                                            s
+                                                                                        ) => (
+                                                                                            <Chip
+                                                                                                key={
+                                                                                                    s.id
+                                                                                                }
+                                                                                                label={
+                                                                                                    s.trtype
+                                                                                                }
+                                                                                                icon={getChipIcon(
+                                                                                                    s.trtype
+                                                                                                )}
+                                                                                                sx={{
+                                                                                                    backgroundColor:
+                                                                                                        'primary.dark',
+                                                                                                    fontWeight: 700,
+                                                                                                    fontSize: 11,
+                                                                                                    marginTop: 1,
+                                                                                                }}
+                                                                                                size="small"
+                                                                                            />
+                                                                                        )
+                                                                                    )}
+                                                                                </Stack>
+                                                                            )}
                                                                         </Stack>
                                                                     </Link>
                                                                 )
@@ -826,6 +979,9 @@ export function Holdings() {
                                                     <SystematicPlanCard
                                                         key={plan.id}
                                                         plan={plan}
+                                                        handlePostToCart={
+                                                            handlePostToCart
+                                                        }
                                                         collapsible
                                                     />
                                                 )

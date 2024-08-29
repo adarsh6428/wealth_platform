@@ -1,12 +1,13 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useEffect, useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     AllTransaction,
     GroupedHoldings,
     Holding,
+    IAddToCartRequestMF,
     IHoldings,
     Nullable,
     SystematicPlanHolding,
@@ -221,6 +222,8 @@ export const useCustomerHoldings = () => {
                 return acc
             }, {} as GroupedHoldings)
 
+            console.log(groupedHoldings)
+
             systematicPlanHolding = userHoldings.flatMap((item) =>
                 (item.systematicInvestmentResponse || []).map((response) => ({
                     ...response,
@@ -273,6 +276,7 @@ export const useCustomerHoldings = () => {
                 acc[holding.folioNumber].push(holding)
                 return acc
             }, {} as GroupedHoldings)
+
             transactions = selectedTabHoldings?.value?.allTransactions ?? []
             systematicPlanHolding = userHoldings.flatMap((item) =>
                 (item.systematicInvestmentResponse || []).map((response) => ({
@@ -363,6 +367,26 @@ export const useCustomerHoldings = () => {
         }
     }, [dynamicTabs, existingHolders.isSelfExisting])
 
+    const postToCart = useMutation(
+        ['addToCart'],
+        (data: IAddToCartRequestMF) =>
+            authAxios.post(getApiUrl('addToCart'), data),
+        {
+            onSuccess: () => {
+                // sendAuthLink()
+                // getExitLoad.refetch()
+                // holdingBySchemeCodeAndFolioNo.refetch()
+                // getMFCart.refetch()
+                // toast.success('Added to cart')
+            },
+            onError: (error) => console.log(error),
+        }
+    )
+
+    const handlePostToCart = (data: IAddToCartRequestMF) => {
+        postToCart.mutate(data)
+    }
+
     return {
         holdings,
         tabValue,
@@ -379,5 +403,7 @@ export const useCustomerHoldings = () => {
         holdingSummaryValues,
         getCustomerHoldings,
         dynamicTabs,
+        postToCart,
+        handlePostToCart,
     }
 }

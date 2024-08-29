@@ -8,6 +8,7 @@ import {
     KeyboardDoubleArrowRight,
     KeyboardDoubleArrowUp,
 } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
     Button,
@@ -24,19 +25,22 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { Link, useParams } from 'react-router-dom'
 import { DropDown, TextInput } from 'src/components'
-import { useCountryContext } from 'src/providers'
-import { SystematicPlanHolding, yup } from 'src/utilities'
+import { useCountryContext, useLoginStore } from 'src/providers'
+import { IAddToCartRequestMF, SystematicPlanHolding, yup } from 'src/utilities'
 import { sipCancelationReason } from 'src/utilities/masters'
 
 type PlanCardProps = {
     plan: SystematicPlanHolding
     collapsible?: boolean
+    handlePostToCart: (data: IAddToCartRequestMF) => void
 }
 
 export const SystematicPlanCard = ({
     plan,
     collapsible = true,
+    handlePostToCart,
 }: PlanCardProps) => {
     const [showSysTerminatebtn, setShowSysTerminatebtn] = useState(false)
     const [isSIPPauseDialogOpen, setIsSIPPauseDialogOpen] = useState(false)
@@ -44,6 +48,7 @@ export const SystematicPlanCard = ({
         useState(false)
     const { formatCurrency } = useCountryContext()
     const theme = useTheme()
+    const { customerId } = useParams()
 
     const getChipIcon = (type: string) => {
         switch (type) {
@@ -58,21 +63,9 @@ export const SystematicPlanCard = ({
         }
     }
 
-    const Form = useForm({
-        defaultValues: {
-            installments: '',
-        },
-        resolver: yupResolver(
-            yup.object().shape({
-                installments: yup.string().required(),
-            })
-        ),
-    })
-    const handlePauseSIPDialog = Form.handleSubmit((values) => {
-        console.log(values)
-    })
     const handleCloseDialog = () => {
         setIsSIPTerminateDialogOpen(false)
+        setIsSIPPauseDialogOpen(false)
     }
 
     return (
@@ -84,84 +77,106 @@ export const SystematicPlanCard = ({
             p={2}
             mb={2}
         >
-            <Stack
-                direction="row"
-                justifyContent="space-between"
-                gap={1}
-                mb={2}
+            <Link
+                to={
+                    collapsible
+                        ? `/mutual-funds/details/${customerId}/${plan.bseId}/${plan.fromschemecode}/${encodeURIComponent(plan.folioNumber)}`
+                        : '#'
+                }
+                key={plan.fromschemecode + plan.folioNumber}
+                style={{
+                    textDecoration: 'none',
+                    color: theme.palette.common.white,
+                }}
             >
-                <Stack spacing={1}>
-                    <Typography
-                        lineHeight={1.5}
-                        textTransform="inherit"
-                        variant="overline"
-                        fontWeight={plan.trtype === 'STP' ? 'normal' : 'bold'}
-                    >
-                        {plan.fromschemename}
-                    </Typography>
-                    {plan.trtype === 'STP' && (
-                        <>
-                            <ArrowDownward />
-                            <Typography
-                                lineHeight={1.5}
-                                textTransform="inherit"
-                                variant="overline"
-                            >
-                                {plan.toschemename}
-                            </Typography>
-                        </>
-                    )}
-                </Stack>
-                <Box>
-                    <Chip
-                        icon={getChipIcon(plan.trtype)}
-                        label={plan.trtype}
-                        sx={{ backgroundColor: 'primary.dark' }}
-                    />
-                </Box>
-            </Stack>
-            <Stack direction="row" alignItems="center" spacing={1} mb={2}>
-                <Typography variant="body1">
-                    {format(
-                        new Date(plan.startdate ?? new Date()),
-                        'dd-MMM-yy'
-                    )}
-                </Typography>
-                <Box
-                    sx={{
-                        flexGrow: 1,
-                        height: 2,
-                        backgroundColor: 'grey.500',
-                    }}
-                />
-                <Typography variant="body1">
-                    {format(new Date(plan.enddate ?? new Date()), 'dd-MMM-yy')}
-                </Typography>
-            </Stack>
-            <Stack direction="row" justifyContent="space-between" mb={1}>
                 <Stack
-                    sx={{
-                        paddingLeft: 1.5,
-                        borderLeft: `4px solid ${theme.palette.info.dark}`,
-                    }}
+                    direction="row"
+                    justifyContent="space-between"
+                    gap={1}
+                    mb={2}
                 >
-                    <Typography variant="body1">
+                    <Stack spacing={1}>
+                        <Typography
+                            lineHeight={1.5}
+                            textTransform="inherit"
+                            variant="overline"
+                            fontWeight={
+                                plan.trtype === 'STP' ? 'normal' : 'bold'
+                            }
+                        >
+                            {plan.fromschemename}
+                        </Typography>
+                        {plan.trtype === 'STP' && (
+                            <>
+                                <ArrowDownward />
+                                <Typography
+                                    lineHeight={1.5}
+                                    textTransform="inherit"
+                                    variant="overline"
+                                >
+                                    {plan.toschemename}
+                                </Typography>
+                            </>
+                        )}
+                    </Stack>
+                    <Box>
+                        <Chip
+                            icon={getChipIcon(plan.trtype)}
+                            label={plan.trtype}
+                            sx={{ backgroundColor: 'primary.dark' }}
+                            size="small"
+                        />
+                    </Box>
+                </Stack>
+                <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+                    <Typography variant="body1" fontSize={11}>
                         {format(
-                            new Date(plan.ceasedate ?? new Date()),
-                            'dd-MMM'
+                            new Date(plan.startdate ?? new Date()),
+                            'dd-MMM-yy'
                         )}
                     </Typography>
-                    <Typography variant="body1">Due in 12 days</Typography>
-                </Stack>
-                <Stack>
-                    <Typography variant="overline">
-                        {formatCurrency(plan.amount)}
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            height: 2,
+                            backgroundColor: 'grey.500',
+                        }}
+                    />
+                    <Typography variant="body1" fontSize={11}>
+                        {format(
+                            new Date(plan.enddate ?? new Date()),
+                            'dd-MMM-yy'
+                        )}
                     </Typography>
-                    <Typography variant="h2" fontSize={11}>
-                        every month
-                    </Typography>
                 </Stack>
-            </Stack>
+                <Stack direction="row" justifyContent="space-between" mb={1}>
+                    <Stack
+                        sx={{
+                            paddingLeft: 1.5,
+                            borderLeft: `4px solid ${theme.palette.info.dark}`,
+                        }}
+                        gap={0.5}
+                    >
+                        <Typography variant="body1" sx={{ fontWeight: '700' }}>
+                            {format(
+                                new Date(plan.ceasedate ?? new Date()),
+                                'dd-MMM'
+                            )}
+                        </Typography>
+                        <Typography variant="body2" fontSize={11}>
+                            Due in 12 days
+                        </Typography>
+                    </Stack>
+                    <Stack gap={0.5}>
+                        <Typography variant="body1" sx={{ fontWeight: '700' }}>
+                            {formatCurrency(plan.amount)}
+                        </Typography>
+                        <Typography variant="body2" fontSize={11}>
+                            every month
+                        </Typography>
+                    </Stack>
+                </Stack>
+            </Link>
             {collapsible ? (
                 <>
                     <Stack justifyContent="center" alignItems="center">
@@ -200,6 +215,7 @@ export const SystematicPlanCard = ({
                                 sx={{
                                     color: 'common.white',
                                     borderColor: 'common.white',
+                                    fontSize: 14,
                                 }}
                             >
                                 Terminate
@@ -212,6 +228,7 @@ export const SystematicPlanCard = ({
                                     }
                                     fullWidth
                                     color="primary"
+                                    sx={{ fontSize: 14 }}
                                 >
                                     Pause
                                 </Button>
@@ -224,6 +241,7 @@ export const SystematicPlanCard = ({
                     direction="row"
                     spacing={2}
                     justifyContent="space-between"
+                    mt={1}
                 >
                     <Button
                         variant="outlined"
@@ -232,6 +250,7 @@ export const SystematicPlanCard = ({
                         sx={{
                             color: 'common.white',
                             borderColor: 'common.white',
+                            fontSize: 14,
                         }}
                     >
                         Terminate
@@ -242,6 +261,7 @@ export const SystematicPlanCard = ({
                             onClick={() => setIsSIPPauseDialogOpen(true)}
                             fullWidth
                             color="primary"
+                            sx={{ fontSize: 14 }}
                         >
                             Pause
                         </Button>
@@ -249,105 +269,50 @@ export const SystematicPlanCard = ({
                 </Stack>
             )}
 
-            <Dialog
-                PaperProps={{
-                    sx: {
-                        borderRadius: 2,
-                    },
-                }}
-                open={isSIPPauseDialogOpen}
-                onClose={() => setIsSIPPauseDialogOpen(false)}
-            >
-                <DialogTitle pb={0.5}>
-                    <Stack
-                        sx={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                        }}
-                    >
-                        <Typography variant="h5">Pause SIP?</Typography>
-                        <IconButton
-                            onClick={() => setIsSIPPauseDialogOpen(false)}
-                            sx={{
-                                padding: 0,
-                                color: theme.palette.grey[500],
-                            }}
-                        >
-                            <Close />
-                        </IconButton>
-                    </Stack>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography variant="body2" mb={2}>
-                        No investments for scheduled time
-                    </Typography>
-                    <FormProvider {...Form}>
-                        <DropDown
-                            name="installments"
-                            label="Number of Installments"
-                            variant="dark"
-                            options={[
-                                {
-                                    label: '01',
-                                    value: '01',
-                                },
-                                {
-                                    label: '02',
-                                    value: '02',
-                                },
-                                {
-                                    label: '03',
-                                    value: '03',
-                                },
-                            ]}
-                        />
-                    </FormProvider>
-
-                    <Box mt={2}>
-                        <Button
-                            fullWidth
-                            onClick={handlePauseSIPDialog}
-                            variant="contained"
-                            color="primary"
-                        >
-                            SEND CONFIRMATION LINK
-                        </Button>
-                    </Box>
-                </DialogContent>
-            </Dialog>
-            <TerminateSIPDialog
+            <TerminateSPDialog
                 isOpen={isSIPTerminateDialogOpen}
                 onClose={handleCloseDialog}
-                trtype={plan.trtype}
+                plan={plan}
+                handlePostToCart={handlePostToCart}
+            />
+            <PauseSIPDialog
+                isOpen={isSIPPauseDialogOpen}
+                onClose={handleCloseDialog}
+                plan={plan}
+                handlePostToCart={handlePostToCart}
             />
         </Stack>
     )
 }
 
-type TerminateSIPDialogProps = {
+type DialogProps = {
     isOpen: boolean
     onClose: () => void
-    trtype: string
+    plan: SystematicPlanHolding
+    handlePostToCart: (data: IAddToCartRequestMF) => void
 }
 
-const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
+const TerminateSPDialog: React.FC<DialogProps> = ({
     isOpen,
     onClose,
-    trtype,
+    plan,
+    handlePostToCart,
 }) => {
     const theme = useTheme()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { customerId } = useParams()
     const SIPForm = useForm({
         defaultValues: {
-            reason: '',
+            reasonCode: '',
         },
         resolver: yupResolver(
             yup.object().shape({
-                reason: yup.string().required(),
+                reasonCode: yup.string().required(),
                 otherReason: yup
                     .string()
                     .notRequired()
                     .nullable()
-                    .when('reason', {
+                    .when('reasonCode', {
                         is: (value: string) => value === '13',
                         then: (schema) =>
                             schema.required(
@@ -358,9 +323,44 @@ const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
         ),
     })
 
-    const handleSystematicDialog = SIPForm.handleSubmit((values) => {
-        console.log(values)
-    })
+    const reasons = sipCancelationReason.find(
+        (item) => item.value === SIPForm.watch('reasonCode')
+    )
+
+    const handleSystematicDialog = () => {
+        if (plan.trtype === 'SIP') {
+            SIPForm.handleSubmit((values) => {
+                handlePostToCart({
+                    bseregistrationid: plan.bseId ?? '',
+                    agentId: userLoggedInData?.userid ?? '',
+                    customerid: customerId ?? '',
+                    type: `${plan.trtype}Cancellation`,
+                    schemeCode: plan.fromschemecode ?? '',
+                    orderType: 'Cancellation',
+                    folionumber: plan.folioNumber ?? null,
+                    registrationNumber: plan.bseregistrationno ?? '',
+                    mstarid: plan.mstarid,
+                    bsecode: values.reasonCode,
+                    reason: values.otherReason ?? reasons?.label,
+                })
+            })()
+        } else {
+            handlePostToCart({
+                bseregistrationid: plan.bseId ?? '',
+                agentId: userLoggedInData?.userid ?? '',
+                customerid: customerId ?? '',
+                type: `${plan.trtype}Cancellation`,
+                schemeCode: plan.fromschemecode ?? '',
+                orderType: 'Cancellation',
+                folionumber: plan.folioNumber ?? 0,
+                registrationNumber: plan.bseregistrationno ?? '',
+                mstarid: plan.mstarid ?? '',
+                bsecode: null,
+                reason: null,
+            })
+        }
+        onClose()
+    }
 
     return (
         <Dialog
@@ -379,7 +379,7 @@ const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
                         justifyContent: 'space-between',
                     }}
                 >
-                    <Typography variant="h5">{`Terminate ${trtype}?`}</Typography>
+                    <Typography variant="h5">{`Terminate ${plan.trtype}?`}</Typography>
                     <IconButton
                         onClick={onClose}
                         sx={{
@@ -395,30 +395,30 @@ const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
                 <Typography variant="body2" mb={2}>
                     No further installments will be invested.
                 </Typography>
-                {trtype === 'SIP' && (
+                {plan.trtype === 'SIP' && (
                     <FormProvider {...SIPForm}>
                         <DropDown
                             placeholder="Non availability of Funds"
                             options={sipCancelationReason}
                             variant="dark"
                             label="Select reason for cancellation"
-                            name="reason"
+                            name="reasonCode"
                         />
-                        {SIPForm.watch('reason') === '13' && (
+                        {SIPForm.watch('reasonCode') === '13' && (
                             <TextInput
                                 name="otherReason"
                                 label="Please specify the reason"
                                 placeholder="Enter reason"
                                 fullWidth
                                 multiline
-                                minRows={4}
+                                minRows={3}
                             />
                         )}
                     </FormProvider>
                 )}
 
                 <Stack mt={2} spacing={2}>
-                    <Button
+                    <LoadingButton
                         fullWidth
                         onClick={handleSystematicDialog}
                         variant="contained"
@@ -426,12 +426,12 @@ const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
                             color: 'common.white',
                             backgroundColor: theme.palette.error.main,
                         }}
+                        // loading={postToCart.isLoading}
                     >
                         SEND CONFIRMATION LINK
-                    </Button>
+                    </LoadingButton>
                     <Button
                         fullWidth
-                        // onClick={handleDialog} // Add your handler function here
                         variant="contained"
                         color="primary"
                         onClick={onClose}
@@ -439,6 +439,112 @@ const TerminateSIPDialog: React.FC<TerminateSIPDialogProps> = ({
                         No
                     </Button>
                 </Stack>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+const PauseSIPDialog: React.FC<DialogProps> = ({
+    isOpen,
+    onClose,
+    plan,
+    handlePostToCart,
+}) => {
+    const theme = useTheme()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { customerId } = useParams()
+    const Form = useForm({
+        defaultValues: {
+            installments: 0,
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                installments: yup.number().required(),
+            })
+        ),
+    })
+    const handlePauseSIPDialog = Form.handleSubmit((values) => {
+        handlePostToCart({
+            bseregistrationid: plan.bseId ?? '',
+            agentId: userLoggedInData?.userid ?? '',
+            customerid: customerId ?? '',
+            // mstarid: holdingDetails?.mstarId ?? '',
+            // toMstarid: "string",
+            type: `${plan.trtype}Pause`,
+            schemeCode: plan.fromschemecode ?? '',
+            orderType: 'Pause',
+            folionumber: plan.folioNumber ?? null,
+            registrationNumber: plan.bseregistrationno ?? '',
+            noOfInstallments: values.installments ?? 0,
+        })
+        onClose()
+    })
+
+    return (
+        <Dialog
+            PaperProps={{
+                sx: {
+                    borderRadius: 2,
+                },
+            }}
+            open={isOpen}
+            onClose={onClose}
+        >
+            <DialogTitle pb={0.5}>
+                <Stack
+                    sx={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                    }}
+                >
+                    <Typography variant="h5">Pause SIP?</Typography>
+                    <IconButton
+                        onClick={onClose}
+                        sx={{
+                            padding: 0,
+                            color: theme.palette.grey[500],
+                        }}
+                    >
+                        <Close />
+                    </IconButton>
+                </Stack>
+            </DialogTitle>
+            <DialogContent>
+                <Typography variant="body2" mb={2}>
+                    No investments for scheduled time
+                </Typography>
+                <FormProvider {...Form}>
+                    <DropDown
+                        name="installments"
+                        label="Number of Installments"
+                        variant="dark"
+                        options={[
+                            {
+                                label: '01',
+                                value: '01',
+                            },
+                            {
+                                label: '02',
+                                value: '02',
+                            },
+                            {
+                                label: '03',
+                                value: '03',
+                            },
+                        ]}
+                    />
+                </FormProvider>
+
+                <Box mt={2}>
+                    <Button
+                        fullWidth
+                        onClick={handlePauseSIPDialog}
+                        variant="contained"
+                        color="primary"
+                    >
+                        SEND CONFIRMATION LINK
+                    </Button>
+                </Box>
             </DialogContent>
         </Dialog>
     )

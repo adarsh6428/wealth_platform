@@ -90,10 +90,12 @@ export const useFnaInfo = () => {
 
     const handleNext = () => {
         fnaForm?.handleSubmit((values) => {
-            console.log(values)
             if (!customerData) return
-            const result = calculateFNA({ customerData, values })
-            console.log({ result })
+            const result = calculateFNA({
+                customerData,
+                values,
+                retirementData,
+            })
             const score = calculateFNAScore(result)
 
             // ---- separate post for each FNA ----

@@ -59,6 +59,7 @@ interface IFnaProfileProps {
     savings: 'surplus' | 'deficit' | 'none'
     medicalShields: 'surplus' | 'deficit' | 'none'
     lifeProtection: 'surplus' | 'deficit' | 'none'
+    retirement: 'surplus' | 'deficit' | 'none'
     futurePlanning: boolean
     isFNAExpired: boolean
 }
@@ -67,6 +68,7 @@ interface IFnaOutput {
     backupSavings: BackupSavings
     lifeProtection: BackupSavings
     medical: BackupSavings
+    retirement: BackupSavings
     riskProfile: string
 }
 
@@ -158,6 +160,7 @@ const FnaProfile = ({
     futurePlanning,
     lifeProtection,
     medicalShields,
+    retirement,
     savings,
     score,
     isFNAExpired,
@@ -209,6 +212,10 @@ const FnaProfile = ({
         {
             text: 'Life Protection',
             icon: getFnaIcon(lifeProtection),
+        },
+        {
+            text: 'Retirement Fund',
+            icon: getFnaIcon(retirement),
         },
     ]
     const { isDesktop } = useViewPort()
@@ -495,6 +502,8 @@ export const ClientProfile = () => {
     const { isFNAExpired, clientFnaData, formattedExpiryDate } =
         useFnaGoalContext()
 
+    const currentFNA = clientFnaData?.custFNAList?.[0]
+
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
     const [showUserPortfolio, setShowUserPortfolio] = useState(false)
@@ -517,13 +526,13 @@ export const ClientProfile = () => {
         }
     }
     const getCustomerFnaScore = () => {
-        if ((customerData?.fnaScore ?? 0) <= 0) {
+        if ((currentFNA?.score ?? 0) <= 0) {
             return 0
         }
-        if ((customerData?.fnaScore ?? 0) > 10) {
+        if ((currentFNA?.score ?? 0) > 10) {
             return 10
         }
-        return customerData?.fnaScore ?? 0
+        return currentFNA?.score ?? 0
     }
 
     const userInfo = [
@@ -581,11 +590,9 @@ export const ClientProfile = () => {
     //     { label: 'HDFC Click  Protect', value: 'hdfc3' },
     //     { label: 'HDFC  2 Protect', value: 'hdfc4' },
     // ]
-    const fnaOutput: IFnaOutput | undefined =
-        clientFnaData?.custFNAList?.[0]?.output
+    const fnaOutput: IFnaOutput | undefined = currentFNA?.output
 
-    const fnaInput: IFnaInput | undefined =
-        clientFnaData?.custFNAList?.[0]?.input
+    const fnaInput: IFnaInput | undefined = currentFNA?.input
 
     const fnaUpdatedDate = differenceInDays(
         new Date(),
@@ -815,6 +822,11 @@ export const ClientProfile = () => {
                                 savings={
                                     fnaOutput?.backupSavings?.status
                                         ? fnaOutput?.backupSavings.status
+                                        : 'none'
+                                }
+                                retirement={
+                                    fnaOutput?.retirement?.status
+                                        ? fnaOutput?.retirement.status
                                         : 'none'
                                 }
                                 isFNAExpired={isFNAExpired}

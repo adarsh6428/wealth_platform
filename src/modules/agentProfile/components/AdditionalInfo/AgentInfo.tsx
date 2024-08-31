@@ -30,7 +30,6 @@ import { Header } from 'src/components'
 import { EditEmailPhoneNoDialog } from 'src/components/shared'
 import { useAgentContext } from 'src/providers'
 import { documentName, isPDF } from 'src/utilities'
-import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { AgentProfileBankDetails } from './AgentProfileBankDetails'
 
 interface TabPanelProps {
@@ -277,10 +276,12 @@ export function AgentInfo() {
                                     Date of Joining
                                 </Typography>
                                 <Typography variant="h6">
-                                    {convertTimestamp(
-                                        agentDetails?.createdon ??
-                                            new Date().toString()
-                                    )}
+                                    {agentDetails?.createdon
+                                        ? format(
+                                              new Date(agentDetails?.createdon),
+                                              'dd-MMM-yyyy'
+                                          )
+                                        : '-'}
                                 </Typography>
                             </Stack>
                         </Stack>

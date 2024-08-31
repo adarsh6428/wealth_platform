@@ -146,14 +146,19 @@ export const useAddAgentKyc = ({
         let hashNumber = await sha256(mobileNumber)
 
         if (parseInt(aadharLastDigit, 10) > 1) {
-            const promises = Array.from(
-                { length: parseInt(aadharLastDigit, 10) - 1 },
-                (_, i) => i + 2
-            ).map(async () => {
+            for (let i = 1; i < parseInt(aadharLastDigit, 10); i += 1) {
+                // eslint-disable-next-line no-await-in-loop
                 hashNumber = await sha256(hashNumber)
-            })
+            }
 
-            await Promise.all(promises)
+            // const promises = Array.from(
+            //     { length: parseInt(aadharLastDigit, 10) - 1 },
+            //     (_, i) => i + 2
+            // ).map(async () => {
+            //     hashNumber = await sha256(hashNumber)
+            // })
+
+            // await Promise.all(promises)
         }
 
         return hashNumber.toLowerCase() === aadharMobileHash.toLowerCase()

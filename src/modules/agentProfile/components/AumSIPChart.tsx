@@ -1,4 +1,4 @@
-import { Stack, Typography, useTheme } from '@mui/material'
+import { Grid, Stack, Typography, useTheme } from '@mui/material'
 import { ScriptableContext } from 'chart.js'
 import { Line } from 'react-chartjs-2'
 
@@ -34,7 +34,7 @@ export const AumSIPChart = ({
 
     const compareLastTwoScores = (score: number[]) => {
         if (score.length < 2) {
-            return 'Not enough data'
+            return 'Insufficient data'
         }
 
         const lastScore = score[score.length - 1]
@@ -71,7 +71,7 @@ export const AumSIPChart = ({
             default:
                 return {
                     lineColor: '#268653',
-                    labelColor: '#185A27',
+                    labelColor: '#eb053b',
                 }
         }
     }
@@ -79,19 +79,28 @@ export const AumSIPChart = ({
     const graphTheme = getColor(status.slice(0, -1))
 
     return (
-        <>
-            <Typography variant="h4" mb={1}>
+        <Grid
+            item
+            component={Stack}
+            direction="column"
+            gap={1}
+            // flex={1}
+            xs={12}
+            md={4}
+            sx={{ paddingTop: '0 !important' }}
+        >
+            <Typography variant="h6" mb={0.5} fontSize={18}>
                 {title}
             </Typography>
             <Stack
                 direction="column"
                 gap={2}
                 p={2}
-                width="100%"
+                // width="100%"
                 bgcolor="background.paper"
                 borderRadius={4}
                 alignItems="center"
-                mb={4}
+                mb={3}
             >
                 <Stack
                     direction="row"
@@ -160,9 +169,11 @@ export const AumSIPChart = ({
                     }}
                     variant="body1"
                 >
-                    {labelText} {status}
+                    {status === 'Insufficient data'
+                        ? 'Data is not available'
+                        : `${labelText} ${status}`}
                 </Typography>
             </Stack>
-        </>
+        </Grid>
     )
 }

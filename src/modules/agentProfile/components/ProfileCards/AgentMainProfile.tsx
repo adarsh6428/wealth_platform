@@ -39,7 +39,7 @@ export const AgentMainProfile = () => {
                         title: 'My Profile',
                     },
                     iconAction: {
-                        primary: () => navigate(-1),
+                        primary: () => navigate(`/`),
                     },
                 }}
             />

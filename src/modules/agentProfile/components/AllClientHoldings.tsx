@@ -45,6 +45,10 @@ export const AllClientHoldings = () => {
         return acc
     }, {})
 
+    // const uniqueByClientCode = Array.from(
+    //     new Map(agentMFHoldings.map((item) => [item.clientCode, item])).values()
+    // )
+
     // Generate cards
     const cards = Object.entries(groupedData)
         .map(([fullname, entries]) => {
@@ -61,12 +65,9 @@ export const AllClientHoldings = () => {
                     tag =
                         entry.investingFor === 'SELF'
                             ? 'Self Holding'
-                            : `Joint: ${[entry.fullname.split(' ')[0], entry.jointLife1CustomerName?.split(' ')[0], entry.jointLife2CustomerName?.split(' ')[0]].filter(Boolean).join(', ')}`
+                            : `Joint: ${[fullname.split(' ')[0], entry.jointLife1CustomerName?.split(' ')[0], entry.jointLife2CustomerName?.split(' ')[0]].filter(Boolean).join(', ')}`
                 } else {
-                    tag =
-                        entry.investingFor === 'SELF'
-                            ? 'Self Holding'
-                            : 'Joint Holding'
+                    tag = ''
                 }
 
                 return {
@@ -85,7 +86,7 @@ export const AllClientHoldings = () => {
             <Header
                 options={{
                     text: {
-                        title: 'All Clients (36)',
+                        title: `All Clients (${aggregatedData.length})`,
                     },
                     iconAction: {
                         primary: () => navigate(-1),
@@ -93,10 +94,6 @@ export const AllClientHoldings = () => {
                 }}
             />
             <Container>
-                <Box my={1}>
-                    <Typography variant="h4">Search </Typography>
-                </Box>
-
                 <Stack my={1}>
                     <InputWrapper label="Search">
                         <OutlinedInput
@@ -135,24 +132,19 @@ export const AllClientHoldings = () => {
                                             <ArrowForward color="info" />
                                         </IconButton>
                                     </Stack>
-                                    <Stack direction="row" gap={1}>
-                                        <Box
-                                            justifyContent="center"
-                                            component="img"
-                                            alt="asterisk"
-                                            src="/assets/icons/asterisk.svg"
-                                            sx={{
-                                                display: 'inline-block',
-                                                svg: {
-                                                    fill: '#75FF93', // Use currentColor to inherit color from the parent
-                                                },
-                                                color: '#75FF93', // Set desired color here
-                                            }}
-                                        />
-                                        <Typography variant="caption">
-                                            {card.tag}
-                                        </Typography>
-                                    </Stack>
+                                    {card.tag !== '' && (
+                                        <Stack direction="row" gap={1}>
+                                            <Box
+                                                justifyContent="center"
+                                                component="img"
+                                                alt="asterisk"
+                                                src="/assets/icons/asterisk_green.svg"
+                                            />
+                                            <Typography variant="caption">
+                                                {card.tag}
+                                            </Typography>
+                                        </Stack>
+                                    )}
                                     <Typography variant="body1">
                                         {formatCurrency(card.currentvalue)}
                                     </Typography>

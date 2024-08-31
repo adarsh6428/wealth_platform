@@ -114,7 +114,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
     getSTPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSTPdatabySchemeCode/${apiArgs?.schemeCode}`,
     getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
-    getAUMGrowth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetAUMGrowth/${apiArgs?.userId}`,
+    getAUMAndSIPGrowthMetrics: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetAUMAndSIPGrowthMetrics/${apiArgs?.userId}`,
+    getSipStpSwpByAgentId: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSipStpSwpByAgentId/${apiArgs?.userId}/${apiArgs?.type}`,
 
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,

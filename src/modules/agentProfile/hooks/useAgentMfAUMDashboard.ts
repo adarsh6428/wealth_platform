@@ -4,8 +4,9 @@ import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
-    AUMGrowthChart,
+    AUMAndSIPGrowth,
     IGetAUMGrowth,
+    IGetSPHoldings,
     IMfHoldings,
     Nullable,
 } from 'src/utilities'
@@ -14,21 +15,44 @@ export const useAgentMfAUMDashboard = () => {
     const { agentId } = useParams()
     const [agentAUMData, setAgentAUMData] =
         useState<Nullable<IGetAUMGrowth>>(null)
-    const [filteredAUMData, setFilteredAUMData] = useState<AUMGrowthChart[]>([])
+    const [filteredAUMData, setFilteredAUMData] = useState<AUMAndSIPGrowth[]>(
+        []
+    )
+    const [filteredActiveSIPData, setFilteredActiveSIPData] = useState<
+        AUMAndSIPGrowth[]
+    >([])
+    const [filteredAvgSIPData, setFilteredAvgSIPData] = useState<
+        AUMAndSIPGrowth[]
+    >([])
+
     const [agentMFHoldings, setAgentMFHoldings] = useState<IMfHoldings[]>([])
-    useQuery(
-        ['getAUMGrowth'],
+    const [totalSIPHoldings, setTotalSIPHolding] =
+        useState<Nullable<IGetSPHoldings>>(null)
+    const [totalSTPHoldings, setTotalSTPHolding] =
+        useState<Nullable<IGetSPHoldings>>(null)
+    const [totalSWPHoldings, setTotalSWPHolding] =
+        useState<Nullable<IGetSPHoldings>>(null)
+
+    const getAUMAndSIPGrowthMetrics = useQuery(
+        ['getAUMAndSIPGrowthMetrics'],
         () =>
-            authAxios.get(getApiUrl('getAUMGrowth', { userId: agentId ?? '' })),
+            authAxios.get(
+                getApiUrl('getAUMAndSIPGrowthMetrics', {
+                    userId: agentId ?? '',
+                })
+            ),
         {
             onSuccess: (res) => {
                 const response = res.data?.response as IGetAUMGrowth
                 setAgentAUMData(response)
                 setFilteredAUMData(response.aumGrowthCharts)
+                setFilteredActiveSIPData(response.sipCountGrowthCharts)
+                setFilteredAvgSIPData(response.sipAmountGrowthCharts)
             },
             enabled: !!agentId,
         }
     )
+
     const getAgentMFHoldings = useQuery(
         ['AgentHoldings'],
         (): Promise<AxiosResponse> =>
@@ -91,12 +115,59 @@ export const useAgentMfAUMDashboard = () => {
         return Array.from(map.values())
     }
 
+    const fetchDataByType = async (type: string) => {
+        const response = await authAxios.get(
+            getApiUrl('getSipStpSwpByAgentId', { userId: agentId ?? '', type })
+        )
+        return response.data?.response as IGetSPHoldings
+    }
+
+    const sipQuery = useQuery(
+        ['getSipStpSwpByAgentId', 'SIP'],
+        () => fetchDataByType('SIP'),
+        {
+            onSuccess: (response) => {
+                setTotalSIPHolding(response)
+            },
+        }
+    )
+
+    const stpQuery = useQuery(
+        ['getSipStpSwpByAgentId', 'STP'],
+        () => fetchDataByType('STP'),
+        {
+            onSuccess: (response) => {
+                setTotalSTPHolding(response)
+            },
+        }
+    )
+
+    const swpQuery = useQuery(
+        ['getSipStpSwpByAgentId', 'SWP'],
+        () => fetchDataByType('SWP'),
+        {
+            onSuccess: (response) => {
+                setTotalSWPHolding(response)
+            },
+        }
+    )
+
     return {
         agentAUMData,
         filteredAUMData,
         setFilteredAUMData,
+        filteredActiveSIPData,
+        setFilteredActiveSIPData,
+        filteredAvgSIPData,
+        setFilteredAvgSIPData,
         agentMFHoldings,
         aggregateDataByClientCode,
         getAgentMFHoldings,
+        totalSIPHoldings,
+        totalSTPHoldings,
+        totalSWPHoldings,
+        isLoading:
+            sipQuery.isLoading && stpQuery.isLoading && swpQuery.isLoading,
+        graphLoading: getAUMAndSIPGrowthMetrics.isLoading,
     }
 }

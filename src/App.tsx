@@ -37,6 +37,7 @@ import {
     AgentGoalList,
     AgentInfo,
     AgentMainProfile,
+    AgentMfAUMDashboard,
     AgentProfileDetails,
     AgentProfileEditDetails,
     AgentProfilePerformanceTier,
@@ -45,6 +46,7 @@ import {
     AgentReports,
     AgentReviews,
     AgentSales,
+    AllClientHoldings,
     Productivity,
 } from './modules/agentProfile'
 import {
@@ -250,6 +252,18 @@ function App() {
                                                         path="/:agentId/agent-profile/earning"
                                                         element={
                                                             <AgentEarning />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/mf-dashboard"
+                                                        element={
+                                                            <AgentMfAUMDashboard />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/all-clients-holdings"
+                                                        element={
+                                                            <AllClientHoldings />
                                                         }
                                                     />
                                                     <Route

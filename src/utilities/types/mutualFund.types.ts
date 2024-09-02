@@ -708,3 +708,52 @@ export interface IGetMandateDetailsById {
     dateofupload: string | null
     bseclientRegistration: string | null
 }
+
+export interface IGetAUMGrowth {
+    totalAUM: number
+    totalclient: number
+    aumGrowthCharts: AUMAndSIPGrowth[]
+    sipAmountGrowthCharts: AUMAndSIPGrowth[]
+    sipCountGrowthCharts: AUMAndSIPGrowth[]
+}
+export interface AUMAndSIPGrowth {
+    caption: string
+    labelName: string
+    value: number
+}
+export interface IGetSPHoldings {
+    totalcount: number
+    totalClients: number
+    investmentsDeatils: InvestmentDetail[]
+}
+
+export interface InvestmentDetail {
+    totalcount: number
+    self: Customer | null
+    parent: Customer | null
+    minor: Customer | null
+    jointLifeHolder1: Customer | null
+    jointLifeHolder2: Customer | null
+    customerHoldings: Customer | null
+    systematicInvestmentResponse: SystematicInvestment[]
+}
+export interface SystematicInvestment {
+    startdate: string
+    enddate: string
+    ceasedate: string | null
+    amount: number
+    trtype: string
+    status: string | null
+    fromschemename: string
+    toschemename: string
+    fromschemecode: string
+    toschemecode: string | null
+    bseregistrationno: string
+    statustag: string
+    mstarid: string
+}
+
+interface Customer {
+    customerId: string
+    customerName: string
+}

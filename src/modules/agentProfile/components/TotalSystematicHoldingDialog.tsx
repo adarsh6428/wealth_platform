@@ -16,7 +16,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { IGetSPHoldings, InvestmentDetail, Nullable } from 'src/utilities'
 import { CustomerSPHoldingCard } from './CustomerSPHoldingCard'
@@ -31,10 +31,10 @@ export const TotalSystematicHoldingDialog: React.FC<
 > = ({ type, SPData }) => {
     const theme = useTheme()
     const [searchParams, setSearchParams] = useSearchParams()
+    const navigate = useNavigate()
 
     const handleShowDialog = () => {
-        searchParams.delete('type')
-        setSearchParams(searchParams)
+        navigate(-1)
     }
 
     const allinvestmentsDetails = SPData?.investmentsDeatils ?? []

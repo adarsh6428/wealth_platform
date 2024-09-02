@@ -109,7 +109,7 @@ export const AgentMfAUMDashboard = () => {
                         title: 'Mutual Funds AUM & Growth',
                     },
                     iconAction: {
-                        primary: () => navigate(`/${agentId}/agent-profile`),
+                        primary: () => navigate(-1),
                     },
                 }}
             />

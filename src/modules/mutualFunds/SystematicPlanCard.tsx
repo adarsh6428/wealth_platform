@@ -25,7 +25,7 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { Link, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { DropDown, TextInput } from 'src/components'
 import { useCountryContext, useLoginStore } from 'src/providers'
 import { IAddToCartRequestMF, SystematicPlanHolding, yup } from 'src/utilities'
@@ -49,6 +49,7 @@ export const SystematicPlanCard = ({
     const { formatCurrency } = useCountryContext()
     const theme = useTheme()
     const { customerId } = useParams()
+    const navigate = useNavigate()
 
     const getChipIcon = (type: string) => {
         switch (type) {
@@ -77,17 +78,14 @@ export const SystematicPlanCard = ({
             p={2}
             mb={2}
         >
-            <Link
-                to={
+            <Box
+                onClick={() =>
                     collapsible
-                        ? `/mutual-funds/details/${customerId}/${plan.bseId}/${plan.fromschemecode}/${encodeURIComponent(plan.folioNumber)}`
-                        : '#'
+                        ? navigate(
+                              `/mutual-funds/details/${customerId}/${plan.bseId}/${plan.fromschemecode}/${encodeURIComponent(plan.folioNumber)}`
+                          )
+                        : null
                 }
-                key={plan.fromschemecode + plan.folioNumber}
-                style={{
-                    textDecoration: 'none',
-                    color: theme.palette.common.white,
-                }}
             >
                 <Stack
                     direction="row"
@@ -176,7 +174,7 @@ export const SystematicPlanCard = ({
                         </Typography>
                     </Stack>
                 </Stack>
-            </Link>
+            </Box>
             {collapsible ? (
                 <>
                     <Stack justifyContent="center" alignItems="center">

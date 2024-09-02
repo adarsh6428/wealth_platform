@@ -69,8 +69,10 @@ export function MFDetails() {
         form,
         isAPIsLoading,
     } = useHoldingsDetails()
+    console.log(holdingDetails)
 
-    const { handlePostToCart } = useCustomerHoldings()
+    const { handlePostToCart, showConfirminProgressDialog } =
+        useCustomerHoldings()
     const navigate = useNavigate()
 
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
@@ -383,12 +385,20 @@ export function MFDetails() {
                                     {holdingDetails?.systematicInvestmentResponse.map(
                                         (plan) => (
                                             <SystematicPlanCard
-                                                key={plan.id}
+                                                key={
+                                                    (plan?.startdate ?? '') +
+                                                    (plan?.enddate ?? '') +
+                                                    plan.folioNumber +
+                                                    plan.mstarid
+                                                }
                                                 plan={plan}
                                                 handlePostToCart={
                                                     handlePostToCart
                                                 }
                                                 collapsible={false}
+                                                showConfirminProgressDialog={
+                                                    showConfirminProgressDialog
+                                                }
                                             />
                                         )
                                     )}

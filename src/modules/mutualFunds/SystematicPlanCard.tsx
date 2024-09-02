@@ -30,17 +30,20 @@ import { DropDown, TextInput } from 'src/components'
 import { useCountryContext, useLoginStore } from 'src/providers'
 import { IAddToCartRequestMF, SystematicPlanHolding, yup } from 'src/utilities'
 import { sipCancelationReason } from 'src/utilities/masters'
+import { ConfirmationInProgress } from './ConfirmationInProgress'
 
 type PlanCardProps = {
     plan: SystematicPlanHolding
     collapsible?: boolean
     handlePostToCart: (data: IAddToCartRequestMF) => void
+    showConfirminProgressDialog: boolean
 }
 
 export const SystematicPlanCard = ({
     plan,
     collapsible = true,
     handlePostToCart,
+    showConfirminProgressDialog,
 }: PlanCardProps) => {
     const [showSysTerminatebtn, setShowSysTerminatebtn] = useState(false)
     const [isSIPPauseDialogOpen, setIsSIPPauseDialogOpen] = useState(false)
@@ -272,12 +275,14 @@ export const SystematicPlanCard = ({
                 onClose={handleCloseDialog}
                 plan={plan}
                 handlePostToCart={handlePostToCart}
+                showConfirminProgressDialog={showConfirminProgressDialog}
             />
             <PauseSIPDialog
                 isOpen={isSIPPauseDialogOpen}
                 onClose={handleCloseDialog}
                 plan={plan}
                 handlePostToCart={handlePostToCart}
+                showConfirminProgressDialog={showConfirminProgressDialog}
             />
         </Stack>
     )
@@ -288,6 +293,7 @@ type DialogProps = {
     onClose: () => void
     plan: SystematicPlanHolding
     handlePostToCart: (data: IAddToCartRequestMF) => void
+    showConfirminProgressDialog: boolean
 }
 
 const TerminateSPDialog: React.FC<DialogProps> = ({
@@ -295,6 +301,7 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
     onClose,
     plan,
     handlePostToCart,
+    showConfirminProgressDialog,
 }) => {
     const theme = useTheme()
     const { loggedInData: userLoggedInData } = useLoginStore()
@@ -357,7 +364,7 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
                 reason: null,
             })
         }
-        onClose()
+        // onClose()
     }
 
     return (
@@ -438,6 +445,9 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
                     </Button>
                 </Stack>
             </DialogContent>
+            <ConfirmationInProgress
+                isDialogOpen={showConfirminProgressDialog}
+            />
         </Dialog>
     )
 }
@@ -447,6 +457,7 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
     onClose,
     plan,
     handlePostToCart,
+    showConfirminProgressDialog,
 }) => {
     const theme = useTheme()
     const { loggedInData: userLoggedInData } = useLoginStore()
@@ -544,6 +555,9 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
                     </Button>
                 </Box>
             </DialogContent>
+            <ConfirmationInProgress
+                isDialogOpen={showConfirminProgressDialog}
+            />
         </Dialog>
     )
 }

@@ -72,6 +72,7 @@ export function Holdings() {
         getCustomerHoldings,
         dynamicTabs,
         handlePostToCart,
+        showConfirminProgressDialog,
     } = useCustomerHoldings()
     const { isMobile } = useViewPort()
 
@@ -981,6 +982,9 @@ export function Holdings() {
                                                         plan={plan}
                                                         handlePostToCart={
                                                             handlePostToCart
+                                                        }
+                                                        showConfirminProgressDialog={
+                                                            showConfirminProgressDialog
                                                         }
                                                         collapsible
                                                     />

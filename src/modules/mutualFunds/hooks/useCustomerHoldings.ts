@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useMutualFundsContext } from 'src/providers'
 import {
     AllTransaction,
     GroupedHoldings,
@@ -35,6 +36,9 @@ export const useCustomerHoldings = () => {
         isMinorExisting: false,
     })
     const [tabValue, setTabValue] = useState<string>('all')
+    const [showConfirminProgressDialog, setShowConfirminProgressDialog] =
+        useState(false)
+    const { sendAuthLink } = useMutualFundsContext()
 
     const getCustomerHoldings = useQuery(
         ['getCustomerHoldings'],
@@ -373,7 +377,8 @@ export const useCustomerHoldings = () => {
             authAxios.post(getApiUrl('addToCart'), data),
         {
             onSuccess: () => {
-                // sendAuthLink()
+                sendAuthLink()
+                setShowConfirminProgressDialog(true)
                 // getExitLoad.refetch()
                 // holdingBySchemeCodeAndFolioNo.refetch()
                 // getMFCart.refetch()
@@ -404,6 +409,7 @@ export const useCustomerHoldings = () => {
         getCustomerHoldings,
         dynamicTabs,
         postToCart,
+        showConfirminProgressDialog,
         handlePostToCart,
     }
 }

@@ -757,3 +757,9 @@ interface Customer {
     customerId: string
     customerName: string
 }
+
+export interface SPreportinput {
+    customerid: string | null
+    userid: string
+    transcationtype: string
+}

@@ -1,7 +1,15 @@
 import { ArrowDownward, ArrowForward } from '@mui/icons-material'
-import { Box, Divider, Stack, Typography, useTheme } from '@mui/material'
+import {
+    Box,
+    Divider,
+    IconButton,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
 import { format } from 'date-fns'
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useCountryContext } from 'src/providers'
 import { InvestmentDetail } from 'src/utilities'
 
@@ -28,6 +36,7 @@ export const CustomerSPHoldingCard: React.FC<CustomerCardProps> = ({
     } = data
     const { formatCurrency } = useCountryContext()
     const theme = useTheme()
+    const navigate = useNavigate()
 
     let label = ''
     const names: string[] = []
@@ -88,7 +97,14 @@ export const CustomerSPHoldingCard: React.FC<CustomerCardProps> = ({
                         </Stack>
                     )}
                 </Stack>
-                <ArrowForward color="info" />
+                <IconButton
+                    sx={{ padding: '0' }}
+                    onClick={() =>
+                        navigate(`/mutual-funds/holdings/${customerId}`)
+                    }
+                >
+                    <ArrowForward color="info" />
+                </IconButton>
             </Stack>
 
             {systematicInvestmentResponse.map((t, index) => (

@@ -116,6 +116,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
     getAUMAndSIPGrowthMetrics: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetAUMAndSIPGrowthMetrics/${apiArgs?.userId}`,
     getSipStpSwpByAgentId: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSipStpSwpByAgentId/${apiArgs?.userId}/${apiArgs?.type}`,
+    generateSystematicInvestmentsReport: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GenerateSystematicInvestmentsReport`,
 
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,

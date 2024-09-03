@@ -1,6 +1,6 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -9,6 +9,7 @@ import {
     IGetSPHoldings,
     IMfHoldings,
     Nullable,
+    SPreportinput,
 } from 'src/utilities'
 
 export const useAgentMfAUMDashboard = () => {
@@ -32,6 +33,8 @@ export const useAgentMfAUMDashboard = () => {
         useState<Nullable<IGetSPHoldings>>(null)
     const [totalSWPHoldings, setTotalSWPHolding] =
         useState<Nullable<IGetSPHoldings>>(null)
+
+    const [docPath, setDocPath] = useState<Nullable<string>>(null)
 
     const getAUMAndSIPGrowthMetrics = useQuery(
         ['getAUMAndSIPGrowthMetrics'],
@@ -152,6 +155,24 @@ export const useAgentMfAUMDashboard = () => {
         }
     )
 
+    const getGenerateSystematicInvestmentsReport = useMutation(
+        ['generateSystematicInvestmentsReport'],
+        (values: SPreportinput) =>
+            authAxios.post(
+                getApiUrl('generateSystematicInvestmentsReport'),
+                values
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setDocPath(resData)
+            },
+            onError: (err) => {
+                console.log(err)
+            },
+        }
+    )
+
     return {
         agentAUMData,
         filteredAUMData,
@@ -166,6 +187,8 @@ export const useAgentMfAUMDashboard = () => {
         totalSIPHoldings,
         totalSTPHoldings,
         totalSWPHoldings,
+        getGenerateSystematicInvestmentsReport,
+        docPath,
         isLoading:
             sipQuery.isLoading && stpQuery.isLoading && swpQuery.isLoading,
         graphLoading: getAUMAndSIPGrowthMetrics.isLoading,

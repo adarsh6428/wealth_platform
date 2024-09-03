@@ -33,8 +33,10 @@ export const AgentMfAUMDashboard = () => {
         totalSIPHoldings,
         totalSTPHoldings,
         totalSWPHoldings,
+        getGenerateSystematicInvestmentsReport,
         isLoading,
         graphLoading,
+        docPath,
     } = useAgentMfAUMDashboard()
     const { agentId } = useParams()
     const { formatCurrency } = useCountryContext()
@@ -276,6 +278,10 @@ export const AgentMfAUMDashboard = () => {
             <TotalSystematicHoldingDialog
                 type={currentSPType}
                 SPData={currentSPData}
+                getGenerateSystematicInvestmentsReport={
+                    getGenerateSystematicInvestmentsReport
+                }
+                docPath={docPath}
             />
         </Container>
     )

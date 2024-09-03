@@ -15,24 +15,39 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { SetStateAction, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { UseMutationResult } from 'react-query'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header, InputWrapper } from 'src/components'
-import { IGetSPHoldings, InvestmentDetail, Nullable } from 'src/utilities'
+import {
+    handleDownloadFile,
+    IGetSPHoldings,
+    InvestmentDetail,
+    Nullable,
+    SPreportinput,
+} from 'src/utilities'
 import { CustomerSPHoldingCard } from './CustomerSPHoldingCard'
 
 interface ISystematicHoldingDialogProps {
     type: string
     SPData: Nullable<IGetSPHoldings>
+    getGenerateSystematicInvestmentsReport: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        SPreportinput,
+        unknown
+    >
+    docPath: Nullable<string>
 }
 
 export const TotalSystematicHoldingDialog: React.FC<
     ISystematicHoldingDialogProps
-> = ({ type, SPData }) => {
+> = ({ type, SPData, getGenerateSystematicInvestmentsReport, docPath }) => {
     const theme = useTheme()
     const [searchParams, setSearchParams] = useSearchParams()
     const navigate = useNavigate()
-
+    const { agentId } = useParams()
     const handleShowDialog = () => {
         navigate(-1)
     }
@@ -99,6 +114,22 @@ export const TotalSystematicHoldingDialog: React.FC<
                 return <KeyboardDoubleArrowDown color="secondary" />
             default:
                 return <KeyboardDoubleArrowDown color="secondary" />
+        }
+    }
+
+    const handleSPDownloadReport = async () => {
+        getGenerateSystematicInvestmentsReport.mutate({
+            customerid: null,
+            userid: agentId ?? '',
+            transcationtype: type,
+        })
+
+        if (!docPath) return
+        try {
+            const blob = await fetch(docPath).then((r) => r.blob())
+            handleDownloadFile(blob, `total${type}sReport`)
+        } catch (error) {
+            console.log(error)
         }
     }
 
@@ -207,7 +238,7 @@ export const TotalSystematicHoldingDialog: React.FC<
                     }}
                 >
                     <Button
-                        // onClick={}
+                        onClick={() => handleSPDownloadReport()}
                         sx={{
                             flex: {
                                 xs: 1,

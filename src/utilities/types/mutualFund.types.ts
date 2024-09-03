@@ -556,6 +556,8 @@ export interface SystematicPlanHolding {
     toschemename: string
     toschemecode: string | null
     amount: number
+    regdate?: string
+    frequency?: string
     ceasedate?: string
     startdate?: string
     enddate?: string
@@ -610,6 +612,7 @@ export interface IAddToCartRequestMF {
     mstarid?: string
     toMstarid?: Nullable<string>
     noOfInstallments?: number
+    amount?: number
     type: string
     schemeCode?: string
     orderType: string
@@ -617,6 +620,8 @@ export interface IAddToCartRequestMF {
     registrationNumber: string
     bsecode?: string | null
     reason?: Maybe<string | undefined>
+    sipdate?: Nullable<number>
+    sipfreq?: string
 }
 
 export interface IHoldingDetailsResp {

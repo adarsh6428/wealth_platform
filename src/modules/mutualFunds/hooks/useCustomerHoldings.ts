@@ -379,8 +379,7 @@ export const useCustomerHoldings = () => {
             onSuccess: () => {
                 sendAuthLink()
                 setShowConfirminProgressDialog(true)
-                // getExitLoad.refetch()
-                // holdingBySchemeCodeAndFolioNo.refetch()
+                // getCustomerHoldings.refetch()
                 // getMFCart.refetch()
                 // toast.success('Added to cart')
             },
@@ -410,6 +409,7 @@ export const useCustomerHoldings = () => {
         dynamicTabs,
         postToCart,
         showConfirminProgressDialog,
+        setShowConfirminProgressDialog,
         handlePostToCart,
     }
 }

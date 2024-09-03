@@ -69,10 +69,12 @@ export function MFDetails() {
         form,
         isAPIsLoading,
     } = useHoldingsDetails()
-    console.log(holdingDetails)
 
-    const { handlePostToCart, showConfirminProgressDialog } =
-        useCustomerHoldings()
+    const {
+        handlePostToCart,
+        showConfirminProgressDialog,
+        setShowConfirminProgressDialog,
+    } = useCustomerHoldings()
     const navigate = useNavigate()
 
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
@@ -125,8 +127,6 @@ export function MFDetails() {
                     holdingDetails?.bseschememaster?.swpflag !== 'Y'),
         },
     ]
-
-    console.log(holdingDetails)
 
     const goalOptions = [
         ...goalItems.map((item) => ({
@@ -398,6 +398,9 @@ export function MFDetails() {
                                                 collapsible={false}
                                                 showConfirminProgressDialog={
                                                     showConfirminProgressDialog
+                                                }
+                                                setShowConfirminProgressDialog={
+                                                    setShowConfirminProgressDialog
                                                 }
                                             />
                                         )

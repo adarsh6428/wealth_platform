@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import { yupResolver } from '@hookform/resolvers/yup'
 import {
     ArrowDownward,
@@ -25,7 +26,7 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { DropDown, TextInput } from 'src/components'
 import { useCountryContext, useLoginStore } from 'src/providers'
 import { IAddToCartRequestMF, SystematicPlanHolding, yup } from 'src/utilities'
@@ -37,6 +38,9 @@ type PlanCardProps = {
     collapsible?: boolean
     handlePostToCart: (data: IAddToCartRequestMF) => void
     showConfirminProgressDialog: boolean
+    setShowConfirminProgressDialog: React.Dispatch<
+        React.SetStateAction<boolean>
+    >
 }
 
 export const SystematicPlanCard = ({
@@ -44,6 +48,7 @@ export const SystematicPlanCard = ({
     collapsible = true,
     handlePostToCart,
     showConfirminProgressDialog,
+    setShowConfirminProgressDialog,
 }: PlanCardProps) => {
     const [showSysTerminatebtn, setShowSysTerminatebtn] = useState(false)
     const [isSIPPauseDialogOpen, setIsSIPPauseDialogOpen] = useState(false)
@@ -178,7 +183,18 @@ export const SystematicPlanCard = ({
                     </Stack>
                 </Stack>
             </Box>
-            {collapsible ? (
+            {plan.status === 'inprogress' ||
+            plan.trtype === 'ISIP' ||
+            !plan.bseregistrationno ? (
+                <Chip
+                    label="Not Available"
+                    sx={{
+                        backgroundColor: 'grey.500',
+                        color: 'common.white',
+                        mt: 1.5,
+                    }}
+                />
+            ) : collapsible ? (
                 <>
                     <Stack justifyContent="center" alignItems="center">
                         <IconButton
@@ -276,6 +292,7 @@ export const SystematicPlanCard = ({
                 plan={plan}
                 handlePostToCart={handlePostToCart}
                 showConfirminProgressDialog={showConfirminProgressDialog}
+                setShowConfirminProgressDialog={setShowConfirminProgressDialog}
             />
             <PauseSIPDialog
                 isOpen={isSIPPauseDialogOpen}
@@ -283,6 +300,7 @@ export const SystematicPlanCard = ({
                 plan={plan}
                 handlePostToCart={handlePostToCart}
                 showConfirminProgressDialog={showConfirminProgressDialog}
+                setShowConfirminProgressDialog={setShowConfirminProgressDialog}
             />
         </Stack>
     )
@@ -294,6 +312,9 @@ type DialogProps = {
     plan: SystematicPlanHolding
     handlePostToCart: (data: IAddToCartRequestMF) => void
     showConfirminProgressDialog: boolean
+    setShowConfirminProgressDialog: React.Dispatch<
+        React.SetStateAction<boolean>
+    >
 }
 
 const TerminateSPDialog: React.FC<DialogProps> = ({
@@ -302,10 +323,13 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
     plan,
     handlePostToCart,
     showConfirminProgressDialog,
+    setShowConfirminProgressDialog,
 }) => {
     const theme = useTheme()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId } = useParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+
     const SIPForm = useForm({
         defaultValues: {
             reasonCode: '',
@@ -347,6 +371,11 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
                     mstarid: plan.mstarid,
                     bsecode: values.reasonCode,
                     reason: values.otherReason ?? reasons?.label,
+                    amount: plan.amount,
+                    sipdate: plan.regdate
+                        ? new Date(plan.regdate).getDate()
+                        : null,
+                    sipfreq: plan.frequency,
                 })
             })()
         } else {
@@ -362,8 +391,13 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
                 mstarid: plan.mstarid ?? '',
                 bsecode: null,
                 reason: null,
+                amount: plan.amount,
+                sipdate: plan.regdate ? new Date(plan.regdate).getDate() : null,
+                sipfreq: plan.frequency,
             })
         }
+        searchParams.set('bseId', `${plan.bseId}`)
+        setSearchParams(searchParams)
         // onClose()
     }
 
@@ -447,6 +481,10 @@ const TerminateSPDialog: React.FC<DialogProps> = ({
             </DialogContent>
             <ConfirmationInProgress
                 isDialogOpen={showConfirminProgressDialog}
+                setShowConfirminProgressDialog={setShowConfirminProgressDialog}
+                plan={plan}
+                ordertype="Terminate"
+                onclose={onClose}
             />
         </Dialog>
     )
@@ -458,10 +496,13 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
     plan,
     handlePostToCart,
     showConfirminProgressDialog,
+    setShowConfirminProgressDialog,
 }) => {
     const theme = useTheme()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId } = useParams()
+    const [searchParams, setSearchParams] = useSearchParams()
+
     const Form = useForm({
         defaultValues: {
             installments: 0,
@@ -485,8 +526,12 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
             folionumber: plan.folioNumber ?? null,
             registrationNumber: plan.bseregistrationno ?? '',
             noOfInstallments: values.installments ?? 0,
+            amount: plan.amount,
+            sipdate: plan.regdate ? new Date(plan.regdate).getDate() : null,
+            sipfreq: plan.frequency,
         })
-        onClose()
+        searchParams.set('bseId', `${plan.bseId}`)
+        setSearchParams(searchParams)
     })
 
     return (
@@ -557,6 +602,10 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
             </DialogContent>
             <ConfirmationInProgress
                 isDialogOpen={showConfirminProgressDialog}
+                setShowConfirminProgressDialog={setShowConfirminProgressDialog}
+                plan={plan}
+                ordertype="Pause"
+                onclose={onClose}
             />
         </Dialog>
     )

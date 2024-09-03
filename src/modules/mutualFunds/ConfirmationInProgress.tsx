@@ -11,7 +11,6 @@ import {
 } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Container,
     Dialog,
@@ -19,50 +18,68 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
+import { useCustomerContext, useMutualFundsContext } from 'src/providers'
+import { SystematicPlanHolding } from 'src/utilities'
 
 export const ConfirmationInProgress = ({
     isDialogOpen,
+    plan,
+    ordertype,
+    onclose,
+    setShowConfirminProgressDialog,
 }: {
     isDialogOpen: boolean
+    plan: SystematicPlanHolding
+    ordertype: string
+    onclose: () => void
+    setShowConfirminProgressDialog: React.Dispatch<
+        React.SetStateAction<boolean>
+    >
 }) => {
-    const navigate = useNavigate()
     const theme = useTheme()
-    const { customerId } = useParams()
+    const { customerData } = useCustomerContext()
+    const { sendAuthLink } = useMutualFundsContext()
+
     return (
         <Dialog
             open={isDialogOpen}
-            // onClose={() => setIsDialogOpen(false)}
+            // onClose={onclose}
             PaperProps={{
                 style: {
-                    padding: theme.spacing(3),
-                    backgroundColor: 'background.default',
+                    padding: theme.spacing(2),
+                    backgroundColor: theme.palette.common.black,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                 },
             }}
             fullScreen
         >
             <Container>
-                <Stack
-                    height="100%"
-                    alignItems="center"
-                    justifyContent="center"
-                    gap={10}
-                >
-                    <Stack gap={1} alignItems="center" justifyContent="center">
+                <Stack alignItems="center" justifyContent="center" gap={5}>
+                    <Stack gap={2} alignItems="center" justifyContent="center">
                         <Box
                             component="img"
                             src="/assets/icons/approval_delegation.svg"
+                            width={48}
+                            height={40}
                         />
-                        <Typography variant="h4" component="h2">
-                            Rhishab’s approval in progress..
+                        <Typography
+                            variant="h4"
+                            component="h2"
+                            textAlign="center"
+                        >
+                            {customerData?.fullName.split(' ')[0]}’s approval in
+                            progress..
                         </Typography>
                     </Stack>
 
-                    <Card>
+                    <Card sx={{ borderRadius: 3 }}>
                         <Stack>
                             <Timeline
                                 sx={{
+                                    padding: theme.spacing(0, 1.5),
                                     [`& .${timelineItemClasses.root}:before`]: {
                                         flex: 0,
                                         p: 0,
@@ -71,46 +88,66 @@ export const ConfirmationInProgress = ({
                                 }}
                             >
                                 <TimelineItem>
-                                    <TimelineSeparator>
-                                        <TimelineDot>
-                                            <MarkChatRead />
+                                    <TimelineSeparator sx={{ pt: 2 }}>
+                                        <TimelineDot
+                                            sx={{
+                                                backgroundColor:
+                                                    'common.lightGreen',
+                                                padding: 2,
+                                            }}
+                                        >
+                                            <MarkChatRead color="secondary" />
                                         </TimelineDot>
                                         <TimelineConnector />
                                     </TimelineSeparator>
-                                    <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <TimelineContent sx={{ py: '20px', px: 2 }}>
                                         <Typography
                                             variant="h6"
-                                            component="span"
                                             fontSize={18}
+                                            mb={1}
                                         >
                                             Confirmation link sent!
                                         </Typography>
-                                        <Typography variant="body2">
-                                            +91 95945 92521
+                                        <Typography variant="body2" mb={0.5}>
+                                            +91 {customerData?.mobileNo}
                                         </Typography>
-                                        <Button variant="text">
+                                        <LoadingButton
+                                            variant="text"
+                                            onClick={sendAuthLink}
+                                        >
                                             RESEND LINK
-                                        </Button>
+                                        </LoadingButton>
                                     </TimelineContent>
                                 </TimelineItem>
                                 <TimelineItem>
-                                    <TimelineSeparator>
+                                    <TimelineSeparator sx={{ pb: 2 }}>
                                         <TimelineConnector />
-                                        <TimelineDot>
-                                            <MarkChatRead />
+                                        <TimelineDot
+                                            sx={{
+                                                backgroundColor: 'common.white',
+                                                padding: 2,
+                                            }}
+                                        >
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/other_admission.svg"
+                                                color="info"
+                                                width="24px"
+                                                height="24px"
+                                            />
                                         </TimelineDot>
                                     </TimelineSeparator>
-                                    <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <TimelineContent sx={{ py: '20px', px: 2 }}>
                                         <Typography
                                             variant="h6"
-                                            component="span"
                                             fontSize={18}
+                                            mb={1}
                                         >
                                             Awaiting approval...
                                         </Typography>
                                         <Typography variant="body2">
-                                            Pause SIP HDFC Defence Mutual Fund
-                                            Direct Growth
+                                            {ordertype} {plan.trtype} &lt;
+                                            {plan.fromschemename}&gt;
                                         </Typography>
                                     </TimelineContent>
                                 </TimelineItem>
@@ -118,14 +155,22 @@ export const ConfirmationInProgress = ({
                         </Stack>
                     </Card>
                 </Stack>
-                <ButtonContainer>
+                <ButtonContainer
+                    sx={{
+                        position: 'fixed',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                    }}
+                >
                     <LoadingButton
                         variant="outlined"
                         key="sendAuthLink"
                         // loading={postToCart.isLoading}
-                        onClick={() =>
-                            navigate(`/mutual-funds/holdings/${customerId}`)
-                        }
+                        onClick={() => {
+                            setShowConfirminProgressDialog(false)
+                            onclose()
+                        }}
                         fullWidth
                         sx={{
                             color: 'common.white',

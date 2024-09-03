@@ -513,12 +513,14 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
             })
         ),
     })
+    console.log(plan.frequency)
+
     const handlePauseSIPDialog = Form.handleSubmit((values) => {
         handlePostToCart({
             bseregistrationid: plan.bseId ?? '',
             agentId: userLoggedInData?.userid ?? '',
             customerid: customerId ?? '',
-            // mstarid: holdingDetails?.mstarId ?? '',
+            mstarid: plan.mstarid ?? '',
             // toMstarid: "string",
             type: `${plan.trtype}Pause`,
             schemeCode: plan.fromschemecode ?? '',

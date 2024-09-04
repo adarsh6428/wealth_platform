@@ -62,6 +62,11 @@ export function MFDetails() {
     const { customerId, BSEStarClientCode, folioNumber, schemeCode } =
         useParams()
     const { nav } = useHoldingsContext()
+    const [visibleTransactions, setVisibleTransactions] = useState<number>(3)
+
+    const handleLoadMore = () => {
+        setVisibleTransactions(transactions?.length ?? 0)
+    }
     const {
         registeredOnBse,
         holdingDetails,
@@ -443,7 +448,7 @@ export function MFDetails() {
                                         }}
                                     >
                                         {transactions
-                                            ?.slice()
+                                            ?.slice(0, visibleTransactions)
                                             ?.sort(
                                                 (a, b) =>
                                                     new Date(
@@ -530,6 +535,18 @@ export function MFDetails() {
                                                     </Fragment>
                                                 )
                                             )}
+                                        {(transactions?.length ?? 0) >
+                                            visibleTransactions && (
+                                            <Button
+                                                onClick={handleLoadMore}
+                                                variant="text"
+                                                sx={{
+                                                    textDecoration: 'underline',
+                                                }}
+                                            >
+                                                Load More
+                                            </Button>
+                                        )}
                                         <Link
                                             to={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                                         >

@@ -249,6 +249,7 @@ export const TotalSystematicHoldingDialog: React.FC<
                         }}
                         variant="outlined"
                         color="secondary"
+                        disabled={SPData?.totalcount === 0}
                     >
                         DOWNLOAD REPORT
                     </Button>

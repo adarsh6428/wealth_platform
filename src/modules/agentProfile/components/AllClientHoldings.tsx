@@ -60,12 +60,14 @@ export const AllClientHoldings = () => {
 
             return entries.map((entry) => {
                 let tag = ''
+
+                if (hasJoint) {
+                    tag = `Joint: ${[fullname.split(' ')[0], entry.jointLife1CustomerName?.split(' ')[0], entry.jointLife2CustomerName?.split(' ')[0]].filter(Boolean).join(', ')}`
+                }
+
                 if (hasSelf && hasJoint) {
-                    tag =
-                        entry.investingFor === 'SELF'
-                            ? 'Self Holding'
-                            : `Joint: ${[fullname.split(' ')[0], entry.jointLife1CustomerName?.split(' ')[0], entry.jointLife2CustomerName?.split(' ')[0]].filter(Boolean).join(', ')}`
-                } else {
+                    tag = entry.investingFor === 'SELF' ? 'Self Holding' : tag
+                } else if (hasSelf) {
                     tag = ''
                 }
 
@@ -139,7 +141,7 @@ export const AllClientHoldings = () => {
                                             <ArrowForward color="info" />
                                         </IconButton>
                                     </Stack>
-                                    {card.tag !== '' && (
+                                    {!!card.tag && (
                                         <Stack direction="row" gap={1}>
                                             <Box
                                                 justifyContent="center"

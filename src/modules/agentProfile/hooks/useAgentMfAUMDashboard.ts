@@ -86,6 +86,7 @@ export const useAgentMfAUMDashboard = () => {
                 transactionCount,
                 return: returnValue,
                 fullname,
+                parentCustomerId,
                 investingFor,
                 jointLife1CustomerName,
                 jointLife2CustomerName,
@@ -95,6 +96,7 @@ export const useAgentMfAUMDashboard = () => {
             if (!map.has(clientCode)) {
                 map.set(clientCode, {
                     fullname,
+                    parentCustomerId,
                     clientCode,
                     investingFor,
                     transactionCount: 0,

@@ -9,7 +9,7 @@ import {
     Typography,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { IMfHoldings } from 'src/utilities'
@@ -18,7 +18,6 @@ import { useAgentMfAUMDashboard } from '../hooks'
 export const AllClientHoldings = () => {
     const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
-    const { customerId } = useParams()
     const [searchValue, setSearchValue] = useState<string>('')
     const handleSearchInput = (event: {
         target: { value: SetStateAction<string> }
@@ -45,7 +44,6 @@ export const AllClientHoldings = () => {
         return acc
     }, {})
 
-    // Todo: need customerId in AgentHoldings ask to backend developer
     // const uniqueByClientCode = Array.from(
     //     new Map(agentMFHoldings.map((item) => [item.clientCode, item])).values()
     // )
@@ -74,6 +72,7 @@ export const AllClientHoldings = () => {
                 return {
                     id: entry.clientCode,
                     fullname: entry.fullname,
+                    customerId: entry.parentCustomerId,
                     currentvalue: entry.currentvalue,
                     transactionCount: entry.transactionCount,
                     tag,
@@ -131,11 +130,11 @@ export const AllClientHoldings = () => {
                                         </Typography>
                                         <IconButton
                                             sx={{ padding: '0' }}
-                                            // onClick={() =>
-                                            //     navigate(
-                                            //         `/mutual-funds/holdings/${customerId}`
-                                            //     )
-                                            // }
+                                            onClick={() =>
+                                                navigate(
+                                                    `/mutual-funds/holdings/${card.customerId}`
+                                                )
+                                            }
                                         >
                                             <ArrowForward color="info" />
                                         </IconButton>

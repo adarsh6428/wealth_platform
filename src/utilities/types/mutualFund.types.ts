@@ -525,6 +525,7 @@ export interface IMfHoldings {
     clientCode: string
     currentvalue: number
     fullname: string
+    parentCustomerId: string
     investingFor: string
     return: number
     transactionCount: number

@@ -525,6 +525,7 @@ export interface IMfHoldings {
     clientCode: string
     currentvalue: number
     fullname: string
+    parentCustomerId: string
     investingFor: string
     return: number
     transactionCount: number
@@ -756,4 +757,10 @@ export interface SystematicInvestment {
 interface Customer {
     customerId: string
     customerName: string
+}
+
+export interface SPreportinput {
+    customerid: string | null
+    userid: string
+    transcationtype: string
 }

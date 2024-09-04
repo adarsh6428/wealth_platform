@@ -64,7 +64,7 @@ export const MotorOfferCard = ({
                     setIsApiFetching(false)
                     const offer = res.data.response
                     navigate(
-                        `/${customerId}/${motor}/motor-insurance/plan-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}`,
+                        `/${customerId}/${motor}/motor-insurance/plan-details?make=${vehicleData.make}&model=${vehicleData.model}&fuelType=${vehicleData.fueltype}&vehicleid=${vehicleData.vehicleid}&rtoCode=${vehicleData.rtocode}&rtoName=${vehicleData.rtoname}&policyStatus=${vehicleData.previousPolicyStatus}&policyClaim=${vehicleData.claimsInPreviousPolicy}&quotationId=${offer.quotationNo}`,
                         {
                             state: { offer },
                         }

@@ -1,7 +1,9 @@
+import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { Nullable } from 'src/utilities'
+import { useLoginStore } from 'src/providers'
+import { ISaveAgentMasterData, Nullable, RoleMasterData } from 'src/utilities'
 
 export interface IUserReferralResponse {
     userId: string
@@ -53,9 +55,39 @@ export const useRefer = () => {
             )
     )
 
+    const useSaveAgentUserData = useMutation(
+        ['saveAgentUserMaster'],
+        (values: ISaveAgentMasterData) =>
+            authAxios.post(getApiUrl('saveAgentUserMaster'), values)
+    )
+
+    const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const getRoleMasterData = useQuery(
+        ['getRoleMasterData'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getRoleMasterData', {
+                    userid: userLoggedInData?.userid ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setRoleMasterData(res.data.response)
+            },
+            onError: (error: AxiosError) => {
+                console.error(error)
+            },
+            enabled: Boolean(userLoggedInData?.userid),
+        }
+    )
+
     return {
         sendReferredData,
         GetCommissionDetailsByAgentId,
         referData,
+        useSaveAgentUserData,
+        roleMasterData,
+        getRoleMasterData,
     }
 }

@@ -1,13 +1,16 @@
+import { CancelOutlined, PauseOutlined } from '@mui/icons-material'
 import {
     Alert,
     Card,
     Checkbox,
+    Chip,
     Divider,
     Stack,
     Typography,
 } from '@mui/material'
 import { useCountryContext } from 'src/providers'
 import { ICart, convertTimestamp, getFriendlyDateOfMonth } from 'src/utilities'
+import { systematicPlanType } from '../mutualFunds'
 
 type TData = Pick<
     ICart,
@@ -27,6 +30,7 @@ type TData = Pick<
     | 'sipfreq'
     | 'noOfInstallments'
     | 'sipdate'
+    | 'orderType'
 >
 
 interface AuthOrderCard {
@@ -46,6 +50,39 @@ type OrderCardProps = {
 export const OrderCard = (props: OrderCardProps) => {
     const { formatCurrency } = useCountryContext()
     const { data, type } = props
+
+    const shouldShowSPField = systematicPlanType.includes(data.type)
+
+    const getLabelAndIcon = (t: string) => {
+        switch (t) {
+            case 'SIPCancellation':
+                return {
+                    icon: <CancelOutlined color="secondary" />,
+                    label: 'Terminate - SIP',
+                }
+            case 'STPCancellation':
+                return {
+                    icon: <CancelOutlined color="secondary" />,
+                    label: 'Terminate - STP',
+                }
+            case 'SWPCancellation':
+                return {
+                    icon: <CancelOutlined color="secondary" />,
+                    label: 'Terminate - SWP',
+                }
+            case 'SIPPause':
+                return {
+                    icon: <PauseOutlined color="secondary" />,
+                    label: 'Pause - SIP',
+                }
+            default:
+                return {
+                    icon: <CancelOutlined color="secondary" />,
+                    label: 'Terminate - SIP',
+                }
+        }
+    }
+
     return (
         <Card
             key={data.cartid}
@@ -73,28 +110,50 @@ export const OrderCard = (props: OrderCardProps) => {
                             gap={1}
                         >
                             <Stack gap={1}>
-                                <Typography variant="caption" fontWeight="bold">
-                                    Mutual Fund
-                                </Typography>
+                                {shouldShowSPField ? (
+                                    <Chip
+                                        label={getLabelAndIcon(data.type).label}
+                                        sx={{
+                                            backgroundColor: 'common.darkRed',
+                                            maxWidth: 'max-content',
+                                            px: 1,
+                                            mb: 1,
+                                        }}
+                                        icon={getLabelAndIcon(data.type).icon}
+                                        size="small"
+                                    />
+                                ) : (
+                                    <Typography
+                                        variant="caption"
+                                        fontWeight="bold"
+                                    >
+                                        Mutual Fund
+                                    </Typography>
+                                )}
+
                                 <Typography variant="h6" width="98%">
                                     {data.toSchemename || data.fundname}
                                 </Typography>
                             </Stack>
                             <Stack gap={1}>
-                                <Typography
-                                    variant="caption"
-                                    textAlign="right"
-                                    textTransform="capitalize"
-                                >
-                                    {data.type}
-                                </Typography>
-                                <Typography
-                                    variant="body2"
-                                    fontWeight={700}
-                                    textAlign="right"
-                                >
-                                    {formatCurrency(data.amount)}
-                                </Typography>
+                                {!shouldShowSPField && (
+                                    <>
+                                        <Typography
+                                            variant="caption"
+                                            textAlign="right"
+                                            textTransform="capitalize"
+                                        >
+                                            {data.type}
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={700}
+                                            textAlign="right"
+                                        >
+                                            {formatCurrency(data.amount)}
+                                        </Typography>
+                                    </>
+                                )}
                             </Stack>
                         </Stack>
                         {type === 'transaction' &&
@@ -132,23 +191,67 @@ export const OrderCard = (props: OrderCardProps) => {
                                     <Divider />
                                 </>
                             )}
-                            {data.folionumber != null && (
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                    alignItems="center"
-                                >
-                                    <Typography variant="body2">
-                                        Folio No.
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        fontWeight={700}
-                                        textAlign="end"
+                            {shouldShowSPField &&
+                                data.orderType === 'Pause' &&
+                                data.noOfInstallments != null && (
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
                                     >
-                                        {data.folionumber}
-                                    </Typography>
-                                </Stack>
+                                        <Typography variant="body2">
+                                            Pause Period
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={700}
+                                            textAlign="end"
+                                        >
+                                            {data.noOfInstallments} Installments
+                                        </Typography>
+                                    </Stack>
+                                )}
+                            {data.folionumber != null && (
+                                <>
+                                    {data.orderType === 'Pause' && <Divider />}
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <Typography variant="body2">
+                                            Folio No.
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={700}
+                                            textAlign="end"
+                                        >
+                                            {data.folionumber}
+                                        </Typography>
+                                    </Stack>
+                                </>
+                            )}
+                            {shouldShowSPField && data.amount != null && (
+                                <>
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <Typography variant="body2">
+                                            SIP Amount.
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={700}
+                                            textAlign="end"
+                                        >
+                                            {formatCurrency(data.amount)}
+                                        </Typography>
+                                    </Stack>
+                                </>
                             )}
                             {data.sipdate && (
                                 <>
@@ -159,7 +262,9 @@ export const OrderCard = (props: OrderCardProps) => {
                                         alignItems="center"
                                     >
                                         <Typography variant="body2">
-                                            On Date
+                                            {shouldShowSPField
+                                                ? 'Investment Date'
+                                                : 'On Date'}
                                         </Typography>
                                         <Typography
                                             variant="body2"
@@ -240,27 +345,28 @@ export const OrderCard = (props: OrderCardProps) => {
                                     </Stack>
                                 </>
                             )}
-                            {data.noOfInstallments != null && (
-                                <>
-                                    <Divider />
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                    >
-                                        <Typography variant="body2">
-                                            No of Installments
-                                        </Typography>
-                                        <Typography
-                                            variant="body2"
-                                            fontWeight={700}
-                                            textAlign="end"
+                            {!shouldShowSPField &&
+                                data.noOfInstallments != null && (
+                                    <>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
                                         >
-                                            {data.noOfInstallments}
-                                        </Typography>
-                                    </Stack>
-                                </>
-                            )}
+                                            <Typography variant="body2">
+                                                No of Installments
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                fontWeight={700}
+                                                textAlign="end"
+                                            >
+                                                {data.noOfInstallments}
+                                            </Typography>
+                                        </Stack>
+                                    </>
+                                )}
                             {data.mandatename != null && (
                                 <>
                                     <Divider />

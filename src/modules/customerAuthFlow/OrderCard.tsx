@@ -10,6 +10,7 @@ import {
 } from '@mui/material'
 import { useCountryContext } from 'src/providers'
 import { ICart, convertTimestamp, getFriendlyDateOfMonth } from 'src/utilities'
+import { systematicPlanType } from '../mutualFunds'
 
 type TData = Pick<
     ICart,
@@ -49,13 +50,6 @@ type OrderCardProps = {
 export const OrderCard = (props: OrderCardProps) => {
     const { formatCurrency } = useCountryContext()
     const { data, type } = props
-
-    const systematicPlanType = [
-        'SIPCancellation',
-        'STPCancellation',
-        'SWPCancellation',
-        'SIPPause',
-    ]
 
     const shouldShowSPField = systematicPlanType.includes(data.type)
 
@@ -197,8 +191,8 @@ export const OrderCard = (props: OrderCardProps) => {
                                     <Divider />
                                 </>
                             )}
-                            {data.orderType === 'Pause' &&
-                                shouldShowSPField &&
+                            {shouldShowSPField &&
+                                data.orderType === 'Pause' &&
                                 data.noOfInstallments != null && (
                                     <Stack
                                         direction="row"

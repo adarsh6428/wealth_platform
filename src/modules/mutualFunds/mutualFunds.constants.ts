@@ -8,3 +8,10 @@ export const ORDER_TYPE_MAP = {
 } as const
 
 export const FREQUENCIES_WITHOUT_DATE = ['DAILY', 'WEEKLY']
+
+export const systematicPlanType = [
+    'SIPCancellation',
+    'STPCancellation',
+    'SWPCancellation',
+    'SIPPause',
+]

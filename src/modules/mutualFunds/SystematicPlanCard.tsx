@@ -513,7 +513,6 @@ const PauseSIPDialog: React.FC<DialogProps> = ({
             })
         ),
     })
-    console.log(plan.frequency)
 
     const handlePauseSIPDialog = Form.handleSubmit((values) => {
         handlePostToCart({

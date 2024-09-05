@@ -42,7 +42,10 @@ export const AgentMfAUMDashboard = () => {
     const { formatCurrency } = useCountryContext()
     const [selectedMonths, setSelectedMonths] = useState<number>(9)
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-    const [currentSPType, setCurrentSPType] = useState('')
+    const [serachParam] = useSearchParams()
+    const [currentSPType, setCurrentSPType] = useState(
+        serachParam.get('type') ?? ''
+    )
 
     const getDataForSystematicDialog = () => {
         if (currentSPType === 'SIP') return totalSIPHoldings
@@ -321,7 +324,9 @@ export const CommonSPCard = ({
                     onClick={() => {
                         setCurrentSPType(type)
                         searchParams.set('type', `${type}`)
-                        setSearchParams(searchParams)
+                        setSearchParams(searchParams, {
+                            replace: false,
+                        })
                     }}
                 >
                     <Typography variant="overline" sx={{ color: 'info.light' }}>

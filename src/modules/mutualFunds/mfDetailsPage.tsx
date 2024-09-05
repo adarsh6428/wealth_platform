@@ -79,8 +79,11 @@ export function MFDetails() {
         handlePostToCart,
         showConfirminProgressDialog,
         setShowConfirminProgressDialog,
+        holdings,
     } = useCustomerHoldings()
     const navigate = useNavigate()
+
+    console.log(holdings)
 
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
         setSelectedFolio(event.target.value)

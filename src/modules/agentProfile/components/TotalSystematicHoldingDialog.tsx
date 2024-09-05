@@ -117,20 +117,26 @@ export const TotalSystematicHoldingDialog: React.FC<
         }
     }
 
-    const handleSPDownloadReport = async () => {
-        getGenerateSystematicInvestmentsReport.mutate({
-            customerid: null,
-            userid: agentId ?? '',
-            transcationtype: type,
-        })
-
-        if (!docPath) return
-        try {
-            const blob = await fetch(docPath).then((r) => r.blob())
-            handleDownloadFile(blob, `total${type}sReport`)
-        } catch (error) {
-            console.log(error)
-        }
+    const handleSPDownloadReport = () => {
+        getGenerateSystematicInvestmentsReport.mutate(
+            {
+                customerid: null,
+                userid: agentId ?? '',
+                transcationtype: type,
+            },
+            {
+                onSuccess: async (res) => {
+                    const resData = res?.data?.response
+                    if (!resData) return
+                    try {
+                        const blob = await fetch(resData).then((r) => r.blob())
+                        handleDownloadFile(blob, `total${type}sReport`)
+                    } catch (error) {
+                        console.log(error)
+                    }
+                },
+            }
+        )
     }
 
     return (

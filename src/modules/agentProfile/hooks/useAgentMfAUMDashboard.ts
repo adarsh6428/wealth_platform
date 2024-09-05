@@ -165,10 +165,6 @@ export const useAgentMfAUMDashboard = () => {
                 values
             ),
         {
-            onSuccess: (res) => {
-                const resData = res?.data?.response
-                setDocPath(resData)
-            },
             onError: (err) => {
                 console.log(err)
             },

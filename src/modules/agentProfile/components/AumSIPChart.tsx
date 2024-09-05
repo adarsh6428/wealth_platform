@@ -127,6 +127,40 @@ export const AumSIPChart = ({
                                     grid: {
                                         color: '#485559',
                                     },
+                                    ticks: {
+                                        callback(value) {
+                                            const numericValue = Number(value)
+
+                                            if (Number.isNaN(numericValue)) {
+                                                return ''
+                                            }
+
+                                            const absValue =
+                                                Math.abs(numericValue)
+                                            let formattedValue = ''
+
+                                            if (absValue >= 10000000) {
+                                                formattedValue = `${(
+                                                    numericValue / 10000000
+                                                ).toFixed(1)}Cr`
+                                            } else if (absValue >= 100000) {
+                                                formattedValue = `${(
+                                                    numericValue / 100000
+                                                ).toFixed(1)}L`
+                                            } else if (absValue >= 1000) {
+                                                formattedValue = `${(
+                                                    numericValue / 1000
+                                                ).toFixed(1)}k`
+                                            } else {
+                                                formattedValue = numericValue
+                                                    .toFixed(2)
+                                                    .toString()
+                                            }
+
+                                            return formattedValue
+                                        },
+                                        // color: 'blue',
+                                    },
                                 },
                             },
                             plugins: {

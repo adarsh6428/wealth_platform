@@ -521,6 +521,21 @@ export interface AllTransaction {
     freqencyType: string
 }
 
+export interface IMfHoldings {
+    clientCode: string
+    currentvalue: number
+    fullname: string
+    parentCustomerId: string
+    investingFor: string
+    return: number
+    transactionCount: number
+    xirr: number
+    overAllXirr: number
+    jointLife1CustomerName: Nullable<string>
+    jointLife2CustomerName: Nullable<string>
+    minorCustomerName: Nullable<string>
+}
+
 export interface CustomerHoldings {
     xirrOverAll: Nullable<number>
     holdings: Holding[]
@@ -693,4 +708,59 @@ export interface IGetMandateDetailsById {
     approveddate: string | null
     dateofupload: string | null
     bseclientRegistration: string | null
+}
+
+export interface IGetAUMGrowth {
+    totalAUM: number
+    totalclient: number
+    aumGrowthCharts: AUMAndSIPGrowth[]
+    sipAmountGrowthCharts: AUMAndSIPGrowth[]
+    sipCountGrowthCharts: AUMAndSIPGrowth[]
+}
+export interface AUMAndSIPGrowth {
+    caption: string
+    labelName: string
+    value: number
+}
+export interface IGetSPHoldings {
+    totalcount: number
+    totalClients: number
+    investmentsDeatils: InvestmentDetail[]
+}
+
+export interface InvestmentDetail {
+    totalcount: number
+    self: Customer | null
+    parent: Customer | null
+    minor: Customer | null
+    jointLifeHolder1: Customer | null
+    jointLifeHolder2: Customer | null
+    customerHoldings: Customer | null
+    systematicInvestmentResponse: SystematicInvestment[]
+}
+export interface SystematicInvestment {
+    startdate: string
+    enddate: string
+    ceasedate: string | null
+    amount: number
+    trtype: string
+    status: string | null
+    fromschemename: string
+    toschemename: string
+    fromschemecode: string
+    toschemecode: string | null
+    bseregistrationno: string
+    statustag: string
+    mstarid: string
+}
+
+interface Customer {
+    customerId: string
+    customerName: string
+}
+
+export interface SPreportinput {
+    customerid: string | null
+    userid: string
+    transcationtype: string
 }

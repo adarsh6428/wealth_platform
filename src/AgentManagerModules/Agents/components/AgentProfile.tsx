@@ -24,12 +24,13 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
-import { calculateAge, convertTimestamp } from 'src/utilities'
+import { calculateAge } from 'src/utilities'
 import {
     ProfileBankDetails,
     ProfileCertificates,
@@ -98,17 +99,19 @@ export const AgentProfile = () => {
                   agentDetailAPI?.gender?.toLowerCase() === 'female' ? (
                     <FemaleOutlined className="white-icon" />
                 ) : (
-                    ''
+                    '-'
                 ),
-            text: `${calculateAge(
-                agentDetailAPI?.dob ?? ''
-            )}, ${agentDetailAPI?.gender}`,
+            text: agentDetailAPI?.dob
+                ? `${calculateAge(
+                      agentDetailAPI?.dob ?? ''
+                  )}, ${agentDetailAPI?.gender}`
+                : '-',
         },
         {
             icon: <CakeOutlined className="white-icon" />,
-            text: convertTimestamp(
-                agentDetailAPI?.dob ?? new Date().toString()
-            ),
+            text: agentDetailAPI?.dob
+                ? format(new Date(agentDetailAPI?.dob), 'dd-MMM-yyyy')
+                : '-',
         },
         {
             icon: <HomeOutlined className="white-icon" />,

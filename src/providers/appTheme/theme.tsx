@@ -75,6 +75,7 @@ export const getTheme = () => {
                 main: '#C7BA26',
                 contrastText: 'black',
                 light: '#D7824F',
+                dark: '#846C17',
             },
             error: {
                 main: '#FF7777',

@@ -56,5 +56,6 @@ export interface IFnaOutput {
     backupSavings: IFnaAnalysisGroup
     lifeProtection: IFnaAnalysisGroup
     medical: IFnaAnalysisGroup
+    retirement: IFnaAnalysisGroup
     riskProfile: ERiskProfileCode
 }

@@ -81,8 +81,6 @@ const RetirementCard = () => {
     }
     const color = getColor()
 
-    console.log(retirementData.goalFields)
-
     const fields = [
         {
             label: 'Retirement Starts At',

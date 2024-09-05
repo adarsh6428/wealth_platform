@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from '@mui/material'
 import { DataGrid, GridRowParams } from '@mui/x-data-grid'
 import { useState } from 'react'
+import { IMfHoldings } from 'src/utilities'
 import { MFHoldingDrawer } from '.'
 import { useMFHoldings } from '../../hooks'
 
@@ -30,6 +31,52 @@ export const MutualFundHoldings = ({
     const filterMFAgentData = agentMFHoldings.filter((holding) =>
         holding.fullname.toLowerCase().includes(searchValue.toLowerCase())
     )
+
+    const aggregateDataByClientCode = (data: IMfHoldings[]) => {
+        const map = new Map()
+
+        data.forEach((item) => {
+            const {
+                clientCode,
+                overAllXirr,
+                currentvalue,
+                transactionCount,
+                return: returnValue,
+                fullname,
+                investingFor,
+                jointLife1CustomerName,
+                jointLife2CustomerName,
+                minorCustomerName,
+            } = item
+
+            if (!map.has(clientCode)) {
+                map.set(clientCode, {
+                    fullname,
+                    clientCode,
+                    investingFor,
+                    transactionCount: 0,
+                    currentvalue: 0,
+                    return: 0,
+                    overAllXirr,
+                    jointLife1CustomerName,
+                    jointLife2CustomerName,
+                    minorCustomerName,
+                })
+            }
+
+            const record = map.get(clientCode)
+            record.transactionCount += transactionCount
+            record.currentvalue += currentvalue
+            record.return += returnValue
+
+            map.set(clientCode, record)
+        })
+
+        return Array.from(map.values())
+    }
+
+    const aggregatedData = aggregateDataByClientCode(filterMFAgentData)
+
     const agentMFTotalHoldings = agentMFHoldings
         .reduce((sum, item) => sum + item.currentvalue, 0)
         .toFixed(2)
@@ -53,7 +100,7 @@ export const MutualFundHoldings = ({
                 <DataGrid
                     // rows={mfHoldings}
                     // getRowId={(row) => row.customerId}
-                    rows={filterMFAgentData}
+                    rows={aggregatedData}
                     getRowId={(row) => row.clientCode}
                     columns={portfolioTableColumns}
                     className="hiring-data-table"

@@ -1,6 +1,7 @@
 export * from './AgentInfoCard'
 export * from './AgentMainProfile'
 export * from './AgentPublicInfoCard'
+export * from './AumGrowthCard'
 export * from './BadgesInfo'
 export * from './ClientsRatingforAgent'
 export * from './MetricesAdditionalInfo'

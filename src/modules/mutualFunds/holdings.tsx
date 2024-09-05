@@ -1,10 +1,16 @@
 import {
     ArrowBack,
+    ArrowDownward,
     Close,
+    KeyboardArrowDown,
     KeyboardArrowDownOutlined,
+    KeyboardArrowRight,
+    KeyboardArrowUp,
     KeyboardArrowUpOutlined,
+    KeyboardDoubleArrowDown,
+    KeyboardDoubleArrowRight,
 } from '@mui/icons-material'
-import { TabContext, TabList } from '@mui/lab'
+import { TabContext } from '@mui/lab'
 import {
     Box,
     Button,
@@ -14,8 +20,9 @@ import {
     Dialog,
     Divider,
     IconButton,
+    MenuItem,
+    Select,
     Stack,
-    Tab,
     Typography,
     styled,
     useTheme,
@@ -27,9 +34,9 @@ import { ButtonContainer, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
-import { GoalsSchema } from '../goalsV2/goals.constants'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
+import { SystematicPlanCard } from './SystematicPlanCard'
 
 interface IHoldingDetails {
     totalCurr: number
@@ -44,23 +51,50 @@ export function Holdings() {
     const [showReportDialog, setShowReportDialog] = useState(false)
     const [showShareDialog, setShowShareDialog] = useState(false)
     const [isShowingTransactions, setIsShowingTransactions] = useState(false)
+    const [selectedTab, setSelectedTab] = useState<'holding' | 'systematic'>(
+        'holding'
+    )
     const theme = useTheme()
     const { formatCurrency } = useCountryContext()
     const { customerId } = useParams()
     const {
         holdings,
         transactions,
-        userHoldings,
+        // userHoldings,
+        groupedHoldings,
+        systematicPlanHolding,
         holdingSummaryValues,
         setTabValue,
         tabValue,
         existingHolders,
         totalHoldings,
-        selfHoldings,
+        // selfHoldings,
         getCustomerHoldings,
         dynamicTabs,
+        handlePostToCart,
+        showConfirminProgressDialog,
+        setShowConfirminProgressDialog,
     } = useCustomerHoldings()
     const { isMobile } = useViewPort()
+
+    const getChipIcon = (type: string) => {
+        switch (type) {
+            case 'SIP':
+                return <KeyboardDoubleArrowDown color="secondary" />
+            case 'STP':
+                return <KeyboardDoubleArrowRight color="secondary" />
+            case 'SWP':
+                return <KeyboardDoubleArrowDown color="secondary" />
+            case 'Lumpsum':
+                return <KeyboardArrowUp color="secondary" />
+            case 'Switch':
+                return <KeyboardArrowRight color="secondary" />
+            case 'Redemption':
+                return <KeyboardArrowDown color="secondary" />
+            default:
+                return <KeyboardArrowUp color="secondary" />
+        }
+    }
 
     return (
         <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
@@ -69,10 +103,126 @@ export function Holdings() {
                 <LoadingAnimation />
             ) : (
                 <TabContext value={tabValue}>
-                    <Typography p={2} variant="h4" fontWeight={800}>
-                        Holdings ({totalHoldings})
-                    </Typography>
-                    <TabList
+                    <Stack
+                        sx={{
+                            backgroundColor: 'primary.dark',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <Select
+                            value={tabValue}
+                            onChange={(e) => setTabValue(e.target.value)}
+                            displayEmpty
+                            autoWidth
+                            sx={{
+                                backgroundColor: 'primary.dark',
+                                color: theme.palette.common.white,
+                                borderRadius: 0,
+                                fontSize: 14,
+                                fontWeight: 700,
+                                p: 1,
+                                textAlign: 'center',
+                                justifyContent: 'center',
+                                '.MuiSelect-select': {
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    p: 1,
+                                },
+                                '&:before, &:after': {
+                                    borderColor: 'transparent',
+                                },
+                                '& .MuiSelect-icon': {
+                                    color: theme.palette.common.white,
+                                },
+                                '.MuiOutlinedInput-notchedOutline': {
+                                    border: 'none',
+                                },
+                            }}
+                            MenuProps={{
+                                // we can use MenuListProps also
+                                PaperProps: {
+                                    sx: {
+                                        backgroundColor: 'primary.dark',
+                                        left: '0 !important',
+                                        borderRadius: 4,
+                                        margin: theme.spacing(0, 2),
+                                        padding: theme.spacing(0, 1),
+                                        minWidth:
+                                            '-webkit-fill-available !important',
+                                        '.MuiMenuItem-root:not(:last-child)': {
+                                            borderBottom: '1px solid #ccc',
+                                        },
+                                    },
+                                },
+                            }}
+                            // slotProps={{
+                            //     root: {
+                            //         sx: {
+                            //             borderRadius: 5,
+                            //             bgcolor: 'primary.dark',
+                            //             width: '100%',
+                            //             border: '2px solid #22c896',
+                            //         },
+                            //     },
+                            //     input: {
+                            //         sx: {
+                            //             border: '2px solid #ccc',
+                            //         },
+                            //     },
+                            // }}
+                        >
+                            {/* "All" option */}
+                            {/* <MenuItem value="all">
+                                All (
+                                {holdings?.relatedCustomerTransactionsAndHoldings?.flatMap(
+                                    (client) => client.customerHoldings.holdings
+                                ).length ?? 0}
+                                )
+                            </MenuItem> */}
+
+                            {/* "Self" option */}
+                            {existingHolders.isSelfExisting && (
+                                <MenuItem value="self">
+                                    Self’s Holdings (
+                                    {holdings?.parentCustomerName.split(' ')[0]}
+                                    )
+                                    {/* (
+                                    {selfHoldings?.customerHoldings?.holdings
+                                        ?.length ?? 0}
+                                    ) */}
+                                </MenuItem>
+                            )}
+
+                            {/* Dynamic options */}
+                            {dynamicTabs.map((tab) => (
+                                <MenuItem key={tab.label} value={tab.label}>
+                                    {tab.label}
+                                    {/* (
+                                    {tab.value?.customerHoldings?.holdings
+                                        ?.length ?? 0}
+                                    ) */}
+                                </MenuItem>
+                            ))}
+
+                            {/* Uncomment the following sections if needed */}
+                            {/* 
+                                {existingHolders.isJointExisting && (
+                                    <MenuItem value="joint">
+                                        Joint ({jointHoldings?.customerHoldings?.holdings?.length})
+                                    </MenuItem>
+                                )}
+
+                                {existingHolders.isMinorExisting && (
+                                    <MenuItem value="minor">
+                                        Minor ({minorHoldings?.customerHoldings?.holdings?.length})
+                                    </MenuItem>
+                                )}
+                            */}
+                        </Select>
+                    </Stack>
+
+                    {/* <TabList
                         textColor="secondary"
                         onChange={(_, newValue) => setTabValue(newValue)}
                         TabIndicatorProps={{
@@ -175,8 +325,8 @@ export function Holdings() {
                                 label={`Minor (${minorHoldings?.customerHoldings?.holdings?.length})`}
                                 value="minor"
                             />
-                        )} */}
-                    </TabList>
+                        )} 
+                    </TabList> */}
                     <HoldingsStyled>
                         <Stack height="100%">
                             <Stack
@@ -309,258 +459,570 @@ export function Holdings() {
                                     </Stack>
                                 </Stack>
                             </Stack>
-
-                            <Stack direction="column" gap={2} p={2}>
-                                {transactions.length ? (
-                                    <Stack
-                                        bgcolor="background.paper"
-                                        p={2}
-                                        borderRadius={4}
-                                    >
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                            onClick={() =>
-                                                setIsShowingTransactions(
-                                                    (prev) => !prev
-                                                )
-                                            }
-                                        >
-                                            <Typography variant="h6">
-                                                Transactions in Progress
-                                            </Typography>
-                                            <IconButton
-                                                sx={{ alignItems: 'center' }}
-                                                aria-label="arrowDownUp"
-                                            >
-                                                {!isShowingTransactions ? (
-                                                    <KeyboardArrowDownOutlined />
-                                                ) : (
-                                                    <KeyboardArrowUpOutlined />
-                                                )}
-                                            </IconButton>
-                                        </Stack>
-                                        <Collapse in={isShowingTransactions}>
-                                            <Stack direction="column" gap={2}>
-                                                <Divider />
-                                                <Stack
-                                                    direction="column"
-                                                    gap={2}
-                                                >
-                                                    {transactions.map(
-                                                        (t, index) => (
-                                                            <Stack
-                                                                direction="column"
-                                                                gap={1}
-                                                                key={
-                                                                    t.fundName +
-                                                                    t.date
-                                                                }
-                                                            >
-                                                                {index !==
-                                                                    0 && (
-                                                                    <Divider />
-                                                                )}
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                >
-                                                                    <Chip
-                                                                        label="In Progress"
-                                                                        sx={{
-                                                                            backgroundColor:
-                                                                                'warning.light',
-                                                                            fontWeight: 700,
-                                                                        }}
-                                                                    />
-                                                                    <Typography
-                                                                        variant="body2"
-                                                                        fontSize={
-                                                                            11
-                                                                        }
-                                                                    >
-                                                                        {format(
-                                                                            new Date(
-                                                                                t.date
-                                                                            ),
-                                                                            'dd MMM, yy'
-                                                                        )}
-                                                                    </Typography>
-                                                                </Stack>
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    gap={2}
-                                                                >
-                                                                    <Typography
-                                                                        variant="overline"
-                                                                        textTransform="inherit"
-                                                                        lineHeight={
-                                                                            1.5
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            t.fundName
-                                                                        }
-                                                                    </Typography>
-                                                                    <Typography variant="overline">
-                                                                        {formatCurrency(
-                                                                            Math.trunc(
-                                                                                Number(
-                                                                                    t.amount ??
-                                                                                        0
-                                                                                ) *
-                                                                                    100
-                                                                            ) /
-                                                                                100,
-                                                                            {
-                                                                                minimumFractionDigits: 2,
-                                                                                maximumFractionDigits: 2,
-                                                                            }
-                                                                        )}
-                                                                    </Typography>
-                                                                </Stack>
-                                                            </Stack>
-                                                        )
-                                                    )}
-                                                </Stack>
-                                            </Stack>
-                                        </Collapse>
-                                    </Stack>
-                                ) : null}
-                                <Stack direction="column" gap={2}>
-                                    {userHoldings?.map((holding) => (
-                                        <Link
-                                            to={`/mutual-funds/details/${customerId}/${holding.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
-                                            key={
-                                                holding.schemeCode +
-                                                holding.folioNumber
-                                            }
-                                            style={{
-                                                textDecoration: 'none',
-                                                color: theme.palette.common
-                                                    .white,
-                                            }}
-                                        >
-                                            <Stack
-                                                bgcolor="background.paper"
-                                                borderRadius={4}
-                                                direction="column"
-                                                gap={2}
-                                                p={2}
-                                            >
-                                                <Stack
-                                                    fontSize={11}
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                >
-                                                    <Typography variant="body2">
-                                                        {GoalsSchema[
-                                                            holding.goal as keyof typeof GoalsSchema
-                                                        ]?.title ??
-                                                            'Independent Purchase'}
-                                                    </Typography>
-                                                    <Typography variant="body2">
-                                                        {holding.distinctOrderType?.join(
-                                                            ', '
-                                                        )}
-                                                    </Typography>
-                                                </Stack>
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    gap={2}
-                                                >
-                                                    <Typography
-                                                        lineHeight={1.5}
-                                                        textTransform="inherit"
-                                                        variant="overline"
-                                                    >
-                                                        {holding.schemeName}
-                                                    </Typography>
-                                                    <Typography variant="overline">
-                                                        {formatCurrency(
-                                                            Math.trunc(
-                                                                (holding?.currentValue ??
-                                                                    0) * 100
-                                                            ) / 100,
-                                                            {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2,
-                                                            }
-                                                        )}
-                                                    </Typography>
-                                                </Stack>
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    gap={2}
-                                                    color={
-                                                        holding.xirr > 0
-                                                            ? theme.palette
-                                                                  .common
-                                                                  .lightGreen
-                                                            : theme.palette
-                                                                  .error.main
-                                                    }
-                                                >
-                                                    <Typography
-                                                        variant="h2"
-                                                        fontSize={11}
-                                                    >
-                                                        XIRR
-                                                    </Typography>
-                                                    <Typography
-                                                        variant="h2"
-                                                        fontSize={11}
-                                                    >
-                                                        {holding.xirr > 0
-                                                            ? '+'
-                                                            : '-'}
-                                                        {holding.xirr?.toFixed(
-                                                            2
-                                                        )}
-                                                    </Typography>
-                                                </Stack>
-                                            </Stack>
-                                        </Link>
-                                    ))}
-                                </Stack>
+                            <Stack direction="row" mt={1} gap={1} p={2}>
                                 <Button
-                                    variant="outlined"
-                                    color="secondary"
-                                    href={`/mutual-funds/allTransactions/${customerId}/${holdingSummaryValues.bseId}`}
-                                    disabled={
-                                        tabValue === '' || tabValue === 'all'
-                                    }
+                                    variant="contained"
+                                    sx={{
+                                        backgroundColor:
+                                            selectedTab === 'holding'
+                                                ? 'info.dark'
+                                                : 'primary.dark',
+                                        textTransform: 'capitalize',
+                                    }}
+                                    onClick={() => setSelectedTab('holding')}
+                                    disableRipple
                                 >
-                                    VIEW ALL TRANSACTIONS
+                                    Holdings ({totalHoldings})
+                                </Button>
+                                <Button
+                                    variant="contained"
+                                    sx={{
+                                        backgroundColor:
+                                            selectedTab === 'systematic'
+                                                ? 'info.dark'
+                                                : 'primary.dark',
+                                        textTransform: 'capitalize',
+                                    }}
+                                    onClick={() => setSelectedTab('systematic')}
+                                    disableRipple
+                                >
+                                    Systematic Plans (
+                                    {systematicPlanHolding.length})
                                 </Button>
                             </Stack>
+                            <Stack direction="column" gap={2} p={2}>
+                                <Stack direction="column" gap={2}>
+                                    {selectedTab === 'holding' && (
+                                        <>
+                                            {transactions.length ? (
+                                                <Stack
+                                                    bgcolor="background.paper"
+                                                    p={2}
+                                                    borderRadius={4}
+                                                    mb={2}
+                                                >
+                                                    <Stack
+                                                        direction="row"
+                                                        justifyContent="space-between"
+                                                        alignItems="center"
+                                                        onClick={() =>
+                                                            setIsShowingTransactions(
+                                                                (prev) => !prev
+                                                            )
+                                                        }
+                                                    >
+                                                        <Typography variant="h6">
+                                                            Transactions in
+                                                            Progress (
+                                                            {
+                                                                transactions.length
+                                                            }
+                                                            )
+                                                        </Typography>
+                                                        <IconButton
+                                                            sx={{
+                                                                alignItems:
+                                                                    'center',
+                                                            }}
+                                                            aria-label="arrowDownUp"
+                                                        >
+                                                            {!isShowingTransactions ? (
+                                                                <KeyboardArrowDownOutlined />
+                                                            ) : (
+                                                                <KeyboardArrowUpOutlined />
+                                                            )}
+                                                        </IconButton>
+                                                    </Stack>
+                                                    <Collapse
+                                                        in={
+                                                            isShowingTransactions
+                                                        }
+                                                    >
+                                                        <Stack
+                                                            direction="column"
+                                                            gap={2}
+                                                        >
+                                                            <Divider />
+                                                            <Stack
+                                                                direction="column"
+                                                                gap={2}
+                                                            >
+                                                                {transactions.map(
+                                                                    (
+                                                                        t,
+                                                                        index
+                                                                    ) => (
+                                                                        <Stack
+                                                                            direction="column"
+                                                                            gap={
+                                                                                0.5
+                                                                            }
+                                                                            key={
+                                                                                t.fundName +
+                                                                                t.date
+                                                                            }
+                                                                        >
+                                                                            {index !==
+                                                                                0 && (
+                                                                                <Divider
+                                                                                    sx={{
+                                                                                        marginBottom: 2,
+                                                                                    }}
+                                                                                />
+                                                                            )}
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                justifyContent="space-between"
+                                                                                alignItems="center"
+                                                                                mb={
+                                                                                    1
+                                                                                }
+                                                                            >
+                                                                                <Chip
+                                                                                    label="In Progress"
+                                                                                    sx={{
+                                                                                        backgroundColor:
+                                                                                            'warning.dark',
+                                                                                        fontWeight: 700,
+                                                                                    }}
+                                                                                    size="small"
+                                                                                />
+                                                                                <Chip
+                                                                                    label={
+                                                                                        t.type
+                                                                                    }
+                                                                                    icon={getChipIcon(
+                                                                                        t.type
+                                                                                    )}
+                                                                                    sx={{
+                                                                                        backgroundColor:
+                                                                                            'primary.dark',
+                                                                                        fontWeight: 700,
+                                                                                    }}
+                                                                                    size="small"
+                                                                                />
+                                                                            </Stack>
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                alignItems="center"
+                                                                                justifyContent="space-between"
+                                                                                gap={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                <Stack
+                                                                                    spacing={
+                                                                                        1
+                                                                                    }
+                                                                                >
+                                                                                    <Typography
+                                                                                        lineHeight={
+                                                                                            1.5
+                                                                                        }
+                                                                                        textTransform="inherit"
+                                                                                        variant="overline"
+                                                                                        fontWeight={
+                                                                                            t.type ===
+                                                                                                'STP' ||
+                                                                                            t.type ===
+                                                                                                'SWITCH'
+                                                                                                ? 'normal'
+                                                                                                : 'bold'
+                                                                                        }
+                                                                                    >
+                                                                                        {
+                                                                                            t.fundName
+                                                                                        }
+                                                                                    </Typography>
+                                                                                    {t.type ===
+                                                                                        'STP' ||
+                                                                                        (t.type ===
+                                                                                            'SWITCH' && (
+                                                                                            <>
+                                                                                                <ArrowDownward />
+                                                                                                <Typography
+                                                                                                    lineHeight={
+                                                                                                        1.5
+                                                                                                    }
+                                                                                                    textTransform="inherit"
+                                                                                                    variant="overline"
+                                                                                                >
+                                                                                                    {
+                                                                                                        t.toscheme
+                                                                                                    }
+                                                                                                </Typography>
+                                                                                            </>
+                                                                                        ))}
+                                                                                </Stack>
+                                                                                <Typography
+                                                                                    variant="body2"
+                                                                                    fontSize={
+                                                                                        11
+                                                                                    }
+                                                                                >
+                                                                                    {format(
+                                                                                        new Date(
+                                                                                            t.date
+                                                                                        ),
+                                                                                        'dd MMM, yy'
+                                                                                    )}
+                                                                                </Typography>
+                                                                            </Stack>
+                                                                            <Typography
+                                                                                variant="overline"
+                                                                                lineHeight={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                {formatCurrency(
+                                                                                    Math.trunc(
+                                                                                        Number(
+                                                                                            t.amount ??
+                                                                                                0
+                                                                                        ) *
+                                                                                            100
+                                                                                    ) /
+                                                                                        100,
+                                                                                    {
+                                                                                        minimumFractionDigits: 2,
+                                                                                        maximumFractionDigits: 2,
+                                                                                    }
+                                                                                )}
+                                                                            </Typography>
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                justifyContent="space-between"
+                                                                                gap={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                <Typography variant="body2">
+                                                                                    Folio{' '}
+                                                                                    {
+                                                                                        t.foliono
+                                                                                    }
+                                                                                </Typography>
+                                                                                <Typography variant="body2">
+                                                                                    {t?.units ??
+                                                                                        '-'}{' '}
+                                                                                    Units
+                                                                                </Typography>
+                                                                            </Stack>
+                                                                        </Stack>
+                                                                    )
+                                                                )}
+                                                            </Stack>
+                                                        </Stack>
+                                                    </Collapse>
+                                                </Stack>
+                                            ) : null}
+                                            <Box>
+                                                {Object.entries(
+                                                    groupedHoldings
+                                                ).map(
+                                                    ([
+                                                        folioNumber,
+                                                        holdings,
+                                                    ]) => (
+                                                        <div key={folioNumber}>
+                                                            <Typography
+                                                                variant="h6"
+                                                                sx={{
+                                                                    marginBottom: 2,
+                                                                    paddingLeft: 1.5,
+                                                                    borderLeft: `4px solid ${theme.palette.info.dark}`,
+                                                                }}
+                                                            >
+                                                                Folio{' '}
+                                                                {folioNumber}
+                                                            </Typography>
+                                                            {holdings.map(
+                                                                (holding) => (
+                                                                    <Link
+                                                                        to={`/mutual-funds/details/${customerId}/${holding.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
+                                                                        key={
+                                                                            holding.schemeCode +
+                                                                            holding.folioNumber
+                                                                        }
+                                                                        style={{
+                                                                            textDecoration:
+                                                                                'none',
+                                                                            color: theme
+                                                                                .palette
+                                                                                .common
+                                                                                .white,
+                                                                        }}
+                                                                    >
+                                                                        <Stack
+                                                                            bgcolor="background.paper"
+                                                                            borderRadius={
+                                                                                4
+                                                                            }
+                                                                            direction="column"
+                                                                            gap={
+                                                                                0
+                                                                            }
+                                                                            p={
+                                                                                2
+                                                                            }
+                                                                            mb={
+                                                                                2
+                                                                            }
+                                                                        >
+                                                                            {/* <Stack
+                                                                                    fontSize={
+                                                                                        11
+                                                                                    }
+                                                                                    direction="row"
+                                                                                    justifyContent="space-between"
+                                                                                 >
+                                                                                <Typography variant="body2">
+                                                                                    {GoalsSchema[
+                                                                                        holding.goal as keyof typeof GoalsSchema
+                                                                                    ]
+                                                                                        ?.title ??
+                                                                                        'Independent Purchase'}
+                                                                                </Typography>
+                                                                                <Typography variant="body2">
+                                                                                    {holding.distinctOrderType?.join(
+                                                                                        ', '
+                                                                                    )}
+                                                                                </Typography>
+                                                                            </Stack> 
+                                                                            */}
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                justifyContent="space-between"
+                                                                                gap={
+                                                                                    2
+                                                                                }
+                                                                                mb={
+                                                                                    1
+                                                                                }
+                                                                            >
+                                                                                <Typography
+                                                                                    lineHeight={
+                                                                                        1.5
+                                                                                    }
+                                                                                    textTransform="inherit"
+                                                                                    variant="overline"
+                                                                                >
+                                                                                    {
+                                                                                        holding?.schemeName
+                                                                                    }
+                                                                                </Typography>
+                                                                            </Stack>
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                justifyContent="space-between"
+                                                                                alignItems="center"
+                                                                                gap={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                <Typography
+                                                                                    variant="h2"
+                                                                                    fontSize={
+                                                                                        11
+                                                                                    }
+                                                                                >
+                                                                                    {Number(
+                                                                                        Math.trunc(
+                                                                                            (holding?.units ??
+                                                                                                0) *
+                                                                                                100
+                                                                                        ) /
+                                                                                            100
+                                                                                    ).toFixed(
+                                                                                        2
+                                                                                    )}{' '}
+                                                                                    Units
+                                                                                </Typography>
+                                                                                <Typography
+                                                                                    variant="overline"
+                                                                                    color={
+                                                                                        holding.differenceInValue >
+                                                                                        0
+                                                                                            ? theme
+                                                                                                  .palette
+                                                                                                  .common
+                                                                                                  .lightGreen
+                                                                                            : theme
+                                                                                                  .palette
+                                                                                                  .error
+                                                                                                  .main
+                                                                                    }
+                                                                                    lineHeight={
+                                                                                        2
+                                                                                    }
+                                                                                >
+                                                                                    {formatCurrency(
+                                                                                        Math.trunc(
+                                                                                            (holding?.currentValue ??
+                                                                                                0) *
+                                                                                                100
+                                                                                        ) /
+                                                                                            100,
+                                                                                        {
+                                                                                            minimumFractionDigits: 2,
+                                                                                            maximumFractionDigits: 2,
+                                                                                        }
+                                                                                    )}
+                                                                                </Typography>
+                                                                            </Stack>
+                                                                            <Stack
+                                                                                direction="row"
+                                                                                justifyContent="space-between"
+                                                                                alignItems="center"
+                                                                                gap={
+                                                                                    2
+                                                                                }
+                                                                            >
+                                                                                <Stack
+                                                                                    direction="row"
+                                                                                    justifyContent="flex-start"
+                                                                                    gap={
+                                                                                        1
+                                                                                    }
+                                                                                >
+                                                                                    <Typography
+                                                                                        variant="caption"
+                                                                                        fontSize={
+                                                                                            11
+                                                                                        }
+                                                                                    >
+                                                                                        XIRR
+                                                                                    </Typography>
+                                                                                    <Typography
+                                                                                        variant="caption"
+                                                                                        fontSize={
+                                                                                            11
+                                                                                        }
+                                                                                    >
+                                                                                        {holding.xirr >
+                                                                                        0
+                                                                                            ? '+'
+                                                                                            : '-'}
+                                                                                        {holding.xirr?.toFixed(
+                                                                                            2
+                                                                                        )}
+                                                                                    </Typography>
+                                                                                </Stack>
+                                                                                <Typography variant="caption">
+                                                                                    {formatCurrency(
+                                                                                        Math.trunc(
+                                                                                            (holding?.amountInvested ??
+                                                                                                0) *
+                                                                                                100
+                                                                                        ) /
+                                                                                            100,
+                                                                                        {
+                                                                                            minimumFractionDigits: 2,
+                                                                                            maximumFractionDigits: 2,
+                                                                                        }
+                                                                                    )}
+                                                                                </Typography>
+                                                                            </Stack>
+                                                                            {holding
+                                                                                .systematicInvestmentResponse
+                                                                                .length >
+                                                                                0 && (
+                                                                                <Stack
+                                                                                    direction="row"
+                                                                                    justifyContent="flex-start"
+                                                                                    gap={
+                                                                                        1
+                                                                                    }
+                                                                                >
+                                                                                    {/* {[ 
+                                                                                            ...new Map(
+                                                                                                holding.systematicInvestmentResponse.map((item) => [item.trtype, item])
+                                                                                            ).values(),
+                                                                                        ].map((s) => ( 
+                                                                                        
+                                                                                        ))} */}
+                                                                                    {holding.systematicInvestmentResponse.map(
+                                                                                        (
+                                                                                            s
+                                                                                        ) => (
+                                                                                            <Chip
+                                                                                                key={
+                                                                                                    s.id
+                                                                                                }
+                                                                                                label={
+                                                                                                    s.trtype
+                                                                                                }
+                                                                                                icon={getChipIcon(
+                                                                                                    s.trtype
+                                                                                                )}
+                                                                                                sx={{
+                                                                                                    backgroundColor:
+                                                                                                        'primary.dark',
+                                                                                                    fontWeight: 700,
+                                                                                                    fontSize: 11,
+                                                                                                    marginTop: 1,
+                                                                                                }}
+                                                                                                size="small"
+                                                                                            />
+                                                                                        )
+                                                                                    )}
+                                                                                </Stack>
+                                                                            )}
+                                                                        </Stack>
+                                                                    </Link>
+                                                                )
+                                                            )}
+                                                        </div>
+                                                    )
+                                                )}
+                                            </Box>
+                                        </>
+                                    )}
+                                    {selectedTab === 'systematic' && (
+                                        <Box>
+                                            {systematicPlanHolding.map(
+                                                (plan) => (
+                                                    <SystematicPlanCard
+                                                        key={plan.id}
+                                                        plan={plan}
+                                                        handlePostToCart={
+                                                            handlePostToCart
+                                                        }
+                                                        showConfirminProgressDialog={
+                                                            showConfirminProgressDialog
+                                                        }
+                                                        setShowConfirminProgressDialog={
+                                                            setShowConfirminProgressDialog
+                                                        }
+                                                        collapsible
+                                                    />
+                                                )
+                                            )}
+                                        </Box>
+                                    )}
+                                </Stack>
+                            </Stack>
                         </Stack>
-                        <ButtonContainer
-                            noBackground={isDesktop}
-                            sx={{
-                                // position: 'fixed',
-                                justifyContent: 'center',
-                            }}
-                        >
+                        <ButtonContainer noBackground={isDesktop}>
                             <Button
-                                variant="text"
-                                onClick={() => setShowReportDialog(true)}
-                                startIcon={
-                                    <Box
-                                        component="img"
-                                        src="/assets/icons/lab_profile_icon.svg"
-                                        width="24px"
-                                        height="24px"
-                                        alt="lab_profile_icon"
-                                    />
-                                }
+                                variant="outlined"
+                                href={`/mutual-funds/allTransactions/${customerId}/${holdingSummaryValues.bseId}`}
+                                disabled={tabValue === '' || tabValue === 'all'}
+                                fullWidth
                                 sx={{
                                     color: 'common.white',
+                                    borderColor: 'common.white',
+                                }}
+                            >
+                                TRANSACTIONS
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                onClick={() => setShowReportDialog(true)}
+                                fullWidth
+                                sx={{
+                                    color: 'common.white',
+                                    borderColor: 'common.white',
                                 }}
                             >
                                 Reports
@@ -742,4 +1204,4 @@ const HoldingsStyled = styled(Stack)(({ theme }) => ({
     },
 }))
 
-const ReportsDialog = styled(Dialog)(({ theme }) => ({}))
+const ReportsDialog = styled(Dialog)(() => ({}))

@@ -1,3 +1,4 @@
+import { Maybe } from 'yup'
 import { LabelWithValue, Nullable } from '.'
 import { TDividendReinvestmentCode } from '../masters'
 
@@ -519,6 +520,9 @@ export interface AllTransaction {
     type: string
     sipdate: string
     freqencyType: string
+    foliono: number
+    units: Nullable<number>
+    toscheme: string
 }
 
 export interface IMfHoldings {
@@ -542,6 +546,7 @@ export interface CustomerHoldings {
 }
 
 export interface Holding {
+    units: number
     bseId?: string
     schemeCode: string
     folioNumber: string
@@ -554,6 +559,30 @@ export interface Holding {
     distinctOrderType: Nullable<string[]>
     goal: string
     xirr: number
+    systematicInvestmentResponse: SystematicPlanHolding[]
+}
+export type GroupedHoldings = {
+    [folioNumber: string]: Holding[]
+}
+export interface SystematicPlanHolding {
+    id: number
+    fromschemename: string
+    fromschemecode: string
+    toschemename: string
+    toschemecode: string | null
+    amount: number
+    regdate?: string
+    frequency?: string
+    ceasedate?: string
+    startdate?: string
+    enddate?: string
+    trtype: string
+    bseregistrationno: string
+    bseId: string | undefined
+    folioNumber: string
+    mstarid: string
+    status: string
+    statustag: string
 }
 
 export interface JointHolderDetails {
@@ -591,6 +620,25 @@ export interface IAddToCartRequest {
     toMstarid?: Nullable<string>
 }
 
+export interface IAddToCartRequestMF {
+    bseregistrationid: string
+    agentId: string
+    customerid: string
+    mstarid?: string
+    toMstarid?: Nullable<string>
+    noOfInstallments?: number
+    amount?: number
+    type: string
+    schemeCode?: string
+    orderType: string
+    folionumber?: Nullable<string>
+    registrationNumber: string
+    bsecode?: string | null
+    reason?: Maybe<string | undefined>
+    sipdate?: Nullable<number>
+    sipfreq?: string
+}
+
 export interface IHoldingDetailsResp {
     folioNo: string
     currentValue: number
@@ -605,6 +653,7 @@ export interface IHoldingDetailsResp {
     oneDayAmountChange: number
     xirr: number
     bseschememaster: IBseSchemeMaster
+    systematicInvestmentResponse: SystematicPlanHolding[] | []
 }
 
 export interface IBseSchemeMaster {

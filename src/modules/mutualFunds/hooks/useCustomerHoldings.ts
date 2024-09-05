@@ -1,9 +1,18 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useEffect, useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { AllTransaction, Holding, IHoldings, Nullable } from 'src/utilities'
+import { useMutualFundsContext } from 'src/providers'
+import {
+    AllTransaction,
+    GroupedHoldings,
+    Holding,
+    IAddToCartRequestMF,
+    IHoldings,
+    Nullable,
+    SystematicPlanHolding,
+} from 'src/utilities'
 
 export interface IHoldingsArray {
     currentValue: number
@@ -27,6 +36,9 @@ export const useCustomerHoldings = () => {
         isMinorExisting: false,
     })
     const [tabValue, setTabValue] = useState<string>('all')
+    const [showConfirminProgressDialog, setShowConfirminProgressDialog] =
+        useState(false)
+    const { sendAuthLink } = useMutualFundsContext()
 
     const getCustomerHoldings = useQuery(
         ['getCustomerHoldings'],
@@ -94,13 +106,16 @@ export const useCustomerHoldings = () => {
                 (item) => !!item.minor
             )
         const jointUsers = jointHoldings?.map((item) => ({
-            label: `Joint (${item.jointLifeHolder1?.customerName?.[0] ?? ''}${
-                item.jointLifeHolder2?.customerName?.[0] ?? ''
+            label: `Joint (${holdings.parentCustomerName.split(' ')[0]}, ${item.jointLifeHolder1?.customerName?.split(' ')[0].toLocaleUpperCase() ?? ''}${
+                item.jointLifeHolder2?.customerName
+                    ? `, ${item.jointLifeHolder2.customerName.split(' ')[0]}`
+                    : ''
             })`,
             value: item,
         }))
+
         const minorUsers = (minorHoldings ?? []).map((item) => ({
-            label: `Minor (${item.minor?.customerName?.[0] ?? ''}${
+            label: `Minor (${holdings.parentCustomerName.split(' ')[0]}, ${item.minor?.customerName?.split(' ')[0] ?? ''}${
                 item.minor?.customerId?.toString().slice(-3) ?? ''
             })`,
             value: item,
@@ -118,9 +133,17 @@ export const useCustomerHoldings = () => {
         ]
     }, [holdings])
 
-    const { transactions, userHoldings, holdingSummaryValues } = useMemo(() => {
+    const {
+        transactions,
+        userHoldings,
+        holdingSummaryValues,
+        groupedHoldings,
+        systematicPlanHolding,
+    } = useMemo(() => {
         let userHoldings: Holding[] = []
+        let groupedHoldings: GroupedHoldings = {}
         let transactions: AllTransaction[] = []
+        let systematicPlanHolding: SystematicPlanHolding[] = []
         let holdingSummaryValues = {
             totalValue: 0,
             investedValue: 0,
@@ -194,6 +217,24 @@ export const useCustomerHoldings = () => {
                     ...item,
                     bseId: holdingSummaryValues.bseId,
                 })) ?? []
+
+            groupedHoldings = userHoldings?.reduce((acc, holding) => {
+                if (!acc[holding.folioNumber]) {
+                    acc[holding.folioNumber] = []
+                }
+                acc[holding.folioNumber].push(holding)
+                return acc
+            }, {} as GroupedHoldings)
+
+            console.log(groupedHoldings)
+
+            systematicPlanHolding = userHoldings.flatMap((item) =>
+                (item.systematicInvestmentResponse || []).map((response) => ({
+                    ...response,
+                    bseId: item.bseId,
+                    folioNumber: item.folioNumber,
+                }))
+            )
         } else {
             const selectedTabHoldings = dynamicTabs.find(
                 (item) => item.label === tabValue || tabValue === 'all'
@@ -232,7 +273,22 @@ export const useCustomerHoldings = () => {
                         bseId: holdingSummaryValues.bseId,
                     })
                 ) ?? []
+            groupedHoldings = userHoldings?.reduce((acc, holding) => {
+                if (!acc[holding.folioNumber]) {
+                    acc[holding.folioNumber] = []
+                }
+                acc[holding.folioNumber].push(holding)
+                return acc
+            }, {} as GroupedHoldings)
+
             transactions = selectedTabHoldings?.value?.allTransactions ?? []
+            systematicPlanHolding = userHoldings.flatMap((item) =>
+                (item.systematicInvestmentResponse || []).map((response) => ({
+                    ...response,
+                    bseId: item.bseId,
+                    folioNumber: item.folioNumber,
+                }))
+            )
         }
         // if (tabValue === 'joint') {
         //     const jointValues =
@@ -291,6 +347,8 @@ export const useCustomerHoldings = () => {
             holdingSummaryValues,
             transactions: transactions ?? [],
             userHoldings: userHoldings ?? [],
+            groupedHoldings: groupedHoldings ?? {},
+            systematicPlanHolding: systematicPlanHolding ?? [],
         }
     }, [
         dynamicTabs,
@@ -313,12 +371,34 @@ export const useCustomerHoldings = () => {
         }
     }, [dynamicTabs, existingHolders.isSelfExisting])
 
+    const postToCart = useMutation(
+        ['addToCart'],
+        (data: IAddToCartRequestMF) =>
+            authAxios.post(getApiUrl('addToCart'), data),
+        {
+            onSuccess: () => {
+                sendAuthLink()
+                setShowConfirminProgressDialog(true)
+                // getCustomerHoldings.refetch()
+                // getMFCart.refetch()
+                // toast.success('Added to cart')
+            },
+            onError: (error) => console.log(error),
+        }
+    )
+
+    const handlePostToCart = (data: IAddToCartRequestMF) => {
+        postToCart.mutate(data)
+    }
+
     return {
         holdings,
         tabValue,
         setTabValue,
         transactions,
         userHoldings,
+        groupedHoldings,
+        systematicPlanHolding,
         existingHolders,
         totalHoldings,
         jointHoldings,
@@ -327,5 +407,9 @@ export const useCustomerHoldings = () => {
         holdingSummaryValues,
         getCustomerHoldings,
         dynamicTabs,
+        postToCart,
+        showConfirminProgressDialog,
+        setShowConfirminProgressDialog,
+        handlePostToCart,
     }
 }

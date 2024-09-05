@@ -18,12 +18,14 @@ import {
 import { format } from 'date-fns'
 import { ChangeEvent, Fragment, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { DropDown, Header, LoadingAnimation } from 'src/components'
 import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { goalItems } from '../goalsV2/goals.constants'
+import { useCustomerHoldings } from './hooks'
 import { useHoldingsDetails } from './hooks/useHoldingsDetails'
+import { SystematicPlanCard } from './SystematicPlanCard'
 
 interface ICircularMenuButtonProps {
     text: string
@@ -60,6 +62,11 @@ export function MFDetails() {
     const { customerId, BSEStarClientCode, folioNumber, schemeCode } =
         useParams()
     const { nav } = useHoldingsContext()
+    const [visibleTransactions, setVisibleTransactions] = useState<number>(3)
+
+    const handleLoadMore = () => {
+        setVisibleTransactions(transactions?.length ?? 0)
+    }
     const {
         registeredOnBse,
         holdingDetails,
@@ -67,6 +74,12 @@ export function MFDetails() {
         form,
         isAPIsLoading,
     } = useHoldingsDetails()
+
+    const {
+        handlePostToCart,
+        showConfirminProgressDialog,
+        setShowConfirminProgressDialog,
+    } = useCustomerHoldings()
     const navigate = useNavigate()
 
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
@@ -145,6 +158,13 @@ export function MFDetails() {
             ) : (
                 <>
                     <MFDetailsStyled>
+                        <Typography
+                            variant="body2"
+                            p={2}
+                            bgcolor="primary.dark"
+                        >
+                            Holder: Self(Roshan)
+                        </Typography>
                         <Stack height="100%" p={2} direction="column" gap={2}>
                             <Typography fontSize={18} fontWeight={800}>
                                 {holdingDetails?.bseschememaster?.schemename}
@@ -172,29 +192,33 @@ export function MFDetails() {
                                     )
                                 })}
                             </Stack>
-                            <Card
-                                sx={{
-                                    p: 2,
-                                    borderRadius: theme.spacing(3),
-                                    display: 'grid',
-                                    gap: theme.spacing(1),
-                                }}
-                            >
-                                <Typography variant="h5" fontSize={11}>
-                                    FOLIO {holdingDetails?.folioNo}
+                            <Stack>
+                                <Typography variant="h5" mb={1}>
+                                    Holding Details
                                 </Typography>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
+                                <Card
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: theme.spacing(3),
+                                        display: 'grid',
+                                        gap: theme.spacing(1),
+                                    }}
                                 >
-                                    <Typography variant="body2">
-                                        Total Value(as of{' '}
-                                        {convertTimestamp(
-                                            new Date().toString()
-                                        )}
-                                        )
+                                    <Typography variant="h5" fontSize={11}>
+                                        FOLIO {holdingDetails?.folioNo}
                                     </Typography>
-                                    {/* <Stack
+                                    <Stack
+                                        justifyContent="space-between"
+                                        direction="row"
+                                    >
+                                        <Typography variant="body2">
+                                            Total Value(as of{' '}
+                                            {convertTimestamp(
+                                                new Date().toString()
+                                            )}
+                                            )
+                                        </Typography>
+                                        {/* <Stack
                                 bgcolor="success.light"
                                 borderRadius={2}
                                 p={0.5}
@@ -204,50 +228,51 @@ export function MFDetails() {
                                     ELSS 3Y
                                 </Typography>
                             </Stack> */}
-                                </Stack>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                    gap={2}
-                                >
-                                    <Stack>
-                                        <Typography variant="h5">
-                                            {formatCurrency(
-                                                Math.trunc(
-                                                    (holdingDetails?.currentValue ??
-                                                        0) * 100
-                                                ) / 100,
-                                                {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                }
-                                            )}
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            sx={{
-                                                lineHeight: theme.spacing(3),
-                                                color:
-                                                    (holdingDetails?.oneDayAmountChange ??
-                                                        0) >= 0
-                                                        ? 'common.lightGreen'
-                                                        : 'error.main',
-                                            }}
-                                        >
-                                            {formatCurrency(
-                                                Math.trunc(
-                                                    (holdingDetails?.oneDayAmountChange ??
-                                                        0) * 100
-                                                ) / 100,
-                                                {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                }
-                                            )}{' '}
-                                            | 1D
-                                        </Typography>
                                     </Stack>
                                     <Stack
+                                        justifyContent="space-between"
+                                        direction="row"
+                                        gap={2}
+                                    >
+                                        <Stack>
+                                            <Typography variant="h5">
+                                                {formatCurrency(
+                                                    Math.trunc(
+                                                        (holdingDetails?.currentValue ??
+                                                            0) * 100
+                                                    ) / 100,
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}
+                                            </Typography>
+                                            <Typography
+                                                variant="caption"
+                                                sx={{
+                                                    lineHeight:
+                                                        theme.spacing(3),
+                                                    color:
+                                                        (holdingDetails?.oneDayAmountChange ??
+                                                            0) >= 0
+                                                            ? 'common.lightGreen'
+                                                            : 'error.main',
+                                                }}
+                                            >
+                                                {formatCurrency(
+                                                    Math.trunc(
+                                                        (holdingDetails?.oneDayAmountChange ??
+                                                            0) * 100
+                                                    ) / 100,
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}{' '}
+                                                | 1D
+                                            </Typography>
+                                        </Stack>
+                                        {/* <Stack
                                         bgcolor="success.light"
                                         borderRadius={2}
                                         p={0.5}
@@ -263,92 +288,130 @@ export function MFDetails() {
                                                 ', '
                                             )}
                                         </Typography>
+                                    </Stack> */}
                                     </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="body2">
-                                            Invested
-                                        </Typography>
-                                        <Typography variant="overline">
-                                            {formatCurrency(
-                                                Math.trunc(
-                                                    (holdingDetails?.amountInvested ??
-                                                        0) * 100
-                                                ) / 100,
-                                                {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                }
-                                            )}
-                                        </Typography>
-                                    </Stack>
-                                    <Stack>
-                                        <Typography variant="body2">
-                                            Returns
-                                        </Typography>
-                                        <Typography
-                                            variant="overline"
-                                            color={
-                                                (holdingDetails?.returns ??
-                                                    0) >= 0
-                                                    ? 'common.lightGreen'
-                                                    : 'error.main'
-                                            }
-                                        >
-                                            {formatCurrency(
-                                                Math.trunc(
+                                    <Divider sx={{ my: theme.spacing(1) }} />
+                                    <Stack
+                                        justifyContent="space-between"
+                                        direction="row"
+                                    >
+                                        <Stack>
+                                            <Typography variant="body2">
+                                                Invested
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {formatCurrency(
+                                                    Math.trunc(
+                                                        (holdingDetails?.amountInvested ??
+                                                            0) * 100
+                                                    ) / 100,
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}
+                                            </Typography>
+                                        </Stack>
+                                        <Stack>
+                                            <Typography variant="body2">
+                                                Returns
+                                            </Typography>
+                                            <Typography
+                                                variant="overline"
+                                                color={
                                                     (holdingDetails?.returns ??
-                                                        0) * 100
-                                                ) / 100,
-                                                {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                }
-                                            )}
-                                        </Typography>
-                                    </Stack>
-                                    <Stack>
-                                        <Typography variant="body2">
-                                            XIRR
-                                        </Typography>
-                                        <Typography
-                                            variant="overline"
-                                            sx={{
-                                                color:
-                                                    (holdingDetails?.xirr ??
                                                         0) >= 0
                                                         ? 'common.lightGreen'
-                                                        : 'error.main',
-                                            }}
-                                        >
-                                            {holdingDetails?.xirr?.toFixed(2)}%
+                                                        : 'error.main'
+                                                }
+                                            >
+                                                {formatCurrency(
+                                                    Math.trunc(
+                                                        (holdingDetails?.returns ??
+                                                            0) * 100
+                                                    ) / 100,
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}
+                                            </Typography>
+                                        </Stack>
+                                        <Stack>
+                                            <Typography variant="body2">
+                                                XIRR
+                                            </Typography>
+                                            <Typography
+                                                variant="overline"
+                                                sx={{
+                                                    color:
+                                                        (holdingDetails?.xirr ??
+                                                            0) >= 0
+                                                            ? 'common.lightGreen'
+                                                            : 'error.main',
+                                                }}
+                                            >
+                                                {holdingDetails?.xirr?.toFixed(
+                                                    2
+                                                )}
+                                                %
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                    <Divider sx={{ my: theme.spacing(1) }} />
+                                    <Stack
+                                        justifyContent="space-between"
+                                        direction="row"
+                                    >
+                                        <Typography variant="caption">
+                                            NAV: {nav}
+                                        </Typography>
+                                        <Typography variant="caption">
+                                            Units:{' '}
+                                            {Number(
+                                                Math.trunc(
+                                                    (holdingDetails?.units ??
+                                                        0) * 100
+                                                ) / 100
+                                            ).toFixed(2)}
                                         </Typography>
                                     </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography variant="caption">
-                                        NAV: {nav}
+                                </Card>
+                            </Stack>
+
+                            {(
+                                holdingDetails?.systematicInvestmentResponse ??
+                                []
+                            ).length > 0 && (
+                                <Stack>
+                                    <Typography variant="h5" mb={1}>
+                                        Systematic Plans
                                     </Typography>
-                                    <Typography variant="caption">
-                                        Units:{' '}
-                                        {Number(
-                                            Math.trunc(
-                                                (holdingDetails?.units ?? 0) *
-                                                    100
-                                            ) / 100
-                                        ).toFixed(2)}
-                                    </Typography>
+                                    {holdingDetails?.systematicInvestmentResponse.map(
+                                        (plan) => (
+                                            <SystematicPlanCard
+                                                key={
+                                                    (plan?.startdate ?? '') +
+                                                    (plan?.enddate ?? '') +
+                                                    plan.folioNumber +
+                                                    plan.mstarid
+                                                }
+                                                plan={plan}
+                                                handlePostToCart={
+                                                    handlePostToCart
+                                                }
+                                                collapsible={false}
+                                                showConfirminProgressDialog={
+                                                    showConfirminProgressDialog
+                                                }
+                                                setShowConfirminProgressDialog={
+                                                    setShowConfirminProgressDialog
+                                                }
+                                            />
+                                        )
+                                    )}
                                 </Stack>
-                            </Card>
+                            )}
 
                             <FormProvider {...form}>
                                 <DropDown
@@ -385,7 +448,7 @@ export function MFDetails() {
                                         }}
                                     >
                                         {transactions
-                                            ?.slice()
+                                            ?.slice(0, visibleTransactions)
                                             ?.sort(
                                                 (a, b) =>
                                                     new Date(
@@ -472,7 +535,20 @@ export function MFDetails() {
                                                     </Fragment>
                                                 )
                                             )}
-                                        <Link
+                                        {(transactions?.length ?? 0) >
+                                            visibleTransactions && (
+                                            <Button
+                                                onClick={handleLoadMore}
+                                                variant="text"
+                                                sx={{
+                                                    textDecoration: 'underline',
+                                                    paddingLeft: 0,
+                                                }}
+                                            >
+                                                Load More
+                                            </Button>
+                                        )}
+                                        {/* <Link
                                             to={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                                         >
                                             <Button
@@ -484,7 +560,7 @@ export function MFDetails() {
                                             >
                                                 VIEW ALL TRANSACTIONS
                                             </Button>
-                                        </Link>
+                                        </Link> */}
                                     </Card>
                                 </Stack>
                             </>

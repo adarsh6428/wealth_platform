@@ -564,7 +564,11 @@ export function Holdings() {
                                                                         >
                                                                             {index !==
                                                                                 0 && (
-                                                                                <Divider />
+                                                                                <Divider
+                                                                                    sx={{
+                                                                                        marginBottom: 2,
+                                                                                    }}
+                                                                                />
                                                                             )}
                                                                             <Stack
                                                                                 direction="row"

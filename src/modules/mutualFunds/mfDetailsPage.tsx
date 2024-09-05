@@ -18,7 +18,7 @@ import {
 import { format } from 'date-fns'
 import { ChangeEvent, Fragment, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { DropDown, Header, LoadingAnimation } from 'src/components'
 import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
@@ -542,12 +542,13 @@ export function MFDetails() {
                                                 variant="text"
                                                 sx={{
                                                     textDecoration: 'underline',
+                                                    paddingLeft: 0,
                                                 }}
                                             >
                                                 Load More
                                             </Button>
                                         )}
-                                        <Link
+                                        {/* <Link
                                             to={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                                         >
                                             <Button
@@ -559,7 +560,7 @@ export function MFDetails() {
                                             >
                                                 VIEW ALL TRANSACTIONS
                                             </Button>
-                                        </Link>
+                                        </Link> */}
                                     </Card>
                                 </Stack>
                             </>

@@ -23,6 +23,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Container,
     DialogTitle,
     Drawer,
@@ -47,7 +48,8 @@ import {
     PhoneInput,
     TextInput,
 } from 'src/components'
-import { yup } from 'src/utilities'
+import { useLoginStore } from 'src/providers'
+import { onBoardAgentSchema } from 'src/utilities'
 import { useRefer } from '../hooks'
 import { ReferEarnTab } from './ReferEarnTab'
 
@@ -57,23 +59,55 @@ export const ReferEarn = () => {
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [isHowWorks, setIsHowWorks] = useState(false)
     const [inviteSent, setInviteSent] = useState(false)
-    const { referData } = useRefer()
-
-    const form = useForm({
-        defaultValues: {},
-        resolver: yupResolver(yup.object().shape({})),
-    })
+    const {
+        referData,
+        useSaveAgentUserData,
+        roleMasterData,
+        getRoleMasterData,
+    } = useRefer()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const referEarnTabForm = useForm()
 
-    const roleMasterData = [
-        {
-            roleName: '',
-            rolecode: '',
-        },
-    ]
     const totalAgent =
         (referData?.activeAgentsNeeded ?? 0) + (referData?.activeAgents ?? 0)
+
+    const saveUserDataForm = useForm({
+        defaultValues: {
+            name: '',
+            phone: '',
+            email: '',
+            role: '',
+            loggedUserID: userLoggedInData?.userid,
+        },
+        resolver: yupResolver(onBoardAgentSchema),
+    })
+
+    const handleFormSubmit = saveUserDataForm.handleSubmit((data) => {
+        const nameParts = data.name?.split(' ')
+        useSaveAgentUserData.mutate(
+            {
+                firstName: nameParts[0] ?? '',
+                middlename:
+                    nameParts.length > 2
+                        ? nameParts.slice(1, -1).join(' ')
+                        : '',
+                lastName:
+                    nameParts.length > 1 ? nameParts[nameParts.length - 1] : '',
+                fullname: data.name,
+                mobileNumber: data.phone,
+                emailId: data.email,
+                roleCode: data.role,
+                loggedUserID: userLoggedInData?.userid ?? '',
+            },
+            {
+                onSuccess: () => {
+                    setIsHowWorks(false)
+                    setInviteSent(true)
+                },
+            }
+        )
+    })
 
     return (
         <AgentProfileStyles>
@@ -173,7 +207,7 @@ export const ReferEarn = () => {
                         Invite agents and earn <br /> commissions from their
                         sales.
                     </Typography>
-                    <Button fullWidth onClick={() => setIsAddCommentOpen(true)}>
+                    <Button fullWidth onClick={() => setIsHowWorks(true)}>
                         INVITE NEW AGENT
                     </Button>
                     <Typography
@@ -183,7 +217,7 @@ export const ReferEarn = () => {
                             fontWeight: 700,
                             color: theme.palette.info.light,
                         }}
-                        onClick={() => setIsHowWorks(true)}
+                        onClick={() => setIsAddCommentOpen(true)}
                     >
                         SEE HOW IT WORKS
                     </Typography>
@@ -237,7 +271,7 @@ export const ReferEarn = () => {
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
-                                        Add New Note
+                                        Spread The Word
                                     </Typography>
                                     <Typography>
                                         Tell other potential agents about the
@@ -263,10 +297,9 @@ export const ReferEarn = () => {
                             </TimelineItem>
                             <TimelineItem>
                                 <TimelineSeparator>
-                                    <TimelineConnector
-                                        sx={{ bgcolor: 'secondary.main' }}
-                                    />
+                                    <TimelineConnector />
                                     <TimelineDot color="primary">3</TimelineDot>
+                                    <TimelineConnector />
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
@@ -276,6 +309,40 @@ export const ReferEarn = () => {
                                         When someone uses your referral code
                                         during signup, they&apos;re linked to
                                         you.
+                                    </Typography>
+                                </TimelineContent>
+                            </TimelineItem>
+                            <TimelineItem>
+                                <TimelineSeparator>
+                                    <TimelineConnector />
+                                    <TimelineDot color="primary">4</TimelineDot>
+                                    <TimelineConnector />
+                                </TimelineSeparator>
+                                <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <Typography variant="h6" component="span">
+                                        They Start Earning
+                                    </Typography>
+                                    <Typography>
+                                        The new agent you referred starts making
+                                        sales through the app.
+                                    </Typography>
+                                </TimelineContent>
+                            </TimelineItem>
+                            <TimelineItem>
+                                <TimelineSeparator>
+                                    <TimelineConnector
+                                        sx={{ bgcolor: 'secondary.main' }}
+                                    />
+                                    <TimelineDot color="primary">5</TimelineDot>
+                                </TimelineSeparator>
+                                <TimelineContent sx={{ py: '12px', px: 2 }}>
+                                    <Typography variant="h6" component="span">
+                                        You Earn a Commission
+                                    </Typography>
+                                    <Typography>
+                                        For every sale your referred agent
+                                        makes, you automatically get a
+                                        percentage of it.
                                     </Typography>
                                 </TimelineContent>
                             </TimelineItem>
@@ -324,7 +391,7 @@ export const ReferEarn = () => {
                         </Box>
                     </Container>
                 </Box>
-                <ButtonContainer>
+                <ButtonContainer sx={{ mt: 8 }}>
                     <Button fullWidth>INVITE NEW AGENT</Button>
                 </ButtonContainer>
             </Drawer>
@@ -359,125 +426,152 @@ export const ReferEarn = () => {
                         </IconButton>
                     </DialogTitle>
                     <InviteAgentStyles>
-                        <Box sx={{ p: 3 }}>
-                            <FormProvider {...form}>
-                                <Stack gap={1}>
-                                    <TextInput
-                                        name="name"
-                                        label="Name *"
-                                        placeholder="Enter Full Name"
-                                        alphabetsOnly
-                                        maxLength={50}
-                                        variant="light"
-                                    />
-                                    <PhoneInput
-                                        label="Phone *"
-                                        name="phone"
-                                        placeholder="Enter Phone"
-                                        variant="light"
-                                        numericOnly
-                                        maxLength={10}
-                                    />
-                                    <TextInput
-                                        name="email"
-                                        label="Email *"
-                                        placeholder="Enter Email"
-                                        maxLength={50}
-                                        variant="light"
-                                    />
+                        <Box>
+                            <FormProvider {...saveUserDataForm}>
+                                <form onSubmit={handleFormSubmit}>
+                                    <Box sx={{ p: 3 }}>
+                                        <Stack gap={1}>
+                                            <TextInput
+                                                name="name"
+                                                label="Name *"
+                                                placeholder="Enter Full Name"
+                                                alphabetsOnly
+                                                maxLength={50}
+                                                variant="light"
+                                            />
+                                            <PhoneInput
+                                                label="Phone *"
+                                                name="phone"
+                                                placeholder="Enter Phone"
+                                                variant="light"
+                                                numericOnly
+                                                maxLength={10}
+                                            />
+                                            <TextInput
+                                                name="email"
+                                                label="Email *"
+                                                placeholder="Enter Email"
+                                                maxLength={50}
+                                                variant="light"
+                                            />
 
-                                    <DropDown
-                                        options={roleMasterData.map(
-                                            (roleItem) => ({
-                                                label: roleItem.roleName,
-                                                value: roleItem.rolecode,
-                                            })
-                                        )}
-                                        label="Role and Permissions"
-                                        name="role"
-                                        className="form-list-item-dropdown"
-                                    />
+                                            {/* <DropDown
+                                                options={roleMasterData.map(
+                                                    (roleItem) => ({
+                                                        label: roleItem.roleName,
+                                                        value: roleItem.rolecode,
+                                                    })
+                                                )}
+                                                label="Role and Permissions"
+                                                name="role"
+                                                className="form-list-item-dropdown"
+                                            /> */}
+                                            {getRoleMasterData.isLoading ? (
+                                                <Box>
+                                                    <CircularProgress />
+                                                </Box>
+                                            ) : (
+                                                <DropDown
+                                                    // placeholder="Select Role"
+                                                    options={roleMasterData.map(
+                                                        (roleItem) => ({
+                                                            label: roleItem.roleName,
+                                                            value: roleItem.rolecode,
+                                                        })
+                                                    )}
+                                                    label="Role and Permissions"
+                                                    name="role"
+                                                    className="form-list-item-dropdown"
+                                                />
+                                            )}
 
-                                    <List>
-                                        <ListItem className="form-list-item">
-                                            <ListItemIcon className="form-list-item-icon">
-                                                <Done />
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                className="form-list-item-text"
-                                                primary="Sell pre-underwritten Insurance policies"
-                                            />
-                                        </ListItem>
-                                        <ListItem className="form-list-item">
-                                            <ListItemIcon className="form-list-item-icon">
-                                                <Done />
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                className="form-list-item-text"
-                                                primary="Sell complex insurance policies via BQP"
-                                            />
-                                        </ListItem>
-                                        <ListItem className="form-list-item">
-                                            <ListItemIcon className="form-list-item-icon">
-                                                <Done />
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                className="form-list-item-text"
-                                                primary="Onboard more agents"
-                                            />
-                                        </ListItem>
-                                        <ListItem className="form-list-item">
-                                            <ListItemIcon className="form-list-item-icon">
-                                                <Done />
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                className="form-list-item-text"
-                                                primary="Another feature that could be decided later"
-                                            />
-                                        </ListItem>
-                                    </List>
-                                </Stack>
+                                            <List>
+                                                <ListItem className="form-list-item">
+                                                    <ListItemIcon className="form-list-item-icon">
+                                                        <Done />
+                                                    </ListItemIcon>
+                                                    <ListItemText
+                                                        className="form-list-item-text"
+                                                        primary="Sell pre-underwritten Insurance policies"
+                                                    />
+                                                </ListItem>
+                                                <ListItem className="form-list-item">
+                                                    <ListItemIcon className="form-list-item-icon">
+                                                        <Done />
+                                                    </ListItemIcon>
+                                                    <ListItemText
+                                                        className="form-list-item-text"
+                                                        primary="Sell complex insurance policies via BQP"
+                                                    />
+                                                </ListItem>
+                                                <ListItem className="form-list-item">
+                                                    <ListItemIcon className="form-list-item-icon">
+                                                        <Done />
+                                                    </ListItemIcon>
+                                                    <ListItemText
+                                                        className="form-list-item-text"
+                                                        primary="Onboard more agents"
+                                                    />
+                                                </ListItem>
+                                                <ListItem className="form-list-item">
+                                                    <ListItemIcon className="form-list-item-icon">
+                                                        <Done />
+                                                    </ListItemIcon>
+                                                    <ListItemText
+                                                        className="form-list-item-text"
+                                                        primary="Another feature that could be decided later"
+                                                    />
+                                                </ListItem>
+                                            </List>
+                                        </Stack>
+                                        <Card
+                                            sx={{
+                                                py: 2.5,
+                                                px: 2,
+                                                borderRadius: 2,
+                                                backgroundColor:
+                                                    theme.palette.common
+                                                        .darkBlue,
+                                                mt: 2,
+                                            }}
+                                        >
+                                            <Outbox />
+                                            <Typography>
+                                                WealthRight will send an
+                                                onboarding invitation link for
+                                                this invite.
+                                            </Typography>
+                                            <Typography sx={{ my: 3 }}>
+                                                Once they onboard and start
+                                                sales you will start earning a
+                                                commission.
+                                            </Typography>
+
+                                            <Typography
+                                                sx={{
+                                                    textAlign: 'center',
+                                                    fontWeight: 700,
+                                                    color: theme.palette.info
+                                                        .light,
+                                                }}
+                                                onClick={() =>
+                                                    setIsHowWorks(true)
+                                                }
+                                            >
+                                                SEE HOW IT WORKS
+                                            </Typography>
+                                        </Card>
+                                    </Box>
+                                    <ButtonContainer>
+                                        <Button fullWidth type="submit">
+                                            SEND INVITATION
+                                        </Button>
+                                    </ButtonContainer>
+                                </form>
                             </FormProvider>
-
-                            <Card
-                                sx={{
-                                    py: 2.5,
-                                    px: 2,
-                                    borderRadius: 2,
-                                    backgroundColor:
-                                        theme.palette.common.darkBlue,
-                                    mt: 2,
-                                }}
-                            >
-                                <Outbox />
-                                <Typography>
-                                    WealthRight will send an onboarding
-                                    invitation link for this invite.
-                                </Typography>
-                                <Typography sx={{ my: 3 }}>
-                                    Once they onboard and start sales you will
-                                    start earning a commission.
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        textAlign: 'center',
-                                        fontWeight: 700,
-                                        color: theme.palette.info.light,
-                                    }}
-                                    onClick={() => setIsHowWorks(true)}
-                                >
-                                    SEE HOW IT WORKS
-                                </Typography>
-                            </Card>
                         </Box>
                     </InviteAgentStyles>
                 </Box>
-                <ButtonContainer>
-                    <Button fullWidth onClick={() => setInviteSent(true)}>
-                        SEND INVITATION
-                    </Button>
-                </ButtonContainer>
             </Drawer>
 
             <Drawer
@@ -558,7 +652,8 @@ export const ReferEarn = () => {
                                     }}
                                     variant="h4"
                                 >
-                                    Vikram has been invited to WealthRight!
+                                    {saveUserDataForm.watch('name')} has been
+                                    invited to WealthRight!
                                 </Typography>
 
                                 <Typography

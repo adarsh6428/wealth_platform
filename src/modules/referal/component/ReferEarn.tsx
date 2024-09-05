@@ -25,9 +25,9 @@ import {
     Card,
     Container,
     DialogTitle,
-    Divider,
     Drawer,
     IconButton,
+    LinearProgress,
     List,
     ListItem,
     ListItemIcon,
@@ -48,6 +48,7 @@ import {
     TextInput,
 } from 'src/components'
 import { yup } from 'src/utilities'
+import { useRefer } from '../hooks'
 import { ReferEarnTab } from './ReferEarnTab'
 
 export const ReferEarn = () => {
@@ -56,6 +57,7 @@ export const ReferEarn = () => {
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [isHowWorks, setIsHowWorks] = useState(false)
     const [inviteSent, setInviteSent] = useState(false)
+    const { referData } = useRefer()
 
     const form = useForm({
         defaultValues: {},
@@ -70,6 +72,8 @@ export const ReferEarn = () => {
             rolecode: '',
         },
     ]
+    const totalAgent =
+        (referData?.activeAgentsNeeded ?? 0) + (referData?.activeAgents ?? 0)
 
     return (
         <AgentProfileStyles>
@@ -109,7 +113,7 @@ export const ReferEarn = () => {
                             <Typography
                                 sx={{ fontSize: '24px', fontWeight: 800 }}
                             >
-                                ₹0
+                                ₹{referData?.commissionAmount}
                             </Typography>
                         </Box>
                         <Box>
@@ -130,16 +134,16 @@ export const ReferEarn = () => {
 
                     <Card sx={{ padding: 2, borderRadius: '10px', mt: 2 }}>
                         <Typography>
-                            10 more active agents needed to open up commission
-                            withdrawals.
+                            {referData?.activeAgentsNeeded} more active agents
+                            needed to open up commission withdrawals.
                         </Typography>
-                        <Divider
-                            sx={{
-                                mt: 1.5,
-                                background: '#185A27',
-                                p: 0.5,
-                                borderRadius: 1,
-                            }}
+                        <LinearProgress
+                            variant="determinate"
+                            value={
+                                ((referData?.activeAgents ?? 0) / totalAgent) *
+                                100
+                            }
+                            sx={{ mt: 2, p: 0.5 }}
                         />
                     </Card>
                 </Card>
@@ -187,7 +191,7 @@ export const ReferEarn = () => {
 
                 {/* Other Model */}
                 <FormProvider {...referEarnTabForm}>
-                    <ReferEarnTab />
+                    <ReferEarnTab referData={referData} />
                 </FormProvider>
             </Container>
 
@@ -204,26 +208,17 @@ export const ReferEarn = () => {
                 }}
             >
                 <Box sx={{ position: 'relative', height: '100Vh' }}>
-                    <DialogTitle
-                        component={Stack}
-                        direction="row"
-                        alignItems="center"
-                        gap={2}
-                        justifyContent="space-between"
-                        position="sticky"
-                        top={0}
-                        zIndex={100}
-                        border={0}
-                        sx={{ background: theme.palette.background.paper }}
-                    >
-                        <IconButton onClick={() => setIsAddCommentOpen(false)}>
-                            <WestOutlined />
-                        </IconButton>
-                        <Typography sx={{ fontWeight: 700 }}>
-                            How It Works
-                        </Typography>
-                        <Box>.</Box>
-                    </DialogTitle>
+                    <Header
+                        options={{
+                            text: {
+                                title: 'How It Works',
+                            },
+
+                            iconAction: {
+                                primary: () => navigate(-1),
+                            },
+                        }}
+                    />
                     <Container>
                         <Timeline
                             sx={{

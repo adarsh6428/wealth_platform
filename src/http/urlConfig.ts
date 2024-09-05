@@ -21,7 +21,6 @@ const routes = (apiArgs?: ApiArgs) => ({
     getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
 
     getPaymentOrder: `${BASE_URL}/Payment/CreateOrder?UniqueID=${apiArgs?.UniqueID}`,
-
     // Notifications
     getNotificationDetails: `${NOTIFICATION}/GetNotificationDetails`,
     getNotificationCount: `${NOTIFICATION}/GetNotificationCount`,
@@ -172,6 +171,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getTopPerformingAgents: `${AGENT_MANAGER_BASE_URL}TopPerformingAgent/${apiArgs?.userId}/${apiArgs?.month}`,
     getAgentPerformance: `${AGENT_MANAGER_BASE_URL}/GetAgentPerformanceByUserId/${apiArgs?.userId}/${apiArgs?.month}`,
     updateEmailOrMobileNumber: `${AGENT_MANAGER_BASE_URL}/EmailOrMobileNumberChange`,
+    getReferredData: `${AGENT_MANAGER_BASE_URL}/GetReferredData`,
+    getCommissionDetailsByAgentId: `${AGENT_MANAGER_BASE_URL}/GetCommissionDetailsByAgentId/${apiArgs?.userId}`,
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,
     getEducationDropdownOptions: `${COMMON_BASE_URL}/GetFieldMaster/USER_EDUCATION`,

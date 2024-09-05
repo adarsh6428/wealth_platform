@@ -1,49 +1,71 @@
-import { MoreVert, NavigateNext, WestOutlined } from '@mui/icons-material'
+import { MoreVert, NavigateNext } from '@mui/icons-material'
 import { TabContext, TabList } from '@mui/lab'
 import {
     Box,
     Card,
-    DialogTitle,
     Divider,
     Drawer,
-    IconButton,
     Stack,
     Tab,
     Typography,
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Header } from 'src/components'
+import { Nullable } from 'src/utilities'
+import { ICommissionData, IUserReferralResponse, useRefer } from '../hooks'
 
-export const ReferEarnTab = () => {
+interface SalesData {
+    commissionAmount: string
+    healthIsuranceSale: number | null
+    lifeIsuranceSale: number | null
+    motorIsuranceSale: number | null
+    mutualFundsSale: number | null
+    total: number
+}
+
+export const ReferEarnTab = ({
+    referData,
+}: {
+    referData: Nullable<ICommissionData>
+}) => {
     const theme = useTheme()
     const [searchParam, setSearchParam] = useSearchParams()
     const [selectedTab, setSelectedTab] = useState<
         'pending' | 'active' | 'rejected'
     >(
-        (searchParam.get('start-new-tab') as
-            | 'pending'
-            | 'active'
-            | 'rejected') || 'pending'
+        (searchParam.get('tab') as 'pending' | 'active' | 'rejected') ||
+            'pending'
     )
-    // const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
-    //     useState<null | HTMLElement>(null)
-    // const [openMenu, setOpenMenu] = useState<string>(1)
-
-    // const handleCommentMenuOpen = (
-    //     event: React.MouseEvent<HTMLButtonElement>,
-    //     menuId: string
-    // ) => {
-    //     setCommentMenuAnchorEl(event.currentTarget)
-    //     setOpenMenu(menuId)
-    // }
-
-    // const handleCommentMenuClose = () => {
-    //     setCommentMenuAnchorEl(null)
-    //     setOpenMenu('')
-    // }
-
+    const navigate = useNavigate()
     const [detailInfo, setDetailInfo] = useState(false)
+    const { GetCommissionDetailsByAgentId } = useRefer()
+    const [commissionDetails, setCommissionDetails] =
+        useState<Nullable<SalesData>>()
+
+    const userCounts = referData?.userReferralResponse.reduce(
+        (acc, user) => {
+            if (user.subStageCode === 'InActive') acc.pending += 1
+            if (user.subStageCode === 'Active') acc.active += 1
+            if (user.subStageCode === 'Rejected') acc.rejected += 1
+            return acc
+        },
+        { pending: 0, active: 0, rejected: 0 }
+    )
+
+    const [activePersonDetails, setActivePersonDetails] =
+        useState<Nullable<IUserReferralResponse>>(null)
+
+    const activeDetails = (ele: IUserReferralResponse) => {
+        setDetailInfo(true)
+        setActivePersonDetails(ele)
+        GetCommissionDetailsByAgentId?.mutate(ele?.userId, {
+            onSuccess: (res) => {
+                setCommissionDetails(res.data.response)
+            },
+        })
+    }
 
     return (
         <>
@@ -52,7 +74,7 @@ export const ReferEarnTab = () => {
                     onChange={(_, value) => {
                         setSelectedTab(value)
                         const newParams = new URLSearchParams(searchParam)
-                        newParams.set('start-new-tab', value)
+                        newParams.set('tab', value)
                         setSearchParam(newParams, { replace: true })
                     }}
                     textColor="secondary"
@@ -86,7 +108,7 @@ export const ReferEarnTab = () => {
                                     ? 'info.main'
                                     : 'primary.dark',
                         }}
-                        label="Pending (3)"
+                        label={`Pending(${userCounts?.pending})`}
                         value="pending"
                         aria-expanded="false"
                         aria-label="Toggle menu"
@@ -98,7 +120,7 @@ export const ReferEarnTab = () => {
                                     ? 'info.main'
                                     : 'primary.dark',
                         }}
-                        label="Active (3)"
+                        label={`Active(${userCounts?.active})`}
                         value="active"
                         aria-expanded="false"
                         aria-label="Toggle menu"
@@ -111,175 +133,178 @@ export const ReferEarnTab = () => {
                                     ? 'info.main'
                                     : 'primary.dark',
                         }}
-                        label="Rejected (3)"
+                        label={`Rejected(${userCounts?.rejected})`}
                         value="rejected"
                         aria-expanded="false"
                         aria-label="Toggle menu"
                     />
                 </TabList>
 
-                <Stack pt={2} direction="column" gap={2}>
-                    {selectedTab === 'pending' && (
-                        <Card sx={{ p: 2, borderRadius: '16px' }}>
-                            <Typography fontWeight={700} py={1}>
-                                Arjun Sengupta
-                            </Typography>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
+                <Stack py={2} direction="column" gap={2}>
+                    {referData?.userReferralResponse
+                        .filter((e) => {
+                            if (selectedTab === 'pending')
+                                return e.subStageCode === 'InActive'
+                            if (selectedTab === 'active')
+                                return e.subStageCode === 'Active'
+                            if (selectedTab === 'rejected')
+                                return e.subStageCode === 'Rejected'
+                            return false
+                        })
+                        .map((e) => (
+                            <Card
+                                key={e.userId}
+                                sx={{ p: 2, borderRadius: '16px' }}
                             >
-                                <Box>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{ opacity: '50%' }}
-                                    >
-                                        Point of Sales
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{ opacity: '50%' }}
-                                    >
-                                        Invited on 12-Jan-24
-                                    </Typography>
-                                </Box>
-                                <Stack
-                                    flexDirection="row"
-                                    gap={2}
-                                    sx={{ color: theme.palette.info.light }}
-                                >
-                                    <Typography fontWeight={700}>
-                                        Remind
-                                    </Typography>
-                                    <MoreVert fontWeight={700} />
-                                    {/* <Box>
-                                    <IconButton
-                                        onClick={(e) =>
-                                            handleCommentMenuOpen(
-                                                e,
-                                                comment?.id
-                                            )
-                                        }
-                                        sx={{ p: 0 }}
-                                        aria-label="Comment Options"
-                                    >
-                                        <MoreVert
-                                            sx={{
-                                                color: 'info.light',
-                                            }}
-                                        />
-                                    </IconButton>
-
-                                    <Menu
-                                        anchorEl={commentMenuAnchorEl}
-                                        open={openMenu === comment?.id}
-                                        onClose={handleCommentMenuClose}
-                                        id={comment?.id}
-                                    >
-                                        <MenuItem
-                                        // onClick={() => {
-                                        //     setActiveComment(comment?.id)
-                                        //     setIsAddCommentOpen(true)
-                                        //     setCommentText(
-                                        //         comment?.comments
-                                        //     )
-                                        // }}
+                                {selectedTab === 'pending' && (
+                                    <>
+                                        <Typography fontWeight={700} py={1}>
+                                            {e.firstName} {e.lastName}
+                                        </Typography>
+                                        <Stack
+                                            flexDirection="row"
+                                            justifyContent="space-between"
                                         >
-                                            Edit
-                                        </MenuItem>
-                                    </Menu>
-                                </Box> */}
-                                </Stack>
-                            </Stack>
-                        </Card>
-                    )}
+                                            <Box>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{ opacity: '50%' }}
+                                                >
+                                                    {e.roleName}
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{ opacity: '50%' }}
+                                                >
+                                                    Invited on{' '}
+                                                    {new Date(
+                                                        e.createdon
+                                                    ).toLocaleDateString(
+                                                        'en-IN'
+                                                    )}
+                                                </Typography>
+                                            </Box>
+                                            <Stack
+                                                flexDirection="row"
+                                                gap={2}
+                                                sx={{
+                                                    color: theme.palette.info
+                                                        .light,
+                                                }}
+                                            >
+                                                <Typography fontWeight={700}>
+                                                    Remind
+                                                </Typography>
+                                                <MoreVert fontWeight={700} />
+                                            </Stack>
+                                        </Stack>
+                                    </>
+                                )}
 
-                    {selectedTab === 'active' && (
-                        <Card sx={{ p: 2, borderRadius: '16px' }}>
-                            <Box
-                                sx={{
-                                    backgroundColor:
-                                        theme.palette.common.darkGreen,
-                                    width: 'fit-content',
-                                    px: 2,
-                                    py: 1,
-                                    borderRadius: 100,
-                                }}
-                            >
-                                <Typography sx={{ fontWeight: 700 }}>
-                                    ACTIVE
-                                </Typography>
-                            </Box>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                                py={1}
-                            >
-                                <Typography fontWeight={700}>
-                                    Arjun Sengupta
-                                </Typography>
-                                <Stack flexDirection="row" gap={2}>
-                                    <Typography fontWeight={700}>
-                                        {' '}
-                                        + ₹5,600
-                                    </Typography>
-                                    <NavigateNext
-                                        sx={{ color: theme.palette.info.light }}
-                                        onClick={() => setDetailInfo(true)}
-                                    />
-                                </Stack>
-                            </Stack>
-                            <Box>
-                                <Typography
-                                    variant="body2"
-                                    sx={{ opacity: '50%' }}
-                                >
-                                    Point of Sales
-                                </Typography>
-                                <Typography
-                                    variant="body2"
-                                    sx={{ opacity: '50%', py: 0.5 }}
-                                >
-                                    Invited on 12-Jan-24
-                                </Typography>
-                            </Box>
-                        </Card>
-                    )}
+                                {selectedTab === 'active' && (
+                                    <>
+                                        <Box
+                                            sx={{
+                                                backgroundColor:
+                                                    theme.palette.common
+                                                        .darkGreen,
+                                                width: 'fit-content',
+                                                px: 2,
+                                                py: 1,
+                                                borderRadius: 100,
+                                            }}
+                                        >
+                                            <Typography
+                                                sx={{ fontWeight: 700 }}
+                                            >
+                                                ACTIVE
+                                            </Typography>
+                                        </Box>
+                                        <Stack
+                                            flexDirection="row"
+                                            justifyContent="space-between"
+                                            py={1}
+                                        >
+                                            <Typography fontWeight={700}>
+                                                {e.firstName} {e.lastName}
+                                            </Typography>
+                                            <Stack flexDirection="row" gap={2}>
+                                                <Typography fontWeight={700}>
+                                                    + ₹
+                                                    {e.agentCommissionAmount?.toLocaleString(
+                                                        'en-IN'
+                                                    )}
+                                                </Typography>
+                                                <NavigateNext
+                                                    sx={{
+                                                        color: theme.palette
+                                                            .info.light,
+                                                    }}
+                                                    onClick={() =>
+                                                        activeDetails(e)
+                                                    }
+                                                />
+                                            </Stack>
+                                        </Stack>
+                                        <Box>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ opacity: '50%' }}
+                                            >
+                                                {e.roleName}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ opacity: '50%', py: 0.5 }}
+                                            >
+                                                Invited on{' '}
+                                                {new Date(
+                                                    e.createdon
+                                                ).toLocaleDateString('en-IN')}
+                                            </Typography>
+                                        </Box>
+                                    </>
+                                )}
 
-                    {selectedTab === 'rejected' && (
-                        <Card sx={{ p: 2, borderRadius: '16px' }}>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                                py={1}
-                            >
-                                <Typography fontWeight={700}>
-                                    Arjun Sengupta
-                                </Typography>
-                                <Typography
-                                    variant="body2"
-                                    sx={{ opacity: '50%', py: 0.5 }}
-                                >
-                                    12-Jan-24
-                                </Typography>
-                            </Stack>
-
-                            <Typography variant="body2" sx={{ opacity: '50%' }}>
-                                Point of Sales
-                            </Typography>
-
-                            <Divider sx={{ my: 2 }} />
-
-                            <Typography
-                                sx={{
-                                    textAlign: 'center',
-                                    fontWeight: 700,
-                                    color: theme.palette.info.light,
-                                }}
-                            >
-                                INVITE AGAIN
-                            </Typography>
-                        </Card>
-                    )}
+                                {selectedTab === 'rejected' && (
+                                    <>
+                                        <Stack
+                                            flexDirection="row"
+                                            justifyContent="space-between"
+                                            py={1}
+                                        >
+                                            <Typography fontWeight={700}>
+                                                {e.firstName} {e.lastName}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ opacity: '50%', py: 0.5 }}
+                                            >
+                                                {new Date(
+                                                    e.createdon
+                                                ).toLocaleDateString('en-IN')}
+                                            </Typography>
+                                        </Stack>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ opacity: '50%' }}
+                                        >
+                                            {e.roleName}
+                                        </Typography>
+                                        <Divider sx={{ my: 2 }} />
+                                        <Typography
+                                            sx={{
+                                                textAlign: 'center',
+                                                fontWeight: 700,
+                                                color: theme.palette.info.light,
+                                            }}
+                                        >
+                                            INVITE AGAIN
+                                        </Typography>
+                                    </>
+                                )}
+                            </Card>
+                        ))}
                 </Stack>
             </TabContext>
             <Drawer
@@ -295,23 +320,17 @@ export const ReferEarnTab = () => {
                 }}
             >
                 <Box sx={{ position: 'relative', height: '100Vh' }}>
-                    <DialogTitle
-                        component={Stack}
-                        direction="row"
-                        alignItems="center"
-                        gap={2}
-                        justifyContent="space-between"
-                        position="sticky"
-                        top={0}
-                        zIndex={100}
-                        border={0}
-                        sx={{ background: theme.palette.background.paper }}
-                    >
-                        <IconButton onClick={() => setDetailInfo(false)}>
-                            <WestOutlined />
-                        </IconButton>
-                        <Typography>Varun Shrinivas Venugopal</Typography>
-                    </DialogTitle>
+                    <Header
+                        options={{
+                            text: {
+                                title: `${activePersonDetails?.firstName} ${activePersonDetails?.lastName}`,
+                            },
+
+                            iconAction: {
+                                primary: () => navigate(-1),
+                            },
+                        }}
+                    />
 
                     <Box sx={{ p: 3 }}>
                         <Card
@@ -322,14 +341,16 @@ export const ReferEarnTab = () => {
                                 // backgroundColor: theme.palette.common.darkBlue,
                             }}
                         >
-                            <Typography variant="h5">₹5,600</Typography>
+                            <Typography variant="h5">
+                                ₹{commissionDetails?.commissionAmount}
+                            </Typography>
                             <Typography mt={1} sx={{ opacity: '50%' }}>
                                 Your commission
                             </Typography>
                         </Card>
                         <Box>
                             <Typography variant="h5" sx={{ my: 2 }}>
-                                Varun’s Sales
+                                {activePersonDetails?.firstName}’s Sales
                             </Typography>
 
                             <Stack
@@ -339,7 +360,8 @@ export const ReferEarnTab = () => {
                             >
                                 <Typography>Health Insurance</Typography>
                                 <Typography fontWeight={700}>
-                                    ₹1,20,000
+                                    ₹
+                                    {commissionDetails?.healthIsuranceSale ?? 0}
                                 </Typography>
                             </Stack>
                             <Divider />
@@ -351,7 +373,7 @@ export const ReferEarnTab = () => {
                             >
                                 <Typography>Life Insurance</Typography>
                                 <Typography fontWeight={700}>
-                                    ₹60,000
+                                    ₹{commissionDetails?.lifeIsuranceSale ?? 0}
                                 </Typography>
                             </Stack>
                             <Divider />
@@ -363,7 +385,7 @@ export const ReferEarnTab = () => {
                             >
                                 <Typography>Motor Insurance</Typography>
                                 <Typography fontWeight={700}>
-                                    ₹30,000
+                                    ₹{commissionDetails?.motorIsuranceSale ?? 0}
                                 </Typography>
                             </Stack>
                             <Divider />
@@ -375,7 +397,7 @@ export const ReferEarnTab = () => {
                             >
                                 <Typography>Mutual Funds</Typography>
                                 <Typography fontWeight={700}>
-                                    ₹60,000
+                                    ₹{commissionDetails?.mutualFundsSale ?? 0}
                                 </Typography>
                             </Stack>
                             <Divider />
@@ -387,7 +409,7 @@ export const ReferEarnTab = () => {
                             >
                                 <Typography>Total</Typography>
                                 <Typography fontWeight={700}>
-                                    ₹2,80,000
+                                    ₹{commissionDetails?.total ?? 0}
                                 </Typography>
                             </Stack>
                         </Box>

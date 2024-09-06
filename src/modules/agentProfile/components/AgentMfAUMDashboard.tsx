@@ -36,7 +36,6 @@ export const AgentMfAUMDashboard = () => {
         getGenerateSystematicInvestmentsReport,
         isLoading,
         graphLoading,
-        docPath,
     } = useAgentMfAUMDashboard()
     const { agentId } = useParams()
     const { formatCurrency } = useCountryContext()
@@ -284,7 +283,6 @@ export const AgentMfAUMDashboard = () => {
                 getGenerateSystematicInvestmentsReport={
                     getGenerateSystematicInvestmentsReport
                 }
-                docPath={docPath}
             />
         </Container>
     )

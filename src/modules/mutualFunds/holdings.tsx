@@ -68,7 +68,6 @@ export function Holdings() {
         setTabValue,
         tabValue,
         existingHolders,
-        totalHoldings,
         // selfHoldings,
         getCustomerHoldings,
         dynamicTabs,
@@ -105,6 +104,7 @@ export function Holdings() {
                 ClientCode: holdingSummaryValues.bseId ?? '',
                 userid: userLoggedInData?.userid ?? '',
                 transcationtype: type,
+                reportType: 'InvestmentsReport',
             },
             {
                 onSuccess: async (res) => {
@@ -497,7 +497,12 @@ export function Holdings() {
                                     onClick={() => setSelectedTab('holding')}
                                     disableRipple
                                 >
-                                    Holdings ({totalHoldings})
+                                    Holdings (
+                                    {
+                                        Object.values(groupedHoldings).flat()
+                                            .length
+                                    }
+                                    )
                                 </Button>
                                 <Button
                                     variant="contained"

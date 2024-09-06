@@ -813,4 +813,5 @@ export interface SPreportinput {
     ClientCode?: string
     userid: string
     transcationtype: string
+    reportType: string
 }

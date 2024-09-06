@@ -38,14 +38,13 @@ interface ISystematicHoldingDialogProps {
         SPreportinput,
         unknown
     >
-    docPath: Nullable<string>
 }
 
 export const TotalSystematicHoldingDialog: React.FC<
     ISystematicHoldingDialogProps
-> = ({ type, SPData, getGenerateSystematicInvestmentsReport, docPath }) => {
+> = ({ type, SPData, getGenerateSystematicInvestmentsReport }) => {
     const theme = useTheme()
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const { agentId } = useParams()
     const handleShowDialog = () => {
@@ -123,6 +122,7 @@ export const TotalSystematicHoldingDialog: React.FC<
                 customerid: null,
                 userid: agentId ?? '',
                 transcationtype: type,
+                reportType: 'InvestmentsReport',
             },
             {
                 onSuccess: async (res) => {

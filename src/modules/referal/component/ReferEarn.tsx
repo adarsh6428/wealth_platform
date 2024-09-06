@@ -391,7 +391,10 @@ export const ReferEarn = () => {
                         </Box>
                     </Container>
                 </Box>
-                <ButtonContainer sx={{ mt: 8 }}>
+                <ButtonContainer
+                    sx={{ mt: 8 }}
+                    onClick={() => setIsHowWorks(true)}
+                >
                     <Button fullWidth>INVITE NEW AGENT</Button>
                 </ButtonContainer>
             </Drawer>
@@ -555,7 +558,7 @@ export const ReferEarn = () => {
                                                         .light,
                                                 }}
                                                 onClick={() =>
-                                                    setIsHowWorks(true)
+                                                    setIsAddCommentOpen(true)
                                                 }
                                             >
                                                 SEE HOW IT WORKS

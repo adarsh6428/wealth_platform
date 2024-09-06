@@ -73,17 +73,38 @@ export function MFDetails() {
         transactions,
         form,
         isAPIsLoading,
+        bseClientDetails,
     } = useHoldingsDetails()
 
     const {
         handlePostToCart,
         showConfirminProgressDialog,
         setShowConfirminProgressDialog,
+        holdings,
+        jointHoldings,
+        minorHoldings,
     } = useCustomerHoldings()
+
     const navigate = useNavigate()
 
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
         setSelectedFolio(event.target.value)
+    }
+
+    let accountHolder = ''
+
+    if (bseClientDetails?.investingFor === 'SELF') {
+        accountHolder = `Self ( ${holdings?.parentCustomerName.split(' ')[0]} )`
+    }
+    if (bseClientDetails?.investingFor === 'JOINT') {
+        accountHolder = `Joint ( ${holdings?.parentCustomerName.split(' ')[0]}, ${jointHoldings?.jointLifeHolder1?.customerName?.split(' ')[0].toLocaleUpperCase() ?? ''}${
+            jointHoldings?.jointLifeHolder2?.customerName
+                ? `, ${jointHoldings?.jointLifeHolder2.customerName.split(' ')[0]}`
+                : ''
+        })`
+    }
+    if (bseClientDetails?.investingFor === 'MINOR') {
+        accountHolder = `Minor ( ${holdings?.parentCustomerName.split(' ')[0]}, ${minorHoldings?.minor?.customerName.split(' ')[0]} )`
     }
 
     const circularMenuOptions = [
@@ -163,7 +184,7 @@ export function MFDetails() {
                             p={2}
                             bgcolor="primary.dark"
                         >
-                            Holder: Self(Roshan)
+                            Holder: {accountHolder}
                         </Typography>
                         <Stack height="100%" p={2} direction="column" gap={2}>
                             <Typography fontSize={18} fontWeight={800}>

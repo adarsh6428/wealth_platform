@@ -810,6 +810,8 @@ interface Customer {
 
 export interface SPreportinput {
     customerid: string | null
+    ClientCode?: string
     userid: string
     transcationtype: string
+    reportType: string
 }

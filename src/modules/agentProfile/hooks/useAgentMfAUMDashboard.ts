@@ -34,8 +34,6 @@ export const useAgentMfAUMDashboard = () => {
     const [totalSWPHoldings, setTotalSWPHolding] =
         useState<Nullable<IGetSPHoldings>>(null)
 
-    const [docPath, setDocPath] = useState<Nullable<string>>(null)
-
     const getAUMAndSIPGrowthMetrics = useQuery(
         ['getAUMAndSIPGrowthMetrics'],
         () =>
@@ -165,10 +163,6 @@ export const useAgentMfAUMDashboard = () => {
                 values
             ),
         {
-            onSuccess: (res) => {
-                const resData = res?.data?.response
-                setDocPath(resData)
-            },
             onError: (err) => {
                 console.log(err)
             },
@@ -190,7 +184,6 @@ export const useAgentMfAUMDashboard = () => {
         totalSTPHoldings,
         totalSWPHoldings,
         getGenerateSystematicInvestmentsReport,
-        docPath,
         isLoading:
             sipQuery.isLoading && stpQuery.isLoading && swpQuery.isLoading,
         graphLoading: getAUMAndSIPGrowthMetrics.isLoading,

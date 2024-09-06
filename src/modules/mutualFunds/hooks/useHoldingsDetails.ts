@@ -140,6 +140,7 @@ export const useHoldingsDetails = () => {
         form,
         holdingDetails,
         transactions: uniqueTransactions,
+        bseClientDetails,
         registeredOnBse:
             !!bseRegisteredDetails?.registeredOnBse &&
             !!bseClientDetails?.isFatcDeclarationDone,

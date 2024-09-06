@@ -1,7 +1,6 @@
 import {
     ArrowBack,
     ArrowDownward,
-    Close,
     KeyboardArrowDown,
     KeyboardArrowDownOutlined,
     KeyboardArrowRight,
@@ -9,6 +8,7 @@ import {
     KeyboardArrowUpOutlined,
     KeyboardDoubleArrowDown,
     KeyboardDoubleArrowRight,
+    Share,
 } from '@mui/icons-material'
 import { TabContext } from '@mui/lab'
 import {
@@ -23,17 +23,17 @@ import {
     MenuItem,
     Select,
     Stack,
-    Typography,
     styled,
+    Typography,
     useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ButtonContainer, LoadingAnimation } from 'src/components'
+import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
-import { Nullable } from 'src/utilities'
+import { useCountryContext, useLoginStore } from 'src/providers'
+import { handleDownloadFile, Nullable } from 'src/utilities'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
 import { SystematicPlanCard } from './SystematicPlanCard'
@@ -54,6 +54,7 @@ export function Holdings() {
     const [selectedTab, setSelectedTab] = useState<'holding' | 'systematic'>(
         'holding'
     )
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const theme = useTheme()
     const { formatCurrency } = useCountryContext()
     const { customerId } = useParams()
@@ -67,13 +68,13 @@ export function Holdings() {
         setTabValue,
         tabValue,
         existingHolders,
-        totalHoldings,
         // selfHoldings,
         getCustomerHoldings,
         dynamicTabs,
         handlePostToCart,
         showConfirminProgressDialog,
         setShowConfirminProgressDialog,
+        getGenerateSystematicInvestmentsReport,
     } = useCustomerHoldings()
     const { isMobile } = useViewPort()
 
@@ -94,6 +95,30 @@ export function Holdings() {
             default:
                 return <KeyboardArrowUp color="secondary" />
         }
+    }
+
+    const handleSPDownloadReport = (type: string) => {
+        getGenerateSystematicInvestmentsReport.mutate(
+            {
+                customerid: customerId ?? '',
+                ClientCode: holdingSummaryValues.bseId ?? '',
+                userid: userLoggedInData?.userid ?? '',
+                transcationtype: type,
+                reportType: 'InvestmentsReport',
+            },
+            {
+                onSuccess: async (res) => {
+                    const resData = res?.data?.response
+                    if (!resData) return
+                    try {
+                        const blob = await fetch(resData).then((r) => r.blob())
+                        handleDownloadFile(blob, `total${type}sReport`)
+                    } catch (error) {
+                        console.log(error)
+                    }
+                },
+            }
+        )
     }
 
     return (
@@ -472,7 +497,12 @@ export function Holdings() {
                                     onClick={() => setSelectedTab('holding')}
                                     disableRipple
                                 >
-                                    Holdings ({totalHoldings})
+                                    Holdings (
+                                    {
+                                        Object.values(groupedHoldings).flat()
+                                            .length
+                                    }
+                                    )
                                 </Button>
                                 <Button
                                     variant="contained"
@@ -1035,16 +1065,30 @@ export function Holdings() {
                             sx: {
                                 position: 'absolute',
                                 bottom: 0,
-                                borderRadius: 4,
-                                width: '90%',
-                                minHeight: '300px',
-                                backgroundColor: theme.palette.background.paper,
+                                // borderRadius: 4,
+                                // width: '90%',
+                                // minHeight: '300px',
+                                // backgroundColor: theme.palette.background.paper,
+                                backgroundColor: 'common.black',
                             },
                         }}
+                        fullScreen
                     >
-                        {!showShareDialog ? (
-                            <Stack p={2} gap={2}>
-                                <Stack
+                        <Container sx={{ px: 0 }}>
+                            <Header
+                                options={{
+                                    text: {
+                                        title: 'Reports',
+                                    },
+                                    iconAction: {
+                                        primary: () =>
+                                            setShowReportDialog(false),
+                                    },
+                                }}
+                            />
+                            {!showShareDialog ? (
+                                <Stack p={2} gap={2}>
+                                    {/* <Stack
                                     direction="row"
                                     justifyContent="space-between"
                                     alignItems="center"
@@ -1059,11 +1103,151 @@ export function Holdings() {
                                     >
                                         <Close />
                                     </IconButton>
+                                </Stack> */}
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                SIP Report
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton
+                                        // onClick={() =>
+                                        //     handleSPDownloadReport('SIP')
+                                        // }
+                                        >
+                                            <Share color="info" />
+                                        </IconButton>
+                                    </Stack>
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                STP Report
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton>
+                                            <Share color="info" />
+                                        </IconButton>
+                                    </Stack>
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                SWP Report
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton>
+                                            <Share color="info" />
+                                        </IconButton>
+                                    </Stack>
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                Portfolio Snapshot
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton>
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/share_windows_icon.svg"
+                                                // onClick={() => {
+                                                //     setShowShareDialog(true)
+                                                // }}
+                                            />
+                                        </IconButton>
+                                    </Stack>
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                Tax Report - 80C ELSS Proof
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF | Password is PAN in all
+                                                caps.
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton>
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/share_windows_icon.svg"
+                                                // onClick={() => {
+                                                //     setShowShareDialog(true)
+                                                // }}
+                                            />
+                                        </IconButton>
+                                    </Stack>
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                Tax Report - Capital Gains
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF | Password is PAN in all
+                                                caps.
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton>
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/share_windows_icon.svg"
+                                                // onClick={() => {
+                                                //     setShowShareDialog(true)
+                                                // }}
+                                            />
+                                        </IconButton>
+                                    </Stack>
                                 </Stack>
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                >
+                            ) : (
+                                <Stack p={2} gap={2}>
+                                    <Stack
+                                        direction="row"
+                                        // justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <IconButton
+                                            onClick={() =>
+                                                setShowShareDialog(false)
+                                            }
+                                        >
+                                            <ArrowBack />
+                                        </IconButton>
+                                        <Typography variant="h4">
+                                            Share Document
+                                        </Typography>
+                                    </Stack>
                                     <Stack direction="column">
                                         <Typography variant="h6">
                                             Portfolio Snapshot
@@ -1072,113 +1256,32 @@ export function Holdings() {
                                             PDF
                                         </Typography>
                                     </Stack>
-                                    <IconButton>
-                                        <Box
-                                            component="img"
-                                            src="/assets/icons/share_windows_icon.svg"
-
-                                            // onClick={() => {
-                                            //     setShowShareDialog(true)
-                                            // }}
-                                        />
-                                    </IconButton>
-                                </Stack>
-                                <Divider />
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Stack direction="column">
-                                        <Typography variant="h6">
-                                            Tax Report - 80C ELSS Proof
-                                        </Typography>
-                                        <Typography variant="body2">
-                                            PDF | Password is PAN in all caps.
-                                        </Typography>
+                                    <Stack justifyContent="space-between">
+                                        <Button
+                                            fullWidth
+                                            variant="contained"
+                                            sx={{ mb: theme.spacing(2) }}
+                                        >
+                                            SEND VIA EMAIL
+                                        </Button>
+                                        <Button
+                                            variant="outlined"
+                                            color="secondary"
+                                            sx={{ mb: theme.spacing(2) }}
+                                        >
+                                            SEND VIA WHATSAPP
+                                        </Button>
+                                        <Button
+                                            variant="outlined"
+                                            color="secondary"
+                                            sx={{ mb: theme.spacing(2) }}
+                                        >
+                                            SEND VIA SMS
+                                        </Button>
                                     </Stack>
-                                    <IconButton>
-                                        <Box
-                                            component="img"
-                                            src="/assets/icons/share_windows_icon.svg"
-                                            onClick={() => {
-                                                setShowShareDialog(true)
-                                            }}
-                                        />
-                                    </IconButton>
                                 </Stack>
-                                <Divider />
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Stack direction="column">
-                                        <Typography variant="h6">
-                                            Tax Report - Capital Gains
-                                        </Typography>
-                                        <Typography variant="body2">
-                                            PDF | Password is PAN in all caps.
-                                        </Typography>
-                                    </Stack>
-                                    <IconButton>
-                                        <Box
-                                            component="img"
-                                            src="/assets/icons/share_windows_icon.svg"
-                                            onClick={() => {
-                                                setShowShareDialog(true)
-                                            }}
-                                        />
-                                    </IconButton>
-                                </Stack>
-                            </Stack>
-                        ) : (
-                            <Stack p={2} gap={2}>
-                                <Stack
-                                    direction="row"
-                                    // justifyContent="space-between"
-                                    alignItems="center"
-                                >
-                                    <IconButton
-                                        onClick={() =>
-                                            setShowShareDialog(false)
-                                        }
-                                    >
-                                        <ArrowBack />
-                                    </IconButton>
-                                    <Typography variant="h4">
-                                        Share Document
-                                    </Typography>
-                                </Stack>
-                                <Stack direction="column">
-                                    <Typography variant="h6">
-                                        Portfolio Snapshot
-                                    </Typography>
-                                    <Typography variant="body2">PDF</Typography>
-                                </Stack>
-                                <Stack justifyContent="space-between">
-                                    <Button
-                                        fullWidth
-                                        variant="contained"
-                                        sx={{ mb: theme.spacing(2) }}
-                                    >
-                                        SEND VIA EMAIL
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        color="secondary"
-                                        sx={{ mb: theme.spacing(2) }}
-                                    >
-                                        SEND VIA WHATSAPP
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        color="secondary"
-                                        sx={{ mb: theme.spacing(2) }}
-                                    >
-                                        SEND VIA SMS
-                                    </Button>
-                                </Stack>
-                            </Stack>
-                        )}
+                            )}
+                        </Container>
                     </ReportsDialog>
                 </TabContext>
             )}

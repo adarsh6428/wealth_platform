@@ -11,6 +11,7 @@ import {
     IAddToCartRequestMF,
     IHoldings,
     Nullable,
+    SPreportinput,
     SystematicPlanHolding,
 } from 'src/utilities'
 
@@ -51,7 +52,6 @@ export const useCustomerHoldings = () => {
 
         {
             onSuccess: (res) => {
-                // console.log(res.data)
                 const resData: IHoldings = res?.data.response
                 setHoldingsResp(resData)
                 const isJointExisting =
@@ -226,8 +226,6 @@ export const useCustomerHoldings = () => {
                 return acc
             }, {} as GroupedHoldings)
 
-            console.log(groupedHoldings)
-
             systematicPlanHolding = userHoldings.flatMap((item) =>
                 (item.systematicInvestmentResponse || []).map((response) => ({
                     ...response,
@@ -391,6 +389,20 @@ export const useCustomerHoldings = () => {
         postToCart.mutate(data)
     }
 
+    const getGenerateSystematicInvestmentsReport = useMutation(
+        ['generateSystematicInvestmentsReport'],
+        (values: SPreportinput) =>
+            authAxios.post(
+                getApiUrl('generateSystematicInvestmentsReport'),
+                values
+            ),
+        {
+            onError: (err) => {
+                console.log(err)
+            },
+        }
+    )
+
     return {
         holdings,
         tabValue,
@@ -411,5 +423,6 @@ export const useCustomerHoldings = () => {
         showConfirminProgressDialog,
         setShowConfirminProgressDialog,
         handlePostToCart,
+        getGenerateSystematicInvestmentsReport,
     }
 }

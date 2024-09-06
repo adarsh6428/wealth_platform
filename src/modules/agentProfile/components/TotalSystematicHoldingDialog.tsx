@@ -38,14 +38,13 @@ interface ISystematicHoldingDialogProps {
         SPreportinput,
         unknown
     >
-    docPath: Nullable<string>
 }
 
 export const TotalSystematicHoldingDialog: React.FC<
     ISystematicHoldingDialogProps
-> = ({ type, SPData, getGenerateSystematicInvestmentsReport, docPath }) => {
+> = ({ type, SPData, getGenerateSystematicInvestmentsReport }) => {
     const theme = useTheme()
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const { agentId } = useParams()
     const handleShowDialog = () => {
@@ -117,20 +116,27 @@ export const TotalSystematicHoldingDialog: React.FC<
         }
     }
 
-    const handleSPDownloadReport = async () => {
-        getGenerateSystematicInvestmentsReport.mutate({
-            customerid: null,
-            userid: agentId ?? '',
-            transcationtype: type,
-        })
-
-        if (!docPath) return
-        try {
-            const blob = await fetch(docPath).then((r) => r.blob())
-            handleDownloadFile(blob, `total${type}sReport`)
-        } catch (error) {
-            console.log(error)
-        }
+    const handleSPDownloadReport = () => {
+        getGenerateSystematicInvestmentsReport.mutate(
+            {
+                customerid: null,
+                userid: agentId ?? '',
+                transcationtype: type,
+                reportType: 'InvestmentsReport',
+            },
+            {
+                onSuccess: async (res) => {
+                    const resData = res?.data?.response
+                    if (!resData) return
+                    try {
+                        const blob = await fetch(resData).then((r) => r.blob())
+                        handleDownloadFile(blob, `total${type}sReport`)
+                    } catch (error) {
+                        console.log(error)
+                    }
+                },
+            }
+        )
     }
 
     return (

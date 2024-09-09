@@ -22,6 +22,7 @@ export interface ITransaction {
     orderType: 'SIP'
     orderDate: '2023-09-09 00:00:00'
     allotmentAmount: 100
+    allottedunit: 0.1
 }
 
 export const useHoldingsDetails = () => {

@@ -104,7 +104,7 @@ export function Holdings() {
                 ClientCode: holdingSummaryValues.bseId ?? '',
                 userid: userLoggedInData?.userid ?? '',
                 transcationtype: type,
-                reportType: 'InvestmentsReport',
+                reportType: type === 'CAS' ? 'CASReport' : 'InvestmentsReport',
             },
             {
                 onSuccess: async (res) => {
@@ -447,6 +447,11 @@ export function Holdings() {
                                                 lineHeight: theme.spacing(3),
                                             }}
                                         >
+                                            {holdingSummaryValues.totalValue -
+                                                holdingSummaryValues.investedValue >
+                                            0
+                                                ? '+'
+                                                : '-'}
                                             {formatCurrency(
                                                 Math.trunc(
                                                     ((holdingSummaryValues.totalValue ??
@@ -469,13 +474,13 @@ export function Holdings() {
                                         <Typography
                                             variant="overline"
                                             sx={{
-                                                color:
-                                                    holdingSummaryValues?.xirr >=
-                                                    0
-                                                        ? theme.palette.common
-                                                              .lightGreen
-                                                        : theme.palette.error
-                                                              .main,
+                                                // color:
+                                                //     holdingSummaryValues?.xirr >=
+                                                //     0
+                                                //         ? theme.palette.common
+                                                //               .lightGreen
+                                                //         : theme.palette.error
+                                                //               .main,
                                                 lineHeight: theme.spacing(3),
                                             }}
                                         >
@@ -732,11 +737,14 @@ export function Holdings() {
                                                                                         t.foliono
                                                                                     }
                                                                                 </Typography>
-                                                                                <Typography variant="body2">
-                                                                                    {t?.units ??
-                                                                                        '-'}{' '}
-                                                                                    Units
-                                                                                </Typography>
+                                                                                {t?.units !=
+                                                                                    null && (
+                                                                                    <Typography variant="body2">
+                                                                                        {t?.units ??
+                                                                                            '-'}{' '}
+                                                                                        Units
+                                                                                    </Typography>
+                                                                                )}
                                                                             </Stack>
                                                                         </Stack>
                                                                     )
@@ -1117,9 +1125,9 @@ export function Holdings() {
                                             </Typography>
                                         </Stack>
                                         <IconButton
-                                        // onClick={() =>
-                                        //     handleSPDownloadReport('SIP')
-                                        // }
+                                            onClick={() =>
+                                                handleSPDownloadReport('SIP')
+                                            }
                                         >
                                             <Share color="info" />
                                         </IconButton>
@@ -1137,7 +1145,11 @@ export function Holdings() {
                                                 PDF
                                             </Typography>
                                         </Stack>
-                                        <IconButton>
+                                        <IconButton
+                                            onClick={() =>
+                                                handleSPDownloadReport('STP')
+                                            }
+                                        >
                                             <Share color="info" />
                                         </IconButton>
                                     </Stack>
@@ -1154,11 +1166,36 @@ export function Holdings() {
                                                 PDF
                                             </Typography>
                                         </Stack>
-                                        <IconButton>
+                                        <IconButton
+                                            onClick={() =>
+                                                handleSPDownloadReport('SWP')
+                                            }
+                                        >
                                             <Share color="info" />
                                         </IconButton>
                                     </Stack>
                                     <Divider />
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack direction="column">
+                                            <Typography variant="h6">
+                                                CAS Report
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                PDF
+                                            </Typography>
+                                        </Stack>
+                                        <IconButton
+                                            onClick={() =>
+                                                handleSPDownloadReport('CAS')
+                                            }
+                                        >
+                                            <Share color="info" />
+                                        </IconButton>
+                                    </Stack>
+                                    {/* <Divider />
                                     <Stack
                                         direction="row"
                                         justifyContent="space-between"
@@ -1228,7 +1265,7 @@ export function Holdings() {
                                                 // }}
                                             />
                                         </IconButton>
-                                    </Stack>
+                                    </Stack> */}
                                 </Stack>
                             ) : (
                                 <Stack p={2} gap={2}>

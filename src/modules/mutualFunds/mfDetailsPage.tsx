@@ -482,6 +482,7 @@ export function MFDetails() {
                                             ?.map(
                                                 (
                                                     {
+                                                        allottedunit,
                                                         allotmentAmount,
                                                         orderDate,
                                                         orderType,
@@ -508,7 +509,7 @@ export function MFDetails() {
                                                                 <Typography variant="overline">
                                                                     {orderType}
                                                                 </Typography>
-                                                                <Typography
+                                                                {/* <Typography
                                                                     fontSize={
                                                                         11
                                                                     }
@@ -517,17 +518,19 @@ export function MFDetails() {
                                                                     {
                                                                         folioNumber
                                                                     }
+                                                                </Typography> */}
+                                                                <Typography
+                                                                    fontSize={
+                                                                        11
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        allottedunit
+                                                                    }{' '}
+                                                                    Units
                                                                 </Typography>
                                                             </Stack>
                                                             <Stack textAlign="right">
-                                                                <Typography variant="caption">
-                                                                    {format(
-                                                                        new Date(
-                                                                            orderDate
-                                                                        ),
-                                                                        'dd MMM, yy'
-                                                                    )}
-                                                                </Typography>
                                                                 <Typography variant="overline">
                                                                     {formatCurrency(
                                                                         Math.trunc(
@@ -539,6 +542,14 @@ export function MFDetails() {
                                                                             minimumFractionDigits: 2,
                                                                             maximumFractionDigits: 2,
                                                                         }
+                                                                    )}
+                                                                </Typography>
+                                                                <Typography variant="caption">
+                                                                    {format(
+                                                                        new Date(
+                                                                            orderDate
+                                                                        ),
+                                                                        'dd MMM, yy'
                                                                     )}
                                                                 </Typography>
                                                             </Stack>

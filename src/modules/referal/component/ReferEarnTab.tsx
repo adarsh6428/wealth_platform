@@ -133,7 +133,7 @@ export const ReferEarnTab = ({
                                     ? 'info.main'
                                     : 'primary.dark',
                         }}
-                        label={`Rejected(${userCounts?.rejected})`}
+                        label={`Dropped(${userCounts?.rejected})`}
                         value="rejected"
                         aria-expanded="false"
                         aria-label="Toggle menu"
@@ -327,7 +327,7 @@ export const ReferEarnTab = ({
                             },
 
                             iconAction: {
-                                primary: () => navigate(-1),
+                                primary: () => setDetailInfo(false),
                             },
                         }}
                     />

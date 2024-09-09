@@ -7,7 +7,6 @@ import {
     KeyboardArrowRightOutlined,
     Outbox,
     QuizOutlined,
-    WestOutlined,
 } from '@mui/icons-material'
 import {
     Timeline,
@@ -25,7 +24,6 @@ import {
     Card,
     CircularProgress,
     Container,
-    DialogTitle,
     Drawer,
     IconButton,
     LinearProgress,
@@ -68,7 +66,6 @@ export const ReferEarn = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
 
     const referEarnTabForm = useForm()
-
     const totalAgent =
         (referData?.activeAgentsNeeded ?? 0) + (referData?.activeAgents ?? 0)
 
@@ -121,19 +118,24 @@ export const ReferEarn = () => {
                     },
                 }}
             />
-            <Container>
-                <Card sx={{ padding: 2, mt: 2 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={2}>
-                            <QuizOutlined />
-                            <Typography variant="h6">
-                                See how it works
-                            </Typography>
+            <Container sx={{ height: '85vh' }}>
+                {referData && (
+                    <Card sx={{ padding: 2, mt: 2 }}>
+                        <Stack
+                            flexDirection="row"
+                            justifyContent="space-between"
+                            onClick={() => setIsAddCommentOpen(true)}
+                        >
+                            <Stack flexDirection="row" gap={2}>
+                                <QuizOutlined />
+                                <Typography variant="h6">
+                                    See how it works
+                                </Typography>
+                            </Stack>
+                            <KeyboardArrowRightOutlined />
                         </Stack>
-                        <KeyboardArrowRightOutlined />
-                    </Stack>
-                </Card>
-
+                    </Card>
+                )}
                 <Card
                     sx={{
                         backgroundColor: theme.palette.primary.dark,
@@ -147,7 +149,7 @@ export const ReferEarn = () => {
                             <Typography
                                 sx={{ fontSize: '24px', fontWeight: 800 }}
                             >
-                                ₹{referData?.commissionAmount}
+                                ₹{referData?.commissionAmount ?? 0}
                             </Typography>
                         </Box>
                         <Box>
@@ -159,7 +161,7 @@ export const ReferEarn = () => {
                             <Typography
                                 sx={{ fontSize: '11px', fontWeight: 400 }}
                             >
-                                0 Agents
+                                {referData?.activeAgents ?? 0} Agents
                             </Typography>
                         </Box>
                     </Stack>
@@ -168,8 +170,8 @@ export const ReferEarn = () => {
 
                     <Card sx={{ padding: 2, borderRadius: '10px', mt: 2 }}>
                         <Typography>
-                            {referData?.activeAgentsNeeded} more active agents
-                            needed to open up commission withdrawals.
+                            {referData?.activeAgentsNeeded ?? 10} more active
+                            agents needed to open up commission withdrawals.
                         </Typography>
                         <LinearProgress
                             variant="determinate"
@@ -181,54 +183,61 @@ export const ReferEarn = () => {
                         />
                     </Card>
                 </Card>
-
-                <Card sx={{ py: 2.5, px: 2, borderRadius: 2 }}>
-                    <Box
-                        sx={{
-                            textAlign: 'center',
-                            padding: '25px',
-                            backgroundColor: theme.palette.info.dark,
-                            width: '74px',
-                            height: '74px',
-                            margin: 'auto',
-                            borderRadius: '100%',
-                        }}
-                    >
-                        <AddReactionOutlined />
-                    </Box>
-                    <Typography
-                        sx={{
-                            p: 3,
-                            textAlign: 'center',
-                            fontWeight: 800,
-                            fontSize: 18,
-                        }}
-                    >
-                        Invite agents and earn <br /> commissions from their
-                        sales.
-                    </Typography>
-                    <Button fullWidth onClick={() => setIsHowWorks(true)}>
-                        INVITE NEW AGENT
-                    </Button>
-                    <Typography
-                        sx={{
-                            pt: 2,
-                            textAlign: 'center',
-                            fontWeight: 700,
-                            color: theme.palette.info.light,
-                        }}
-                        onClick={() => setIsAddCommentOpen(true)}
-                    >
-                        SEE HOW IT WORKS
-                    </Typography>
-                </Card>
+                {!referData && (
+                    <Card sx={{ py: 2.5, px: 2, borderRadius: 2 }}>
+                        <Box
+                            sx={{
+                                textAlign: 'center',
+                                padding: '25px',
+                                backgroundColor: theme.palette.info.dark,
+                                width: '74px',
+                                height: '74px',
+                                margin: 'auto',
+                                borderRadius: '100%',
+                            }}
+                        >
+                            <AddReactionOutlined />
+                        </Box>
+                        <Typography
+                            sx={{
+                                p: 3,
+                                textAlign: 'center',
+                                fontWeight: 800,
+                                fontSize: 18,
+                            }}
+                        >
+                            Invite agents and earn <br /> commissions from their
+                            sales.
+                        </Typography>
+                        <Button fullWidth onClick={() => setIsHowWorks(true)}>
+                            INVITE NEW AGENT
+                        </Button>
+                        <Typography
+                            sx={{
+                                pt: 2,
+                                textAlign: 'center',
+                                fontWeight: 700,
+                                color: theme.palette.info.light,
+                            }}
+                            onClick={() => setIsAddCommentOpen(true)}
+                        >
+                            SEE HOW IT WORKS
+                        </Typography>
+                    </Card>
+                )}
 
                 {/* Other Model */}
-                <FormProvider {...referEarnTabForm}>
-                    <ReferEarnTab referData={referData} />
-                </FormProvider>
+                {referData && (
+                    <FormProvider {...referEarnTabForm}>
+                        <ReferEarnTab referData={referData} />
+                    </FormProvider>
+                )}
             </Container>
-
+            <ButtonContainer>
+                <Button fullWidth onClick={() => setIsHowWorks(true)}>
+                    INVITE NEW AGENT
+                </Button>
+            </ButtonContainer>
             <Drawer
                 anchor="right"
                 open={isAddCommentOpen}
@@ -241,7 +250,7 @@ export const ReferEarn = () => {
                     },
                 }}
             >
-                <Box sx={{ position: 'relative', height: '100Vh' }}>
+                <Box sx={{ position: 'relative', height: '85Vh' }}>
                     <Header
                         options={{
                             text: {
@@ -249,7 +258,7 @@ export const ReferEarn = () => {
                             },
 
                             iconAction: {
-                                primary: () => navigate(-1),
+                                primary: () => setIsAddCommentOpen(false),
                             },
                         }}
                     />
@@ -266,14 +275,27 @@ export const ReferEarn = () => {
                         >
                             <TimelineItem>
                                 <TimelineSeparator>
-                                    <TimelineDot color="primary">1</TimelineDot>
+                                    <TimelineDot color="primary">
+                                        <IconButton
+                                            sx={{
+                                                width: '50px',
+                                                height: '50px',
+                                                fontWeight: 700,
+                                            }}
+                                        >
+                                            1
+                                        </IconButton>
+                                    </TimelineDot>
                                     <TimelineConnector />
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
                                         Spread The Word
                                     </Typography>
-                                    <Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: 0.5, lineHeight: 1.7 }}
+                                    >
                                         Tell other potential agents about the
                                         app&apos;s benefits.
                                     </Typography>
@@ -282,14 +304,27 @@ export const ReferEarn = () => {
                             <TimelineItem>
                                 <TimelineSeparator>
                                     <TimelineConnector />
-                                    <TimelineDot color="primary">2</TimelineDot>
+                                    <TimelineDot color="primary">
+                                        <IconButton
+                                            sx={{
+                                                width: '50px',
+                                                height: '50px',
+                                                fontWeight: 700,
+                                            }}
+                                        >
+                                            2
+                                        </IconButton>
+                                    </TimelineDot>
                                     <TimelineConnector />
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
                                         Invite Agents From Your App
                                     </Typography>
-                                    <Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: 0.5, lineHeight: 2 }}
+                                    >
                                         Your app sends them a unique link when
                                         you invite them on this platform.
                                     </Typography>
@@ -298,14 +333,27 @@ export const ReferEarn = () => {
                             <TimelineItem>
                                 <TimelineSeparator>
                                     <TimelineConnector />
-                                    <TimelineDot color="primary">3</TimelineDot>
+                                    <TimelineDot color="primary">
+                                        <IconButton
+                                            sx={{
+                                                width: '50px',
+                                                height: '50px',
+                                                fontWeight: 700,
+                                            }}
+                                        >
+                                            3
+                                        </IconButton>
+                                    </TimelineDot>
                                     <TimelineConnector />
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
                                         New Agent Signs Up
                                     </Typography>
-                                    <Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: 0.5, lineHeight: 2 }}
+                                    >
                                         When someone uses your referral code
                                         during signup, they&apos;re linked to
                                         you.
@@ -315,14 +363,27 @@ export const ReferEarn = () => {
                             <TimelineItem>
                                 <TimelineSeparator>
                                     <TimelineConnector />
-                                    <TimelineDot color="primary">4</TimelineDot>
+                                    <TimelineDot color="primary">
+                                        <IconButton
+                                            sx={{
+                                                width: '50px',
+                                                height: '50px',
+                                                fontWeight: 700,
+                                            }}
+                                        >
+                                            4
+                                        </IconButton>
+                                    </TimelineDot>
                                     <TimelineConnector />
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
                                         They Start Earning
                                     </Typography>
-                                    <Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: 0.5, lineHeight: 2 }}
+                                    >
                                         The new agent you referred starts making
                                         sales through the app.
                                     </Typography>
@@ -333,13 +394,26 @@ export const ReferEarn = () => {
                                     <TimelineConnector
                                         sx={{ bgcolor: 'secondary.main' }}
                                     />
-                                    <TimelineDot color="primary">5</TimelineDot>
+                                    <TimelineDot color="primary">
+                                        <IconButton
+                                            sx={{
+                                                width: '50px',
+                                                height: '50px',
+                                                fontWeight: 700,
+                                            }}
+                                        >
+                                            5
+                                        </IconButton>
+                                    </TimelineDot>
                                 </TimelineSeparator>
                                 <TimelineContent sx={{ py: '12px', px: 2 }}>
                                     <Typography variant="h6" component="span">
                                         You Earn a Commission
                                     </Typography>
-                                    <Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: 0.5 }}
+                                    >
                                         For every sale your referred agent
                                         makes, you automatically get a
                                         percentage of it.
@@ -372,9 +446,10 @@ export const ReferEarn = () => {
                                     marginTop="10px"
                                 />
                             </Stack>
-                            <Typography variant="body2">
-                                Tell other potential agents about the app&apos;s
-                                benefits.
+                            <Typography variant="body2" sx={{ opacity: 0.5 }}>
+                                The more agents you refer who actively use the
+                                app, the more commissions you&apos;ll earn over
+                                time. There&apos;s no limit!
                             </Typography>
                         </Card>
 
@@ -412,27 +487,22 @@ export const ReferEarn = () => {
                 }}
             >
                 <Box sx={{ position: 'relative', height: '100Vh' }}>
-                    <DialogTitle
-                        component={Stack}
-                        direction="row"
-                        alignItems="center"
-                        gap={2}
-                        justifyContent="space-between"
-                        position="sticky"
-                        top={0}
-                        zIndex={100}
-                        border={0}
-                        sx={{ background: theme.palette.background.paper }}
-                    >
-                        <IconButton onClick={() => setIsHowWorks(false)}>
-                            <WestOutlined />
-                        </IconButton>
-                    </DialogTitle>
+                    <Header
+                        options={{
+                            text: {
+                                title: 'Invite New Agent',
+                            },
+
+                            iconAction: {
+                                primary: () => setIsHowWorks(false),
+                            },
+                        }}
+                    />
                     <InviteAgentStyles>
                         <Box>
                             <FormProvider {...saveUserDataForm}>
                                 <form onSubmit={handleFormSubmit}>
-                                    <Box sx={{ p: 3 }}>
+                                    <Box sx={{ p: 2 }}>
                                         <Stack gap={1}>
                                             <TextInput
                                                 name="name"

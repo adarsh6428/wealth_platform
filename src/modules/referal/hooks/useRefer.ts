@@ -84,7 +84,12 @@ export const useRefer = () => {
     const useSaveAgentUserData = useMutation(
         ['saveAgentUserMaster'],
         (values: ISaveAgentMasterData) =>
-            authAxios.post(getApiUrl('saveAgentUserMaster'), values)
+            authAxios.post(getApiUrl('saveAgentUserMaster'), values),
+        {
+            onSuccess: () => {
+                sendReferredData.refetch()
+            },
+        }
     )
 
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])

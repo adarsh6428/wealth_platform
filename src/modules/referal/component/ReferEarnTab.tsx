@@ -29,11 +29,6 @@ interface SalesData {
     total: number
 }
 
-interface InviteElement {
-    userId: string
-    stageCode: string
-}
-
 export const ReferEarnTab = ({
     referData,
 }: {
@@ -42,6 +37,7 @@ export const ReferEarnTab = ({
     const theme = useTheme()
     const [searchParam, setSearchParam] = useSearchParams()
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const [cancelUserId, setCancelUserId] = useState('')
     const open = Boolean(anchorEl)
     const [selectedTab, setSelectedTab] = useState<
         'pending' | 'active' | 'rejected'
@@ -87,10 +83,10 @@ export const ReferEarnTab = ({
         UpdateUserStatusForInviteAgain?.mutate(ele)
     }
 
-    const cancelInvite = (ele: InviteElement) => {
+    const cancelInvite = () => {
         updateAgent?.mutate(
             {
-                userId: ele?.userId,
+                userId: cancelUserId,
                 loggedUserID: userLoggedInData?.userid,
                 stagecode: 'AREJ',
             },
@@ -102,12 +98,17 @@ export const ReferEarnTab = ({
         )
     }
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (
+        event: React.MouseEvent<HTMLButtonElement>,
+        userId: string
+    ) => {
         event.stopPropagation()
         setAnchorEl(event.currentTarget)
+        setCancelUserId(userId)
     }
     const handleClose = useCallback(() => {
         setAnchorEl(null)
+        setCancelUserId('')
     }, [])
     return (
         <>
@@ -244,7 +245,12 @@ export const ReferEarnTab = ({
                                                 </Typography>
 
                                                 <IconButton
-                                                    onClick={handleClick}
+                                                    onClick={(item) =>
+                                                        handleClick(
+                                                            item,
+                                                            e?.userId
+                                                        )
+                                                    }
                                                     sx={{
                                                         color: theme.palette
                                                             .info.light,
@@ -271,9 +277,7 @@ export const ReferEarnTab = ({
                                                             py: 0.5,
                                                             fontWeight: 700,
                                                         }}
-                                                        onClick={() =>
-                                                            cancelInvite(e)
-                                                        }
+                                                        onClick={cancelInvite}
                                                     >
                                                         CANCEL INVITE
                                                     </MenuItem>

@@ -434,15 +434,14 @@ export const ReferEarn = () => {
                                         mb: 1,
                                     }}
                                 >
-                                    Invite agents and earn <br /> commissions
-                                    from their sales.
+                                    More Referrals, <br /> More Commissions!
                                 </Typography>
                                 <Box
                                     component="img"
                                     src="/assets/icons/bookmark_star.svg"
                                     alt="bookmark_star"
-                                    width="21px"
-                                    height="27px"
+                                    width="36px"
+                                    height="36px"
                                     marginTop="10px"
                                 />
                             </Stack>

@@ -27,6 +27,7 @@ export interface ICommissionData {
 
 export const useRefer = () => {
     const [referData, setReferData] = useState<Nullable<ICommissionData>>(null)
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const sendReferredData = useQuery(
         ['getReferredData'],
         () =>
@@ -35,7 +36,7 @@ export const useRefer = () => {
                 stageCode: 'ALL',
                 pageIndex: '0',
                 pageSize: '20',
-                loggedUserID: 'US654321',
+                loggedUserID: userLoggedInData?.userid,
             }),
         {
             onSuccess: (res) => {
@@ -93,7 +94,6 @@ export const useRefer = () => {
     )
 
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
-    const { loggedInData: userLoggedInData } = useLoginStore()
     const getRoleMasterData = useQuery(
         ['getRoleMasterData'],
         (): Promise<AxiosResponse> =>

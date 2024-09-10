@@ -93,6 +93,8 @@ export interface ISaveAgentMasterData {
     emailId: string
     roleCode: string
     loggedUserID: string
+    pageName?: string
+    referredBy?: string
 }
 
 export interface FileData {

@@ -5,14 +5,18 @@ import {
     Card,
     Divider,
     Drawer,
+    IconButton,
+    Menu,
+    MenuItem,
     Stack,
     Tab,
     Typography,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { ICommissionData, IUserReferralResponse, useRefer } from '../hooks'
 
@@ -25,6 +29,11 @@ interface SalesData {
     total: number
 }
 
+interface InviteElement {
+    userId: string
+    stageCode: string
+}
+
 export const ReferEarnTab = ({
     referData,
 }: {
@@ -32,23 +41,30 @@ export const ReferEarnTab = ({
 }) => {
     const theme = useTheme()
     const [searchParam, setSearchParam] = useSearchParams()
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
     const [selectedTab, setSelectedTab] = useState<
         'pending' | 'active' | 'rejected'
     >(
         (searchParam.get('tab') as 'pending' | 'active' | 'rejected') ||
             'pending'
     )
-    const navigate = useNavigate()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+
     const [detailInfo, setDetailInfo] = useState(false)
-    const { GetCommissionDetailsByAgentId } = useRefer()
+    const {
+        GetCommissionDetailsByAgentId,
+        UpdateUserStatusForInviteAgain,
+        updateAgent,
+    } = useRefer()
     const [commissionDetails, setCommissionDetails] =
         useState<Nullable<SalesData>>()
 
     const userCounts = referData?.userReferralResponse.reduce(
         (acc, user) => {
-            if (user.subStageCode === 'InActive') acc.pending += 1
-            if (user.subStageCode === 'Active') acc.active += 1
-            if (user.subStageCode === 'Rejected') acc.rejected += 1
+            if (user.subStageCode === 'Pending') acc.pending += 1
+            if (user.subStageCode === ('Active' || 'InActive')) acc.active += 1
+            if (user.subStageCode === 'rejected') acc.rejected += 1
             return acc
         },
         { pending: 0, active: 0, rejected: 0 }
@@ -67,6 +83,32 @@ export const ReferEarnTab = ({
         })
     }
 
+    const inviteAgainAndUpdate = (ele: string) => {
+        UpdateUserStatusForInviteAgain?.mutate(ele)
+    }
+
+    const cancelInvite = (ele: InviteElement) => {
+        updateAgent?.mutate(
+            {
+                userId: ele?.userId,
+                loggedUserID: userLoggedInData?.userid,
+                stagecode: ele?.stageCode,
+            },
+            {
+                onSuccess: () => {
+                    setAnchorEl(null)
+                },
+            }
+        )
+    }
+
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation()
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = useCallback(() => {
+        setAnchorEl(null)
+    }, [])
     return (
         <>
             <TabContext value={selectedTab}>
@@ -140,13 +182,15 @@ export const ReferEarnTab = ({
                     />
                 </TabList>
 
-                <Stack py={2} direction="column" gap={2}>
+                <Stack py={2} direction="column" gap={2} mb={8}>
                     {referData?.userReferralResponse
                         .filter((e) => {
                             if (selectedTab === 'pending')
-                                return e.subStageCode === 'InActive'
+                                return e.subStageCode === 'Pending'
                             if (selectedTab === 'active')
-                                return e.subStageCode === 'Active'
+                                return (
+                                    e.subStageCode === ('Active' || 'InActive')
+                                )
                             if (selectedTab === 'rejected')
                                 return e.subStageCode === 'Rejected'
                             return false
@@ -192,10 +236,48 @@ export const ReferEarnTab = ({
                                                         .light,
                                                 }}
                                             >
-                                                <Typography fontWeight={700}>
+                                                <Typography
+                                                    fontWeight={700}
+                                                    sx={{ pt: 0.5 }}
+                                                >
                                                     Remind
                                                 </Typography>
-                                                <MoreVert fontWeight={700} />
+
+                                                <IconButton
+                                                    onClick={handleClick}
+                                                    sx={{
+                                                        color: theme.palette
+                                                            .info.light,
+                                                        pt: 0,
+                                                    }}
+                                                >
+                                                    <MoreVert
+                                                        fontWeight={700}
+                                                    />
+                                                </IconButton>
+                                                <Menu
+                                                    anchorEl={anchorEl}
+                                                    open={open}
+                                                    onClose={handleClose}
+                                                    PaperProps={{
+                                                        style: {
+                                                            background:
+                                                                'primary.dark',
+                                                        },
+                                                    }}
+                                                >
+                                                    <MenuItem
+                                                        sx={{
+                                                            py: 0.5,
+                                                            fontWeight: 700,
+                                                        }}
+                                                        onClick={() =>
+                                                            cancelInvite(e)
+                                                        }
+                                                    >
+                                                        CANCEL INVITE
+                                                    </MenuItem>
+                                                </Menu>
                                             </Stack>
                                         </Stack>
                                     </>
@@ -206,18 +288,29 @@ export const ReferEarnTab = ({
                                         <Box
                                             sx={{
                                                 backgroundColor:
-                                                    theme.palette.common
-                                                        .darkGreen,
+                                                    e.subStageCode ===
+                                                    'InActive'
+                                                        ? theme.palette.common
+                                                              .darkRed
+                                                        : theme.palette.common
+                                                              .darkGreen,
                                                 width: 'fit-content',
                                                 px: 2,
                                                 py: 1,
                                                 borderRadius: 100,
+                                                color:
+                                                    e.subStageCode ===
+                                                    'InActive'
+                                                        ? theme.palette.common
+                                                              .redWarning
+                                                        : theme.palette.common
+                                                              .lightGreen,
                                             }}
                                         >
                                             <Typography
                                                 sx={{ fontWeight: 700 }}
                                             >
-                                                ACTIVE
+                                                {e.subStageCode}
                                             </Typography>
                                         </Box>
                                         <Stack
@@ -298,6 +391,9 @@ export const ReferEarnTab = ({
                                                 fontWeight: 700,
                                                 color: theme.palette.info.light,
                                             }}
+                                            onClick={() =>
+                                                inviteAgainAndUpdate(e.userId)
+                                            }
                                         >
                                             INVITE AGAIN
                                         </Typography>

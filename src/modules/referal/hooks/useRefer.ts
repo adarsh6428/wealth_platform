@@ -55,6 +55,32 @@ export const useRefer = () => {
             )
     )
 
+    const UpdateUserStatusForInviteAgain = useMutation(
+        ['updateUserStatusForInviteAgain'],
+        (userId: string) =>
+            authAxios.get(
+                getApiUrl('updateUserStatusForInviteAgain', {
+                    userId,
+                })
+            ),
+        {
+            onSuccess: () => {
+                sendReferredData.refetch()
+            },
+        }
+    )
+
+    const updateAgent = useMutation(
+        ['updateAgent'],
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (values: any) => authAxios.post(getApiUrl('updateAgent'), values),
+        {
+            onSuccess: () => {
+                sendReferredData.refetch()
+            },
+        }
+    )
+
     const useSaveAgentUserData = useMutation(
         ['saveAgentUserMaster'],
         (values: ISaveAgentMasterData) =>
@@ -85,9 +111,11 @@ export const useRefer = () => {
     return {
         sendReferredData,
         GetCommissionDetailsByAgentId,
+        UpdateUserStatusForInviteAgain,
         referData,
         useSaveAgentUserData,
         roleMasterData,
+        updateAgent,
         getRoleMasterData,
     }
 }

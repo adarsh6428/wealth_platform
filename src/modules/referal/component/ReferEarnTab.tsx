@@ -64,7 +64,7 @@ export const ReferEarnTab = ({
         (acc, user) => {
             if (user.subStageCode === 'Pending') acc.pending += 1
             if (user.subStageCode === ('Active' || 'InActive')) acc.active += 1
-            if (user.subStageCode === 'rejected') acc.rejected += 1
+            if (user.subStageCode === 'Rejected') acc.rejected += 1
             return acc
         },
         { pending: 0, active: 0, rejected: 0 }
@@ -92,7 +92,7 @@ export const ReferEarnTab = ({
             {
                 userId: ele?.userId,
                 loggedUserID: userLoggedInData?.userid,
-                stagecode: ele?.stageCode,
+                stagecode: 'AREJ',
             },
             {
                 onSuccess: () => {

@@ -96,11 +96,14 @@ export const ReferEarn = () => {
                 emailId: data.email,
                 roleCode: data.role,
                 loggedUserID: userLoggedInData?.userid ?? '',
+                pageName: 'AgentReferral',
+                referredBy: userLoggedInData?.userid,
             },
             {
                 onSuccess: () => {
                     setIsHowWorks(false)
                     setInviteSent(true)
+                    saveUserDataForm.reset()
                 },
             }
         )
@@ -118,7 +121,7 @@ export const ReferEarn = () => {
                     },
                 }}
             />
-            <Container sx={{ height: '85vh' }}>
+            <Container>
                 {referData && (
                     <Card sx={{ padding: 2, mt: 2 }}>
                         <Stack
@@ -233,7 +236,7 @@ export const ReferEarn = () => {
                     </FormProvider>
                 )}
             </Container>
-            <ButtonContainer>
+            <ButtonContainer sx={{ position: 'fixed', bottom: 0 }}>
                 <Button fullWidth onClick={() => setIsHowWorks(true)}>
                     INVITE NEW AGENT
                 </Button>

@@ -59,7 +59,11 @@ export const ReferEarnTab = ({
     const userCounts = referData?.userReferralResponse.reduce(
         (acc, user) => {
             if (user.subStageCode === 'Pending') acc.pending += 1
-            if (user.subStageCode === ('Active' || 'InActive')) acc.active += 1
+            if (
+                user.subStageCode === 'Active' ||
+                user.subStageCode === 'InActive'
+            )
+                acc.active += 1
             if (user.subStageCode === 'Rejected') acc.rejected += 1
             return acc
         },
@@ -190,7 +194,8 @@ export const ReferEarnTab = ({
                                 return e.subStageCode === 'Pending'
                             if (selectedTab === 'active')
                                 return (
-                                    e.subStageCode === ('Active' || 'InActive')
+                                    e.subStageCode === 'Active' ||
+                                    e.subStageCode === 'InActive'
                                 )
                             if (selectedTab === 'rejected')
                                 return e.subStageCode === 'Rejected'

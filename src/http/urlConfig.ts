@@ -176,6 +176,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateEmailOrMobileNumber: `${AGENT_MANAGER_BASE_URL}/EmailOrMobileNumberChange`,
     getReferredData: `${AGENT_MANAGER_BASE_URL}/GetReferredData`,
     getCommissionDetailsByAgentId: `${AGENT_MANAGER_BASE_URL}/GetCommissionDetailsByAgentId/${apiArgs?.userId}`,
+    updateUserStatusForInviteAgain: `${AGENT_MANAGER_BASE_URL}/UpdateUserStatusForInviteAgain/${apiArgs?.userId}`,
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,
     getEducationDropdownOptions: `${COMMON_BASE_URL}/GetFieldMaster/USER_EDUCATION`,

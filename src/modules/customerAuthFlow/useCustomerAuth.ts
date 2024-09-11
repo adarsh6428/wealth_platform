@@ -235,25 +235,14 @@ export const useCustomerAuth = () => {
 
     const purchaseOrder = useMutation(
         'purchaseOrder',
-        () =>
-            authAxios.post(
-                getApiUrl('purchaseOrder'),
-                {
-                    cartIds: selectedCarts,
-                    emailId:
-                        MFCartResponse?.[parseInt(selectedTab, 10)]?.emailId,
-                    phoneNo:
-                        MFCartResponse?.[parseInt(selectedTab, 10)]?.mobile,
-                    bseStarClientCode: BSEStarClientCode ?? '',
-                } satisfies IPurchaseOrderPayload,
-                {
-                    ...(tokenDetails && {
-                        headers: {
-                            Authorization: `Bearer ${tokenDetails?.accessToken}`,
-                        },
-                    }),
-                }
-            ),
+        (payload: IPurchaseOrderPayload) =>
+            authAxios.post(getApiUrl('purchaseOrder'), payload, {
+                ...(tokenDetails && {
+                    headers: {
+                        Authorization: `Bearer ${tokenDetails?.accessToken}`,
+                    },
+                }),
+            }),
         {
             onSuccess: (res) => {
                 setVerifyOTPAPIResponse(res.data)

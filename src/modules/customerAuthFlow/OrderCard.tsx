@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import { CancelOutlined, PauseOutlined } from '@mui/icons-material'
 import {
     Alert,
@@ -8,8 +9,16 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { FormProvider, useForm } from 'react-hook-form'
+import { DropDown, TextInput } from 'src/components'
 import { useCountryContext } from 'src/providers'
-import { ICart, convertTimestamp, getFriendlyDateOfMonth } from 'src/utilities'
+import {
+    convertTimestamp,
+    getFriendlyDateOfMonth,
+    ICart,
+    yup,
+} from 'src/utilities'
+import { sipCancelationReason } from 'src/utilities/masters'
 import { systematicPlanType } from '../mutualFunds'
 
 type TData = Pick<
@@ -31,12 +40,26 @@ type TData = Pick<
     | 'noOfInstallments'
     | 'sipdate'
     | 'orderType'
+    | 'reason'
+    | 'ceaseBseCode'
 >
 
 interface AuthOrderCard {
     type: 'auth'
     checked: boolean
     checkboxHandler: () => void
+    // SIPForm: UseFormReturn<
+    //     {
+    //         otherReason?: yup.Maybe<string | undefined>
+    //         reasonCode: string
+    //     },
+    //     undefined
+    // >
+    formData: (arg: {
+        cartid: number
+        reasonCode: string
+        otherReason?: string
+    }) => void
 }
 
 interface TransactionOrderCard {
@@ -81,6 +104,48 @@ export const OrderCard = (props: OrderCardProps) => {
                     label: 'Terminate - SIP',
                 }
         }
+    }
+
+    const SIPForm = useForm({
+        defaultValues: {
+            reasonCode: data?.ceaseBseCode ?? '',
+            otherReason: data?.reason ?? '',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                reasonCode: yup.string().required(),
+                otherReason: yup
+                    .string()
+                    .notRequired()
+                    .nullable()
+                    .when('reasonCode', {
+                        is: (value: string) => value === '13',
+                        then: (schema) =>
+                            schema.required(
+                                'Select reason for Unable to Reach'
+                            ),
+                    }),
+            })
+        ),
+    })
+
+    if (type === 'auth' && data.type === 'SIPCancellation') {
+        SIPForm.watch((values) => {
+            if (values.reasonCode && values.otherReason) {
+                const labelValue = sipCancelationReason.find(
+                    (item) => item.value === values.reasonCode
+                )?.label
+
+                props.formData({
+                    cartid: data.cartid,
+                    reasonCode: values.reasonCode,
+                    otherReason:
+                        labelValue === 'Others'
+                            ? values.otherReason
+                            : labelValue,
+                })
+            }
+        })
     }
 
     return (
@@ -366,6 +431,30 @@ export const OrderCard = (props: OrderCardProps) => {
                                             </Typography>
                                         </Stack>
                                     </>
+                                )}
+
+                            {type === 'auth' &&
+                                data.type === 'SIPCancellation' && (
+                                    <FormProvider {...SIPForm}>
+                                        <DropDown
+                                            placeholder="Non availability of Funds"
+                                            options={sipCancelationReason}
+                                            variant="dark"
+                                            label="Select reason for cancellation"
+                                            name="reasonCode"
+                                        />
+                                        {SIPForm.watch('reasonCode') ===
+                                            '13' && (
+                                            <TextInput
+                                                name="otherReason"
+                                                label="Please specify the reason"
+                                                placeholder="Enter reason"
+                                                fullWidth
+                                                multiline
+                                                minRows={3}
+                                            />
+                                        )}
+                                    </FormProvider>
                                 )}
                             {data.mandatename != null && (
                                 <>

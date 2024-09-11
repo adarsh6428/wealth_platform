@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
+import { IPurchaseOrderPayload } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
@@ -118,6 +119,36 @@ export const CustomerAuthorisation = () => {
         return { totalPurchase, totalRedeemtion }
     }, [MFCartResponse, selectedTab])
 
+    interface FormValues {
+        reasonCode: string
+        otherReason?: string
+        cartid?: number
+    }
+
+    const [dataFromChild, setDataFromChild] = useState<FormValues[]>([])
+    const formData = (cartId: number, currentId: number, data: FormValues) => {
+        setDataFromChild((prevData) => {
+            const updatedData = prevData.filter(
+                (item) => item.cartid !== cartId
+            )
+            return [...updatedData, data]
+        })
+    }
+
+    const handlePurchaseOrder = () => {
+        const ceaseBseCodes = dataFromChild
+
+        const payload: IPurchaseOrderPayload = {
+            cartIds: selectedCarts,
+            emailId: MFCartResponse?.[parseInt(selectedTab, 10)]?.emailId,
+            phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)]?.mobile,
+            bseStarClientCode: BSEStarClientCode ?? '',
+            ...(ceaseBseCodes.length && { ceaseBseCodes }),
+        }
+
+        purchaseOrder.mutate(payload)
+    }
+
     return (
         <CustomerAuthStyled>
             <CustomerAuthHeader />
@@ -216,6 +247,13 @@ export const CustomerAuthorisation = () => {
                                             )}
                                             checkboxHandler={() =>
                                                 checkboxHandler(item.cartid)
+                                            }
+                                            formData={(data) =>
+                                                formData(
+                                                    item.cartid,
+                                                    data.cartid,
+                                                    data
+                                                )
                                             }
                                         />
                                     ))}
@@ -440,7 +478,8 @@ export const CustomerAuthorisation = () => {
                     variant="contained"
                     fullWidth
                     loading={purchaseOrder.isLoading}
-                    onClick={() => purchaseOrder.mutate()}
+                    onClick={handlePurchaseOrder}
+                    // onClick={() => purchaseOrder.mutate()}
                     disabled={selectedCarts.length === 0}
                 >
                     Confirm

@@ -66,6 +66,8 @@ export interface ICart {
     description: string
     status: string
     toSchemename: Nullable<string>
+    ceaseBseCode?: Nullable<string>
+    reason?: Nullable<string>
 }
 
 export interface IMFResp {

@@ -207,17 +207,13 @@ export function Holdings() {
                             </MenuItem> */}
 
                             {/* "Self" option */}
-                            {existingHolders.isSelfExisting && (
+                            {/* {existingHolders.isSelfExisting && (
                                 <MenuItem value="self">
                                     Self’s Holdings (
                                     {holdings?.parentCustomerName.split(' ')[0]}
                                     )
-                                    {/* (
-                                    {selfHoldings?.customerHoldings?.holdings
-                                        ?.length ?? 0}
-                                    ) */}
                                 </MenuItem>
-                            )}
+                            )} */}
 
                             {/* Dynamic options */}
                             {dynamicTabs.map((tab) => (

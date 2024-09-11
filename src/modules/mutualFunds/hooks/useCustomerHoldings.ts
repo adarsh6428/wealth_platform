@@ -40,7 +40,6 @@ export const useCustomerHoldings = () => {
     const [showConfirminProgressDialog, setShowConfirminProgressDialog] =
         useState(false)
     const { sendAuthLink } = useMutualFundsContext()
-
     const getCustomerHoldings = useQuery(
         ['getCustomerHoldings'],
         (): Promise<AxiosResponse> =>
@@ -86,6 +85,7 @@ export const useCustomerHoldings = () => {
     const selfHoldings = holdings?.relatedCustomerTransactionsAndHoldings?.find(
         (item) => !!item.self
     )
+
     const jointHoldings =
         holdings?.relatedCustomerTransactionsAndHoldings?.find(
             (item) => !!item.jointLifeHolder1 || !!item.jointLifeHolder2
@@ -97,6 +97,12 @@ export const useCustomerHoldings = () => {
 
     const dynamicTabs = useMemo(() => {
         if (!holdings) return []
+
+        const selfHoldingstwo =
+            holdings?.relatedCustomerTransactionsAndHoldings?.filter(
+                (item) => !!item.self
+            )
+
         const jointHoldings =
             holdings?.relatedCustomerTransactionsAndHoldings?.filter(
                 (item) => !!item.jointLifeHolder1 || !!item.jointLifeHolder2
@@ -105,6 +111,11 @@ export const useCustomerHoldings = () => {
             holdings?.relatedCustomerTransactionsAndHoldings?.filter(
                 (item) => !!item.minor
             )
+
+        const selfUsers = selfHoldingstwo?.map((item) => ({
+            label: `Self’s Holdings (${holdings?.parentCustomerName.split(' ')[0]} - ${item.clientCode} )`,
+            value: item,
+        }))
         const jointUsers = jointHoldings?.map((item) => ({
             label: `Joint (${holdings.parentCustomerName.split(' ')[0]}, ${item.jointLifeHolder1?.customerName?.split(' ')[0].toLocaleUpperCase() ?? ''}${
                 item.jointLifeHolder2?.customerName
@@ -122,6 +133,10 @@ export const useCustomerHoldings = () => {
         }))
 
         return [
+            ...(selfUsers ?? []).map((item) => ({
+                label: item.label,
+                value: item.value,
+            })),
             ...(jointUsers ?? []).map((item) => ({
                 label: item.label,
                 value: item.value,
@@ -362,7 +377,8 @@ export const useCustomerHoldings = () => {
     useEffect(() => {
         if (dynamicTabs?.length > 0) {
             setTabValue(
-                existingHolders.isSelfExisting ? 'self' : dynamicTabs[0].label
+                dynamicTabs[0].label
+                // existingHolders.isSelfExisting ? 'self' : dynamicTabs[0].label
             )
         } else {
             setTabValue('self')

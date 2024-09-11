@@ -451,7 +451,7 @@ export function Holdings() {
                                                 holdingSummaryValues.investedValue >
                                             0
                                                 ? '+'
-                                                : '-'}
+                                                : ''}
                                             {formatCurrency(
                                                 Math.trunc(
                                                     ((holdingSummaryValues.totalValue ??

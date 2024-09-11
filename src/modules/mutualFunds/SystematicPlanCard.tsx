@@ -185,7 +185,8 @@ export const SystematicPlanCard = ({
             </Box>
             {plan.status === 'inprogress' ||
             plan.trtype === 'ISIP' ||
-            !plan.bseregistrationno ? (
+            !plan.bseregistrationno ||
+            plan.bseregistrationno === '0' ? (
                 <Chip
                     label="Not Available"
                     sx={{

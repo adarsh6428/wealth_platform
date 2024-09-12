@@ -57,8 +57,8 @@ interface AuthOrderCard {
     // >
     formData: (arg: {
         cartid: number
-        reasonCode: string
-        otherReason?: string
+        CeaseBseCode: string
+        Reason?: string
     }) => void
 }
 
@@ -138,8 +138,8 @@ export const OrderCard = (props: OrderCardProps) => {
 
                 props.formData({
                     cartid: data.cartid,
-                    reasonCode: values.reasonCode,
-                    otherReason:
+                    CeaseBseCode: values.reasonCode,
+                    Reason:
                         labelValue === 'Others'
                             ? values.otherReason
                             : labelValue,

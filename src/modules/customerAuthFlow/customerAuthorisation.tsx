@@ -120,8 +120,8 @@ export const CustomerAuthorisation = () => {
     }, [MFCartResponse, selectedTab])
 
     interface FormValues {
-        reasonCode: string
-        otherReason?: string
+        CeaseBseCode: string
+        Reason?: string
         cartid?: number
     }
 

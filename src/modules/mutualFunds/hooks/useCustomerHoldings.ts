@@ -113,7 +113,7 @@ export const useCustomerHoldings = () => {
             )
 
         const selfUsers = selfHoldingstwo?.map((item) => ({
-            label: `Self’s Holdings (${holdings?.parentCustomerName.split(' ')[0]} - ${item.clientCode})`,
+            label: `Self’s Holdings (${holdings?.parentCustomerName.split(' ')[0]} - ${item.clientCode} )`,
             value: item,
         }))
         const jointUsers = jointHoldings?.map((item) => ({

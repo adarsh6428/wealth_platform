@@ -52,6 +52,7 @@ export const ReferEarnTab = ({
         GetCommissionDetailsByAgentId,
         UpdateUserStatusForInviteAgain,
         updateAgent,
+        referralReminder,
     } = useRefer()
     const [commissionDetails, setCommissionDetails] =
         useState<Nullable<SalesData>>()
@@ -100,6 +101,10 @@ export const ReferEarnTab = ({
                 },
             }
         )
+    }
+
+    const handleReminder = (userId: string) => {
+        referralReminder.mutate({ userId, statusCode: 'ReferralReminder' })
     }
 
     const handleClick = (
@@ -242,12 +247,20 @@ export const ReferEarnTab = ({
                                                         .light,
                                                 }}
                                             >
-                                                <Typography
-                                                    fontWeight={700}
-                                                    sx={{ pt: 0.5 }}
+                                                <IconButton
+                                                    onClick={() =>
+                                                        handleReminder(
+                                                            e?.userId
+                                                        )
+                                                    }
                                                 >
-                                                    Remind
-                                                </Typography>
+                                                    <Typography
+                                                        fontWeight={700}
+                                                        sx={{ pt: 0.5 }}
+                                                    >
+                                                        Remind
+                                                    </Typography>
+                                                </IconButton>
 
                                                 <IconButton
                                                     onClick={(item) =>

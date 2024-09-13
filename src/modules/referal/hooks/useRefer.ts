@@ -25,6 +25,11 @@ export interface ICommissionData {
     userReferralResponse: IUserReferralResponse[]
 }
 
+interface IReferralReminder {
+    userId: string
+    statusCode: string
+}
+
 export const useRefer = () => {
     const [referData, setReferData] = useState<Nullable<ICommissionData>>(null)
     const { loggedInData: userLoggedInData } = useLoginStore()
@@ -93,6 +98,17 @@ export const useRefer = () => {
         }
     )
 
+    const referralReminder = useMutation(
+        ['sendOnboarding'],
+        (values: IReferralReminder) =>
+            authAxios.get(
+                getApiUrl('sendOnboarding', {
+                    userid: values.userId ?? '',
+                    statuscode: values.statusCode,
+                })
+            )
+    )
+
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
     const getRoleMasterData = useQuery(
         ['getRoleMasterData'],
@@ -122,5 +138,6 @@ export const useRefer = () => {
         roleMasterData,
         updateAgent,
         getRoleMasterData,
+        referralReminder,
     }
 }

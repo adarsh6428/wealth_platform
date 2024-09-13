@@ -111,6 +111,10 @@ export const OrderCard = (props: OrderCardProps) => {
             reasonCode: data?.ceaseBseCode ?? '',
             otherReason: data?.reason ?? '',
         },
+        values: {
+            reasonCode: data?.ceaseBseCode ?? '',
+            otherReason: data?.reason ?? '',
+        },
         resolver: yupResolver(
             yup.object().shape({
                 reasonCode: yup.string().required(),
@@ -442,6 +446,12 @@ export const OrderCard = (props: OrderCardProps) => {
                                             variant="dark"
                                             label="Select reason for cancellation"
                                             name="reasonCode"
+                                            sx={{
+                                                maxWidth: {
+                                                    xs: 318,
+                                                    md: '100%',
+                                                },
+                                            }}
                                         />
                                         {SIPForm.watch('reasonCode') ===
                                             '13' && (

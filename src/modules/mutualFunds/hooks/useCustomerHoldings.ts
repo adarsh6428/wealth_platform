@@ -113,7 +113,7 @@ export const useCustomerHoldings = () => {
             )
 
         const selfUsers = selfHoldingstwo?.map((item) => ({
-            label: `Self’s Holdings (${holdings?.parentCustomerName.split(' ')[0]} - ${item.clientCode} )`,
+            label: `Self’s Holdings (${holdings?.parentCustomerName.split(' ')[0]} - ${item.clientCode})`,
             value: item,
         }))
         const jointUsers = jointHoldings?.map((item) => ({
@@ -121,14 +121,14 @@ export const useCustomerHoldings = () => {
                 item.jointLifeHolder2?.customerName
                     ? `, ${item.jointLifeHolder2.customerName.split(' ')[0]}`
                     : ''
-            })`,
+            } - ${item.clientCode})`,
             value: item,
         }))
 
         const minorUsers = (minorHoldings ?? []).map((item) => ({
             label: `Minor (${holdings.parentCustomerName.split(' ')[0]}, ${item.minor?.customerName?.split(' ')[0] ?? ''}${
                 item.minor?.customerId?.toString().slice(-3) ?? ''
-            })`,
+            } - ${item.clientCode})`,
             value: item,
         }))
 

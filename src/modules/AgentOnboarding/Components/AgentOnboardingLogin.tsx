@@ -33,12 +33,12 @@ export const AgentOnboardingLogin = () => {
                     <img
                         src="/assets/images/logo.svg"
                         className="logo"
-                        alt="WealthRight Logo"
+                        alt="Company Logo"
                     />
                     <Typography variant="h3" className="form-page-title">
                         Login to
                         <br />
-                        WealthRight
+                        &lt;YourCompany&gt;
                     </Typography>
 
                     <Stack

@@ -1,21 +1,28 @@
 const mode = import.meta.env.VITE_APP_ENV
 
 export const BASE_URL_PROD = 'https://api.wealth-right.com'
-export const BASE_URL_DEV = 'https://dev.nvest.in:45687'
-export const BASE_URL_HEALTH = 'https://dev.nvest.in:45700'
+export const BASE_URL_DEV = 'https://dev.nvest.in:45804'
+export const BASE_URL_HEALTH = 'https://dev.nvest.in:45806'
+export const BASE_URL_LIFE = 'https://dev.nvest.in:45807'
+export const BASE_URL_MUTUALFUND = 'https://dev.nvest.in:45803'
+export const BASE_URL_MOTOR = 'https://dev.nvest.in:45808'
+export const BASE_URL_USERMANAGEMENT = 'https://dev.nvest.in:45804'
+export const common = 'https://dev.nvest.in:45801'
+export const CUSTOMER = 'https://dev.nvest.in:45802'
+export const TRANSACTION = 'https://dev.nvest.in:45805'
 
 export const BASE_URL = mode === 'prod' ? BASE_URL_PROD : BASE_URL_DEV
 
 export const API_BASE_URL = {
-    mutualFunds: `${BASE_URL}/Mutualfund/api`,
-    lifeInsurance: `${BASE_URL}/Life/api`,
+    mutualFunds: `${BASE_URL_MUTUALFUND}/api`,
+    lifeInsurance: `${BASE_URL_LIFE}/api`,
     health: `${BASE_URL_HEALTH}`,
-    motorInsurance: `https://dev.nvest.in:45698/api`,
-    notification: `https://dev.nvest.in:45695/api`,
-    userManagement: `${BASE_URL}/Usermgt/api`,
-    customer: `${BASE_URL}/Customer/api`,
-    common: `${BASE_URL}/Common/api`,
-    transaction: `${BASE_URL}/Transaction/api/TransactionDetail`,
+    motorInsurance: `${BASE_URL_MOTOR}/api`,
+    notification: `https://dev.nvest.in:45801/api`,
+    userManagement: `${BASE_URL_USERMANAGEMENT}/api`,
+    customer: `${CUSTOMER}/api`,
+    common: `${common}/api`,
+    transaction: `${TRANSACTION}/api/TransactionDetail`,
 }
 
 // const dev = {

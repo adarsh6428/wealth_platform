@@ -43,7 +43,7 @@ export default function Login() {
                                 <Box
                                     className="brand-logo"
                                     component="img"
-                                    src="/assets/images/logo.png"
+                                    src="/assets/images/logo.svg"
                                     alt="logo"
                                 />
                                 <Typography
@@ -52,7 +52,7 @@ export default function Login() {
                                     fontWeight={900}
                                     align="center"
                                 >
-                                    Login to WealthRight
+                                    Login to &lt;YourCompany&gt;
                                 </Typography>
                             </Stack>
                             <Stack gap={2.5} width="100%">

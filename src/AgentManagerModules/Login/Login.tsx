@@ -38,7 +38,7 @@ export const AdminLogin = () => {
                     >
                         Login to
                         <br />
-                        WealthRight
+                        &lt;YourCompany&gt;
                     </Typography>
                     <form
                         className="login-form-container"

@@ -107,6 +107,13 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         const pValue: IPValue[] = initialData?.PFProductFormValueList
 
         const pValueByControlId = createPValueByControlId(pValue)
+        const defaultvaluesform =  initialData.PFProductMappingFormData?.reduce(
+        (acc, curr) => ({
+            ...acc,
+            [curr.ControlId]: curr.DefaultValue ?? '',
+        }),
+        {} as Record<string, string>
+    )
         const defaultValuesInputField = createDefaultInputValue(
             initialData.PFProductDefualtValue
         )
@@ -117,6 +124,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
         setPFormDefaultValues({ ...defaultValues, ...defaultValuesInputField })
         form.reset({
+            ...defaultvaluesform,
             ...defaultValuesInputField,
             ...defaultValues,
             ...savedValues,
